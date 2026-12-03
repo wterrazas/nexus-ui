@@ -1,0 +1,1238 @@
+{
+  "version": 1,
+  "status": "proposed",
+  "entries": [
+    {
+      "id": "inicio-paineis",
+      "label": "Abrir painéis",
+      "source": "AV-M001",
+      "type": "shortcut",
+      "route": "/catalogo/relatorios/paineis/visao-geral"
+    },
+    {
+      "id": "relatorios",
+      "label": "Relatórios",
+      "source": "AV-M002",
+      "type": "group"
+    },
+    {
+      "id": "relatorios.paineis",
+      "label": "Painéis",
+      "source": "AV-M003",
+      "parent": "relatorios",
+      "type": "group"
+    },
+    {
+      "id": "relatorios.paineis.visao-geral",
+      "label": "Visão geral",
+      "source": "AV-M004",
+      "parent": "relatorios.paineis",
+      "type": "page",
+      "route": "/catalogo/relatorios/paineis/visao-geral"
+    },
+    {
+      "id": "relatorios.paineis.painel-operacional",
+      "label": "Painel operacional",
+      "source": "AV-M005",
+      "parent": "relatorios.paineis",
+      "type": "page",
+      "route": "/catalogo/relatorios/paineis/painel-operacional"
+    },
+    {
+      "id": "relatorios.paineis.painel-de-projetos",
+      "label": "Painel de projetos",
+      "source": "AV-M006",
+      "parent": "relatorios.paineis",
+      "type": "page",
+      "route": "/catalogo/relatorios/paineis/painel-de-projetos"
+    },
+    {
+      "id": "relatorios.paineis.painel-de-indicadores",
+      "label": "Painel de indicadores",
+      "source": "AV-M007",
+      "parent": "relatorios.paineis",
+      "type": "page",
+      "route": "/catalogo/relatorios/paineis/painel-de-indicadores"
+    },
+    {
+      "id": "relatorios.comercio",
+      "label": "Operações comerciais",
+      "source": "AV-M008",
+      "parent": "relatorios",
+      "type": "group"
+    },
+    {
+      "id": "relatorios.comercio.categorias",
+      "label": "Categorias",
+      "source": "AV-M009",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/categorias"
+    },
+    {
+      "id": "relatorios.comercio.novo-produto",
+      "label": "Novo produto",
+      "source": "AV-M010",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/novo-produto"
+    },
+    {
+      "id": "relatorios.comercio.lista-de-produtos",
+      "label": "Lista de produtos",
+      "source": "AV-M011",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/lista-de-produtos"
+    },
+    {
+      "id": "relatorios.comercio.grade-de-produtos",
+      "label": "Grade de produtos",
+      "source": "AV-M012",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/grade-de-produtos"
+    },
+    {
+      "id": "relatorios.comercio.grade-de-projetos",
+      "label": "Grade de projetos",
+      "source": "AV-M013",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/grade-de-projetos"
+    },
+    {
+      "id": "relatorios.comercio.transacoes",
+      "label": "Transações",
+      "source": "AV-M014",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/transacoes"
+    },
+    {
+      "id": "relatorios.comercio.detalhe-da-transacao",
+      "label": "Detalhe da transação",
+      "source": "AV-M015",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/detalhe-da-transacao"
+    },
+    {
+      "id": "relatorios.comercio.vendedores",
+      "label": "Vendedores",
+      "source": "AV-M016",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/vendedores"
+    },
+    {
+      "id": "relatorios.comercio.detalhe-do-vendedor",
+      "label": "Detalhe do vendedor",
+      "source": "AV-M017",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/detalhe-do-vendedor"
+    },
+    {
+      "id": "relatorios.comercio.avaliacoes",
+      "label": "Avaliações",
+      "source": "AV-M018",
+      "parent": "relatorios.comercio",
+      "type": "page",
+      "route": "/catalogo/relatorios/comercio/avaliacoes"
+    },
+    {
+      "id": "aplicacoes",
+      "label": "Aplicações",
+      "source": "AV-M019",
+      "type": "group"
+    },
+    {
+      "id": "aplicacoes.correio",
+      "label": "Correio",
+      "source": "AV-M020",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/correio"
+    },
+    {
+      "id": "aplicacoes.arquivos",
+      "label": "Gerenciador de arquivos",
+      "source": "AV-M021",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/arquivos"
+    },
+    {
+      "id": "aplicacoes.vendas",
+      "label": "Ponto de venda",
+      "source": "AV-M022",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/vendas"
+    },
+    {
+      "id": "aplicacoes.conversas",
+      "label": "Conversas",
+      "source": "AV-M023",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/conversas"
+    },
+    {
+      "id": "aplicacoes.publicacoes",
+      "label": "Publicações",
+      "source": "AV-M024",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/publicacoes"
+    },
+    {
+      "id": "aplicacoes.agenda",
+      "label": "Agenda",
+      "source": "AV-M025",
+      "parent": "aplicacoes",
+      "type": "page",
+      "route": "/catalogo/aplicacoes/agenda"
+    },
+    {
+      "id": "paginas",
+      "label": "Modelos de página",
+      "source": "AV-M026",
+      "type": "group"
+    },
+    {
+      "id": "paginas.cadastros",
+      "label": "Cadastros",
+      "source": "AV-M027",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.cadastros.lista",
+      "label": "Consulta de registros",
+      "source": "AV-M028",
+      "parent": "paginas.cadastros",
+      "type": "page",
+      "route": "/catalogo/paginas/cadastros/lista"
+    },
+    {
+      "id": "paginas.cadastros.formulario",
+      "label": "Formulário de cadastro",
+      "source": "AV-M029",
+      "parent": "paginas.cadastros",
+      "type": "page",
+      "route": "/catalogo/paginas/cadastros/formulario"
+    },
+    {
+      "id": "paginas.usuarios",
+      "label": "Usuários",
+      "source": "AV-M030",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.usuarios.lista",
+      "label": "Lista de usuários",
+      "source": "AV-M031",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/lista"
+    },
+    {
+      "id": "paginas.usuarios.conta",
+      "label": "Conta do usuário",
+      "source": "AV-M032",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/conta"
+    },
+    {
+      "id": "paginas.usuarios.seguranca",
+      "label": "Segurança do usuário",
+      "source": "AV-M033",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/seguranca"
+    },
+    {
+      "id": "paginas.usuarios.planos",
+      "label": "Cobrança e planos do usuário",
+      "source": "AV-M034",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/planos"
+    },
+    {
+      "id": "paginas.usuarios.notificacoes",
+      "label": "Notificações do usuário",
+      "source": "AV-M035",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/notificacoes"
+    },
+    {
+      "id": "paginas.usuarios.conexoes",
+      "label": "Conexões do usuário",
+      "source": "AV-M036",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/conexoes"
+    },
+    {
+      "id": "paginas.usuarios.perfil",
+      "label": "Perfil",
+      "source": "AV-M037",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/perfil"
+    },
+    {
+      "id": "paginas.usuarios.equipes",
+      "label": "Equipes",
+      "source": "AV-M038",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/equipes"
+    },
+    {
+      "id": "paginas.usuarios.projetos",
+      "label": "Projetos do perfil",
+      "source": "AV-M039",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/projetos"
+    },
+    {
+      "id": "paginas.usuarios.conexoes-do-perfil",
+      "label": "Rede do perfil",
+      "source": "AV-M040",
+      "parent": "paginas.usuarios",
+      "type": "page",
+      "route": "/catalogo/paginas/usuarios/conexoes-do-perfil"
+    },
+    {
+      "id": "paginas.area-pessoal",
+      "label": "Conta e conteúdo",
+      "source": "AV-M041",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.area-pessoal.conta",
+      "label": "Minha conta",
+      "source": "AV-M042",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/conta"
+    },
+    {
+      "id": "paginas.area-pessoal.seguranca",
+      "label": "Segurança da conta",
+      "source": "AV-M043",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/seguranca"
+    },
+    {
+      "id": "paginas.area-pessoal.planos",
+      "label": "Cobrança e planos",
+      "source": "AV-M044",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/planos"
+    },
+    {
+      "id": "paginas.area-pessoal.notificacoes",
+      "label": "Preferências de notificação",
+      "source": "AV-M045",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/notificacoes"
+    },
+    {
+      "id": "paginas.area-pessoal.conexoes",
+      "label": "Conexões da conta",
+      "source": "AV-M046",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/conexoes"
+    },
+    {
+      "id": "paginas.area-pessoal.editar-perfil",
+      "label": "Editar perfil",
+      "source": "AV-M047",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/editar-perfil"
+    },
+    {
+      "id": "paginas.area-pessoal.alterar-senha",
+      "label": "Alterar senha",
+      "source": "AV-M048",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/alterar-senha"
+    },
+    {
+      "id": "paginas.area-pessoal.lista-de-artigos",
+      "label": "Lista de artigos",
+      "source": "AV-M049",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/lista-de-artigos"
+    },
+    {
+      "id": "paginas.area-pessoal.artigo",
+      "label": "Página de artigo",
+      "source": "AV-M050",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/artigo"
+    },
+    {
+      "id": "paginas.area-pessoal.editar-artigo",
+      "label": "Editor de artigo",
+      "source": "AV-M051",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/editar-artigo"
+    },
+    {
+      "id": "paginas.area-pessoal.erro",
+      "label": "Página de erro",
+      "source": "AV-M052",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/erro"
+    },
+    {
+      "id": "paginas.area-pessoal.manutencao",
+      "label": "Manutenção",
+      "source": "AV-M053",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/manutencao"
+    },
+    {
+      "id": "paginas.area-pessoal.em-breve",
+      "label": "Em breve",
+      "source": "AV-M054",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/em-breve"
+    },
+    {
+      "id": "paginas.area-pessoal.sem-acesso",
+      "label": "Acesso restrito",
+      "source": "AV-M055",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/sem-acesso"
+    },
+    {
+      "id": "paginas.area-pessoal.perguntas-frequentes",
+      "label": "Perguntas frequentes",
+      "source": "AV-M056",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/perguntas-frequentes"
+    },
+    {
+      "id": "paginas.area-pessoal.planos-e-precos",
+      "label": "Planos e preços",
+      "source": "AV-M057",
+      "parent": "paginas.area-pessoal",
+      "type": "page",
+      "route": "/catalogo/paginas/area-pessoal/planos-e-precos"
+    },
+    {
+      "id": "paginas.faturas",
+      "label": "Faturas",
+      "source": "AV-M058",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.faturas.lista",
+      "label": "Lista de faturas",
+      "source": "AV-M059",
+      "parent": "paginas.faturas",
+      "type": "page",
+      "route": "/catalogo/paginas/faturas/lista"
+    },
+    {
+      "id": "paginas.faturas.visualizar",
+      "label": "Prévia da fatura",
+      "source": "AV-M060",
+      "parent": "paginas.faturas",
+      "type": "page",
+      "route": "/catalogo/paginas/faturas/visualizar"
+    },
+    {
+      "id": "paginas.faturas.editar",
+      "label": "Editar fatura",
+      "source": "AV-M061",
+      "parent": "paginas.faturas",
+      "type": "page",
+      "route": "/catalogo/paginas/faturas/editar"
+    },
+    {
+      "id": "paginas.faturas.nova",
+      "label": "Nova fatura",
+      "source": "AV-M062",
+      "parent": "paginas.faturas",
+      "type": "page",
+      "route": "/catalogo/paginas/faturas/nova"
+    },
+    {
+      "id": "paginas.autenticacao",
+      "label": "Autenticação",
+      "source": "AV-M063",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.autenticacao.entrar",
+      "label": "Entrar",
+      "source": "AV-M064",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/entrar"
+    },
+    {
+      "id": "paginas.autenticacao.registro",
+      "label": "Cadastro de conta",
+      "source": "AV-M065",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/registro"
+    },
+    {
+      "id": "paginas.autenticacao.verificar-email",
+      "label": "Verificação de e-mail",
+      "source": "AV-M066",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/verificar-email"
+    },
+    {
+      "id": "paginas.autenticacao.redefinir-senha",
+      "label": "Redefinição de senha",
+      "source": "AV-M067",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/redefinir-senha"
+    },
+    {
+      "id": "paginas.autenticacao.recuperar-senha",
+      "label": "Recuperação de senha",
+      "source": "AV-M068",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/recuperar-senha"
+    },
+    {
+      "id": "paginas.autenticacao.duas-etapas",
+      "label": "Verificação em duas etapas",
+      "source": "AV-M069",
+      "parent": "paginas.autenticacao",
+      "type": "page",
+      "route": "/catalogo/paginas/autenticacao/duas-etapas"
+    },
+    {
+      "id": "paginas.fluxos",
+      "label": "Fluxos em etapas",
+      "source": "AV-M070",
+      "parent": "paginas",
+      "type": "group"
+    },
+    {
+      "id": "paginas.fluxos.finalizar-pedido",
+      "label": "Finalização de pedido",
+      "source": "AV-M071",
+      "parent": "paginas.fluxos",
+      "type": "page",
+      "route": "/catalogo/paginas/fluxos/finalizar-pedido"
+    },
+    {
+      "id": "paginas.fluxos.anunciar-imovel",
+      "label": "Anúncio de imóvel",
+      "source": "AV-M072",
+      "parent": "paginas.fluxos",
+      "type": "page",
+      "route": "/catalogo/paginas/fluxos/anunciar-imovel"
+    },
+    {
+      "id": "paginas.fluxos.criar-negociacao",
+      "label": "Nova negociação",
+      "source": "AV-M073",
+      "parent": "paginas.fluxos",
+      "type": "page",
+      "route": "/catalogo/paginas/fluxos/criar-negociacao"
+    },
+    {
+      "id": "paginas.dialogos-em-contexto",
+      "label": "Diálogos em contexto",
+      "source": "AV-M074",
+      "parent": "paginas",
+      "type": "page",
+      "route": "/catalogo/paginas/dialogos-em-contexto"
+    },
+    {
+      "id": "componentes",
+      "label": "Componentes",
+      "source": "AV-M075",
+      "type": "group"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo",
+      "label": "Painéis de conteúdo",
+      "source": "AV-M076",
+      "parent": "componentes",
+      "type": "group"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo.basicos",
+      "label": "Painéis básicos",
+      "source": "AV-M077",
+      "parent": "componentes.paineis-de-conteudo",
+      "type": "page",
+      "route": "/catalogo/componentes/paineis-de-conteudo/basicos"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo.avancados",
+      "label": "Painéis avançados",
+      "source": "AV-M078",
+      "parent": "componentes.paineis-de-conteudo",
+      "type": "page",
+      "route": "/catalogo/componentes/paineis-de-conteudo/avancados"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo.estatisticas",
+      "label": "Painéis estatísticos",
+      "source": "AV-M079",
+      "parent": "componentes.paineis-de-conteudo",
+      "type": "page",
+      "route": "/catalogo/componentes/paineis-de-conteudo/estatisticas"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo.analiticos",
+      "label": "Painéis analíticos",
+      "source": "AV-M080",
+      "parent": "componentes.paineis-de-conteudo",
+      "type": "page",
+      "route": "/catalogo/componentes/paineis-de-conteudo/analiticos"
+    },
+    {
+      "id": "componentes.paineis-de-conteudo.acoes",
+      "label": "Painéis com ações",
+      "source": "AV-M081",
+      "parent": "componentes.paineis-de-conteudo",
+      "type": "page",
+      "route": "/catalogo/componentes/paineis-de-conteudo/acoes"
+    },
+    {
+      "id": "componentes.interface",
+      "label": "Interface",
+      "source": "AV-M082",
+      "parent": "componentes",
+      "type": "group"
+    },
+    {
+      "id": "componentes.interface.sanfona",
+      "label": "Sanfona",
+      "source": "AV-M083",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/sanfona"
+    },
+    {
+      "id": "componentes.interface.alertas",
+      "label": "Alertas",
+      "source": "AV-M084",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/alertas"
+    },
+    {
+      "id": "componentes.interface.etiquetas",
+      "label": "Etiquetas de status",
+      "source": "AV-M085",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/etiquetas"
+    },
+    {
+      "id": "componentes.interface.botoes",
+      "label": "Botões",
+      "source": "AV-M086",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/botoes"
+    },
+    {
+      "id": "componentes.interface.carrossel",
+      "label": "Carrossel",
+      "source": "AV-M087",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/carrossel"
+    },
+    {
+      "id": "componentes.interface.conteudo-expansivel",
+      "label": "Conteúdo expansível",
+      "source": "AV-M088",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/conteudo-expansivel"
+    },
+    {
+      "id": "componentes.interface.menus",
+      "label": "Menus suspensos",
+      "source": "AV-M089",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/menus"
+    },
+    {
+      "id": "componentes.interface.rodape",
+      "label": "Rodapé",
+      "source": "AV-M090",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/rodape"
+    },
+    {
+      "id": "componentes.interface.listas",
+      "label": "Grupos de itens",
+      "source": "AV-M091",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/listas"
+    },
+    {
+      "id": "componentes.interface.dialogos",
+      "label": "Diálogos modais",
+      "source": "AV-M092",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/dialogos"
+    },
+    {
+      "id": "componentes.interface.barra-de-navegacao",
+      "label": "Barra de navegação",
+      "source": "AV-M093",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/barra-de-navegacao"
+    },
+    {
+      "id": "componentes.interface.painel-lateral",
+      "label": "Painel lateral",
+      "source": "AV-M094",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/painel-lateral"
+    },
+    {
+      "id": "componentes.interface.paginacao-e-caminho",
+      "label": "Paginação e caminho de navegação",
+      "source": "AV-M095",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/paginacao-e-caminho"
+    },
+    {
+      "id": "componentes.interface.progresso",
+      "label": "Barras de progresso",
+      "source": "AV-M096",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/progresso"
+    },
+    {
+      "id": "componentes.interface.carregamento",
+      "label": "Indicadores de carregamento",
+      "source": "AV-M097",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/carregamento"
+    },
+    {
+      "id": "componentes.interface.abas",
+      "label": "Abas e seletores de visualização",
+      "source": "AV-M098",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/abas"
+    },
+    {
+      "id": "componentes.interface.avisos-temporarios",
+      "label": "Avisos temporários",
+      "source": "AV-M099",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/avisos-temporarios"
+    },
+    {
+      "id": "componentes.interface.dicas-contextuais",
+      "label": "Dicas e balões contextuais",
+      "source": "AV-M100",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/dicas-contextuais"
+    },
+    {
+      "id": "componentes.interface.tipografia",
+      "label": "Tipografia",
+      "source": "AV-M101",
+      "parent": "componentes.interface",
+      "type": "page",
+      "route": "/catalogo/componentes/interface/tipografia"
+    },
+    {
+      "id": "componentes.interacoes",
+      "label": "Interações avançadas",
+      "source": "AV-M102",
+      "parent": "componentes",
+      "type": "group"
+    },
+    {
+      "id": "componentes.interacoes.avatares",
+      "label": "Avatares",
+      "source": "AV-M103",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/avatares"
+    },
+    {
+      "id": "componentes.interacoes.bloqueio-contextual",
+      "label": "Bloqueio contextual",
+      "source": "AV-M104",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/bloqueio-contextual"
+    },
+    {
+      "id": "componentes.interacoes.arrastar-e-soltar",
+      "label": "Arrastar e soltar",
+      "source": "AV-M105",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/arrastar-e-soltar"
+    },
+    {
+      "id": "componentes.interacoes.reproducao-de-midia",
+      "label": "Reprodução de mídia",
+      "source": "AV-M106",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/reproducao-de-midia"
+    },
+    {
+      "id": "componentes.interacoes.rolagem",
+      "label": "Rolagem personalizada",
+      "source": "AV-M107",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/rolagem"
+    },
+    {
+      "id": "componentes.interacoes.avaliacao-por-estrelas",
+      "label": "Avaliação por estrelas",
+      "source": "AV-M108",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/avaliacao-por-estrelas"
+    },
+    {
+      "id": "componentes.interacoes.confirmacoes",
+      "label": "Confirmações e avisos",
+      "source": "AV-M109",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/confirmacoes"
+    },
+    {
+      "id": "componentes.interacoes.separadores",
+      "label": "Separadores com texto",
+      "source": "AV-M110",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/separadores"
+    },
+    {
+      "id": "componentes.interacoes.linha-do-tempo",
+      "label": "Linha do tempo",
+      "source": "AV-M111",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/linha-do-tempo"
+    },
+    {
+      "id": "componentes.interacoes.linha-do-tempo-ampla",
+      "label": "Linha do tempo em tela cheia",
+      "source": "AV-M112",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/linha-do-tempo-ampla"
+    },
+    {
+      "id": "componentes.interacoes.orientacao-guiada",
+      "label": "Orientação guiada",
+      "source": "AV-M113",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/orientacao-guiada"
+    },
+    {
+      "id": "componentes.interacoes.arvore",
+      "label": "Navegação em árvore",
+      "source": "AV-M114",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/arvore"
+    },
+    {
+      "id": "componentes.interacoes.utilitarios",
+      "label": "Utilitários de interação",
+      "source": "AV-M115",
+      "parent": "componentes.interacoes",
+      "type": "page",
+      "route": "/catalogo/componentes/interacoes/utilitarios"
+    },
+    {
+      "id": "componentes.icones",
+      "label": "Ícones",
+      "source": "AV-M116",
+      "parent": "componentes",
+      "type": "group"
+    },
+    {
+      "id": "componentes.icones.contorno",
+      "label": "Ícones de contorno",
+      "source": "AV-M117",
+      "parent": "componentes.icones",
+      "type": "page",
+      "route": "/catalogo/componentes/icones/contorno"
+    },
+    {
+      "id": "componentes.icones.preenchidos",
+      "label": "Ícones preenchidos",
+      "source": "AV-M118",
+      "parent": "componentes.icones",
+      "type": "page",
+      "route": "/catalogo/componentes/icones/preenchidos"
+    },
+    {
+      "id": "componentes.icones.font-awesome",
+      "label": "Ícones Font Awesome",
+      "source": "AV-M119",
+      "parent": "componentes.icones",
+      "type": "page",
+      "route": "/catalogo/componentes/icones/font-awesome"
+    },
+    {
+      "id": "formularios-e-tabelas",
+      "label": "Formulários e tabelas",
+      "source": "AV-M120",
+      "type": "group"
+    },
+    {
+      "id": "formularios-e-tabelas.campos",
+      "label": "Campos de formulário",
+      "source": "AV-M121",
+      "parent": "formularios-e-tabelas",
+      "type": "group"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.entradas",
+      "label": "Campos de entrada",
+      "source": "AV-M122",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/entradas"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.selecao",
+      "label": "Seletores",
+      "source": "AV-M123",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/selecao"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.opcoes",
+      "label": "Caixas e botões de opção",
+      "source": "AV-M124",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/opcoes"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.opcoes-personalizadas",
+      "label": "Opções personalizadas",
+      "source": "AV-M125",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/opcoes-personalizadas"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.editores",
+      "label": "Editores de conteúdo",
+      "source": "AV-M126",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/editores"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.alternadores",
+      "label": "Alternadores",
+      "source": "AV-M127",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/alternadores"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.auxiliares",
+      "label": "Recursos auxiliares",
+      "source": "AV-M128",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/auxiliares"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.datas",
+      "label": "Seletores de data e hora",
+      "source": "AV-M129",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/datas"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.intervalos",
+      "label": "Controles de intervalo",
+      "source": "AV-M130",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/intervalos"
+    },
+    {
+      "id": "formularios-e-tabelas.campos.anexos",
+      "label": "Upload de arquivos",
+      "source": "AV-M131",
+      "parent": "formularios-e-tabelas.campos",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/campos/anexos"
+    },
+    {
+      "id": "formularios-e-tabelas.layouts",
+      "label": "Layouts de formulário",
+      "source": "AV-M132",
+      "parent": "formularios-e-tabelas",
+      "type": "group"
+    },
+    {
+      "id": "formularios-e-tabelas.layouts.vertical",
+      "label": "Formulário vertical",
+      "source": "AV-M133",
+      "parent": "formularios-e-tabelas.layouts",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/layouts/vertical"
+    },
+    {
+      "id": "formularios-e-tabelas.layouts.horizontal",
+      "label": "Formulário horizontal",
+      "source": "AV-M134",
+      "parent": "formularios-e-tabelas.layouts",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/layouts/horizontal"
+    },
+    {
+      "id": "formularios-e-tabelas.layouts.acoes-fixas",
+      "label": "Ações fixas",
+      "source": "AV-M135",
+      "parent": "formularios-e-tabelas.layouts",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/layouts/acoes-fixas"
+    },
+    {
+      "id": "formularios-e-tabelas.formulario-em-etapas",
+      "label": "Formulário em etapas",
+      "source": "AV-M136",
+      "parent": "formularios-e-tabelas",
+      "type": "group"
+    },
+    {
+      "id": "formularios-e-tabelas.formulario-em-etapas.numerado",
+      "label": "Etapas numeradas",
+      "source": "AV-M137",
+      "parent": "formularios-e-tabelas.formulario-em-etapas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/formulario-em-etapas/numerado"
+    },
+    {
+      "id": "formularios-e-tabelas.formulario-em-etapas.com-icones",
+      "label": "Etapas com ícones",
+      "source": "AV-M138",
+      "parent": "formularios-e-tabelas.formulario-em-etapas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/formulario-em-etapas/com-icones"
+    },
+    {
+      "id": "formularios-e-tabelas.formulario-em-etapas.vertical",
+      "label": "Etapas verticais",
+      "source": "AV-M139",
+      "parent": "formularios-e-tabelas.formulario-em-etapas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/formulario-em-etapas/vertical"
+    },
+    {
+      "id": "formularios-e-tabelas.validacao",
+      "label": "Validação de formulário",
+      "source": "AV-M140",
+      "parent": "formularios-e-tabelas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/validacao"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas",
+      "label": "Tabelas",
+      "source": "AV-M141",
+      "parent": "formularios-e-tabelas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas",
+      "label": "Tabelas interativas",
+      "source": "AV-M142",
+      "parent": "formularios-e-tabelas",
+      "type": "group"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas.basicas",
+      "label": "Tabela interativa básica",
+      "source": "AV-M143",
+      "parent": "formularios-e-tabelas.tabelas-interativas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/basicas"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas.filtros",
+      "label": "Tabela com filtros avançados",
+      "source": "AV-M144",
+      "parent": "formularios-e-tabelas.tabelas-interativas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/filtros"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas.agrupamento",
+      "label": "Agrupamento de linhas",
+      "source": "AV-M145",
+      "parent": "formularios-e-tabelas.tabelas-interativas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/agrupamento"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas.edicao",
+      "label": "Edição em tabela",
+      "source": "AV-M146",
+      "parent": "formularios-e-tabelas.tabelas-interativas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/edicao"
+    },
+    {
+      "id": "formularios-e-tabelas.tabelas-interativas.extensoes",
+      "label": "Colunas e exportação",
+      "source": "AV-M147",
+      "parent": "formularios-e-tabelas.tabelas-interativas",
+      "type": "page",
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/extensoes"
+    },
+    {
+      "id": "visualizacao",
+      "label": "Visualização de dados",
+      "source": "AV-M148",
+      "type": "group"
+    },
+    {
+      "id": "visualizacao.graficos",
+      "label": "Gráficos",
+      "source": "AV-M149",
+      "parent": "visualizacao",
+      "type": "group"
+    },
+    {
+      "id": "visualizacao.graficos.linhas-e-areas",
+      "label": "Linhas e áreas",
+      "source": "AV-M150",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/linhas-e-areas"
+    },
+    {
+      "id": "visualizacao.graficos.barras",
+      "label": "Barras",
+      "source": "AV-M151",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/barras"
+    },
+    {
+      "id": "visualizacao.graficos.setores",
+      "label": "Setores e roscas",
+      "source": "AV-M152",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/setores"
+    },
+    {
+      "id": "visualizacao.graficos.radar",
+      "label": "Radar",
+      "source": "AV-M153",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/radar"
+    },
+    {
+      "id": "visualizacao.graficos.combinados",
+      "label": "Gráficos combinados",
+      "source": "AV-M154",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/combinados"
+    },
+    {
+      "id": "visualizacao.graficos.minigraficos",
+      "label": "Minigráficos",
+      "source": "AV-M155",
+      "parent": "visualizacao.graficos",
+      "type": "page",
+      "route": "/catalogo/visualizacao/graficos/minigraficos"
+    },
+    {
+      "id": "visualizacao.mapas",
+      "label": "Mapas interativos",
+      "source": "AV-M156",
+      "parent": "visualizacao",
+      "type": "page",
+      "route": "/catalogo/visualizacao/mapas"
+    },
+    {
+      "id": "atalho-agenda",
+      "label": "Abrir agenda",
+      "source": "AV-M157",
+      "type": "shortcut",
+      "route": "/catalogo/aplicacoes/agenda"
+    },
+    {
+      "id": "atalho-entrar",
+      "label": "Abrir tela de entrada",
+      "source": "AV-M158",
+      "type": "shortcut",
+      "route": "/catalogo/paginas/autenticacao/entrar"
+    }
+  ]
+}

@@ -30,6 +30,10 @@ As capturas e checkpoints brutos são gerados localmente. Os CSVs e JSONs abaixo
 | Responsividade | Foram observadas rotas com documento excedendo o viewport de 390 CSS px. | Fundamentos, Formulários e Agrupamento excederam 390 CSS px na amostra móvel escura. | Tratar controles, tabelas e trechos de código com overflow localizado e testar a página a partir de 320 px. |
 | Código | O levantamento de formatos e variantes de exemplo ainda requer validação individual. | O botão copia um trecho renderizado que depende dos estilos e scripts do protótipo. | Gerar código completo a partir da mesma fonte do exemplo e executá-lo em consumidor isolado. |
 
+## Segunda passagem
+
+A [inspeção detalhada](detail-method.md) acrescenta tablet, inventário de grupos, variantes renderizadas, estados acionados e uma avaliação axe-core do protótipo. O [mapa em português](../design/navigation.md) conecta as entradas de origem às páginas planejadas.
+
 ## Aceite pendente
 
 O percurso automatizado verificou a existência e renderização das rotas e coletou amostras. A próxima revisão deve confirmar, por rota, cada grupo de exemplos, contagem de variantes, interações, estados e configurações observadas, inclusive destinos por âncora e comportamentos que exigem interação. Para cada item, registre a intenção funcional, o escopo, o estado inicial, como reproduzir em navegador, modos/viewports, diferenças e evidências. Revise o contrato de estilo após essas verificações e a análise de contraste. A proposta original e os ativos corporativos vão para aprovação antes da expansão do portal.

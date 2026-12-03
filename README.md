@@ -20,3 +20,13 @@ npm run benchmark:prototype -- /caminho/nexus-ui-avava.html
 O benchmark público visita os destinos descobertos dentro da edição Bootstrap do AVAVA e salva o progresso em `.benchmark/avava/checkpoint.json`. Execute novamente para retomar a fila local. Para um lote menor, use `BENCHMARK_LIMIT=10 npm run benchmark:avava`. Para repetir destinos bloqueados, use `BENCHMARK_RETRY_FAILED=1`. Use `BENCHMARK_SCREENSHOTS=1` para guardar capturas localmente. O protótipo é lido de um arquivo fornecido pelo responsável e servido somente em loopback durante a automação.
 
 O [guia de retomada](.codex-context/HANDOFF.md) documenta a transição entre sessões e o [ambiente](.codex-context/ENVIRONMENT.md) descreve as ferramentas e os ajustes locais.
+
+### Segunda passagem do benchmark
+
+```bash
+npm run benchmark:detail
+npm run benchmark:scenarios
+npm run benchmark:detail:export
+```
+
+A [metodologia da segunda passagem](docs/benchmark/detail-method.md) descreve viewports, interação, retomada e critérios de interpretação. O [mapa de navegação proposto](docs/design/navigation.md) registra os destinos previstos em português.

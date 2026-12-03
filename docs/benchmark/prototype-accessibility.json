@@ -1,0 +1,3895 @@
+{
+  "axeVersion": "4.14.1",
+  "checks": [
+    {
+      "route": "overview",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 160,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "overview",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              "#tools > .contrast.btn[data-go=\"buttons\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 160,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "overview",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 118,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span7 > .panelhead > div > h2"
+            ],
+            [
+              ".span7 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "overview",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              "#tools > .contrast.btn[data-go=\"buttons\"]"
+            ],
+            [
+              ".buttonrow > .contrast.btn[data-go=\"buttons\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 118,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span7 > .panelhead > div > h2"
+            ],
+            [
+              ".span7 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "overview",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".span8:nth-child(6) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span8:nth-child(8) > .example > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 118,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span7 > .panelhead > div > h2"
+            ],
+            [
+              ".span7 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "overview",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              "#tools > .contrast.btn[data-go=\"buttons\"]"
+            ],
+            [
+              ".buttonrow > .contrast.btn[data-go=\"buttons\"]"
+            ]
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".span8:nth-child(6) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span8:nth-child(8) > .example > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 118,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span7 > .panelhead > div > h2"
+            ],
+            [
+              ".span7 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 70,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 70,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tokens",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              ".span12 > .example > .buttonrow > .contrast.btn"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 70,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 69,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 21,
+          "exampleTargets": [
+            [
+              ".span12 > .example > .buttonrow > .contrast.btn"
+            ],
+            [
+              ".span12 > .example > .buttonrow > .subtle.btn"
+            ],
+            [
+              ".sm.contrast.btn"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 21,
+          "exampleTargets": [
+            [
+              ".span12 > .example > .buttonrow > .contrast.btn"
+            ],
+            [
+              ".span12 > .example > .buttonrow > .subtle.btn"
+            ],
+            [
+              ".sm.contrast.btn"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 21,
+          "exampleTargets": [
+            [
+              ".span12 > .example > .buttonrow > .contrast.btn"
+            ],
+            [
+              ".span12 > .example > .buttonrow > .subtle.btn"
+            ],
+            [
+              ".sm.contrast.btn"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "buttons",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 21,
+          "exampleTargets": [
+            [
+              ".span12 > .example > .buttonrow > .contrast.btn"
+            ],
+            [
+              ".span12 > .example > .buttonrow > .subtle.btn"
+            ],
+            [
+              ".sm.contrast.btn"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 28,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 65,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 65,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "feedback",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 3,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              ".subtle"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 57,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 3,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              ".subtle"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 57,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 15,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 15,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 16,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "forms",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 15,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 135,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              ".zebra > tbody > tr:nth-child(2) > td:nth-child(3) > .status"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 135,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 93,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".zebra > tbody > tr:nth-child(2) > td:nth-child(3) > .status"
+            ],
+            [
+              ".zebra > tbody > tr:nth-child(4) > td:nth-child(3) > .status"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 93,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              ".span12:nth-child(1) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span6:nth-child(2) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span6:nth-child(3) > .example > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 93,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "tables",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".zebra > tbody > tr:nth-child(2) > td:nth-child(3) > .status"
+            ],
+            [
+              ".zebra > tbody > tr:nth-child(4) > td:nth-child(3) > .status"
+            ]
+          ]
+        },
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              ".span12:nth-child(1) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span6:nth-child(2) > .example > .tablewrap.inset"
+            ],
+            [
+              ".span6:nth-child(3) > .example > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 93,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span12:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 10,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              "button[data-action=\"overdue\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 138,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 10,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              "button[data-action=\"overdue\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 138,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-action=\"overdue\"]"
+            ],
+            [
+              ".contrast"
+            ],
+            [
+              ".selected"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 96,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 95,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-action=\"overdue\"]"
+            ],
+            [
+              ".contrast"
+            ],
+            [
+              ".selected"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 96,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "advanced",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              "button[data-status=\"Concluído\"]"
+            ],
+            [
+              "button[data-status=\"Em análise\"]"
+            ],
+            [
+              "button[data-status=\"Vencido\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 95,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 125,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 125,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 83,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 83,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              "details:nth-child(1) > .tablewrap.inset"
+            ],
+            [
+              "details:nth-child(2) > .tablewrap.inset"
+            ],
+            [
+              "details:nth-child(3) > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 83,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "grouped",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              "details:nth-child(1) > .tablewrap.inset"
+            ],
+            [
+              "details:nth-child(2) > .tablewrap.inset"
+            ],
+            [
+              "details:nth-child(3) > .tablewrap.inset"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 83,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 10,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              "button[data-save=\"1041\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 65,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 10,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              "button[data-save=\"1041\"]"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 65,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-save=\"1041\"]"
+            ],
+            [
+              "button[data-save=\"1042\"]"
+            ],
+            [
+              "button[data-save=\"1043\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-save=\"1041\"]"
+            ],
+            [
+              "button[data-save=\"1042\"]"
+            ],
+            [
+              "button[data-save=\"1043\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-save=\"1041\"]"
+            ],
+            [
+              "button[data-save=\"1042\"]"
+            ],
+            [
+              "button[data-save=\"1043\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "editable",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 8,
+          "exampleTargets": [
+            [
+              "button[data-save=\"1041\"]"
+            ],
+            [
+              "button[data-save=\"1042\"]"
+            ],
+            [
+              "button[data-save=\"1043\"]"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 23,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".panelhead > div > h2"
+            ],
+            [
+              "p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 4,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ],
+            [
+              ".contrast"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 194,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 194,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".contrast"
+            ],
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 152,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".contrast"
+            ],
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 152,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".contrast"
+            ],
+            [
+              ".subtle"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 152,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "lines",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              ".contrast"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 152,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span8 > .panelhead > div > h2"
+            ],
+            [
+              ".span8 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 101,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 101,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 59,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 59,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 59,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "bars",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 59,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 61,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 61,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 19,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 19,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 19,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "pie",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 19,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              ".span6:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 54,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 54,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 12,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 12,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 12,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "radar",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 12,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > h2"
+            ],
+            [
+              "section:nth-child(1) > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "desktop",
+      "theme": "dark",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 144,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "desktop",
+      "theme": "light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 2,
+          "exampleTargets": [
+            [
+              ".active"
+            ],
+            [
+              "#rtl"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#rtl"
+            ]
+          ]
+        }
+      ],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 144,
+          "exampleTargets": [
+            [
+              ".wordmark"
+            ],
+            [
+              ".wordmark > small"
+            ],
+            [
+              ".navlabel:nth-child(1)"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#profile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "tablet",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 102,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "tablet",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 102,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "mobile",
+      "theme": "dark",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 102,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "route": "mixed",
+      "viewport": "mobile",
+      "theme": "light",
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "affectedNodes": 102,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ],
+            [
+              ".span12 > .panelhead > div > h2"
+            ],
+            [
+              ".span12 > .panelhead > div > p"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "affectedNodes": 1,
+          "exampleTargets": [
+            [
+              "#mobile"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

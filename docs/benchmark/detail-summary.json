@@ -1,0 +1,25 @@
+{
+  "expectedDocuments": 132,
+  "documentsInBothModesAndAllViewports": 132,
+  "documentsWithAnyLayout": 132,
+  "documentsPending": 0,
+  "viewportSamples": 792,
+  "overflow": {
+    "desktop": 0,
+    "tablet": 40,
+    "mobile": 34
+  },
+  "darkGroups": 884,
+  "lightGroups": 884,
+  "genericInteractions": {
+    "observed": 314,
+    "unchanged": 0,
+    "skipped": 129,
+    "error": 0
+  },
+  "specializedScenarios": {
+    "observed": 18,
+    "pending": 0,
+    "divergences": 1
+  }
+}

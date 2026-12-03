@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import axe from 'axe-core';
 
 const reference = process.argv[2];
 if (!reference) throw new Error('Uso: npm run benchmark:prototype -- /caminho/nexus-ui-avava.html');
@@ -9,6 +10,7 @@ if (!reference) throw new Error('Uso: npm run benchmark:prototype -- /caminho/ne
 const output = process.env.BENCHMARK_OUTPUT ?? '.benchmark/prototype';
 const desktop = { width: 1440, height: 960 };
 const mobile = { width: 390, height: 844 };
+const viewports = { desktop, tablet: { width: 768, height: 1024 }, mobile };
 const markup = await readFile(reference);
 await mkdir(output, { recursive: true });
 
@@ -35,6 +37,7 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  await page.addInitScript({ content: axe.source });
   await page.goto(url);
   const groups = await page.locator('#nav .navhead').evaluateAll(buttons => buttons.map(button => button.dataset.group));
   for (const group of groups) {
@@ -47,7 +50,7 @@ try {
   })));
 
   async function capture(item, viewport, theme) {
-    await page.setViewportSize(viewport === 'desktop' ? desktop : mobile);
+    await page.setViewportSize(viewports[viewport]);
     if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#theme').click();
     const sample = await page.evaluate(() => {
       const selectors = {
@@ -82,12 +85,29 @@ try {
   }
 
   const observations = [];
+  const accessibility = [];
+  async function scan() {
+    return page.evaluate(async () => {
+      const options = { runOnly: { type: 'tag', values: [
+        'wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa',
+      ] } };
+      const result = await window.axe.run(options);
+      const summarize = items => items.map(item => ({
+        id: item.id,
+        impact: item.impact,
+        affectedNodes: item.nodes.length,
+        exampleTargets: item.nodes.slice(0, 3).map(node => node.target),
+      }));
+      return { violations: summarize(result.violations), needsReview: summarize(result.incomplete) };
+    });
+  }
   for (const item of pages) {
     await page.goto(`${url}#${item.id}`);
     const measurements = {};
-    for (const viewport of ['desktop', 'mobile']) {
+    for (const viewport of Object.keys(viewports)) {
       for (const theme of ['dark', 'light']) {
         measurements[`${viewport}-${theme}`] = await capture(item, viewport, theme);
+        accessibility.push({ route: item.id, viewport, theme, ...await scan() });
       }
     }
     observations.push({ ...item, measurements });
@@ -167,7 +187,9 @@ try {
     },
   };
   await writeFile(join(output, 'observations.json'), JSON.stringify(result, null, 2) + '\n');
-  console.log(`${observations.length} rotas internas inspecionadas, ${pageErrors.length} erros de JavaScript.`);
+  await writeFile(join(output, 'accessibility.json'),
+    JSON.stringify({ axeVersion: axe.version, checks: accessibility }, null, 2) + '\n');
+  console.log(`${observations.length} rotas internas inspecionadas, ${accessibility.length} varreduras axe, ${pageErrors.length} erros de JavaScript.`);
 } finally {
   try {
     await browser?.close();

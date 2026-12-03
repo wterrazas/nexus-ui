@@ -220,6 +220,222 @@
             }
           }
         },
+        "tablet-dark": {
+          "heading": "Visão geral",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Biblioteca de interface",
+            "Construa com consistência.",
+            "Acompanhamento de projetos",
+            "Execução orçamentária",
+            "R$ 307.200",
+            "R$ 172.800",
+            "Resumo operacional",
+            "Evolução de receitas",
+            "Receita por serviço",
+            "Solicitações recentes",
+            "Atividade da equipe",
+            "Projetos prioritários",
+            "Notas de revisão"
+          ],
+          "snippets": 0,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 3208.03125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 134.703125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 379.15625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 151.796875,
+              "height": 38.84375,
+              "color": "rgb(20, 23, 33)",
+              "backgroundColor": "rgb(61, 66, 75)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "table": {
+              "width": 714,
+              "height": 309.5,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Visão geral",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Biblioteca de interface",
+            "Construa com consistência.",
+            "Acompanhamento de projetos",
+            "Execução orçamentária",
+            "R$ 307.200",
+            "R$ 172.800",
+            "Resumo operacional",
+            "Evolução de receitas",
+            "Receita por serviço",
+            "Solicitações recentes",
+            "Atividade da equipe",
+            "Projetos prioritários",
+            "Notas de revisão"
+          ],
+          "snippets": 0,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 3208.03125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 134.703125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 379.15625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 151.796875,
+              "height": 38.84375,
+              "color": "rgb(255, 255, 255)",
+              "backgroundColor": "rgb(243, 244, 246)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "table": {
+              "width": 714,
+              "height": 309.5,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
         "mobile-dark": {
           "heading": "Visão geral",
           "theme": "dark",
@@ -306,7 +522,7 @@
               "width": 151.796875,
               "height": 38.84375,
               "color": "rgb(20, 23, 33)",
-              "backgroundColor": "rgb(36, 42, 52)",
+              "backgroundColor": "rgb(124, 128, 134)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -586,6 +802,154 @@
               "fontWeight": "400",
               "borderRadius": "23px",
               "padding": "20px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Fundamentos",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Paleta semântica",
+            "Tipografia",
+            "Superfícies"
+          ],
+          "snippets": 3,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1097.28125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 168.59375,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 324.625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Fundamentos",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Paleta semântica",
+            "Tipografia",
+            "Superfícies"
+          ],
+          "snippets": 3,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1097.28125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 168.59375,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 324.625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
               "lineHeight": "20.3px"
             }
           }
@@ -918,7 +1282,191 @@
               "width": 90.375,
               "height": 38.84375,
               "color": "rgb(255, 255, 255)",
-              "backgroundColor": "rgb(243, 244, 246)",
+              "backgroundColor": "rgb(108, 112, 119)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Botões",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Sólidos",
+            "Contorno",
+            "Tamanhos",
+            "Com ícones",
+            "Estados",
+            "Grupos",
+            "Menus de ação",
+            "Barra de ferramentas",
+            "Largura total"
+          ],
+          "snippets": 9,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1831.484375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 85.3125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 183.875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 90.375,
+              "height": 38.84375,
+              "color": "rgb(20, 23, 33)",
+              "backgroundColor": "rgb(36, 42, 52)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Botões",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Sólidos",
+            "Contorno",
+            "Tamanhos",
+            "Com ícones",
+            "Estados",
+            "Grupos",
+            "Menus de ação",
+            "Barra de ferramentas",
+            "Largura total"
+          ],
+          "snippets": 9,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1831.484375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 85.3125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 183.875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 90.375,
+              "height": 38.84375,
+              "color": "rgb(255, 255, 255)",
+              "backgroundColor": "rgb(155, 158, 164)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -1102,7 +1650,7 @@
               "width": 90.375,
               "height": 38.84375,
               "color": "rgb(255, 255, 255)",
-              "backgroundColor": "rgb(243, 244, 246)",
+              "backgroundColor": "rgb(212, 214, 217)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -1276,6 +1824,180 @@
               "fontWeight": "400",
               "borderRadius": "23px",
               "padding": "20px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 152.484375,
+              "height": 38.84375,
+              "color": "rgb(21, 24, 34)",
+              "backgroundColor": "rgb(160, 224, 231)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Feedback",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Badges de status",
+            "Alertas",
+            "Progresso e carregamento",
+            "Notificações"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1030.890625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 120.953125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 118.125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 152.484375,
+              "height": 38.84375,
+              "color": "rgb(21, 24, 34)",
+              "backgroundColor": "rgb(160, 224, 231)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Feedback",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Badges de status",
+            "Alertas",
+            "Progresso e carregamento",
+            "Notificações"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1030.890625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 120.953125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 118.125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
               "lineHeight": "20.3px"
             },
             "button": {
@@ -1644,7 +2366,7 @@
               "width": 73.75,
               "height": 38.84375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(44, 47, 56)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -1654,6 +2376,200 @@
             },
             "field": {
               "width": 340,
+              "height": 42.296875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(239, 242, 246)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "11px",
+              "padding": "10px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Formulários",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Campos de entrada",
+            "Seleção"
+          ],
+          "snippets": 2,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1119.65625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 143.515625,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 585.765625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 73.75,
+              "height": 38.84375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(231, 231, 232)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "field": {
+              "width": 714,
+              "height": 42.296875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(16, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "11px",
+              "padding": "10px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Formulários",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Campos de entrada",
+            "Seleção"
+          ],
+          "snippets": 2,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1119.65625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 143.515625,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 585.765625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 73.75,
+              "height": 38.84375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(68, 70, 79)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "field": {
+              "width": 714,
               "height": 42.296875,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgb(239, 242, 246)",
@@ -1741,7 +2657,7 @@
               "width": 73.75,
               "height": 38.84375,
               "color": "rgb(242, 243, 245)",
-              "backgroundColor": "rgb(255, 255, 255)",
+              "backgroundColor": "rgb(242, 242, 243)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -1838,7 +2754,7 @@
               "width": 73.75,
               "height": 38.84375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(76, 78, 86)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -2028,6 +2944,180 @@
             },
             "table": {
               "width": 1072,
+              "height": 309.5,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Tabelas",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Tabela padrão",
+            "Zebrada",
+            "Com bordas",
+            "Densidade compacta"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1706.671875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 93.96875,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 405.6875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "table": {
+              "width": 714,
+              "height": 309.5,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Tabelas",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Tabela padrão",
+            "Zebrada",
+            "Com bordas",
+            "Densidade compacta"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1706.671875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 93.96875,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 405.6875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "table": {
+              "width": 714,
               "height": 309.5,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -2408,7 +3498,7 @@
               "width": 152.328125,
               "height": 38.84375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(124, 125, 131)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -2431,6 +3521,228 @@
             "table": {
               "width": 1112,
               "height": 657.3125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Tabela avançada",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Solicitações financeiras",
+            "Registros encontrados",
+            "Total dos registros",
+            "Como funciona"
+          ],
+          "snippets": 0,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1851.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 206.609375,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 1119.28125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 152.328125,
+              "height": 38.84375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(255, 255, 255)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "field": {
+              "width": 307,
+              "height": 23.390625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "3px 0px",
+              "lineHeight": "17.4px"
+            },
+            "table": {
+              "width": 746,
+              "height": 774.3125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Tabela avançada",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Solicitações financeiras",
+            "Registros encontrados",
+            "Total dos registros",
+            "Como funciona"
+          ],
+          "snippets": 0,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1851.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 206.609375,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 1119.28125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 152.328125,
+              "height": 38.84375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(210, 211, 213)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "9px 16px",
+              "lineHeight": "18.85px"
+            },
+            "field": {
+              "width": 307,
+              "height": 23.390625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "12px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "3px 0px",
+              "lineHeight": "17.4px"
+            },
+            "table": {
+              "width": 746,
+              "height": 774.3125,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgba(0, 0, 0, 0)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
@@ -2630,7 +3942,7 @@
               "width": 152.328125,
               "height": 38.84375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(176, 177, 181)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "13px",
               "fontWeight": "500",
@@ -2826,6 +4138,174 @@
             },
             "table": {
               "width": 1072,
+              "height": 215.5,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Agrupamento de linhas",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Registros por responsável"
+          ],
+          "snippets": 1,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1368.671875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 280.203125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 1131.75,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "table": {
+              "width": 714,
+              "height": 215.5,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Agrupamento de linhas",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Registros por responsável"
+          ],
+          "snippets": 1,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1368.671875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 280.203125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 1131.75,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "table": {
+              "width": 714,
               "height": 215.5,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3194,7 +4674,7 @@
               "width": 53.1875,
               "height": 27.9375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(61, 63, 72)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "11px",
               "fontWeight": "500",
@@ -3216,6 +4696,222 @@
             },
             "table": {
               "width": 1072,
+              "height": 518.25,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Tabela editável",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Editar valores"
+          ],
+          "snippets": 1,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1024,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 179.90625,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 614.4375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 53.1875,
+              "height": 27.9375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(220, 221, 222)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "11px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "5px 10px",
+              "lineHeight": "15.95px"
+            },
+            "field": {
+              "width": 140,
+              "height": 34.84375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(16, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "9px",
+              "padding": "7px",
+              "lineHeight": "18.85px"
+            },
+            "table": {
+              "width": 714,
+              "height": 518.25,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "18.85px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Tabela editável",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Editar valores"
+          ],
+          "snippets": 1,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1024,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 179.90625,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 614.4375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 53.1875,
+              "height": 27.9375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(61, 63, 72)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "11px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "5px 10px",
+              "lineHeight": "15.95px"
+            },
+            "field": {
+              "width": 140,
+              "height": 34.84375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(239, 242, 246)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "borderRadius": "9px",
+              "padding": "7px",
+              "lineHeight": "18.85px"
+            },
+            "table": {
+              "width": 714,
               "height": 518.25,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -3302,7 +4998,7 @@
               "width": 53.1875,
               "height": 27.9375,
               "color": "rgb(242, 243, 245)",
-              "backgroundColor": "rgb(255, 255, 255)",
+              "backgroundColor": "rgb(221, 221, 223)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "11px",
               "fontWeight": "500",
@@ -3410,7 +5106,7 @@
               "width": 53.1875,
               "height": 27.9375,
               "color": "rgb(32, 38, 49)",
-              "backgroundColor": "rgb(27, 30, 40)",
+              "backgroundColor": "rgb(61, 64, 72)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "11px",
               "fontWeight": "500",
@@ -3632,7 +5328,7 @@
               "width": 53.203125,
               "height": 27.9375,
               "color": "rgb(255, 255, 255)",
-              "backgroundColor": "rgb(243, 244, 246)",
+              "backgroundColor": "rgb(107, 112, 119)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "11px",
               "fontWeight": "500",
@@ -3642,6 +5338,210 @@
             },
             "field": {
               "width": 1072,
+              "height": 16,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(255, 255, 255)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Linhas e áreas",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Receita, despesas e resultado",
+            "Este ano x ano anterior",
+            "Volume por serviço",
+            "Meta e evolução",
+            "Fluxo de caixa",
+            "Projetos ativos",
+            "Acessos ao portal"
+          ],
+          "snippets": 7,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 3119.015625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 177.90625,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 425.90625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 53.203125,
+              "height": 27.9375,
+              "color": "rgb(20, 23, 33)",
+              "backgroundColor": "rgb(36, 42, 52)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "11px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "5px 10px",
+              "lineHeight": "15.95px"
+            },
+            "field": {
+              "width": 714,
+              "height": 16,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(59, 59, 59)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Linhas e áreas",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Receita, despesas e resultado",
+            "Este ano x ano anterior",
+            "Volume por serviço",
+            "Meta e evolução",
+            "Fluxo de caixa",
+            "Projetos ativos",
+            "Acessos ao portal"
+          ],
+          "snippets": 7,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 3119.015625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 177.90625,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 425.90625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            },
+            "button": {
+              "width": 53.203125,
+              "height": 27.9375,
+              "color": "rgb(255, 255, 255)",
+              "backgroundColor": "rgb(155, 158, 164)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "11px",
+              "fontWeight": "500",
+              "borderRadius": "999px",
+              "padding": "5px 10px",
+              "lineHeight": "15.95px"
+            },
+            "field": {
+              "width": 714,
               "height": 16,
               "color": "rgb(32, 38, 49)",
               "backgroundColor": "rgb(255, 255, 255)",
@@ -3836,7 +5736,7 @@
               "width": 53.203125,
               "height": 27.9375,
               "color": "rgb(255, 255, 255)",
-              "backgroundColor": "rgb(243, 244, 246)",
+              "backgroundColor": "rgb(155, 158, 164)",
               "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
               "fontSize": "11px",
               "fontWeight": "500",
@@ -4010,6 +5910,156 @@
               "fontWeight": "400",
               "borderRadius": "23px",
               "padding": "20px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Barras e colunas",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Colunas simples",
+            "Colunas agrupadas",
+            "Barras horizontais",
+            "Colunas por categoria"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1847.359375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 203.53125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 385.96875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Barras e colunas",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Colunas simples",
+            "Colunas agrupadas",
+            "Barras horizontais",
+            "Colunas por categoria"
+          ],
+          "snippets": 4,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1847.359375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 203.53125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 385.96875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
               "lineHeight": "20.3px"
             }
           }
@@ -4318,6 +6368,154 @@
             }
           }
         },
+        "tablet-dark": {
+          "heading": "Pizza e donut",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Donut",
+            "Pizza",
+            "Indicadores circulares"
+          ],
+          "snippets": 3,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1101.203125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 164.25,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 327.578125,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Pizza e donut",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Donut",
+            "Pizza",
+            "Indicadores circulares"
+          ],
+          "snippets": 3,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1101.203125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 164.25,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 327.578125,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
         "mobile-dark": {
           "heading": "Pizza e donut",
           "theme": "dark",
@@ -4614,6 +6812,152 @@
               "fontWeight": "400",
               "borderRadius": "23px",
               "padding": "20px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Radar e dispersão",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Radar de competências",
+            "Dispersão"
+          ],
+          "snippets": 2,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1249.796875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 222.203125,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 631.6875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Radar e dispersão",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Radar de competências",
+            "Dispersão"
+          ],
+          "snippets": 2,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1249.796875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 222.203125,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 631.6875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
               "lineHeight": "20.3px"
             }
           }
@@ -4918,6 +7262,158 @@
               "fontWeight": "400",
               "borderRadius": "23px",
               "padding": "20px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-dark": {
+          "heading": "Gráficos mistos",
+          "theme": "dark",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Volume e tendência",
+            "Atendimentos",
+            "Receita",
+            "Operações",
+            "SLA"
+          ],
+          "snippets": 5,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1765.640625,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgb(17, 18, 25)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 186.46875,
+              "height": 33.59375,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 385.96875,
+              "color": "rgb(242, 243, 245)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
+              "lineHeight": "20.3px"
+            }
+          }
+        },
+        "tablet-light": {
+          "heading": "Gráficos mistos",
+          "theme": "light",
+          "width": 768,
+          "documentWidth": 768,
+          "headings": [
+            "Volume e tendência",
+            "Atendimentos",
+            "Receita",
+            "Operações",
+            "SLA"
+          ],
+          "snippets": 5,
+          "nodes": {
+            "body": {
+              "width": 768,
+              "height": 1765.640625,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgb(237, 240, 243)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "sidebar": {
+              "width": 0,
+              "height": 0,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "28px",
+              "padding": "17px 13px 12px",
+              "lineHeight": "20.3px"
+            },
+            "header": {
+              "width": 748,
+              "height": 44,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "20.3px"
+            },
+            "heading": {
+              "width": 186.46875,
+              "height": 33.59375,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "30px",
+              "fontWeight": "500",
+              "borderRadius": "0px",
+              "padding": "0px",
+              "lineHeight": "33.6px"
+            },
+            "panel": {
+              "width": 748,
+              "height": 385.96875,
+              "color": "rgb(32, 38, 49)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Urbanist, \"Century Gothic\", \"Segoe UI\", Arial, sans-serif",
+              "fontSize": "14px",
+              "fontWeight": "400",
+              "borderRadius": "20px",
+              "padding": "16px",
               "lineHeight": "20.3px"
             }
           }

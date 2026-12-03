@@ -1,0 +1,104 @@
+{
+  "viewport": [
+    1440,
+    960
+  ],
+  "checks": [
+    {
+      "route": "datatables-basic.html",
+      "scenario": "pesquisa-vazia-e-restauracao",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-basic.html",
+      "scenario": "paginacao-e-ordenacao",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-advanced.html",
+      "scenario": "filtro-de-estado-e-reset",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-row-grouping.html",
+      "scenario": "troca-de-criterio-e-colapso",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-editable.html",
+      "scenario": "edicao-em-celula-e-cancelamento",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-extensions.html",
+      "scenario": "visibilidade-de-colunas",
+      "result": "observed"
+    },
+    {
+      "route": "datatables-extensions.html",
+      "scenario": "exportacao-csv-local",
+      "result": "observed"
+    },
+    {
+      "route": "form-date-pickers.html",
+      "scenario": "calendario-data-e-intervalo",
+      "result": "observed"
+    },
+    {
+      "route": "form-validation.html",
+      "scenario": "estados-de-validez-sem-envio",
+      "result": "observed"
+    },
+    {
+      "route": "charts-line-and-area.html",
+      "scenario": "curva-do-grafico",
+      "result": "observed"
+    },
+    {
+      "route": "maps-leaflet.html",
+      "scenario": "filtro-de-marcadores",
+      "result": "observed"
+    },
+    {
+      "route": "ui-tooltips-and-popovers.html",
+      "scenario": "tooltip-no-hover-e-popover-no-clique",
+      "result": "observed"
+    },
+    {
+      "route": "ui-buttons.html",
+      "scenario": "carregamento-sem-mudar-largura",
+      "result": "divergence",
+      "reason": "A largura passou de 131.1 para 155.1 CSS px durante o carregamento."
+    },
+    {
+      "route": "ui-alerts.html",
+      "scenario": "dispensar-alerta",
+      "result": "observed"
+    },
+    {
+      "route": "ui-modals.html",
+      "scenario": "teclado-e-retorno-de-foco",
+      "result": "observed"
+    },
+    {
+      "route": "ui-toasts.html",
+      "scenario": "exibicao-e-fechamento-local",
+      "result": "observed"
+    },
+    {
+      "route": "app-calendar.html",
+      "scenario": "alternancia-de-calendario-e-dialogo",
+      "result": "observed"
+    },
+    {
+      "route": "ext-treeview.html",
+      "scenario": "expandir-e-recolher-subarvores",
+      "result": "observed"
+    },
+    {
+      "route": "wizard-numbered.html",
+      "scenario": "avanco-e-retorno-sem-envio",
+      "result": "observed"
+    }
+  ]
+}

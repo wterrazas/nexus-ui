@@ -13,3 +13,8 @@
 - O usuário anexou o briefing do Design System e o protótipo Nexus UI e autorizou iniciar o trabalho.
 - A primeira fase foi dedicada a ferramentas reproduzíveis e à pesquisa por Playwright. Foram registrados critérios do briefing, inventário de menu e rotas, fichas baseadas no DOM, amostras de estilos, interações e observações do protótipo.
 - A sequência de produto vem do briefing. A conclusão do levantamento habilita a proposta visual original. A expansão do catálogo exige aprovação da direção visual pelo responsável.
+
+### Continuação do benchmark
+
+- O usuário pediu para prosseguir. A segunda passagem acrescentou inspeção de grupos, variantes visíveis, controles e layouts em tablet, além de cenários com critério de resultado para widgets e fluxos.
+- A proposta de navegação em português associou cada entrada de origem a um nó do catálogo e distinguiu destinos canônicos dos atalhos. O documento mantém os IDs e caminhos como proposta, pendentes de aprovação e implementação.
