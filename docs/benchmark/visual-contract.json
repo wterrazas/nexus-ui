@@ -1,0 +1,15 @@
+{
+  "status": "pending",
+  "references": [
+    "visual-observations.json",
+    "control-observations.json",
+    "prototype-observations.json"
+  ],
+  "rules": [],
+  "acceptance": [
+    "Confirmar cada família, variante, estado e modo aplicável no navegador.",
+    "Validar licenças, contrastes e critérios DG-01 a DG-12.",
+    "Documentar por regra a origem, o valor aprovado e a tolerância.",
+    "Registrar aprovação da direção original antes da expansão."
+  ]
+}

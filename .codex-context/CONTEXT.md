@@ -1,7 +1,7 @@
 # Contexto e requisitos
 
-O projeto se chama Nexus UI e usa o repositório [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui). O objetivo desta etapa é preparar a retomada do trabalho em outra sessão, inclusive ao sair do workspace pessoal do Codex Cloud para o workspace Business **Time de Desenvolvimento**.
+O Nexus UI é um Design System corporativo para sistemas internos. Seu repositório oficial é [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui). O usuário determinou que todo incremento desenvolvido seja publicado ali e que o contexto seja atualizado para retomar o trabalho de outra sessão, inclusive no workspace Business **Time de Desenvolvimento**.
 
-O usuário pediu que todo trabalho desenvolvido seja entregue por meio de commits publicados nesse repositório. A preparação para a migração deve preservar as funcionalidades existentes, executar os testes disponíveis e manter a documentação de continuidade versionada.
+O trabalho começou com os anexos `Prompt_Design_System_Corporativo_Nexus_UI_Framework_Agnostic.md` e `nexus-ui-avava.html`. O primeiro define os requisitos de produto e aceite. O segundo é uma referência visual e funcional positiva com 14 rotas de protótipo. A demonstração pública AVAVA Studio OS, edição Bootstrap, é a referência complementar para o levantamento exaustivo das capacidades e fundamentos. O produto terá identidade visual, código e conteúdo próprios.
 
-A sessão atual recebeu a solicitação de migração e as regras de continuidade. A especificação do produto, o código-fonte, os arquivos locais e as decisões técnicas de sessões anteriores ainda precisam ser recuperados de uma fonte autorizada. Consulte [STATUS.md](STATUS.md) para o estado verificado.
+O [briefing de trabalho](../docs/project-brief.md) registra os requisitos de núcleo HTML/CSS/JS e Bootstrap, portal navegável pt-BR, exemplos copiáveis, temas, acessibilidade, distribuição, skills próprias e auditoria. Consulte o [estado atual](STATUS.md) e o [guia de retomada](HANDOFF.md) para a fase verificada.

@@ -1,0 +1,6 @@
+"id","papel","variante","estado","modo","origem","valor_observado","token_nexus","valor_aprovado","valor_renderizado_nexus","teste","status"
+"AV-V01","canvas","global","repouso","escuro","control-observations.json#shell.darkBody","rgb(17, 19, 26)","","","","","pendente"
+"AV-V02","canvas","global","repouso","claro","control-observations.json#shell.lightBody","rgb(232, 236, 241)","","","","","pendente"
+"AV-V03","botao","primario","repouso","claro e escuro","control-observations.json#buttons","rgb(154, 219, 230)","","","","","pendente"
+"AV-V04","botao","primario","hover","claro e escuro","control-observations.json#buttons","rgb(169, 224, 234)","","","","","pendente"
+"AV-V05","botao","primario","focus-visible","claro e escuro","control-observations.json#buttons","rgba(133, 189, 199, 0.5) 0px 0px 0px 4px","","","","","pendente"

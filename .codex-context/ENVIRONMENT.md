@@ -1,14 +1,20 @@
 # Ambiente
 
-- Workspace de destino no Codex Cloud Business: **Time de Desenvolvimento**.
-- Repositório: [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui).
-- Branch padrão: `main`.
-- Para consultar a documentação, use Git e um leitor Markdown. Para publicar commits, use a integração do GitHub ou o mecanismo de autenticação aprovado no workspace.
+- Repositório [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui), branch padrão `main`.
+- Workspace de destino no Codex Cloud Business **Time de Desenvolvimento**. Valide o acesso da sessão de destino ao GitHub.
+- Levantamento executado em Linux com Node.js 24.22.3, npm 11.19.1, Chromium 156.0.8078.79, Playwright Test 1.65.2 e Playwright CLI 0.1.25. O `package-lock.json` fixa as dependências do repositório.
 
 ```bash
 git clone https://github.com/wterrazas/nexus-ui.git
 cd nexus-ui
-git status --short --branch
+npm ci
+npx playwright install chromium
+npx playwright-cli install --skills=agents
+npm test
 ```
 
-Versões de runtime, gerenciador de pacotes, serviços externos, comandos de execução e comandos de teste dependem da recuperação do código-fonte. Determine esses dados pelos manifestos, arquivos de configuração e workflows versionados. Registre aqui apenas os nomes e a finalidade das variáveis de ambiente. Armazene valores sensíveis no mecanismo de segredos aprovado para o workspace.
+A skill [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) foi instalada no escopo do projeto. `skills-lock.json` registra origem e revisão. Consulte esse lock ao reinstalar com `npx skills add https://github.com/anthropics/skills --skill frontend-design --agent codex --copy`. A skill Playwright CLI foi instalada e usada para abrir ambas as referências e exercitar controles do AVAVA. A skill complementar [Web Design Guidelines](https://github.com/vercel-labs/agent-skills) 1.1.0 foi instalada para revisão visual nesta sessão. A revisão da interface própria acontecerá na fase de proposta e implementação.
+
+Execute o benchmark com os comandos do [README](../README.md). `BENCHMARK_CHROMIUM` pode apontar para um executável local compatível. Se o ambiente redirecionar os caches para um local indisponível, aponte `npm_config_cache` e `PLAYWRIGHT_BROWSERS_PATH` para pastas graváveis do workspace. Neste ambiente o Chromium apresentou erro de autoridade do certificado na demonstração pública apesar de o curl conseguir acessá-la. A execução usou a exceção `BENCHMARK_IGNORE_HTTPS=1` apenas no contexto isolado do benchmark público. O padrão do script preserva a validação HTTPS.
+
+Os logs de sessão, screenshots e checkpoints brutos ficam em `.benchmark/` ou `.playwright-cli/` e são ignorados pelo Git. A evidência derivada está versionada em `docs/benchmark/`. Guarde os anexos autorizados do briefing e do protótipo para a próxima sessão. Use autenticação estabelecida pelo ambiente para publicar o Git e mantenha segredos fora dos arquivos do projeto.

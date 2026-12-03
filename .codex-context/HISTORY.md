@@ -6,3 +6,10 @@
 - O usuário definiu que o trabalho desenvolvido deve ser publicado no GitHub para poder continuar de outro lugar.
 - O usuário pediu a preparação do projeto para continuar no workspace Business **Time de Desenvolvimento**. Os entregáveis incluem sete documentos em `.codex-context/`, referências no `AGENTS.md`, preservação da funcionalidade existente e execução dos testes disponíveis.
 - A consulta de conteúdo e commits confirmou que o repositório ainda estava vazio. A busca no workspace atual também não encontrou código-fonte nem um `AGENTS.md` do projeto. Foi criado um `AGENTS.md` inicial e a entrega se limitou à documentação de continuidade.
+
+### Início do Design System
+
+- O usuário confirmou que enviaria o briefing em outro turno e reiterou o commit/push e a atualização de `.codex-context/` em cada entrega.
+- O usuário anexou o briefing do Design System e o protótipo Nexus UI e autorizou iniciar o trabalho.
+- A primeira fase foi dedicada a ferramentas reproduzíveis e à pesquisa por Playwright. Foram registrados critérios do briefing, inventário de menu e rotas, fichas baseadas no DOM, amostras de estilos, interações e observações do protótipo.
+- A sequência de produto vem do briefing. A conclusão do levantamento habilita a proposta visual original. A expansão do catálogo exige aprovação da direção visual pelo responsável.

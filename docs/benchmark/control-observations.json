@@ -1,0 +1,338 @@
+{
+  "shell": {
+    "lightBody": {
+      "tag": "body",
+      "width": 1440,
+      "height": 2706.3125,
+      "color": "rgb(17, 19, 26)",
+      "background": "rgb(232, 236, 241)",
+      "border": "rgb(17, 19, 26)",
+      "outline": "rgb(17, 19, 26) none 3px",
+      "shadow": "none",
+      "radius": "0px",
+      "padding": "0px",
+      "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "22.5px"
+    },
+    "darkBody": {
+      "tag": "body",
+      "width": 1440,
+      "height": 2706.3125,
+      "color": "rgb(238, 240, 245)",
+      "background": "rgb(17, 19, 26)",
+      "border": "rgb(238, 240, 245)",
+      "outline": "rgb(238, 240, 245) none 3px",
+      "shadow": "none",
+      "radius": "0px",
+      "padding": "0px",
+      "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "lineHeight": "22.5px"
+    },
+    "themeAfterReload": "light",
+    "directionAfterClick": "rtl",
+    "menu": [
+      {
+        "id": "nav-sec-1",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-1-1",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-1-2",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sec-2",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sec-3",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-3-1",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-3-2",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-3-3",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-3-4",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-3-5",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-3-6",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sec-4",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-4-1",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-4-2",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-4-3",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-4-4",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sec-5",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-5-1",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-5-2",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-5-3",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sub-5-6",
+        "initial": "false",
+        "afterClick": "true"
+      },
+      {
+        "id": "nav-sec-6",
+        "initial": "true",
+        "afterClick": "false"
+      },
+      {
+        "id": "nav-sub-6-1",
+        "initial": "false",
+        "afterClick": "true"
+      }
+    ],
+    "searchFocused": true,
+    "mobileMenuBounds": {
+      "x": 58,
+      "y": 12,
+      "width": 320,
+      "height": 820
+    }
+  },
+  "buttons": {
+    "dark": {
+      "resting": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(154, 219, 230)",
+        "border": "rgb(154, 219, 230)",
+        "outline": "rgb(17, 19, 26) none 3px",
+        "shadow": "none",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "hover": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(169, 224, 234)",
+        "border": "rgb(164, 223, 233)",
+        "outline": "rgb(17, 19, 26) none 3px",
+        "shadow": "none",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "focus": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(169, 224, 234)",
+        "border": "rgb(164, 223, 233)",
+        "outline": "rgb(17, 19, 26) none 0px",
+        "shadow": "rgba(133, 189, 199, 0.5) 0px 0px 0px 4px",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "focusVisible": true,
+      "disabled": null
+    },
+    "light": {
+      "resting": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(154, 219, 230)",
+        "border": "rgb(154, 219, 230)",
+        "outline": "rgb(17, 19, 26) none 3px",
+        "shadow": "none",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "hover": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(169, 224, 234)",
+        "border": "rgb(164, 223, 233)",
+        "outline": "rgb(17, 19, 26) none 3px",
+        "shadow": "none",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "focus": {
+        "tag": "button",
+        "width": 89.421875,
+        "height": 40.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(169, 224, 234)",
+        "border": "rgb(164, 223, 233)",
+        "outline": "rgb(17, 19, 26) none 0px",
+        "shadow": "rgba(133, 189, 199, 0.5) 0px 0px 0px 4px",
+        "radius": "800px",
+        "padding": "8px 18px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "500",
+        "lineHeight": "22.5px"
+      },
+      "focusVisible": true,
+      "disabled": null
+    }
+  },
+  "field": {
+    "dark": {
+      "resting": {
+        "tag": "input",
+        "width": 468,
+        "height": 42.5,
+        "color": "rgb(238, 240, 245)",
+        "background": "rgba(8, 9, 13, 0.6)",
+        "border": "rgba(255, 255, 255, 0.08)",
+        "outline": "rgb(238, 240, 245) none 3px",
+        "shadow": "none",
+        "radius": "12px",
+        "padding": "9px 14px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "22.5px"
+      },
+      "focus": {
+        "tag": "input",
+        "width": 468,
+        "height": 42.5,
+        "color": "rgb(238, 240, 245)",
+        "background": "rgb(17, 19, 26)",
+        "border": "rgba(154, 219, 230, 0.6)",
+        "outline": "rgb(238, 240, 245) none 0px",
+        "shadow": "rgba(154, 219, 230, 0.35) 0px 0px 0px 4px",
+        "radius": "12px",
+        "padding": "9px 14px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "22.5px"
+      }
+    },
+    "light": {
+      "resting": {
+        "tag": "input",
+        "width": 468,
+        "height": 42.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgba(20, 30, 50, 0.114)",
+        "outline": "rgb(17, 19, 26) none 3px",
+        "shadow": "none",
+        "radius": "12px",
+        "padding": "9px 14px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "22.5px"
+      },
+      "focus": {
+        "tag": "input",
+        "width": 468,
+        "height": 42.5,
+        "color": "rgb(17, 19, 26)",
+        "background": "rgb(255, 255, 255)",
+        "border": "rgba(154, 219, 230, 0.6)",
+        "outline": "rgb(17, 19, 26) none 0px",
+        "shadow": "rgba(154, 219, 230, 0.35) 0px 0px 0px 4px",
+        "radius": "12px",
+        "padding": "9px 14px",
+        "fontFamily": "Urbanist, \"Urbanist Fallback\", \"Helvetica Neue\", Arial, sans-serif",
+        "fontSize": "15px",
+        "fontWeight": "400",
+        "lineHeight": "22.5px"
+      }
+    }
+  }
+}

@@ -2,7 +2,8 @@
 
 Verificação de 3 de dezembro de 2026.
 
-- O GitHub identificou `wterrazas/nexus-ui` como público, com `main` como branch padrão. Antes desta entrega, a API do GitHub confirmou que o repositório estava vazio.
-- Esta entrega estabelece o `AGENTS.md` e os sete documentos de continuidade. O código-fonte e o histórico de desenvolvimento de sessões anteriores ainda precisam ser localizados.
-- Testes de aplicação indisponíveis nesta revisão. O repositório não continha código, manifestos, scripts ou configuração de testes. A revisão da documentação inclui a conferência dos arquivos e dos links locais e a checagem de espaços com `git diff --check`.
-- O acesso do workspace Business ao repositório ainda precisa ser confirmado em uma sessão nesse workspace.
+- O design system começou pela especificação e pelo benchmark. A biblioteca, o portal e a CLI do produto aguardam o aceite da etapa visual.
+- O Playwright percorreu os 132 documentos públicos encontrados na edição Bootstrap do AVAVA e as 14 rotas do HTML Nexus UI anexado. As evidências e o escopo da primeira passagem estão no [relatório de benchmark](../docs/benchmark/report.md).
+- Foram executados os dois testes unitários da fila e da classificação de URLs, a inspeção das referências por Chromium e o roteiro de controles e de interações representativas. A suíte do produto será criada durante sua implementação.
+- A validação exaustiva dos exemplos, variantes e estados por rota continua pendente. A direção visual e os tokens finais dependem dessa validação e de revisão do responsável. O logotipo oficial será solicitado na etapa de identidade.
+- O acesso da futura sessão no workspace Business ao repositório continua a verificar no destino.

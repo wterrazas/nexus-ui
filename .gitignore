@@ -1,0 +1,7 @@
+node_modules/
+.benchmark/
+.agents/skills/
+.playwright/
+.playwright-cli/
+playwright-report/
+test-results/
