@@ -76,7 +76,8 @@ export function compileExampleInventory(groups, reviews) {
   const counts = [...destinations.values()].map(result => ({
     ...result, complete: result.reviewedGroups === result.groups,
   }));
-  return { counts, entries };
+  const pending = [...byGroup].filter(([key]) => !reviewed.has(key)).map(([, group]) => group);
+  return { counts, entries, pending };
 }
 
 function csv(rows) {
@@ -92,13 +93,14 @@ async function run() {
   const groups = (await readFile(base + 'example-boundaries.ndjson', 'utf8')).trimEnd().split('\n').map(JSON.parse);
   const reviews = JSON.parse(await readFile(base + 'example-review.json', 'utf8'));
   const inventory = compileExampleInventory(groups, reviews);
-  const { counts, entries } = inventory;
+  const { counts, entries, pending } = inventory;
   const countByUrl = new Map(counts.map(count => [count.url, count]));
   const summary = {
     routes: counts.length,
     routesWithReviewedCounts: counts.filter(route => route.complete).length,
     groups: groups.length,
     reviewedGroups: reviews.length,
+    pendingGroups: pending.length,
     examples: entries.length,
     variants: entries.reduce((sum, entry) => sum + entry.variants.length, 0),
   };
@@ -121,6 +123,14 @@ async function run() {
       entry.referenceTitle, entry.label, variant, entry.observedStates.join(' | '), entry.referenceEvidence,
       entry.plannedRoute, entry.implementation, entry.snippet, entry.test, 'referencia-revisada',
     ])),
+  ]));
+  await writeFile(base + 'example-review-queue.csv', csv([
+    ['id_menu', 'url_referencia', 'grupo', 'secao_origem', 'rota_nexus',
+      'limites_estruturais_detectados', 'assinaturas_de_variantes_observadas'],
+    ...pending.map(group => [
+      group.source, group.url, group.id, group.label, group.plannedRoute,
+      group.boundaries.length, group.observedVariantSignatures,
+    ]),
   ]));
   await writeFile(base + 'example-route-counts.csv', csv([
     ['id_menu', 'url_referencia', 'rota_nexus', 'grupos', 'grupos_revisados', 'grupos_documentais',

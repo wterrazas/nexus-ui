@@ -40,7 +40,7 @@ A [revisão de âncoras, estados e exemplos](gap-review.md) encontrou alvos úni
 
 ## Revisão da contagem
 
-A [contagem por exemplo e variante](example-counting.md) revisou os grupos de 34 destinos. O manifesto liga os exemplos revisados às páginas previstas e mantém a implementação e a paridade do Nexus pendentes.
+A [contagem por exemplo e variante](example-counting.md) revisou os grupos de 78 destinos. O manifesto liga os exemplos revisados às páginas previstas e mantém a implementação e a paridade do Nexus pendentes.
 
 ## Aceite pendente
 

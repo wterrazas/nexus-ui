@@ -28,3 +28,8 @@
 
 - O usuário pediu para prosseguir. A revisão passou a registrar exemplos funcionais individualizados em 34 destinos e variantes com IDs próprios. Os demais destinos mantêm suas contagens em aberto na matriz.
 - Foi criado o manifesto de exemplos consumível pelo catálogo. O teste em Chromium verificou a resolução de um exemplo pela rota planejada e pela referência.
+
+### Revisão de formulários, fluxos e componentes avançados
+
+- O usuário pediu para seguir. A contagem semântica foi registrada para mais 44 destinos, abrangendo formulários, autenticação simulada, fluxos em etapas, edição de faturas, componentes avançados e cartões.
+- Cinco cenários Playwright validaram interações dessa rodada. A fila gerada agrupa as pendências de revisão por destino e preserva o vínculo com as evidências do benchmark.

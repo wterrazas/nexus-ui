@@ -12,7 +12,7 @@ No desktop escuro, o roteiro exercita controles Bootstrap e `details` acessívei
 
 ## Cenários com critério de resultado
 
-`npm run benchmark:scenarios` percorre fluxos que exigem seletores e verificações próprios. Cada caso usa uma sessão descartável, dados sintéticos quando precisa preencher campos e valida um efeito observável. A automação restringe a navegação às páginas previstas e permite requisições de leitura. A largura do botão de carregamento passou de 131,1 para 155,1 CSS px na referência, apesar da descrição de largura fixa. O registro sinaliza a divergência para que o componente próprio preserve a largura durante o carregamento. Os cenários estão no [registro de resultados](scenario-observations.json).
+`npm run benchmark:scenarios` percorre fluxos que exigem seletores e verificações próprios. Cada caso usa uma sessão descartável, dados sintéticos quando precisa preencher campos e valida um efeito observável. A automação restringe a navegação às páginas previstas e permite requisições de leitura. A largura do botão de carregamento passou de 131,1 para 155,1 CSS px na referência, apesar da descrição de largura fixa. O registro sinaliza a divergência para que o componente próprio preserve a largura durante o carregamento. A rodada mais recente executou 24 cenários, com 23 comportamentos observados e uma divergência de largura no botão em carregamento. Os cinco cenários acrescentados conferiram lista dependente, seleção coletiva com estado indeterminado, interruptor com dependências, inclusão e remoção de anexos fictícios e visibilidade da senha sem autenticação. Os cenários estão no [registro de resultados](scenario-observations.json).
 
 ## Artefatos e retomada
 

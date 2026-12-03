@@ -58,3 +58,16 @@ test('a API rejeita a ligação de um exemplo com outra página e IDs duplicados
     version: 1, examples: [entry, entry],
   }), /página do catálogo/);
 });
+
+test('a fila contém exatamente os grupos ainda sem revisão', async () => {
+  const { pending } = compileExampleInventory(groups, manual);
+  const reviewedKeys = new Set(manual.map(group => group.url + '#' + group.group));
+  const pendingKeys = pending.map(group => group.url + '#' + group.id);
+  assert.equal(pending.length, summary.pendingGroups);
+  assert.equal(pending.length + manual.length, groups.length);
+  assert.equal(new Set(pendingKeys).size, pending.length);
+  assert.ok(pendingKeys.every(key => !reviewedKeys.has(key)));
+  const csv = await readFile('docs/benchmark/example-review-queue.csv', 'utf8');
+  assert.equal(csv.trimEnd().split('\n').length, pending.length + 1);
+  for (const group of pending) assert.ok(csv.includes('"' + group.url + '","' + group.id + '"'));
+});

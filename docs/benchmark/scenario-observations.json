@@ -96,6 +96,31 @@
       "result": "observed"
     },
     {
+      "route": "form-selects.html",
+      "scenario": "selecao-de-cidade-dependente",
+      "result": "observed"
+    },
+    {
+      "route": "form-checkboxes-and-radios.html",
+      "scenario": "escolha-coletiva-e-indeterminada",
+      "result": "observed"
+    },
+    {
+      "route": "form-switches.html",
+      "scenario": "notificacoes-com-opcoes-dependentes",
+      "result": "observed"
+    },
+    {
+      "route": "form-file-upload.html",
+      "scenario": "anexo-de-exemplo-local",
+      "result": "observed"
+    },
+    {
+      "route": "auth-login.html",
+      "scenario": "alternar-visibilidade-da-senha-sem-autenticar",
+      "result": "observed"
+    },
+    {
       "route": "wizard-numbered.html",
       "scenario": "avanco-e-retorno-sem-envio",
       "result": "observed"

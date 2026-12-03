@@ -184,6 +184,55 @@ const cases = [
     await page.getByRole('button', { name: 'Collapse all', exact: true }).click();
     await expect(summary).not.toHaveAttribute('open', '');
   }],
+  ['form-selects', 'selecao-de-cidade-dependente', async page => {
+    const country = page.getByLabel('Shoot country', { exact: true });
+    const city = page.getByLabel('City', { exact: true });
+    await expect(city).toBeDisabled();
+    await country.selectOption({ label: 'Norway' });
+    await expect(city).toBeEnabled();
+    await expect.poll(() => city.locator('option').count()).toBeGreaterThan(1);
+    await country.selectOption({ index: 0 });
+    await expect(city).toBeDisabled();
+  }],
+  ['form-checkboxes-and-radios', 'escolha-coletiva-e-indeterminada', async page => {
+    const master = page.locator('main input[data-check-all]');
+    const children = page.locator('main input[type=checkbox][name="deliverable[]"]');
+    expect(await children.count()).toBe(5);
+    await master.check();
+    for (const child of await children.all()) await expect(child).toBeChecked();
+    await children.first().uncheck();
+    await expect.poll(() => master.evaluate(input => input.indeterminate)).toBe(true);
+  }],
+  ['form-switches', 'notificacoes-com-opcoes-dependentes', async page => {
+    const parent = page.locator('main input[data-switch-parent]');
+    const children = page.locator('#dep-children input[type=checkbox]');
+    expect(await children.count()).toBe(3);
+    await parent.uncheck();
+    for (const child of await children.all()) await expect(child).toBeDisabled();
+    await parent.check();
+    for (const child of await children.all()) await expect(child).toBeEnabled();
+  }],
+  ['form-file-upload', 'anexo-de-exemplo-local', async page => {
+    const button = page.getByRole('button', { name: 'Add sample files', exact: true });
+    const card = page.locator('main .card').filter({ has: button });
+    const removable = card.getByRole('button', { name: /remove/i });
+    const initial = await removable.count();
+    await button.click();
+    await expect.poll(() => removable.count()).toBeGreaterThan(initial);
+    const next = await removable.count();
+    await removable.first().click();
+    await expect(removable).toHaveCount(next - 1);
+  }],
+  ['auth-login', 'alternar-visibilidade-da-senha-sem-autenticar', async page => {
+    const input = page.getByLabel('Password', { exact: true });
+    const toggle = page.locator('main button[data-password-toggle]').first();
+    await expect(input).toHaveAttribute('type', 'password');
+    await toggle.click();
+    await expect(input).toHaveAttribute('type', 'text');
+    await toggle.click();
+    await expect(input).toHaveAttribute('type', 'password');
+    await expect(input).toHaveValue('');
+  }],
   ['wizard-numbered', 'avanco-e-retorno-sem-envio', async page => {
     const step = page.locator('main [data-wizard-next]').first();
     const personal = page.locator('#num-first');
@@ -204,8 +253,9 @@ const cases = [
 
 const output = process.env.BENCHMARK_SCENARIO_OUTPUT ?? '.benchmark/scenarios.json';
 const focus = process.env.BENCHMARK_SCENARIO;
-const selected = cases.filter(([, scenario]) => !focus || scenario === focus);
-if (!selected.length) throw new Error('Cenário desconhecido: ' + focus);
+const requested = focus ? new Set(focus.split(',').map(item => item.trim())) : null;
+const selected = cases.filter(([, scenario]) => !requested || requested.has(scenario));
+if (requested && selected.length !== requested.size) throw new Error('Cenário desconhecido: ' + focus);
 const previous = focus ? await readFile(output, 'utf8').then(JSON.parse).catch(error => {
   if (error.code !== 'ENOENT') throw error;
   return null;
