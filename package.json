@@ -18,7 +18,8 @@
     "benchmark:review:pagination": "node scripts/review-avava-pagination.mjs",
     "benchmark:review:anchors": "node scripts/review-avava-anchor-links.mjs",
     "benchmark:review:export": "node scripts/export-avava-review.mjs",
-    "test:browser": "node scripts/check-nexus-browser.mjs"
+    "test:browser": "node scripts/check-nexus-browser.mjs",
+    "benchmark:examples": "node scripts/compile-example-inventory.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "0.1.25",

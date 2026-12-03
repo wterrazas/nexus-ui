@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { createCatalog, createExampleIndex } from 'nexus-ui/catalog';
+import { compileExampleInventory } from '../scripts/compile-example-inventory.mjs';
+
+const lookup = async filename => JSON.parse(await readFile(filename, 'utf8'));
+const [navigation, manifest, manual, summary] = await Promise.all([
+  lookup('docs/design/catalog-navigation.json'),
+  lookup('docs/benchmark/example-inventory.json'),
+  lookup('docs/benchmark/example-review.json'),
+  lookup('docs/benchmark/example-review-summary.json'),
+]);
+const groups = (await readFile('docs/benchmark/example-boundaries.ndjson', 'utf8')).trimEnd().split('\n').map(JSON.parse);
+const catalog = createCatalog(navigation);
+const buttonRoute = '/catalogo/componentes/interface/botoes';
+
+test('a contagem por rota só fecha após todos os grupos terem uma revisão', () => {
+  const result = compileExampleInventory(groups, manual);
+  const resolved = result.counts.filter(count => count.complete);
+  assert.equal(resolved.length, summary.routesWithReviewedCounts);
+  assert.equal(result.entries.length, summary.examples);
+  assert.deepEqual(result.entries, manifest.examples);
+  assert.ok(resolved.length > 0 && resolved.length < result.counts.length);
+  const advanced = resolved.find(item => item.url.endsWith('/datatables-advanced.html'));
+  assert.equal(advanced.explanatoryGroups, 3);
+  assert.equal(advanced.examples, 1);
+});
+
+test('o compilador rejeita evidência desatualizada, grupos repetidos e variantes duplicadas', () => {
+  const first = manual[0];
+  assert.throws(() => compileExampleInventory(groups, [{ ...first, referenceTitle: 'Grupo diferente' }]), /evidência/);
+  assert.throws(() => compileExampleInventory(groups, [first, first]), /único/);
+  const example = first.examples[0];
+  assert.throws(() => compileExampleInventory(groups, [{
+    ...first, examples: [{ ...example, variants: [example.variants[0], example.variants[0]] }],
+  }]), /duplicada/);
+});
+
+test('a API vincula referências e variantes à página correspondente do catálogo', () => {
+  const index = createExampleIndex(catalog, manifest);
+  const examples = index.forRoute(buttonRoute + '?exemplo=estados');
+  assert.ok(examples.length > 0);
+  const entry = index.get('AV-M086/G1/solidos');
+  assert.ok(examples.includes(entry));
+  assert.equal(entry.variants.find(variant => variant.id === 'contraste').label, 'Contraste');
+  assert.deepEqual(index.forRoute('/catalogo/inexistente'), []);
+  assert.equal(index.get('AV-M086/G1/inexistente'), null);
+  assert.throws(() => entry.variants.pop(), TypeError);
+});
+
+test('a API rejeita a ligação de um exemplo com outra página e IDs duplicados', () => {
+  const entry = manifest.examples.find(example => example.plannedRoute === buttonRoute);
+  assert.throws(() => createExampleIndex(catalog, {
+    version: 1, examples: [{ ...entry, plannedRoute: '/catalogo/componentes/interface/dialogos' }],
+  }), /página do catálogo/);
+  assert.throws(() => createExampleIndex(catalog, {
+    version: 1, examples: [entry, entry],
+  }), /página do catálogo/);
+});

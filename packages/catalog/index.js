@@ -132,3 +132,53 @@ export function createCatalog(manifest) {
     },
   });
 }
+
+/** Build the reference example index used by catalogue pages. */
+export function createExampleIndex(catalog, manifest) {
+  if (manifest?.version !== 1 || !Array.isArray(manifest.examples)) {
+    throw new TypeError('Manifesto de exemplos incompatível.');
+  }
+
+  const byReference = new Map();
+  const byRoute = new Map();
+  for (const example of manifest.examples) {
+    const source = catalog.resolve(example?.plannedRoute);
+    if (!source || source.route !== example.plannedRoute || source.source !== example.source ||
+        typeof example.reference !== 'string' || !example.reference.startsWith(source.source + '/') ||
+        typeof example.label !== 'string' || !example.label.trim() ||
+        !Array.isArray(example.variants) || !example.variants.length ||
+        (example.observedStates !== undefined && (!Array.isArray(example.observedStates) ||
+          example.observedStates.some(state => typeof state !== 'string'))) ||
+        byReference.has(example.reference)) {
+      throw new TypeError('Exemplo incompatível com a página do catálogo: ' + example?.reference);
+    }
+
+    const variantIds = new Set();
+    const variants = example.variants.map(variant => {
+      if (!/^[a-z0-9-]+$/.test(variant?.id ?? '') || typeof variant?.label !== 'string' || !variant.label.trim() || variantIds.has(variant.id)) {
+        throw new TypeError('Variante inválida ou duplicada: ' + example.reference);
+      }
+      variantIds.add(variant.id);
+      return Object.freeze({ id: variant.id, label: variant.label });
+    });
+    const item = Object.freeze({
+      reference: example.reference, label: example.label, route: source.route,
+      variants: Object.freeze(variants),
+      observedStates: Object.freeze([...(example.observedStates ?? [])]),
+    });
+
+    byReference.set(item.reference, item);
+    if (!byRoute.has(item.route)) byRoute.set(item.route, []);
+    byRoute.get(item.route).push(item);
+  }
+
+  for (const entries of byRoute.values()) Object.freeze(entries);
+  return Object.freeze({
+    get(reference) {
+      return byReference.get(reference) ?? null;
+    },
+    forRoute(path) {
+      return byRoute.get(normalizeRoute(path)) ?? empty;
+    },
+  });
+}

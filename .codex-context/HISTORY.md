@@ -23,3 +23,8 @@
 
 - O usuário autorizou continuar. Foram implementados e testados no navegador os módulos ES de catálogo e aparência. A navegação prevista passou a ter resolução, busca e breadcrumbs reutilizáveis. O serviço de aparência fornece claro, escuro, automático e LTR/RTL com persistência.
 - A terceira passagem retomou os controles que a segunda deixou sem interação, inclusive menus de linhas paginadas e itens do grid com carregamento progressivo. Também verificou links internos e registrou limites estruturais de exemplos para a revisão semântica.
+
+### Inventário por variante
+
+- O usuário pediu para prosseguir. A revisão passou a registrar exemplos funcionais individualizados em 34 destinos e variantes com IDs próprios. Os demais destinos mantêm suas contagens em aberto na matriz.
+- Foi criado o manifesto de exemplos consumível pelo catálogo. O teste em Chromium verificou a resolução de um exemplo pela rota planejada e pela referência.

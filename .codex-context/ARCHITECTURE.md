@@ -13,10 +13,10 @@
 
 ## Módulos de produto
 
-- [Catálogo](../packages/catalog/README.md) recebe o manifesto de navegação como parâmetro e fornece resolução canônica, grupos, breadcrumbs e busca local. Funciona como ES module em Node.js e navegador, seguindo o status do manifesto atual.
+- [Catálogo](../packages/catalog/README.md) recebe o manifesto de navegação como parâmetro e fornece resolução canônica, grupos, breadcrumbs e busca local. Funciona como ES module em Node.js e navegador. O índice de exemplos valida a ligação do manifesto JSON a uma rota canônica e expõe os IDs estáveis das variantes.
 - [Aparência](../packages/appearance/README.md) aplica `data-bs-theme` e `dir`, acompanha a preferência do dispositivo em automático e sincroniza as escolhas persistidas entre abas. O serviço oferece fallback em memória e pode ser inicializado sem DOM.
 - `npm run test:browser` carrega os dois módulos e o manifesto em uma página estática de teste, sem build, e verifica a comunicação entre abas.
-- A terceira passagem do benchmark liga [âncoras, controles e limites de exemplos](../docs/benchmark/gap-review.md) ao plano do catálogo. Os candidatos estruturais permitem a revisão semântica posterior.
+- A terceira passagem do benchmark liga [âncoras, controles e limites de exemplos](../docs/benchmark/gap-review.md) ao plano do catálogo. Os candidatos estruturais alimentam a [revisão semântica](../docs/benchmark/example-counting.md). O compilador gera o manifesto e a matriz por variante, preservando contagens em aberto até a revisão dos grupos da rota.
 
 ## Limites e requisitos de arquitetura do produto
 

@@ -36,3 +36,7 @@ A [metodologia da segunda passagem](docs/benchmark/detail-method.md) descreve vi
 O [catálogo](packages/catalog/README.md) resolve caminhos e atalhos e oferece busca e breadcrumbs a partir do manifesto. O [serviço de aparência](packages/appearance/README.md) resolve tema e direção, persiste preferências e sincroniza abas. Ambos funcionam sem framework e sem build. Execute `npm test` e `npm run test:browser` após preparar o Chromium.
 
 A [revisão de âncoras, estados e exemplos](docs/benchmark/gap-review.md) aprofunda as observações da segunda passagem.
+
+### Inventário por exemplo
+
+`npm run benchmark:examples` compila a revisão semântica em um inventário por variante e atualiza as contagens por destino. A [metodologia de contagem](docs/benchmark/example-counting.md) descreve os critérios e o vínculo entre referência, rota planejada e futura implementação.

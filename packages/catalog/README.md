@@ -24,3 +24,7 @@ No navegador, o aplicativo pode importar o arquivo `index.js` diretamente e carr
 O índice valida unicidade de IDs e de URLs canônicas, vínculos com agrupadores, ciclos e destino dos atalhos. O manifesto pode acrescentar `keywords` a uma entrada. As entradas e listas retornadas são imutáveis.
 
 Execute `npm test` para validar o contrato e `npm run test:browser` para verificar a importação direta em Chromium. Os caminhos resolvidos pelo módulo identificam páginas no manifesto para consumo futuro pelo roteador do portal.
+
+## Exemplos com IDs de referência
+
+Use `createExampleIndex(catalog, exampleManifest)` com o [manifesto de exemplos](../../docs/benchmark/example-inventory.json). `get(reference)` consulta o ID estável. `forRoute(path)` obtém os exemplos revisados para a página canônica. A API valida a correspondência da rota e do ID de origem e conserva os identificadores das variantes. A [contagem por rota](../../docs/benchmark/example-route-counts.csv) indica a cobertura disponível. O manifesto atual descreve a referência funcional e os exemplos planejados para o portal.
