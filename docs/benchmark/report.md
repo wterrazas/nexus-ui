@@ -34,6 +34,10 @@ As capturas e checkpoints brutos são gerados localmente. Os CSVs e JSONs abaixo
 
 A [inspeção detalhada](detail-method.md) acrescenta tablet, inventário de grupos, variantes renderizadas, estados acionados e uma avaliação axe-core do protótipo. O [mapa em português](../design/navigation.md) conecta as entradas de origem às páginas planejadas.
 
+## Terceira passagem
+
+A [revisão de âncoras, estados e exemplos](gap-review.md) encontrou alvos únicos para os 176 links com fragmento e verificou os 129 controles antes ignorados. As unidades estruturais ligadas ao catálogo em português permitem revisar as contagens por finalidade.
+
 ## Aceite pendente
 
 O percurso automatizado verificou a existência e renderização das rotas e coletou amostras. A próxima revisão deve confirmar, por rota, cada grupo de exemplos, contagem de variantes, interações, estados e configurações observadas, inclusive destinos por âncora e comportamentos que exigem interação. Para cada item, registre a intenção funcional, o escopo, o estado inicial, como reproduzir em navegador, modos/viewports, diferenças e evidências. Revise o contrato de estilo após essas verificações e a análise de contraste. A proposta original e os ativos corporativos vão para aprovação antes da expansão do portal.

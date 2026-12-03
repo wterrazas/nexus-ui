@@ -11,8 +11,15 @@
 - `scripts/inspect-avava-interactions.mjs` roda cenários especializados com asserções e exporta os resultados. `scripts/export-avava-detail.mjs` gera as evidências e cruza a matriz com a proposta de destinos.
 - [catalog-navigation.json](../docs/design/catalog-navigation.json) registra a arquitetura de informação proposta. O portal deve compartilhar essa origem entre rotas, busca e breadcrumbs quando o catálogo for implementado.
 
+## Módulos de produto
+
+- [Catálogo](../packages/catalog/README.md) recebe o manifesto de navegação como parâmetro e fornece resolução canônica, grupos, breadcrumbs e busca local. Funciona como ES module em Node.js e navegador, seguindo o status do manifesto atual.
+- [Aparência](../packages/appearance/README.md) aplica `data-bs-theme` e `dir`, acompanha a preferência do dispositivo em automático e sincroniza as escolhas persistidas entre abas. O serviço oferece fallback em memória e pode ser inicializado sem DOM.
+- `npm run test:browser` carrega os dois módulos e o manifesto em uma página estática de teste, sem build, e verifica a comunicação entre abas.
+- A terceira passagem do benchmark liga [âncoras, controles e limites de exemplos](../docs/benchmark/gap-review.md) ao plano do catálogo. Os candidatos estruturais permitem a revisão semântica posterior.
+
 ## Limites e requisitos de arquitetura do produto
 
-Bootstrap estável, HTML semântico, CSS/tokens e módulos JS formam o núcleo requerido. Separe tokens, Bootstrap customizado, componentes e distribuições do portal e dos consumidores. O portal importa a distribuição pública. A geração de contratos e documentação deve partir de fontes compartilhadas. O pacote, os exemplos, os adaptadores, as skills corporativas e a CLI de auditoria seguem pendentes.
+Bootstrap estável, HTML semântico, CSS/tokens e módulos JS formam o núcleo requerido. Separe tokens, Bootstrap customizado, componentes e distribuições do portal e dos consumidores. O portal importa a distribuição pública. A geração de contratos e documentação deve partir de fontes compartilhadas. O empacotamento final, os exemplos, os adaptadores, as skills corporativas e a CLI de auditoria seguem pendentes.
 
 O [registro oficial npm](https://registry.npmjs.org/bootstrap/latest) retornou Bootstrap 5.3.9 sob licença MIT durante o levantamento. Confirme novamente no início da implementação do núcleo, fixe a versão instalada e registre a referência oficial em ADR. Limites de bundle, tecnologia de geração de tokens, motor do portal e dependências de componentes especializados dependem do diagnóstico e dos aceites registrados no [briefing de trabalho](../docs/project-brief.md).

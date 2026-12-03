@@ -2,9 +2,10 @@
 
 Verificação de 3 de dezembro de 2026.
 
-- A segunda passagem inspecionou 132 rotas públicas do AVAVA em claro e escuro, no desktop, tablet e celular. Foram 792 amostras de viewport, 884 grupos observados por tema e 314 transições de controles observadas sem erro de execução na rodada final. Outras 129 entradas ficaram fora do roteiro automático por estado ativo, invisibilidade, desabilitação ou tipo de controle. Consulte a [metodologia e os artefatos](../docs/benchmark/detail-method.md).
-- Dos 19 cenários especializados, 18 confirmaram o comportamento avaliado. O botão de carregamento cresceu de 131,1 para 155,1 CSS px, uma divergência da largura fixa declarada na referência.
-- O HTML Nexus UI foi avaliado em 14 rotas, com 84 varreduras axe-core e zero exceções JavaScript. O relatório registra problemas de contraste, de nome acessível e de foco em regiões roláveis. Esses achados descrevem o protótipo anexado.
-- A [proposta de navegação](../docs/design/navigation.md) tem 132 páginas canônicas, 23 agrupadores e três atalhos mapeados para as entradas do AVAVA. Os caminhos seguem em proposta e ainda não são URLs publicadas de um portal.
-- A revisão aprofundada de cada variante, interação, âncora e contagem de exemplos continua pendente. A direção visual, a escolha final de tokens e a expansão do portal dependem da revisão e do aceite previstos no briefing. O logotipo oficial será solicitado na etapa de identidade.
+- O [catálogo](../packages/catalog/README.md) já resolve as 132 páginas planejadas, os agrupadores e os atalhos. Também fornece breadcrumbs e busca local por nome, acentos, sinônimos e categoria.
+- O [serviço de aparência](../packages/appearance/README.md) aplica claro, escuro e automático e controla LTR/RTL. O teste em Chromium sincronizou as escolhas em duas abas, confirmou a persistência depois de recarregar e verificou o retorno ao modo automático após restaurar os padrões.
+- A [terceira passagem](../docs/benchmark/gap-review.md) verificou 176 alvos de âncoras, incluindo cinco que precisaram de um clique para expandir o painel. Revisou os 129 controles antes ignorados, com 121 transições observadas e oito já ativos. Foram registradas 325 unidades estruturais candidatas a exemplo nos 884 grupos de 132 páginas.
+- A segunda passagem permanece registrada com 792 amostras de viewport. Dos 19 cenários especializados, 18 confirmaram a expectativa. A largura do botão de carregamento da referência passou de 131,1 para 155,1 CSS px.
+- O protótipo anexado foi avaliado em 14 rotas e 84 varreduras axe-core. A evidência registra achados de contraste, nome acessível e foco em regiões roláveis.
+- A revisão semântica da quantidade de exemplos e das variantes por destino ainda é necessária para fechar a matriz de paridade. A apresentação da proposta navegável e o aceite visual precedem a expansão do portal. O serviço de aparência e o catálogo estão disponíveis como módulos ES, aguardando a integração visual.
 - O acesso da futura sessão no workspace Business ao repositório continua a verificar no destino.

@@ -28,7 +28,11 @@
       "source": "AV-M004",
       "parent": "relatorios.paineis",
       "type": "page",
-      "route": "/catalogo/relatorios/paineis/visao-geral"
+      "route": "/catalogo/relatorios/paineis/visao-geral",
+      "keywords": [
+        "dashboard",
+        "painel"
+      ]
     },
     {
       "id": "relatorios.paineis.painel-operacional",
@@ -669,7 +673,11 @@
       "source": "AV-M086",
       "parent": "componentes.interface",
       "type": "page",
-      "route": "/catalogo/componentes/interface/botoes"
+      "route": "/catalogo/componentes/interface/botoes",
+      "keywords": [
+        "button",
+        "ações"
+      ]
     },
     {
       "id": "componentes.interface.carrossel",
@@ -717,7 +725,12 @@
       "source": "AV-M092",
       "parent": "componentes.interface",
       "type": "page",
-      "route": "/catalogo/componentes/interface/dialogos"
+      "route": "/catalogo/componentes/interface/dialogos",
+      "keywords": [
+        "modal",
+        "overlay",
+        "caixa de diálogo"
+      ]
     },
     {
       "id": "componentes.interface.barra-de-navegacao",
@@ -733,7 +746,11 @@
       "source": "AV-M094",
       "parent": "componentes.interface",
       "type": "page",
-      "route": "/catalogo/componentes/interface/painel-lateral"
+      "route": "/catalogo/componentes/interface/painel-lateral",
+      "keywords": [
+        "drawer",
+        "offcanvas"
+      ]
     },
     {
       "id": "componentes.interface.paginacao-e-caminho",
@@ -765,7 +782,11 @@
       "source": "AV-M098",
       "parent": "componentes.interface",
       "type": "page",
-      "route": "/catalogo/componentes/interface/abas"
+      "route": "/catalogo/componentes/interface/abas",
+      "keywords": [
+        "tabs",
+        "pills"
+      ]
     },
     {
       "id": "componentes.interface.avisos-temporarios",
@@ -773,7 +794,11 @@
       "source": "AV-M099",
       "parent": "componentes.interface",
       "type": "page",
-      "route": "/catalogo/componentes/interface/avisos-temporarios"
+      "route": "/catalogo/componentes/interface/avisos-temporarios",
+      "keywords": [
+        "toast",
+        "notificação temporária"
+      ]
     },
     {
       "id": "componentes.interface.dicas-contextuais",
@@ -952,7 +977,11 @@
       "source": "AV-M122",
       "parent": "formularios-e-tabelas.campos",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/campos/entradas"
+      "route": "/catalogo/formularios-e-tabelas/campos/entradas",
+      "keywords": [
+        "input",
+        "campo de texto"
+      ]
     },
     {
       "id": "formularios-e-tabelas.campos.selecao",
@@ -968,7 +997,11 @@
       "source": "AV-M124",
       "parent": "formularios-e-tabelas.campos",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/campos/opcoes"
+      "route": "/catalogo/formularios-e-tabelas/campos/opcoes",
+      "keywords": [
+        "checkbox",
+        "radio"
+      ]
     },
     {
       "id": "formularios-e-tabelas.campos.opcoes-personalizadas",
@@ -992,7 +1025,11 @@
       "source": "AV-M127",
       "parent": "formularios-e-tabelas.campos",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/campos/alternadores"
+      "route": "/catalogo/formularios-e-tabelas/campos/alternadores",
+      "keywords": [
+        "switch",
+        "toggle"
+      ]
     },
     {
       "id": "formularios-e-tabelas.campos.auxiliares",
@@ -1008,7 +1045,12 @@
       "source": "AV-M129",
       "parent": "formularios-e-tabelas.campos",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/campos/datas"
+      "route": "/catalogo/formularios-e-tabelas/campos/datas",
+      "keywords": [
+        "datepicker",
+        "calendário",
+        "intervalo de datas"
+      ]
     },
     {
       "id": "formularios-e-tabelas.campos.intervalos",
@@ -1024,7 +1066,11 @@
       "source": "AV-M131",
       "parent": "formularios-e-tabelas.campos",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/campos/anexos"
+      "route": "/catalogo/formularios-e-tabelas/campos/anexos",
+      "keywords": [
+        "upload",
+        "anexo"
+      ]
     },
     {
       "id": "formularios-e-tabelas.layouts",
@@ -1070,7 +1116,11 @@
       "source": "AV-M137",
       "parent": "formularios-e-tabelas.formulario-em-etapas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/formulario-em-etapas/numerado"
+      "route": "/catalogo/formularios-e-tabelas/formulario-em-etapas/numerado",
+      "keywords": [
+        "wizard",
+        "passo a passo"
+      ]
     },
     {
       "id": "formularios-e-tabelas.formulario-em-etapas.com-icones",
@@ -1117,7 +1167,11 @@
       "source": "AV-M143",
       "parent": "formularios-e-tabelas.tabelas-interativas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/basicas"
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/basicas",
+      "keywords": [
+        "datatable",
+        "tabela de dados"
+      ]
     },
     {
       "id": "formularios-e-tabelas.tabelas-interativas.filtros",
@@ -1125,7 +1179,12 @@
       "source": "AV-M144",
       "parent": "formularios-e-tabelas.tabelas-interativas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/filtros"
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/filtros",
+      "keywords": [
+        "datatable",
+        "filtro avançado",
+        "pesquisa"
+      ]
     },
     {
       "id": "formularios-e-tabelas.tabelas-interativas.agrupamento",
@@ -1133,7 +1192,11 @@
       "source": "AV-M145",
       "parent": "formularios-e-tabelas.tabelas-interativas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/agrupamento"
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/agrupamento",
+      "keywords": [
+        "datatable",
+        "grupos de linha"
+      ]
     },
     {
       "id": "formularios-e-tabelas.tabelas-interativas.edicao",
@@ -1141,7 +1204,11 @@
       "source": "AV-M146",
       "parent": "formularios-e-tabelas.tabelas-interativas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/edicao"
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/edicao",
+      "keywords": [
+        "datatable",
+        "inline editing"
+      ]
     },
     {
       "id": "formularios-e-tabelas.tabelas-interativas.extensoes",
@@ -1149,7 +1216,12 @@
       "source": "AV-M147",
       "parent": "formularios-e-tabelas.tabelas-interativas",
       "type": "page",
-      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/extensoes"
+      "route": "/catalogo/formularios-e-tabelas/tabelas-interativas/extensoes",
+      "keywords": [
+        "datatable",
+        "CSV",
+        "visibilidade de colunas"
+      ]
     },
     {
       "id": "visualizacao",
@@ -1170,7 +1242,11 @@
       "source": "AV-M150",
       "parent": "visualizacao.graficos",
       "type": "page",
-      "route": "/catalogo/visualizacao/graficos/linhas-e-areas"
+      "route": "/catalogo/visualizacao/graficos/linhas-e-areas",
+      "keywords": [
+        "gráfico de linha",
+        "área"
+      ]
     },
     {
       "id": "visualizacao.graficos.barras",
@@ -1186,7 +1262,11 @@
       "source": "AV-M152",
       "parent": "visualizacao.graficos",
       "type": "page",
-      "route": "/catalogo/visualizacao/graficos/setores"
+      "route": "/catalogo/visualizacao/graficos/setores",
+      "keywords": [
+        "pizza",
+        "donut"
+      ]
     },
     {
       "id": "visualizacao.graficos.radar",
@@ -1218,7 +1298,11 @@
       "source": "AV-M156",
       "parent": "visualizacao",
       "type": "page",
-      "route": "/catalogo/visualizacao/mapas"
+      "route": "/catalogo/visualizacao/mapas",
+      "keywords": [
+        "leaflet",
+        "mapa"
+      ]
     },
     {
       "id": "atalho-agenda",

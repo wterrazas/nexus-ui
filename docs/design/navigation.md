@@ -14,3 +14,7 @@ O catálogo de referência sustenta as páginas sob `/catalogo/`. A documentaç�
 - Trate atalhos como links para seus destinos, assim o título e o estado de navegação correspondem à página aberta.
 - Retenha a divisão por subgrupo em viewports menores, com acesso por teclado e retorno do foco quando o menu fechar.
 - Revise terminologia e IDs antes de definir a política de estabilidade pública. Mantenha correspondência com a matriz ao acrescentar destinos.
+
+## Consumo do manifesto
+
+O [módulo de catálogo](../../packages/catalog/README.md) já resolve as URLs previstas e disponibiliza filhos de cada agrupador, breadcrumbs e uma busca local por rótulos, palavras-chave, categoria e atalhos. O teste em Chromium carrega o módulo ES e o manifesto diretamente, sem build. A integração ao roteador e ao menu visual acontecerá com o portal.

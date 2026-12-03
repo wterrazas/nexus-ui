@@ -2,7 +2,7 @@
 
 Design System corporativo para sistemas internos em português do Brasil. O núcleo será consumível em HTML, CSS e JavaScript com Bootstrap, também em aplicações que adotem um framework. O portal usará os mesmos artefatos distribuídos aos sistemas consumidores.
 
-O repositório está na fase de benchmark. O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
+O repositório está na fase de benchmark e implementação dos módulos de base. O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
 
 ## Pesquisa e testes
 
@@ -30,3 +30,9 @@ npm run benchmark:detail:export
 ```
 
 A [metodologia da segunda passagem](docs/benchmark/detail-method.md) descreve viewports, interação, retomada e critérios de interpretação. O [mapa de navegação proposto](docs/design/navigation.md) registra os destinos previstos em português.
+
+## Módulos JavaScript
+
+O [catálogo](packages/catalog/README.md) resolve caminhos e atalhos e oferece busca e breadcrumbs a partir do manifesto. O [serviço de aparência](packages/appearance/README.md) resolve tema e direção, persiste preferências e sincroniza abas. Ambos funcionam sem framework e sem build. Execute `npm test` e `npm run test:browser` após preparar o Chromium.
+
+A [revisão de âncoras, estados e exemplos](docs/benchmark/gap-review.md) aprofunda as observações da segunda passagem.

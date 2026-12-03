@@ -1,0 +1,16 @@
+{
+  "routes": 132,
+  "structuresObserved": 132,
+  "groupsObserved": 884,
+  "structuralBoundaries": 325,
+  "anchorStatuses": {
+    "visible-target": 171,
+    "revealed-by-link": 5
+  },
+  "controlStatuses": {
+    "observed-after-pagination": 72,
+    "observed": 49,
+    "active-initially": 8
+  },
+  "routeErrors": {}
+}

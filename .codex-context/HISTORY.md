@@ -18,3 +18,8 @@
 
 - O usuário pediu para prosseguir. A segunda passagem acrescentou inspeção de grupos, variantes visíveis, controles e layouts em tablet, além de cenários com critério de resultado para widgets e fluxos.
 - A proposta de navegação em português associou cada entrada de origem a um nó do catálogo e distinguiu destinos canônicos dos atalhos. O documento mantém os IDs e caminhos como proposta, pendentes de aprovação e implementação.
+
+### Módulos iniciais e terceira passagem
+
+- O usuário autorizou continuar. Foram implementados e testados no navegador os módulos ES de catálogo e aparência. A navegação prevista passou a ter resolução, busca e breadcrumbs reutilizáveis. O serviço de aparência fornece claro, escuro, automático e LTR/RTL com persistência.
+- A terceira passagem retomou os controles que a segunda deixou sem interação, inclusive menus de linhas paginadas e itens do grid com carregamento progressivo. Também verificou links internos e registrou limites estruturais de exemplos para a revisão semântica.
