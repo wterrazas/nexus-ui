@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.2 |
+| Versão do documento | 1.3 |
 | Data | 3 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -82,7 +82,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Fase | Estado | Evidência esperada para avançar |
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
-| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Sete rotas do catálogo têm 41 exemplos e 138 variantes vinculados ao inventário. O novo lote cobre sanfona, conteúdo expansível, etiquetas e avisos temporários. O aceite formal dessas famílias segue aberto. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Dez rotas do catálogo têm 62 exemplos e 193 variantes vinculados ao inventário. O novo lote cobre menus suspensos, painel lateral e paginação com caminhos de navegação. O aceite formal dessas famílias segue aberto. |
 | Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |

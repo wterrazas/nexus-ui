@@ -1,0 +1,279 @@
+function mountMenu(scope, signal) {
+  const trigger = scope.querySelector('[data-menu-toggle]');
+  const panel = scope.querySelector('[data-menu-panel]');
+  const status = scope.querySelector('[role="status"]');
+  const actions = Array.from(panel.querySelectorAll('[role="menuitem"]:not([disabled])'));
+  const doc = scope.ownerDocument;
+  const view = doc.defaultView;
+
+  function position() {
+    panel.style.removeProperty('--menu-nudge');
+    const rect = panel.getBoundingClientRect();
+    const inset = 8;
+    panel.style.removeProperty('--menu-rise');
+    const placement = panel.getBoundingClientRect();
+    const rise = Math.max(inset - placement.top, 0) - Math.max(placement.bottom - view.innerHeight + inset, 0);
+    panel.style.setProperty('--menu-rise', rise + 'px');
+    const nudge = Math.max(inset - rect.left, 0) - Math.max(rect.right - doc.documentElement.clientWidth + inset, 0);
+    panel.style.setProperty('--menu-nudge', nudge + 'px');
+  }
+
+  function close(returnFocus) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  function open(last = false) {
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    position();
+    if (actions.length) actions[last ? actions.length - 1 : 0].focus();
+    else panel.querySelector('input, button')?.focus();
+  }
+
+  function activate(button) {
+    status.textContent = button.dataset.menuResult;
+    if (button.dataset.menuChoice) trigger.textContent = button.dataset.menuChoice;
+    close(!panel.hidden);
+  }
+
+  trigger.addEventListener('click', () => {
+    if (panel.hidden) open();
+    else close(true);
+  }, { signal });
+  scope.addEventListener('focusout', event => {
+    if (!scope.contains(event.relatedTarget) || (panel.contains(event.target) && event.relatedTarget === trigger)) close(false);
+  }, { signal });
+  doc.addEventListener('pointerdown', event => {
+    if (!scope.contains(event.target)) close(false);
+  }, { signal });
+  view.addEventListener('resize', () => {
+    if (!panel.hidden) position();
+  }, { signal });
+
+  scope.addEventListener('keydown', event => {
+    if (!panel.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    if (event.target === trigger && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+      event.preventDefault();
+      open(event.key === 'ArrowUp');
+      return;
+    }
+    const index = actions.indexOf(event.target);
+    if (index < 0) return;
+    if (event.altKey) {
+      const shortcut = actions.find(action => action.dataset.menuShortcut === event.key.toLowerCase());
+      if (shortcut) {
+        event.preventDefault();
+        activate(shortcut);
+      }
+      return;
+    }
+    const moves = {
+      ArrowDown: (index + 1) % actions.length,
+      ArrowUp: (index - 1 + actions.length) % actions.length,
+      Home: 0,
+      End: actions.length - 1,
+    };
+    if (Object.hasOwn(moves, event.key)) {
+      event.preventDefault();
+      actions[moves[event.key]].focus();
+    }
+  }, { signal });
+
+  for (const button of actions) button.addEventListener('click', () => activate(button), { signal });
+  scope.querySelector('[data-menu-primary]')?.addEventListener('click', event => {
+    status.textContent = event.currentTarget.dataset.menuResult;
+  }, { signal });
+  panel.querySelector('form')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const selected = new FormData(event.currentTarget).getAll('filter');
+    status.textContent = selected.length ? 'Filtros: ' + selected.join(', ') + '.' : 'Todos os resultados.';
+    close(true);
+  }, { signal });
+}
+
+function mountDrawer(scope, signal) {
+  const dialog = scope.querySelector('dialog');
+  const trigger = scope.querySelector('[data-drawer-open]');
+  const status = scope.querySelector('[data-drawer-status]');
+  const integrated = scope.querySelector('[data-drawer-inline]');
+  const view = scope.ownerDocument.defaultView;
+  const keepOpen = dialog.dataset.backdrop === 'static';
+  const overlay = dialog.dataset.backdrop !== 'none';
+
+  if (integrated) {
+    const media = view.matchMedia('(min-width: 992px)');
+    const sync = () => {
+      integrated.hidden = !media.matches;
+      trigger.hidden = media.matches;
+      if (media.matches && dialog.open) {
+        dialog.close();
+        integrated.querySelector('h3').focus();
+      }
+    };
+    media.addEventListener('change', sync, { signal });
+    sync();
+  }
+
+  trigger.addEventListener('click', () => {
+    if (dialog.open) return;
+    if (overlay) dialog.showModal();
+    else dialog.show();
+    dialog.querySelector('[data-drawer-close]').focus();
+  }, { signal });
+  dialog.querySelector('[data-drawer-close]').addEventListener('click', () => dialog.close(), { signal });
+  dialog.addEventListener('close', () => {
+    if (!trigger.hidden) trigger.focus();
+  }, { signal });
+  dialog.addEventListener('cancel', event => {
+    if (keepOpen) event.preventDefault();
+  }, { signal });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog && overlay && !keepOpen) dialog.close();
+  }, { signal });
+  dialog.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !overlay) dialog.close();
+  }, { signal });
+
+  dialog.querySelector('[data-drawer-filter]')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget).getAll('filter');
+    status.textContent = values.length ? 'Filtros: ' + values.join(', ') + '.' : 'Nenhum filtro aplicado.';
+    dialog.close();
+  }, { signal });
+  dialog.querySelector('[data-drawer-comments]')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const input = form.elements.namedItem('comment');
+    const value = input.value.trim();
+    if (!value) return;
+    const list = dialog.querySelector('[data-drawer-list]');
+    const item = dialog.ownerDocument.createElement('li');
+    item.textContent = value;
+    list.append(item);
+    dialog.querySelector('[data-drawer-count]').textContent = list.children.length + ' comentários';
+    form.reset();
+    input.focus();
+  }, { signal });
+
+  signal.addEventListener('abort', () => {
+    if (dialog.open) dialog.close();
+  }, { once: true });
+}
+
+function mountPagination(scope, signal) {
+  const list = scope.querySelector('[data-pages-list]');
+  const nav = scope.querySelector('nav');
+  const output = scope.querySelector('[data-page-status]');
+  const perPage = Number(scope.dataset.perPage);
+  const records = Array.from(list.children);
+  const pageCount = Math.ceil(records.length / perPage);
+  const doc = scope.ownerDocument;
+  let active = 1;
+
+  function makeButton(label, target, disabled, current = false) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    const size = ['sm', 'lg'].includes(nav.dataset.size) ? ' btn-' + nav.dataset.size : '';
+    button.className = 'btn btn-outline-secondary' + size;
+    button.dataset.pageTarget = target;
+    button.textContent = label;
+    button.disabled = disabled;
+    if (current) button.setAttribute('aria-current', 'page');
+    return button;
+  }
+
+  function render() {
+    const first = (active - 1) * perPage;
+    const last = Math.min(first + perPage, records.length);
+    records.forEach((item, index) => { item.hidden = index < first || index >= last; });
+    output.textContent = 'Página ' + active + ' de ' + pageCount + '. Itens ' + (first + 1) + ' a ' + last + '.';
+    const buttons = [makeButton('Anterior', 'previous', active === 1)];
+    if (scope.dataset.pagination !== 'adjacent') {
+      const pages = new Set([1, pageCount]);
+      if (pageCount <= 5) {
+        for (let page = 1; page <= pageCount; page++) pages.add(page);
+      } else {
+        for (let page = Math.max(2, active - 1); page <= Math.min(pageCount - 1, Math.max(3, active + 1)); page++) pages.add(page);
+      }
+      let previous = 0;
+      for (const page of [...pages].sort((a, b) => a - b)) {
+        if (page - previous > 1) {
+          const gap = doc.createElement('span');
+          gap.textContent = '…';
+          gap.setAttribute('aria-hidden', 'true');
+          buttons.push(gap);
+        }
+        buttons.push(makeButton(String(page), page, false, page === active));
+        previous = page;
+      }
+    }
+    buttons.push(makeButton('Próxima', 'next', active === pageCount));
+    nav.replaceChildren(...buttons);
+  }
+
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('[data-page-target]');
+    if (!button || button.disabled) return;
+    const target = button.dataset.pageTarget;
+    active = target === 'previous' ? active - 1 : target === 'next' ? active + 1 : Number(target);
+    render();
+    const retained = nav.querySelector('[data-page-target="' + target + '"]:not([disabled])');
+    (retained ?? nav.querySelector('[aria-current]') ?? nav.querySelector('button:not(:disabled)'))?.focus();
+  }, { signal });
+
+  render();
+}
+
+function mountLoadMore(scope, signal) {
+  const button = scope.querySelector('button');
+  const records = Array.from(scope.querySelector('[data-pages-list]').children);
+  const status = scope.querySelector('[data-page-status]');
+  const progress = scope.querySelector('progress');
+  const step = Number(scope.dataset.perPage);
+  let visible = step;
+  let pending;
+  const render = () => {
+    records.forEach((item, index) => { item.hidden = index >= visible; });
+    progress.value = visible;
+    status.textContent = visible + ' de ' + records.length + ' resultados.';
+  };
+  button.addEventListener('click', () => {
+    if (pending || visible >= records.length) return;
+    button.setAttribute('aria-disabled', 'true');
+    button.textContent = 'Carregando…';
+    scope.setAttribute('aria-busy', 'true');
+    pending = setTimeout(() => {
+      pending = null;
+      visible = Math.min(visible + step, records.length);
+      scope.removeAttribute('aria-busy');
+      if (visible < records.length) button.removeAttribute('aria-disabled');
+      button.textContent = visible < records.length ? 'Exibir mais' : 'Todos os resultados exibidos';
+      render();
+    }, 400);
+  }, { signal });
+  signal.addEventListener('abort', () => clearTimeout(pending), { once: true });
+  render();
+}
+
+/** Wire up the interactive navigation examples. Returns a cleanup function for that subtree. */
+export function mountNavigation(root) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const bindings = [
+    ['[data-nexus-menu]', mountMenu],
+    ['[data-nexus-drawer]', mountDrawer],
+    ['[data-nexus-pagination]', mountPagination],
+    ['[data-nexus-load-more]', mountLoadMore],
+  ];
+  for (const [selector, mount] of bindings) {
+    for (const scope of root.querySelectorAll(selector)) mount(scope, signal);
+  }
+  return () => controller.abort();
+}

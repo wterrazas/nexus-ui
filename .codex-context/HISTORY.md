@@ -46,3 +46,5 @@
 - O catálogo passou a vincular 18 exemplos e 61 variantes nas três rotas de alertas, diálogos modais e abas. Os vínculos cobrem as contagens de referência dessas páginas. A revisão formal de paridade permanece pendente.
 
 - O usuário pediu continuidade. Foram acrescentados 23 exemplos e 77 variantes de sanfona, conteúdo expansível, etiquetas e avisos temporários. O PRD e a especificação técnica incorporaram o marco de catálogo e o novo módulo de padrões.
+
+- A continuidade acrescentou o lote de menus, painel lateral e paginação com caminhos de navegação. O PRD e a especificação técnica foram atualizados com o marco de 62 exemplos e 193 variantes em dez rotas.

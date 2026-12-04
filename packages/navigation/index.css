@@ -1,0 +1,125 @@
+.nexus-navigation {
+  --navigation-surface: var(--surface, var(--bs-body-bg));
+  --navigation-tint: var(--subtle, var(--bs-tertiary-bg));
+  --navigation-text: var(--text, var(--bs-body-color));
+  --navigation-muted: var(--muted, var(--bs-secondary-color));
+  --navigation-border: var(--line, var(--bs-border-color));
+  --navigation-focus: var(--focus, var(--bs-primary-text-emphasis));
+  color: var(--navigation-text);
+  min-inline-size: 0;
+}
+.nexus-navigation [hidden] { display: none !important; }
+.nexus-navigation :focus-visible { outline: 2px solid var(--navigation-focus); outline-offset: 2px; }
+.nexus-navigation .btn-outline-secondary {
+  --bs-btn-color: var(--navigation-text);
+  --bs-btn-border-color: var(--interactive-border, var(--bs-secondary-color));
+  --bs-btn-hover-color: var(--navigation-text);
+  --bs-btn-hover-bg: var(--navigation-tint);
+  --bs-btn-hover-border-color: var(--navigation-focus);
+  --bs-btn-disabled-color: var(--navigation-muted);
+  --bs-btn-disabled-border-color: var(--navigation-border);
+}
+.nexus-navigation-group { display: flex; flex-wrap: wrap; gap: .6rem; align-items: start; }
+.nexus-navigation-stack { display: grid; gap: .6rem; }
+.nexus-navigation-status { margin: .35rem 0 0; color: var(--navigation-muted); }
+.nexus-navigation-status:empty { margin: 0; }
+.nexus-menu-anchor { position: relative; display: inline-flex; max-inline-size: 100%; }
+.nexus-menu-panel {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: calc(100% + .28rem);
+  inset-inline-start: 0;
+  inline-size: max-content;
+  min-inline-size: min(12rem, calc(100vi - 1rem));
+  max-inline-size: min(21rem, calc(100vi - 1rem));
+  max-block-size: min(22rem, 65dvh);
+  overflow: auto;
+  padding: .35rem;
+  background: var(--navigation-surface);
+  border: 1px solid var(--navigation-border);
+  border-radius: .55rem;
+  box-shadow: var(--shadow, 0 4px 24px #0003);
+  translate: var(--menu-nudge, 0px) var(--menu-rise, 0px);
+}
+.nexus-menu-anchor[data-placement="above"] .nexus-menu-panel { inset-block: auto calc(100% + .28rem); }
+.nexus-menu-anchor[data-placement="center"] .nexus-menu-panel { inset-inline-start: 50%; translate: calc(-50% + var(--menu-nudge, 0px)) var(--menu-rise, 0px); }
+.nexus-menu-anchor:dir(rtl)[data-placement="center"] .nexus-menu-panel { translate: calc(50% + var(--menu-nudge, 0px)) var(--menu-rise, 0px); }
+.nexus-menu-anchor[data-placement="start"] .nexus-menu-panel { inset-inline: auto calc(100% + .28rem); inset-block-start: 0; }
+.nexus-menu-anchor[data-placement="end"] .nexus-menu-panel { inset-inline-start: calc(100% + .28rem); inset-block-start: 0; }
+.nexus-menu-anchor[data-placement="align-end"] .nexus-menu-panel { inset-inline: auto 0; }
+.nexus-menu-panel [role="menuitem"] {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  min-block-size: 2.2rem;
+  text-align: start;
+  border: 1px solid transparent;
+  border-radius: .32rem;
+  background: transparent;
+  color: inherit;
+  padding: .34rem .5rem;
+}
+.nexus-menu-panel [role="menuitem"]:hover, .nexus-menu-panel [role="menuitem"]:focus-visible { background: var(--navigation-tint); }
+.nexus-menu-panel kbd { white-space: nowrap; }
+.nexus-menu-profile { display: flex; align-items: center; gap: .5rem; padding: .35rem .5rem; }
+.nexus-menu-avatar { display: grid; place-items: center; flex: 0 0 2.1rem; aspect-ratio: 1; border-radius: 100%; background: var(--navigation-tint); font-weight: 750; }
+.nexus-navigation .form-check label { min-block-size: 1.55rem; }
+
+dialog.nexus-drawer {
+  box-sizing: border-box;
+  inline-size: min(25rem, 100vi);
+  max-inline-size: 100vi;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+  inset: 0;
+  padding: 0;
+  border: 1px solid var(--navigation-border);
+  background: var(--navigation-surface);
+  color: var(--navigation-text);
+}
+dialog.nexus-drawer[data-edge="start"] { margin-inline-end: auto; }
+dialog.nexus-drawer[data-edge="end"] { margin-inline-start: auto; }
+dialog.nexus-drawer:is([data-edge="top"], [data-edge="bottom"]) {
+  inline-size: 100vi;
+  block-size: auto;
+  max-block-size: min(24rem, 80dvh);
+}
+dialog.nexus-drawer[data-edge="top"] { margin-block-end: auto; }
+dialog.nexus-drawer[data-edge="bottom"] { margin-block-start: auto; }
+dialog.nexus-drawer:not(:modal) { position: fixed; z-index: 1080; box-shadow: var(--shadow, 0 4px 24px #0003); }
+dialog.nexus-drawer::backdrop { background-color: #101a27a8; }
+body:has(dialog.nexus-drawer[open][data-lock-scroll]) { overflow: hidden; }
+.nexus-drawer-body { min-block-size: 100%; padding: 1rem; }
+.nexus-drawer-heading { display: flex; justify-content: space-between; align-items: start; gap: .7rem; margin-block-end: .8rem; }
+.nexus-drawer-heading h3 { margin: 0; }
+.nexus-drawer-body p { color: var(--navigation-muted); }
+.nexus-drawer-pane { padding: .85rem; background: var(--navigation-tint); border-inline-start: .2rem solid var(--navigation-focus); }
+
+.nexus-page-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-block-start: .65rem; }
+.nexus-page-controls [aria-current="page"] {
+  font-weight: 750;
+  background: var(--navigation-tint);
+  border-color: var(--navigation-focus);
+}
+.nexus-navigation .nexus-page-table { min-inline-size: 0; }
+.nexus-page-list { margin-block: .4rem 0; padding-inline-start: 1.25rem; }
+.nexus-navigation progress { inline-size: min(18rem, 100%); }
+.nexus-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem; padding: 0; margin: 0; list-style: none; }
+.nexus-crumbs li { display: flex; align-items: center; gap: .38rem; }
+.nexus-crumbs [aria-current] { color: var(--navigation-muted); }
+.nexus-crumbs a { display: inline-flex; align-items: center; min-block-size: 1.65rem; }
+.nexus-crumbs[data-size="small"] { font-size: .875em; }
+.nexus-crumb-targets { display: grid; gap: .4rem; padding: .7rem; background: var(--navigation-tint); border-radius: .4rem; }
+.nexus-crumb-targets p { margin: 0; }
+.nexus-crumb-targets :target { outline: 2px solid var(--navigation-focus); outline-offset: 2px; }
+@media (max-width: 36rem) {
+  .nexus-menu-anchor:is([data-placement="start"], [data-placement="end"]) .nexus-menu-panel {
+    inset-block-start: calc(100% + .28rem);
+    inset-inline: 0 auto;
+  }
+}
+
+.nexus-crumbs:dir(rtl) [data-separator="arrow"] { transform: scaleX(-1); }

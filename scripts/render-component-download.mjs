@@ -7,9 +7,9 @@ export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
-  const patterns = family.module === 'patterns';
-  const componentPath = patterns ? 'packages/patterns/' : 'packages/feedback/';
-  const mount = patterns ? 'mountPatterns' : 'mountFeedback';
+  const mounts = { patterns: 'mountPatterns', navigation: 'mountNavigation' };
+  const mount = mounts[family.module] ?? 'mountFeedback';
+  const componentPath = 'packages/' + (Object.hasOwn(mounts, family.module) ? family.module : 'feedback') + '/';
   const [bootstrap, license, tokens, styles, script] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
     read('node_modules/bootstrap/LICENSE'),

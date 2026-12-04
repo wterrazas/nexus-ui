@@ -37,3 +37,7 @@ O módulo também controla resumo acessível de erros, confirmação de diálogo
 ## Painéis expansíveis, etiquetas e avisos
 
 `packages/patterns/` fornece marcação nativa aprimorada, estilos e `mountPatterns`. `apps/design-proposal/pattern-examples.js` define as demos e os vínculos ao inventário. O portal e o HTML autônomo executam o mesmo módulo. O download seleciona o CSS e o JavaScript da família. [Contratos](../docs/design/paineis-etiquetas-e-avisos.md)
+
+## Menus, painéis e paginação
+
+`packages/navigation/` exporta CSS e `mountNavigation`, com ciclo de vida explícito. As demos em `apps/design-proposal/navigation-examples.js` ligam o inventário à marcação consumida pelo portal e pelos HTMLs autônomos. [Contratos](../docs/design/menus-paineis-e-paginacao.md)

@@ -1,5 +1,6 @@
 import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
+import { mountNavigation } from '/modules/navigation.js';
 
 export function renderComponents(root, family, preferences) {
   const download = document.createElement('a');
@@ -38,6 +39,6 @@ export function renderComponents(root, family, preferences) {
     });
     root.append(section);
   }
-  if (family.module === 'patterns') mountPatterns(root);
-  else mountFeedback(root);
+  const mounts = { patterns: mountPatterns, navigation: mountNavigation };
+  (mounts[family.module] ?? mountFeedback)(root);
 }

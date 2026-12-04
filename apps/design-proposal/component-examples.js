@@ -1,3 +1,4 @@
+import { navigationFamilies } from './navigation-examples.js';
 import { patternFamilies } from './pattern-examples.js';
 
 const roles = [
@@ -254,6 +255,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies].map(family => [
   family.id, { ...family, route: '/catalogo/componentes/interface/' + family.id },
 ]));
