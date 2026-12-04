@@ -123,3 +123,48 @@ body:has(dialog.nexus-drawer[open][data-lock-scroll]) { overflow: hidden; }
 }
 
 .nexus-crumbs:dir(rtl) [data-separator="arrow"] { transform: scaleX(-1); }
+
+.nexus-workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .8rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--navigation-border);
+  border-radius: .6rem;
+  background: var(--navigation-surface);
+}
+.nexus-workspace-bar a, .nexus-workspace-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding-inline: .45rem;
+  color: inherit;
+}
+.nexus-workspace-bar a[aria-current], .nexus-workspace-links a[aria-current] {
+  font-weight: 750;
+  text-decoration-thickness: .15rem;
+}
+.nexus-workspace-bar .nexus-workspace-brand { font-size: 1.1rem; font-weight: 800; }
+.nexus-workspace-bar form { display: flex; flex: 1 1 12rem; flex-wrap: wrap; gap: .35rem; max-inline-size: 22rem; }
+.nexus-workspace-bar input { flex: 1 1 9rem; inline-size: auto; min-inline-size: 0; }
+.nexus-workspace-view { margin-block-start: .5rem; padding: .75rem; background: var(--navigation-tint); border-radius: .45rem; }
+.nexus-workspace-view p { margin: 0; }
+.nexus-workspace-media { position: relative; isolation: isolate; display: grid; align-items: end; min-block-size: 13rem; padding: .75rem; overflow: visible; }
+.nexus-workspace-media img { position: absolute; inset: 0; z-index: -1; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: .65rem; background: var(--navigation-tint); }
+.nexus-workspace-media .nexus-workspace-bar {
+  background: #172532;
+  color: #f7f9fc;
+  border-color: #788894;
+  max-inline-size: fit-content;
+}
+.nexus-workspace-media .nexus-workspace-bar a:focus-visible { outline-color: #c8eefe; }
+.nexus-workspace-links { display: grid; gap: .25rem; }
+.nexus-workspace-counter { font-weight: 750; min-inline-size: 3ch; }
+.nexus-list-group .list-group-item { min-inline-size: 0; overflow-wrap: anywhere; }
+.nexus-list-group .list-group-item-action { min-block-size: 2.5rem; }
+.nexus-list-group .list-group-item .form-check-input { flex: 0 0 auto; }
+.nexus-list-group .list-group-item:has(input:checked) { background: var(--navigation-tint); }
+.nexus-list-person { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .65rem; }
+.nexus-menu-avatar[data-size="list"] { inline-size: 2.35rem; }
+.nexus-workspace-links[data-workspace-list] { grid-template-columns: minmax(0, 1fr); }

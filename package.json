@@ -38,7 +38,9 @@
     "./patterns.css": "./packages/patterns/index.css",
     "./patterns": "./packages/patterns/index.js",
     "./navigation.css": "./packages/navigation/index.css",
-    "./navigation": "./packages/navigation/index.js"
+    "./navigation": "./packages/navigation/index.js",
+    "./loading.css": "./packages/loading/index.css",
+    "./loading": "./packages/loading/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

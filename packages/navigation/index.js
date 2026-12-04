@@ -262,6 +262,79 @@ function mountLoadMore(scope, signal) {
   render();
 }
 
+function mountWorkspace(scope, signal) {
+  const links = Array.from(scope.querySelectorAll('[data-workspace-link]'));
+  const views = Array.from(scope.querySelectorAll('[data-workspace-view]'));
+  const status = scope.querySelector('[data-workspace-status]');
+  const selection = scope.querySelector('[data-workspace-selection]');
+
+  function openView(id, focus = false) {
+    const selected = views.find(view => view.id === id);
+    if (!selected) return;
+    for (const view of views) view.hidden = view !== selected;
+    for (const link of links) {
+      if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    if (focus) selected.focus();
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      openView(link.getAttribute('href').slice(1), true);
+    }, { signal });
+  }
+  if (views.length) openView(views[0].id);
+
+  for (const button of scope.querySelectorAll('[data-workspace-action]')) {
+    button.addEventListener('click', () => {
+      const action = button.dataset.workspaceAction;
+      if (action === 'clear') {
+        selection.textContent = 'Nenhum item selecionado';
+        selection.tabIndex = -1;
+        selection.focus();
+        for (const operation of scope.querySelectorAll('[data-workspace-selection-action]')) operation.disabled = true;
+      }
+      if (action === 'download') {
+        const link = scope.ownerDocument.createElement('a');
+        const url = URL.createObjectURL(new Blob(['protocolo\nNX-248\nNX-251\n'], { type: 'text/csv;charset=utf-8' }));
+        link.href = url;
+        link.download = 'protocolos.csv';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      if (button.dataset.workspaceTarget) openView(button.dataset.workspaceTarget);
+      status.textContent = button.dataset.workspaceMessage;
+    }, { signal });
+  }
+  const search = scope.querySelector('[data-workspace-search]');
+  search?.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = search.elements.namedItem('query');
+    const query = input.value.trim().toLocaleLowerCase('pt-BR');
+    const result = query && views.find(view => view.dataset.workspaceView.toLocaleLowerCase('pt-BR').includes(query));
+    if (result) {
+      openView(result.id, true);
+      status.textContent = 'Destino encontrado: ' + result.dataset.workspaceView + '.';
+    } else {
+      status.textContent = query ? 'Nenhum destino encontrado.' : 'Informe um destino para buscar.';
+    }
+  }, { signal });
+}
+
+function mountSelection(scope, signal) {
+  const output = scope.querySelector('[role="status"]');
+  const controls = Array.from(scope.querySelectorAll('input'));
+  function announce() {
+    const selected = controls.filter(input => input.checked).map(input => input.value);
+    output.textContent = selected.length ? 'Selecionado: ' + selected.join(', ') + '.' : 'Nenhuma seleção.';
+  }
+  scope.addEventListener('change', announce, { signal });
+  announce();
+}
+
 /** Wire up the interactive navigation examples. Returns a cleanup function for that subtree. */
 export function mountNavigation(root) {
   const controller = new AbortController();
@@ -271,6 +344,8 @@ export function mountNavigation(root) {
     ['[data-nexus-drawer]', mountDrawer],
     ['[data-nexus-pagination]', mountPagination],
     ['[data-nexus-load-more]', mountLoadMore],
+    ['[data-nexus-workspace]', mountWorkspace],
+    ['[data-nexus-selection]', mountSelection],
   ];
   for (const [selector, mount] of bindings) {
     for (const scope of root.querySelectorAll(selector)) mount(scope, signal);

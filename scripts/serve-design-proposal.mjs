@@ -14,6 +14,10 @@ const paths = new Map([
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],
+  ['/workspace-examples.js', app + 'workspace-examples.js'],
+  ['/assets/workspace-courtyard.webp', app + 'assets/workspace-courtyard.webp'],
+  ['/assets/loading.css', 'packages/loading/index.css'],
+  ['/modules/loading.js', 'packages/loading/index.js'],
   ['/assets/navigation.css', 'packages/navigation/index.css'],
   ['/modules/navigation.js', 'packages/navigation/index.js'],
   ['/assets/patterns.css', 'packages/patterns/index.css'],
@@ -32,7 +36,7 @@ const paths = new Map([
 const contentTypes = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
-  woff2: 'font/woff2',
+  woff2: 'font/woff2', webp: 'image/webp',
 };
 
 export function createProposalServer() {

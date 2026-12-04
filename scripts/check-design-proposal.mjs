@@ -21,6 +21,9 @@ const drawers = componentFamilies['painel-lateral'];
 const pagination = componentFamilies['paginacao-e-caminho'];
 const disclosures = componentFamilies['conteudo-expansivel'];
 const notices = componentFamilies['avisos-temporarios'];
+const navbar = componentFamilies['barra-de-navegacao'];
+const lists = componentFamilies.listas;
+const loading = componentFamilies.carregamento;
 const componentRoutes = Object.values(componentFamilies).map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
@@ -480,6 +483,76 @@ try {
   await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Solicitações');
   await audit();
 
+  await open(navbar.route);
+  const appBar = page.getByRole('navigation', { name: 'Barra da central de serviços' });
+  await appBar.getByRole('link', { name: 'Projetos', exact: true }).click();
+  await expect(appBar.getByRole('link', { name: 'Projetos', exact: true })).toHaveAttribute('aria-current', 'location');
+  await expect(page.getByText('Três projetos estão em andamento.', { exact: true })).toBeVisible();
+  await appBar.getByRole('searchbox', { name: 'Buscar destino' }).fill('calendário');
+  await appBar.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(page.getByText('Destino encontrado: Calendário.', { exact: true })).toBeVisible();
+  const photo = page.locator('#exemplo-midia img');
+  await expect(photo).toBeVisible();
+  assert.ok(await photo.evaluate(image => image.complete && image.naturalWidth > 0));
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await expect(page.getByText('Publicado · Reunião confirmada para quinta-feira.', { exact: true })).toBeVisible();
+  const batch = page.getByRole('group', { name: 'Ações em lote' });
+  const [protocols] = await Promise.all([page.waitForEvent('download'), batch.getByRole('button', { name: 'Baixar' }).click()]);
+  assert.equal(protocols.suggestedFilename(), 'protocolos.csv');
+  assert.match(await readFile(await protocols.path(), 'utf8'), /NX-248/);
+  await batch.getByRole('button', { name: 'Limpar seleção' }).click();
+  await expect(batch.getByRole('button', { name: 'Excluir' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Abrir navegação lateral' }).click();
+  const sideNav = page.getByRole('dialog', { name: 'Navegação da unidade' });
+  await sideNav.getByRole('link', { name: 'Agenda', exact: true }).click();
+  await expect(sideNav.getByText('Duas reuniões agendadas.', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Abrir navegação lateral' })).toBeFocused();
+  await audit();
+
+  await open(lists.route);
+  const multiple = page.getByRole('group', { name: 'Selecione as filas' });
+  await multiple.getByRole('checkbox', { name: 'Triagem' }).check();
+  await multiple.getByRole('checkbox', { name: 'Financeiro' }).check();
+  await expect(multiple.getByRole('status')).toHaveText('Selecionado: Triagem, Financeiro.');
+  const single = page.getByRole('group', { name: 'Selecione uma fila' });
+  await single.getByRole('radio', { name: 'Em análise' }).check();
+  await expect(single.getByRole('radio', { name: 'Abertos' })).not.toBeChecked();
+  await expect(single.getByRole('status')).toHaveText('Selecionado: Em análise.');
+  await page.getByRole('tab', { name: 'Resumo' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('tabpanel', { name: 'Equipe' })).toBeVisible();
+  await audit();
+
+  await open(loading.route);
+  const save = page.getByRole('button', { name: 'Salvar alterações' });
+  const saveTask = page.locator('[data-nexus-loading]').filter({ has: save });
+  const widthBefore = (await save.boundingBox()).width;
+  await save.click();
+  await expect(save).toHaveAttribute('aria-disabled', 'true');
+  await expect(saveTask.locator('[data-loading-region]')).toHaveAttribute('aria-busy', 'true');
+  assert.ok(Math.abs((await save.boundingBox()).width - widthBefore) < 1);
+  await save.press('Enter');
+  await page.clock.fastForward(1000);
+  await expect(saveTask.getByRole('status')).toHaveText('Alterações salvas.');
+  await expect(save).not.toHaveAttribute('aria-disabled', 'true');
+  const input = page.getByRole('textbox', { name: 'Protocolo', exact: true });
+  await input.press('Enter');
+  await expect(input).toHaveJSProperty('readOnly', true);
+  await page.clock.fastForward(1000);
+  await expect(input).toHaveJSProperty('readOnly', false);
+  await page.getByRole('button', { name: 'Atualizar painel' }).click();
+  await page.clock.fastForward(1000);
+  await expect(page.getByText('14 protocolos em triagem.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Sincronizar NX-251' }).click();
+  await page.clock.fastForward(1000);
+  await expect(page.getByText('NX-251 sincronizado.', { exact: true })).toBeVisible();
+  await expect(page.getByText('NX-253 sincronizado.', { exact: true })).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#exemplo-crescer .spinner-grow').first()).toHaveCSS('animation-name', 'none');
+  await audit();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
   const standalone = await browser.newContext({ offline: true });
   try {
@@ -541,6 +614,21 @@ try {
         const pages = consumer.getByRole('navigation', { name: 'Quatro páginas de solicitações' });
         await pages.getByRole('button', { name: 'Próxima' }).click();
         await expect(pages.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-current', 'page');
+      } else if (family === navbar) {
+        const media = consumer.getByRole('navigation', { name: 'Navegação institucional' });
+        await media.getByRole('link', { name: 'Serviços', exact: true }).click();
+        await expect(media.getByRole('link', { name: 'Serviços', exact: true })).toHaveAttribute('aria-current', 'location');
+        const offlineImage = consumer.locator('.nexus-workspace-media img');
+        await expect(offlineImage).toHaveAttribute('src', /^data:image\/webp;base64,/);
+        assert.ok(await offlineImage.evaluate(image => image.complete && image.naturalWidth > 0));
+      } else if (family === lists) {
+        await consumer.getByRole('tab', { name: 'Equipe', exact: true }).click();
+        await expect(consumer.getByRole('tabpanel', { name: 'Equipe', exact: true })).toBeVisible();
+        await consumer.getByRole('checkbox', { name: 'Financeiro' }).check();
+        await expect(consumer.getByText('Selecionado: Financeiro.', { exact: true })).toBeVisible();
+      } else if (family === loading) {
+        await consumer.getByRole('button', { name: 'Salvar alterações' }).click();
+        await expect(consumer.getByText('Alterações salvas.', { exact: true })).toBeVisible();
       }
       await consumer.close();
     }

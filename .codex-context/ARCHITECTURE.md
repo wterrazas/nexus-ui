@@ -41,3 +41,7 @@ O módulo também controla resumo acessível de erros, confirmação de diálogo
 ## Menus, painéis e paginação
 
 `packages/navigation/` exporta CSS e `mountNavigation`, com ciclo de vida explícito. As demos em `apps/design-proposal/navigation-examples.js` ligam o inventário à marcação consumida pelo portal e pelos HTMLs autônomos. [Contratos](../docs/design/menus-paineis-e-paginacao.md)
+
+## Barras, listas e carregamento
+
+As amostras em `apps/design-proposal/workspace-examples.js` usam navegação, feedback e o novo módulo `packages/loading/`. Os downloads incorporam os módulos da família e a imagem gerada da demonstração de navegação sobre mídia. [Contratos](../docs/design/barra-listas-e-carregamento.md)

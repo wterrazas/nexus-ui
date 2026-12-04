@@ -1,6 +1,7 @@
 import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
 import { mountNavigation } from '/modules/navigation.js';
+import { mountLoading } from '/modules/loading.js';
 
 export function renderComponents(root, family, preferences) {
   const download = document.createElement('a');
@@ -39,6 +40,6 @@ export function renderComponents(root, family, preferences) {
     });
     root.append(section);
   }
-  const mounts = { patterns: mountPatterns, navigation: mountNavigation };
-  (mounts[family.module] ?? mountFeedback)(root);
+  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading };
+  for (const module of family.modules ?? [family.module ?? 'feedback']) mounts[module](root);
 }

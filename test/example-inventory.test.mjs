@@ -81,7 +81,7 @@ test('vincula as famílias entregues e rejeita referência incorreta', () => {
   const sizes = linked.find(item => item.reference === 'AV-M092/G2/tamanhos');
   assert.deepEqual(sizes.implementedVariants, ['pequeno', 'padrao', 'grande', 'extragrande', 'tela-inteira']);
   assert.match(sizes.implementation, /dialogos#exemplo-tamanhos$/);
-  for (const source of ['AV-M083', 'AV-M084', 'AV-M085', 'AV-M088', 'AV-M089', 'AV-M092', 'AV-M094', 'AV-M095', 'AV-M098', 'AV-M099']) {
+  for (const source of ['AV-M083', 'AV-M084', 'AV-M085', 'AV-M088', 'AV-M089', 'AV-M091', 'AV-M092', 'AV-M093', 'AV-M094', 'AV-M095', 'AV-M097', 'AV-M098', 'AV-M099']) {
     const family = linked.filter(entry => entry.source === source);
     assert.ok(family.length);
     for (const entry of family) {

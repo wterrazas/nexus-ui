@@ -2,7 +2,7 @@ function example(id, reference, variants, title, description, markup) {
   return { id, reference, variants: variants.split(' '), title, description, markup };
 }
 
-function menu(id, label, items, { placement = '', size = '', primary = '', profile = '', form = '' } = {}) {
+export function menu(id, label, items, { placement = '', size = '', primary = '', profile = '', form = '' } = {}) {
   const sizing = size ? ' btn-' + size : '';
   const choices = items.map(([name, message, shortcut = '', selected = '']) =>
     `<button type="button" role="menuitem" tabindex="-1" data-menu-result="${message}"${shortcut ? ' data-menu-shortcut="' + shortcut + '" aria-keyshortcuts="Alt+' + shortcut.toUpperCase() + '"' : ''}${selected ? ' data-menu-choice="' + selected + '"' : ''}>${name}
@@ -77,7 +77,7 @@ const menus = {
   ],
 };
 
-function drawer(id, label, title, content, { edge = 'end', backdrop = 'normal', lock = true, integrated = '' } = {}) {
+export function drawer(id, label, title, content, { edge = 'end', backdrop = 'normal', lock = true, integrated = '' } = {}) {
   return `<div data-nexus-drawer>
     <button type="button" class="btn btn-outline-secondary" data-drawer-open aria-haspopup="dialog" aria-controls="${id}">${label}</button>
     <dialog id="${id}" class="nexus-drawer" data-edge="${edge}" data-backdrop="${backdrop}" ${lock ? 'data-lock-scroll' : ''} aria-labelledby="${id}-title">
