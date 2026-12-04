@@ -23,3 +23,7 @@
 Bootstrap estável, HTML semântico, CSS/tokens e módulos JS formam o núcleo requerido. Separe tokens, Bootstrap customizado, componentes e distribuições do portal e dos consumidores. O portal importa a distribuição pública. A geração de contratos e documentação deve partir de fontes compartilhadas. O empacotamento final, os exemplos, os adaptadores, as skills corporativas e a CLI de auditoria seguem pendentes.
 
 O [registro oficial npm](https://registry.npmjs.org/bootstrap/latest) retornou Bootstrap 5.3.9 sob licença MIT durante o levantamento. Confirme novamente no início da implementação do núcleo, fixe a versão instalada e registre a referência oficial em ADR. Limites de bundle, tecnologia de geração de tokens, motor do portal e dependências de componentes especializados dependem do diagnóstico e dos aceites registrados no [briefing de trabalho](../docs/project-brief.md).
+
+## Proposta navegável
+
+`apps/design-proposal/` contém o shell HTML, a camada visual e as amostras em módulos JavaScript. O servidor `scripts/serve-design-proposal.mjs` expõe os ativos, os dados do inventário e as duas APIs por caminhos explícitos. A prévia usa CSS Bootstrap 5.3.9 local em LTR e RTL. A navegação por caminho permite abrir rotas diretamente. As preferências usam o módulo de aparência. A rota de inventário carrega o manifesto de exemplos sob demanda.

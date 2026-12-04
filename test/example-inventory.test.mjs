@@ -21,7 +21,10 @@ test('a contagem por rota só fecha após todos os grupos terem uma revisão', (
   assert.equal(resolved.length, summary.routesWithReviewedCounts);
   assert.equal(result.entries.length, summary.examples);
   assert.deepEqual(result.entries, manifest.examples);
-  assert.ok(resolved.length > 0 && resolved.length < result.counts.length);
+  assert.equal(resolved.length, result.counts.length);
+  const partial = compileExampleInventory(groups, manual.slice(1));
+  assert.equal(partial.counts.filter(count => count.complete).length, resolved.length - 1);
+  assert.equal(partial.pending.length, 1);
   const advanced = resolved.find(item => item.url.endsWith('/datatables-advanced.html'));
   assert.equal(advanced.explanatoryGroups, 3);
   assert.equal(advanced.examples, 1);

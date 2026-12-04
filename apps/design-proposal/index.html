@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nexus UI</title>
+  <link rel="stylesheet" id="bootstrap-sheet" href="/assets/bootstrap.css">
+  <link rel="stylesheet" href="/assets/urbanist.css">
+  <link rel="stylesheet" href="/proposal.css">
+  <script type="module" src="/proposal.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Nexus UI, início">Nexus<span> UI</span></a>
+      <nav aria-label="Seções principais" class="top-nav">
+        <a href="/">Catálogo</a>
+        <a href="/catalogo/relatorios/paineis/visao-geral">Operações</a>
+        <a href="/aparencia">Aparência</a>
+      </nav>
+      <button class="btn search-trigger" type="button" id="open-search"><span aria-hidden="true">⌕</span> Buscar<span class="key-hint" aria-hidden="true">/</span></button>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Navegação do catálogo">
+      <button class="btn mobile-menu" id="toggle-menu" type="button" aria-controls="catalog-nav" aria-expanded="false">Explorar catálogo <span aria-hidden="true">⌄</span></button>
+      <nav id="catalog-nav" aria-label="Todas as páginas"></nav>
+    </aside>
+    <main id="conteudo" tabindex="-1"><noscript>Ative o JavaScript para navegar pelo catálogo.</noscript></main>
+  </div>
+  <dialog id="search-dialog" aria-labelledby="search-title">
+    <div class="search-head">
+      <h2 id="search-title">Buscar no catálogo</h2>
+      <form method="dialog"><button class="btn btn-outline-secondary" value="close">Fechar</button></form>
+    </div>
+    <form role="search" id="search-form">
+      <label for="search-input" class="visually-hidden">Página ou assunto</label>
+      <input id="search-input" class="form-control" type="search" placeholder="Página ou assunto" autocomplete="off">
+    </form>
+    <p id="search-status" role="status"></p>
+    <ul id="search-results"></ul>
+  </dialog>
+</body>
+</html>

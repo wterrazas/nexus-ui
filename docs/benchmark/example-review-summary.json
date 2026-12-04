@@ -1,9 +1,9 @@
 {
   "routes": 132,
-  "routesWithReviewedCounts": 78,
+  "routesWithReviewedCounts": 132,
   "groups": 884,
-  "reviewedGroups": 455,
-  "pendingGroups": 429,
-  "examples": 469,
-  "variants": 1519
+  "reviewedGroups": 884,
+  "pendingGroups": 0,
+  "examples": 937,
+  "variants": 3681
 }

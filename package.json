@@ -19,7 +19,10 @@
     "benchmark:review:anchors": "node scripts/review-avava-anchor-links.mjs",
     "benchmark:review:export": "node scripts/export-avava-review.mjs",
     "test:browser": "node scripts/check-nexus-browser.mjs",
-    "benchmark:examples": "node scripts/compile-example-inventory.mjs"
+    "benchmark:examples": "node scripts/compile-example-inventory.mjs",
+    "design:preview": "node scripts/serve-design-proposal.mjs",
+    "test:design": "node scripts/check-design-proposal.mjs",
+    "benchmark:icons": "node scripts/check-avava-icon-galleries.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "0.1.25",
@@ -29,5 +32,9 @@
   "exports": {
     "./catalog": "./packages/catalog/index.js",
     "./appearance": "./packages/appearance/index.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/urbanist": "5.3.0",
+    "bootstrap": "5.3.9"
   }
 }

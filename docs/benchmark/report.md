@@ -40,8 +40,8 @@ A [revisão de âncoras, estados e exemplos](gap-review.md) encontrou alvos úni
 
 ## Revisão da contagem
 
-A [contagem por exemplo e variante](example-counting.md) revisou os grupos de 78 destinos. O manifesto liga os exemplos revisados às páginas previstas e mantém a implementação e a paridade do Nexus pendentes.
+A [contagem por exemplo e variante](example-counting.md) cobre os 884 grupos de 132 destinos. O manifesto liga 937 exemplos e 3.681 variantes aos caminhos previstos. A [proposta navegável](../design/proposta-visual.md) reúne amostras representativas para revisão do responsável.
 
 ## Aceite pendente
 
-O percurso automatizado verificou a existência e renderização das rotas e coletou amostras. A próxima revisão deve confirmar, por rota, cada grupo de exemplos, contagem de variantes, interações, estados e configurações observadas, inclusive destinos por âncora e comportamentos que exigem interação. Para cada item, registre a intenção funcional, o escopo, o estado inicial, como reproduzir em navegador, modos/viewports, diferenças e evidências. Revise o contrato de estilo após essas verificações e a análise de contraste. A proposta original e os ativos corporativos vão para aprovação antes da expansão do portal.
+O percurso automatizado verificou a existência e renderização das rotas e coletou amostras. A revisão de paridade deve confirmar as interações, estados e configurações restantes, incluindo comportamentos que exigem interação. Para cada item, registre a intenção funcional, o escopo, o estado inicial, como reproduzir em navegador, modos/viewports, diferenças e evidências. Revise o contrato de estilo após essas verificações e a análise de contraste. A proposta original e os ativos corporativos vão para aprovação antes da expansão do portal.

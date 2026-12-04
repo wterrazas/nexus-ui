@@ -2,7 +2,11 @@
 
 Design System corporativo para sistemas internos em português do Brasil. O núcleo será consumível em HTML, CSS e JavaScript com Bootstrap, também em aplicações que adotem um framework. O portal usará os mesmos artefatos distribuídos aos sistemas consumidores.
 
-O repositório está na fase de benchmark e implementação dos módulos de base. O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
+A contagem do benchmark está concluída. A proposta visual navegável aguarda revisão. O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
+
+## Proposta visual
+
+Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
 
 ## Pesquisa e testes
 

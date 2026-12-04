@@ -11,13 +11,13 @@ Os rótulos em português descrevem capacidades para a futura implementação. O
 
 ## Estado da revisão
 
-Foram revisados os grupos de 78 destinos. A rodada acrescentou 44 destinos de formulários, fluxos em etapas, autenticação simulada, componentes avançados, cartões e edição de faturas. O inventário totaliza 469 exemplos e 1.519 variantes em 455 grupos revisados. Restam 54 destinos com 429 grupos sem revisão semântica. O resultado descreve a referência revisada e os destinos planejados.
+A revisão semântica concluiu a contagem de 132 destinos e 884 grupos, com 937 exemplos e 3.681 variantes. O último lote cobriu painéis, aplicações operacionais, conta, comércio, faturamento, cartões e bibliotecas de ícones. Nas três galerias, o Chromium confirmou 307 ícones de contorno, 307 preenchidos e 354 Font Awesome. Foram conferidos os totais anunciados por categoria, a pesquisa por “house”, a cópia de uma classe por galeria e a restauração da lista após limpar o filtro. Execute `npm run benchmark:icons` para repetir a verificação.
 
 ## Arquivos e atualização
 
 - [Revisão editável](example-review.json). Somente este arquivo recebe alterações manuais de exemplos, variantes, IDs e justificativas. O compilador confere os grupos e títulos contra a evidência estrutural.
 - [Inventário CSV](example-inventory.csv) com uma linha por variante. O [manifesto JSON](example-inventory.json) é consumível pelo módulo de catálogo. Implementação, snippet e teste próprios têm campos reservados.
-- [Fila de grupos pendentes](example-review-queue.csv). Identifica a seção e o destino previsto e informa os sinais de variantes e limites estruturais das passagens anteriores.
+- [Fila de grupos pendentes](example-review-queue.csv). A compilação conserva o cabeçalho da fila. A revisão atual encerrou todos os grupos conhecidos.
 - [Contagem por rota](example-route-counts.csv). Inclui grupos observados, revisados e documentais, além das contagens de exemplos e variantes revistos.
 - [Resumo gerado](example-review-summary.json) e [matriz de cobertura](coverage-matrix.csv). Os campos de contagem desta última são preenchidos quando todos os grupos da rota foram revistos. Atalhos compartilham as contagens do destino canônico.
 
