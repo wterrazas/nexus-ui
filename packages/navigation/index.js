@@ -171,9 +171,9 @@ function mountPagination(scope, signal) {
   const list = scope.querySelector('[data-pages-list]');
   const nav = scope.querySelector('nav');
   const output = scope.querySelector('[data-page-status]');
-  const perPage = Number(scope.dataset.perPage);
+  const pageSize = scope.querySelector('[data-page-size]');
+  let perPage = Number(pageSize?.value ?? scope.dataset.perPage);
   const records = Array.from(list.children);
-  const pageCount = Math.ceil(records.length / perPage);
   const doc = scope.ownerDocument;
   let active = 1;
 
@@ -190,6 +190,7 @@ function mountPagination(scope, signal) {
   }
 
   function render() {
+    const pageCount = Math.ceil(records.length / perPage);
     const first = (active - 1) * perPage;
     const last = Math.min(first + perPage, records.length);
     records.forEach((item, index) => { item.hidden = index < first || index >= last; });
@@ -217,6 +218,13 @@ function mountPagination(scope, signal) {
     buttons.push(makeButton('Próxima', 'next', active === pageCount));
     nav.replaceChildren(...buttons);
   }
+
+  pageSize?.addEventListener('change', () => {
+    const first = (active - 1) * perPage;
+    perPage = Number(pageSize.value);
+    active = Math.floor(first / perPage) + 1;
+    render();
+  }, { signal });
 
   nav.addEventListener('click', event => {
     const button = event.target.closest('[data-page-target]');

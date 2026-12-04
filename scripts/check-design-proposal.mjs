@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
+import { pathToFileURL } from 'node:url';
 import { chromium, firefox, expect } from '@playwright/test';
 import axe from 'axe-core';
 import { routes } from '../apps/design-proposal/samples.js';
@@ -24,10 +25,55 @@ const notices = componentFamilies['avisos-temporarios'];
 const navbar = componentFamilies['barra-de-navegacao'];
 const lists = componentFamilies.listas;
 const loading = componentFamilies.carregamento;
+const { carrossel, rodape, progresso } = componentFamilies;
+const presentation = [carrossel, rodape, progresso];
 const componentRoutes = Object.values(componentFamilies).map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
 const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(', ') + ')';
+
+async function checkCarousel(page, rtl = false) {
+  const carousel = page.getByRole('region', { name: 'Etapas do projeto' });
+  const next = carousel.getByRole('button', { name: 'Próximo' });
+  await next.focus();
+  await next.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+  await expect(carousel.getByRole('group', { name: '2 de 4: Planejamento' })).toBeVisible();
+  await expect(next).toBeFocused();
+  await expect(carousel.getByRole('button', { name: '2: Planejamento' })).toHaveAttribute('aria-current', 'true');
+  await next.press('Enter');
+  await expect(carousel.getByRole('group', { name: '3 de 4: Implementação' })).toBeVisible();
+  await expect(carousel.locator('[data-slide]:visible')).toHaveCount(1);
+}
+
+async function checkFooter(page) {
+  const size = page.getByLabel('Linhas por página');
+  const pages = page.getByRole('navigation', { name: 'Páginas de solicitações' });
+  const table = page.getByRole('table', { name: 'Solicitações em acompanhamento' });
+  await expect(table.getByRole('row')).toHaveCount(6);
+  await pages.getByRole('button', { name: '10', exact: true }).press('Enter');
+  await expect(pages.getByRole('button', { name: '10', exact: true })).toBeFocused();
+  await expect(table.getByRole('rowheader', { name: 'NX-346' })).toBeVisible();
+  await size.selectOption('20');
+  await expect(pages.getByRole('button', { name: '3', exact: true })).toHaveAttribute('aria-current', 'page');
+  await size.selectOption('10');
+  await pages.getByRole('button', { name: '1', exact: true }).click();
+  await expect(table.getByRole('row')).toHaveCount(11);
+  await size.selectOption('20');
+  await expect(table.getByRole('row')).toHaveCount(21);
+}
+
+async function checkProgress(page) {
+  const action = page.getByRole('button', { name: 'Exportar relatório' });
+  const exportBar = page.getByRole('progressbar', { name: 'Exportação' });
+  await action.press('Enter');
+  await expect(action).toHaveAttribute('aria-disabled', 'true');
+  await expect(action).toBeFocused();
+  await expect(page.getByText('Exportação concluída.', { exact: true })).toBeVisible();
+  await expect(exportBar).toHaveAttribute('aria-valuenow', '100');
+  await expect(action).not.toHaveAttribute('aria-disabled');
+  await page.getByRole('button', { name: 'Limpar temporários' }).press('Enter');
+  await expect(page.getByRole('progressbar', { name: 'Capacidade utilizada' })).toHaveAttribute('aria-valuenow', '64');
+}
 
 try {
   browser = await chromium.launch({ executablePath: process.env.BENCHMARK_CHROMIUM });
@@ -553,6 +599,82 @@ try {
   await audit();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+  await open(carrossel.route);
+  await checkCarousel(page);
+  const thumbnails = page.getByRole('region', { name: 'Galeria do projeto' });
+  await thumbnails.getByRole('button', { name: '4: Acompanhamento' }).press('Enter');
+  await expect(thumbnails.getByRole('group', { name: '4 de 4: Acompanhamento' })).toBeVisible();
+  const campaign = page.getByRole('region', { name: 'Atividades do piloto' });
+  await campaign.locator('[data-slide]:visible summary').press('Enter');
+  await expect(campaign.getByText('Revisar notas da pesquisa.')).toBeVisible();
+  const below = page.getByRole('region', { name: 'Resumo das entregas' });
+  await below.getByRole('button', { name: 'Anterior' }).press('Enter');
+  await expect(below.getByRole('group', { name: '3 de 3: Implementação' })).toBeVisible();
+  await below.getByRole('button', { name: 'Próximo' }).press('Enter');
+  await expect(below.getByRole('group', { name: '1 de 3: Pesquisa' })).toBeVisible();
+  const source = page.locator('#exemplo-legendas details.component-source');
+  await source.locator('summary').press('Enter');
+  await source.getByRole('button', { name: 'Copiar trecho HTML' }).click();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /data-nexus-carousel/);
+  await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
+  await expect(page.getByText('5 exemplos e 16 variantes.')).toBeVisible();
+  await page.getByRole('link', { name: 'Abrir demonstração' }).first().click();
+  await expect(page).toHaveURL(/#exemplo-legendas$/);
+  await audit();
+  const automatic = page.getByRole('region', { name: 'Visão geral do projeto' });
+  await automatic.getByRole('button', { name: 'Pausar reprodução' }).click();
+  await expect(automatic.locator('[data-carousel-status]')).toHaveAttribute('aria-live', 'polite');
+  await automatic.getByRole('button', { name: 'Iniciar reprodução' }).press('Enter');
+  await page.mouse.move(0, 0);
+  const selected = await automatic.locator('[data-slide]:visible').getAttribute('aria-label');
+  await expect(automatic.locator('[data-slide]:visible')).not.toHaveAttribute('aria-label', selected, { timeout: 6500 });
+  await automatic.getByRole('button', { name: 'Anterior' }).focus();
+  await expect(automatic.getByRole('button', { name: 'Iniciar reprodução' })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(carrossel.route);
+  await expect(automatic.getByRole('button', { name: 'Iniciar reprodução' })).toBeVisible();
+  await automatic.getByRole('button', { name: 'Próximo' }).press('Enter');
+  await expect(automatic.locator('.nexus-carousel-outgoing')).toHaveCount(0);
+
+  await open(rodape.route);
+  await checkFooter(page);
+  await page.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
+  await expect(page.getByText('Fila sincronizada.', { exact: true })).toBeVisible();
+  const team = page.getByLabel('Equipe de triagem');
+  await team.fill('Financeiro');
+  await team.press('Enter');
+  await expect(page.getByText('Preferência salva: Financeiro.')).toBeVisible();
+  await team.fill('Operações');
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+  await expect(team).toHaveValue('Financeiro');
+  const project = page.getByLabel('Nome do projeto');
+  await project.fill('Triagem');
+  await page.getByRole('button', { name: 'Descartar' }).press('Enter');
+  await expect(project).toHaveValue('Central de solicitações');
+  await project.fill('Projeto atualizado');
+  await page.getByRole('button', { name: 'Salvar projeto' }).press('Enter');
+  await expect(page.getByText('Projeto salvo: Projeto atualizado.')).toBeVisible();
+  await page.getByRole('link', { name: 'Contato', exact: true }).press('Enter');
+  await expect(page.locator('#footer-contact')).toBeFocused();
+  const email = page.getByLabel('E-mail para novidades');
+  await email.fill('invalido');
+  await email.press('Enter');
+  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toHaveCount(0);
+  await email.fill('equipe@example.test');
+  await email.press('Enter');
+  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toBeVisible();
+  await expect(email).toHaveValue('');
+  await audit();
+
+  await open(progresso.route);
+  await checkProgress(page);
+  await expect(page.getByRole('group', { name: 'Distribuição das faturas' }).getByRole('progressbar')).toHaveCount(4);
+  await expect(page.getByRole('progressbar', { name: 'Receita' })).toHaveAttribute('aria-valuenow', '68');
+  await page.getByRole('button', { name: 'Exportar relatório' }).press('Enter');
+  await expect(page.locator('[data-progress-active] .progress-bar')).toHaveCSS('animation-name', 'none');
+  await audit();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
   const standalone = await browser.newContext({ offline: true });
   try {
@@ -567,8 +689,7 @@ try {
       await artifact.saveAs(file);
       const consumer = await standalone.newPage();
       consumer.setDefaultTimeout(10_000);
-      const html = await readFile(file, 'utf8');
-      await consumer.setContent(html);
+      await consumer.goto(pathToFileURL(file).href);
       await expect(consumer.getByRole('heading', { name: family.title, exact: true })).toBeVisible();
       if (family === alertas) {
         await consumer.getByRole('button', { name: 'Dispensar aviso: Prazo próximo' }).click();
@@ -630,6 +751,18 @@ try {
         await consumer.getByRole('button', { name: 'Salvar alterações' }).click();
         await expect(consumer.getByText('Alterações salvas.', { exact: true })).toBeVisible();
       }
+      if (family === carrossel) {
+        await checkCarousel(consumer);
+        const photo = consumer.locator('.nexus-carousel-photo').first();
+        await expect(photo).toHaveAttribute('src', /^data:image\/webp;base64,/);
+        assert.ok(await photo.evaluate(image => image.complete && image.naturalWidth > 0));
+      } else if (family === rodape) {
+        await checkFooter(consumer);
+        await consumer.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
+        await expect(consumer.getByText('Sincronização concluída.')).toBeVisible();
+      } else if (family === progresso) {
+        await checkProgress(consumer);
+      }
       await consumer.close();
     }
   } finally {
@@ -653,6 +786,25 @@ try {
   const rtlNotice = await page.locator('[data-position="top-start"]').boundingBox();
   assert.ok(Math.abs(page.viewportSize().width - rtlNotice.x - rtlNotice.width - 16) < 1);
   await audit();
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const family of presentation) {
+    await open(family.route);
+    if (family === carrossel) await checkCarousel(page, true);
+    if (family === rodape) {
+      const editor = page.getByRole('region', { name: 'Área de edição do projeto' });
+      const footer = editor.locator('footer');
+      await editor.evaluate(el => { el.scrollTop = 0; });
+      const [scrollBounds, actions] = await Promise.all([editor.boundingBox(), footer.boundingBox()]);
+      assert.ok(actions.y + actions.height <= scrollBounds.y + scrollBounds.height + 1);
+      await page.getByLabel('Notas da revisão').focus();
+      await expect(page.getByLabel('Notas da revisão')).toBeInViewport();
+      await checkFooter(page);
+    }
+    if (family === progresso) await checkProgress(page);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), family.route);
+    await audit();
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   await open(routes.appearance);
   await page.getByLabel('Direção de leitura').selectOption('ltr');
   for (const path of ['/', routes.buttons, routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
@@ -707,7 +859,14 @@ try {
     await fox.keyboard.press('ArrowRight');
     await expect(fox.getByRole('tabpanel', { name: 'Produção (3)' })).toBeVisible();
     await audit(fox);
-    console.log('Alertas, diálogos e abas verificados no Firefox.');
+    for (const family of presentation) {
+      await fox.goto(origin + family.route);
+      if (family === carrossel) await checkCarousel(fox);
+      if (family === rodape) await checkFooter(fox);
+      if (family === progresso) await checkProgress(fox);
+      await audit(fox);
+    }
+    console.log('Alertas, diálogos, abas, carrossel, rodapé e progresso verificados no Firefox.');
   }
 } finally {
   await firefoxBrowser?.close();

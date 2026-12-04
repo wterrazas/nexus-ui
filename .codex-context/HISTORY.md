@@ -50,3 +50,5 @@
 - A continuidade acrescentou o lote de menus, painel lateral e paginação com caminhos de navegação. O PRD e a especificação técnica foram atualizados com o marco de 62 exemplos e 193 variantes em dez rotas.
 
 - A continuidade acrescentou o lote de barra de navegação, grupos de itens e indicadores de carregamento. O PRD e a especificação técnica foram atualizados com o marco de 87 exemplos e 265 variantes em treze rotas.
+
+- A continuidade acrescentou carrossel, rodapé e barras de progresso. O PRD e a especificação técnica chegaram à versão 1.5 com 107 exemplos e 319 variantes vinculados em 16 rotas.

@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Próximo lote.** Avançar para carrossel, rodapé e barras de progresso. Treze rotas têm exemplos e variantes vinculados, incluindo barra de navegação, grupos de itens e indicadores de carregamento. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
+1. **Próximo lote.** Completar as rotas de Botões, Dicas e balões contextuais e Tipografia (AV-M086, AV-M100 e AV-M101), incluindo os vínculos da amostra existente de Botões. Dezesseis rotas têm exemplos e variantes vinculados, incluindo carrossel, rodapé e barras de progresso. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.

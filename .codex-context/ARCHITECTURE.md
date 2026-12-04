@@ -45,3 +45,7 @@ O módulo também controla resumo acessível de erros, confirmação de diálogo
 ## Barras, listas e carregamento
 
 As amostras em `apps/design-proposal/workspace-examples.js` usam navegação, feedback e o novo módulo `packages/loading/`. Os downloads incorporam os módulos da família e a imagem gerada da demonstração de navegação sobre mídia. [Contratos](../docs/design/barra-listas-e-carregamento.md)
+
+## Carrossel, rodapé e progresso
+
+As amostras em `apps/design-proposal/presentation-examples.js` usam `packages/presentation/` e os módulos de navegação e carregamento do rodapé. A paginação aceita um seletor opcional de tamanho. Os downloads incluem a mesma marcação e os mesmos módulos da prévia. [Contratos](../docs/design/carrossel-rodape-e-progresso.md)

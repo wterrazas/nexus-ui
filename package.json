@@ -40,7 +40,9 @@
     "./navigation.css": "./packages/navigation/index.css",
     "./navigation": "./packages/navigation/index.js",
     "./loading.css": "./packages/loading/index.css",
-    "./loading": "./packages/loading/index.js"
+    "./loading": "./packages/loading/index.js",
+    "./presentation.css": "./packages/presentation/index.css",
+    "./presentation": "./packages/presentation/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

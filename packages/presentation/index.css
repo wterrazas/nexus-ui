@@ -1,0 +1,224 @@
+.nexus-presentation :is(.nexus-carousel, .nexus-footer-panel, .nexus-progress-panel) {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--subtle);
+}
+
+.nexus-presentation :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.nexus-presentation .btn-primary {
+  --bs-btn-color: var(--primary-ink);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary-ink);
+  --bs-btn-hover-color: var(--primary-ink);
+  --bs-btn-hover-bg: var(--primary-hover);
+  --bs-btn-hover-border-color: var(--primary-ink);
+  --bs-btn-active-color: var(--primary-ink);
+  --bs-btn-active-bg: var(--primary-hover);
+  --bs-btn-active-border-color: var(--primary-ink);
+}
+
+.nexus-presentation .btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--interactive-border);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--subtle);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--subtle);
+  --bs-btn-active-border-color: var(--accent);
+}
+
+.nexus-carousel {
+  display: grid;
+  gap: .75rem;
+  padding: .75rem;
+}
+
+.nexus-carousel [data-slide] {
+  position: relative;
+  overflow: hidden;
+  border-radius: .5rem;
+  background: var(--surface);
+}
+
+.nexus-carousel-media { position: relative; }
+
+.nexus-carousel-outgoing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nexus-carousel-art {
+  min-block-size: clamp(7rem, 26vw, 17rem);
+  background:
+    radial-gradient(ellipse at var(--light-point, 24%) 28%, #fff9 0%, transparent 28%),
+    repeating-linear-gradient(var(--angle, 126deg), transparent 0 21px, #ffffff20 22px 23px),
+    linear-gradient(var(--angle, 126deg), var(--art-start, #234e5c), var(--art-end, #9adbe6));
+}
+
+.nexus-carousel-art[data-art="2"] { --light-point: 75%; --angle: 153deg; --art-start: #38355e; --art-end: #b5ade7; }
+.nexus-carousel-art[data-art="3"] { --light-point: 50%; --angle: 30deg; --art-start: #1b5549; --art-end: #b2e5d6; }
+.nexus-carousel-art[data-art="4"] { --light-point: 85%; --angle: 70deg; --art-start: #6c4616; --art-end: #f3d6a6; }
+
+.nexus-carousel-caption {
+  padding: .75rem;
+}
+
+.nexus-carousel[data-caption="overlay"] .nexus-carousel-caption {
+  margin-block-start: -2rem;
+  position: relative;
+  background: var(--surface);
+  width: fit-content;
+  max-inline-size: 100%;
+  border-start-end-radius: .5rem;
+}
+
+.nexus-carousel-caption p,
+.nexus-footer-panel p:last-child,
+.nexus-progress-panel p:last-child {
+  margin-block-end: 0;
+}
+
+.nexus-carousel-controls,
+.nexus-footer-layout,
+.nexus-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.nexus-carousel [data-slide-to][aria-current="true"] {
+  background: var(--primary);
+  border-color: var(--interactive-border);
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+
+.nexus-carousel [data-thumbnail] :is(.nexus-carousel-art, .nexus-carousel-photo) {
+  display: block;
+  min-block-size: 0;
+  block-size: 1.5rem;
+  inline-size: 2.25rem;
+  border-radius: .2rem;
+}
+
+.nexus-footer-panel,
+.nexus-progress-panel {
+  padding: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.nexus-footer-layout {
+  justify-content: space-between;
+  padding-block: .5rem;
+}
+
+.nexus-footer-actions { margin-block-start: .5rem; }
+
+.nexus-footer-table { table-layout: fixed; }
+
+.nexus-footer-scroll {
+  max-block-size: 16rem;
+  overflow: auto;
+  scroll-padding-block-end: 6rem;
+}
+
+.nexus-footer-sticky {
+  position: sticky;
+  inset-block-end: 0;
+  padding: .5rem;
+  border-block-start: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.nexus-footer-panel :is([role="status"]):empty,
+.nexus-progress-panel [role="status"]:empty { margin: 0; }
+
+.nexus-progress-list {
+  display: grid;
+  gap: .75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.nexus-progress-track {
+  --nexus-progress-size: .65rem;
+  min-inline-size: 0;
+  block-size: var(--nexus-progress-size);
+  background: var(--surface);
+  outline: 1px solid var(--interactive-border);
+}
+
+.nexus-progress-track[data-size="thin"] { --nexus-progress-size: .3rem; }
+.nexus-progress-track[data-size="tall"] { --nexus-progress-size: 1.15rem; }
+
+.nexus-progress-track > .progress-bar,
+.nexus-progress-stack > .progress {
+  inline-size: var(--nexus-progress-value);
+}
+
+.nexus-progress-stack > .progress > .progress-bar { inline-size: 100%; }
+
+.nexus-progress-track .progress-bar { background-color: var(--progress-fill, var(--bar-a)); }
+.nexus-progress-track [data-tone="success"] { --progress-fill: var(--done-ink); }
+.nexus-progress-track [data-tone="info"] { --progress-fill: var(--received-ink); }
+.nexus-progress-track [data-tone="warning"] { --progress-fill: var(--waiting-ink); }
+.nexus-progress-track [data-tone="danger"] { --progress-fill: var(--bs-danger-text-emphasis); }
+
+.nexus-progress-track[data-progress-active] .progress-bar-striped {
+  animation: progress-bar-stripes 1s linear infinite;
+}
+
+.nexus-progress-rings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.nexus-progress-ring {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--bar-a) var(--nexus-progress-value), var(--surface) 0);
+  border: 1px solid var(--interactive-border);
+}
+
+.nexus-progress-ring > span {
+  display: grid;
+  place-items: center;
+  inline-size: 3.35rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexus-progress-track[data-progress-active] .progress-bar-striped { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .nexus-progress-track .progress-bar,
+  .nexus-progress-ring { forced-color-adjust: none; }
+  .nexus-progress-track .progress-bar { background-color: Highlight; }
+  .nexus-progress-ring { background: conic-gradient(Highlight var(--nexus-progress-value), Canvas 0); }
+  .nexus-progress-ring > span { background: Canvas; color: CanvasText; }
+}
+
+.nexus-carousel-photo {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(7rem, 26vw, 17rem);
+  object-fit: cover;
+}
+
+span.nexus-carousel-art { display: block; }
