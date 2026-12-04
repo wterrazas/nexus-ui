@@ -41,3 +41,6 @@
 - O primeiro lote implementou alertas, diálogos e abas, extraiu os estilos compartilhados do portal e adicionou um HTML autônomo por família. A cobertura validada de cada variante é rastreada no inventário.
 
 - O usuário solicitou o PRD e a especificação técnica. Os documentos consolidaram os critérios do briefing, a situação verificada em `1483550` e os contratos de implementação e certificação que ainda precisam ser entregues.
+
+- O usuário determinou a revisão contínua do PRD e da especificação técnica sempre que a mudança afetar o conteúdo desses documentos. A instrução foi registrada no AGENTS.md e no guia de retomada.
+- O catálogo passou a vincular 18 exemplos e 61 variantes nas três rotas de alertas, diálogos modais e abas. Os vínculos cobrem as contagens de referência dessas páginas. A revisão formal de paridade permanece pendente.

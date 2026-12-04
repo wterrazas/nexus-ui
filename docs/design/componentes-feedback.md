@@ -2,11 +2,13 @@
 
 As três rotas do primeiro lote têm demonstrações, vínculos por exemplo com o inventário e um arquivo HTML para download. O arquivo inclui Bootstrap 5.3.9, tokens, estilos e JavaScript, funciona sem rede e preserva o tema e a direção ativos no momento do download. A versão autônoma usa a fonte de sistema. O trecho copiável na página contém a marcação, com dependências no arquivo completo.
 
-| Página | Exemplos disponíveis | Cobertura a concluir |
-| --- | --- | --- |
-| [Alertas](../../apps/design-proposal/component-examples.js) | Seis papéis semânticos e três alertas dispensáveis com restauração e anúncio. | Ícones, hierarquia de mensagens, ações e erro de formulário. |
-| Diálogos modais | Estrutura com título, fechamento e ações, quatro tamanhos e corpo rolável. | Tela inteira, variações de fundo e centralização da referência, diálogos contextuais. |
-| Abas e seletores de visualização | Abas horizontais, cápsulas e abas verticais. Navegação com setas, Home e End e indicador de seleção. | Controle segmentado, preenchimento e justificação, indicadores adicionais e seleção múltipla. |
+| Página | Exemplos / variantes | Demonstrações disponíveis |
+| --- | ---: | --- |
+| Alertas | 6 / 19 | Papéis semânticos, ícones acompanhados de texto, restauração de avisos, hierarquia, ações no alerta e resumo de erros com links para os campos. |
+| Diálogos modais | 4 / 12 | Estrutura, cinco tamanhos incluindo tela inteira, centralização, corpo rolável, fundo estático e fluxos fictícios de criação, exclusão restaurável e compartilhamento. |
+| Abas e seletores de visualização | 8 / 30 | Abas horizontais e verticais, cápsulas, segmentos, preenchimento, justificação, status e filtros de múltipla seleção com contagem. |
+
+O inventário vincula 18 exemplos e 61 variantes nessas três rotas. A revisão final de paridade também exige evidências de comportamento, aparência e acessibilidade por variante.
 
 ## Consumo
 
@@ -14,6 +16,12 @@ As três rotas do primeiro lote têm demonstrações, vínculos por exemplo com 
 2. Use a marcação do exemplo dentro de um elemento com classe `nexus-feedback`. Mantenha IDs únicos, botões com nomes acessíveis, e as associações de título, painéis e controles.
 3. Importe `mountFeedback` de `nexus-ui/feedback` e chame `mountFeedback(container)` após inserir a marcação. A função retornada remove os listeners se o contêiner for desmontado.
 4. Aplique `data-bs-theme` e `dir` à raiz. Para RTL, carregue a distribuição RTL de Bootstrap. O portal integra o [serviço de aparência](../../packages/appearance/README.md).
+
+## Interação e estados
+
+- Resumos de formulário levam o foco para a lista de erros. Os links levam aos campos correspondentes. Revalide após edição e anuncie o sucesso ao validar os campos.
+- Diálogos usam `dialog.showModal()`, formulário com `method="dialog"` e dados locais. Em fundo estático, clique externo e Esc mantêm a janela aberta. Os botões Cancelar e Fechar encerram a interação e retornam o foco. A confirmação de exclusão expõe a opção de restaurar o rascunho.
+- Abas usam setas, Home e End, com foco e seleção sincronizados. A navegação horizontal acompanha LTR/RTL. Filtros independentes usam checkboxes nativos e anunciam a soma dos status selecionados.
 
 ## Rastreabilidade e testes
 

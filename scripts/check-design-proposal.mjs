@@ -141,6 +141,23 @@ try {
   await expect(warning.getByRole('status')).toHaveText('Aviso dispensado.');
   await restore.click();
   await expect(dismiss).toBeFocused();
+  await expect(page.locator('#exemplo-icones .nexus-alert-symbol')).toHaveCount(5);
+  await page.getByText('Ver próximos passos', { exact: true }).click();
+  await expect(page.getByText('Abra a fila de Operações e revise os registros com status Pendente.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Dispensar aviso de prazo' }).click();
+  await expect(page.getByRole('button', { name: 'Restaurar aviso de prazo' })).toBeFocused();
+  await page.getByRole('button', { name: 'Validar contato' }).click();
+  const errorSummary = page.getByRole('region', { name: 'Revise o formulário' });
+  await expect(errorSummary).toBeFocused();
+  await expect(errorSummary.getByRole('link')).toHaveCount(2);
+  await audit();
+  await errorSummary.getByRole('link', { name: 'Informe um e-mail válido.' }).click();
+  await expect(page.getByLabel('E-mail de trabalho')).toBeFocused();
+  await page.getByLabel('E-mail de trabalho').fill('nexus@example.test');
+  await page.getByLabel('Nome completo').fill('Pessoa de teste');
+  await expect(errorSummary).toBeHidden();
+  await page.getByRole('button', { name: 'Validar contato' }).click();
+  await expect(page.getByText('Contato validado nesta demonstração.', { exact: true })).toBeVisible();
   await audit();
 
   await open(dialogos.route);
@@ -165,13 +182,51 @@ try {
     await sized.getByRole('button', { name: 'Fechar diálogo' }).click();
   }
   assert.ok(widths.every((width, index) => index === 0 || width > widths[index - 1]));
+  await page.getByRole('button', { name: 'Tela inteira', exact: true }).click();
+  const fullscreen = page.getByRole('dialog', { name: 'Encaminhar solicitação' });
+  assert.equal((await fullscreen.boundingBox()).width, page.viewportSize().width);
+  assert.equal((await fullscreen.boundingBox()).height, page.viewportSize().height);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Abrir diálogo centralizado' }).click();
+  const centered = await page.getByRole('dialog', { name: 'Revisar agendamento' }).boundingBox();
+  assert.ok(Math.abs(centered.y * 2 + centered.height - page.viewportSize().height) <= 1);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Abrir conferência de registros' }).click();
   const scrolling = page.getByRole('region', { name: 'Registros para conferência' });
   assert.ok(await scrolling.evaluate(element => element.scrollHeight > element.clientHeight));
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Abrir diálogo com fundo estático' }).click();
+  const fixed = page.getByRole('dialog', { name: 'Confirmar fechamento do lote' });
+  await page.mouse.click(5, 5);
+  await page.keyboard.press('Escape');
+  await expect(fixed).toBeVisible();
+  await audit();
+  await fixed.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(fixed).toBeHidden();
+  await page.getByRole('button', { name: 'Novo projeto' }).click();
+  const create = page.getByRole('dialog', { name: 'Criar projeto' });
+  await create.getByRole('button', { name: 'Criar projeto' }).click();
+  await expect(create).toBeVisible();
+  await create.getByLabel('Nome do projeto').fill('   ');
+  await create.getByRole('button', { name: 'Criar projeto' }).click();
+  await expect(create).toBeVisible();
+  await create.getByLabel('Nome do projeto').fill('Triagem interna');
+  await create.getByRole('button', { name: 'Criar projeto' }).click();
+  await expect(page.getByText('Projeto criado: Triagem interna.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Excluir rascunho', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirmar exclusão' }).click();
+  await expect(page.locator('[data-dialog-record]')).toBeHidden();
+  const recover = page.getByRole('button', { name: 'Restaurar rascunho' });
+  await expect(recover).toBeFocused();
+  await recover.click();
+  await expect(page.getByRole('button', { name: 'Excluir rascunho', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Compartilhar relatório', exact: true }).click();
+  await page.getByLabel('Permissão').selectOption('Edição');
+  await page.getByRole('button', { name: 'Registrar convite' }).click();
+  await expect(page.getByText('Convite registrado com a permissão: Edição.', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await page.getByRole('link', { name: 'Abrir demonstração' }).last().click();
-  await expect(page).toHaveURL(/#exemplo-rolagem$/);
+  await expect(page).toHaveURL(/#exemplo-contexto$/);
 
   await open(abas.route);
   await page.getByRole('tab', { name: 'Resumo' }).focus();
@@ -187,6 +242,25 @@ try {
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('tab', { name: 'Segurança' })).toBeFocused();
   await expect(page.getByRole('tabpanel', { name: 'Segurança' })).toBeVisible();
+  for (const [section, initial, next] of [
+    ['segmentos', 'Semana', 'Mês'],
+    ['contagens', 'Visão geral', 'Tarefas (4)'],
+    ['preencher', 'Todos', 'Fotos'],
+    ['justificar', 'Pago', 'Enviado'],
+  ]) {
+    const example = page.locator('#exemplo-' + section);
+    await example.getByRole('tab', { name: initial, exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(example.getByRole('tabpanel', { name: next, exact: true })).toBeVisible();
+  }
+  const group = page.getByRole('group', { name: 'Situação das faturas' });
+  await expect(group.getByRole('status')).toHaveText('11 faturas nos status selecionados.');
+  const paid = group.getByRole('checkbox', { name: 'Pago (7)' });
+  await paid.focus();
+  await page.keyboard.press('Space');
+  await expect(paid).not.toBeChecked();
+  await group.getByText('Vencido (2)', { exact: true }).click();
+  await expect(group.getByRole('status')).toHaveText('6 faturas nos status selecionados.');
   const code = page.locator('#exemplo-abas details');
   await code.getByText('Ver código HTML').click();
   await code.getByRole('button', { name: 'Copiar trecho HTML' }).click();
@@ -212,14 +286,22 @@ try {
       if (family === alertas) {
         await consumer.getByRole('button', { name: 'Dispensar aviso: Prazo próximo' }).click();
         await expect(consumer.getByRole('button', { name: 'Restaurar aviso: Prazo próximo' })).toBeFocused();
+        await consumer.getByRole('button', { name: 'Validar contato' }).click();
+        await expect(consumer.getByRole('region', { name: 'Revise o formulário' })).toBeFocused();
       } else if (family === dialogos) {
         await consumer.getByRole('button', { name: 'Abrir revisão do lote' }).click();
         await expect(consumer.getByRole('dialog')).toBeVisible();
         await consumer.keyboard.press('Escape');
         await expect(consumer.getByRole('dialog')).toBeHidden();
+        await consumer.getByRole('button', { name: 'Excluir rascunho', exact: true }).click();
+        await consumer.getByRole('button', { name: 'Confirmar exclusão' }).click();
+        await expect(consumer.getByRole('button', { name: 'Restaurar rascunho' })).toBeFocused();
       } else {
         await consumer.getByRole('tab', { name: 'Produção (3)' }).click();
         await expect(consumer.getByRole('tabpanel', { name: 'Produção (3)' })).toBeVisible();
+        const filters = consumer.getByRole('group', { name: 'Situação das faturas' });
+        await filters.getByText('Rascunho (1)', { exact: true }).click();
+        await expect(filters.getByRole('status')).toHaveText('12 faturas nos status selecionados.');
       }
       await consumer.close();
     }
@@ -246,6 +328,7 @@ try {
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
     if (path === '/') await checkCanvas('dark');
+    if (path === alertas.route) await page.getByRole('button', { name: 'Validar contato' }).click();
     await audit();
   }
 

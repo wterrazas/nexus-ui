@@ -17,5 +17,6 @@ Este projeto usa o repositório [wterrazas/nexus-ui](https://github.com/wterraza
 1. Antes de editar, leia `.codex-context/HANDOFF.md` e `.codex-context/STATUS.md`. Consulte os demais documentos conforme a tarefa.
 2. Preserve instruções existentes ao atualizar este arquivo. Em tarefas de migração ou documentação, preserve o comportamento do produto.
 3. Execute os testes disponíveis e registre os resultados e bloqueios em `.codex-context/STATUS.md`. Atualize os documentos afetados por decisões, mudanças de escopo ou pendências.
-4. Faça commit e push do trabalho realizado para `wterrazas/nexus-ui` antes de encerrar a sessão. Confirme que o commit está disponível no GitHub e informe a branch e o commit. Use o fluxo de branch e PR definido no repositório quando houver um.
-5. Use apenas informações que possam ser publicadas no repositório. Mantenha credenciais e arquivos com segredos no ambiente autorizado.
+4. Revise o [PRD](docs/PRD.md) e a [especificação técnica](docs/ESPECIFICACAO-TECNICA.md) a cada incremento. Atualize o PRD quando houver mudança de escopo, requisitos, critérios de aceite, prioridades ou marcos. Atualize a especificação quando houver mudança de arquitetura, APIs, contratos, dependências, distribuição, validação ou estado técnico descrito. Versione as atualizações junto do trabalho correspondente.
+5. Faça commit e push do trabalho realizado para `wterrazas/nexus-ui` antes de encerrar a sessão. Confirme que o commit está disponível no GitHub e informe a branch e o commit. Use o fluxo de branch e PR definido no repositório quando houver um.
+6. Use apenas informações que possam ser publicadas no repositório. Mantenha credenciais e arquivos com segredos no ambiente autorizado.

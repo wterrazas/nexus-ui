@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.0 |
+| Versão do documento | 1.1 |
 | Data | 3 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -82,7 +82,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Fase | Estado | Evidência esperada para avançar |
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
-| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. O primeiro lote cobre alertas, diálogos e abas. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Alertas, diálogos e abas têm 18 exemplos e 61 variantes vinculados ao inventário. O aceite formal dessas famílias segue aberto. |
 | Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |
@@ -93,3 +93,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 - Confirmar suporte corporativo adicional de navegadores, destino autorizado para distribuição e condições do runner. Chromium e Firefox são a matriz mínima. No ambiente atual, Firefox falhou ao inicializar o perfil.
 - Registrar ADRs de build, geração de tokens, portal e dependências especializadas antes de consolidar a distribuição. Medir bundle, tempo de carregamento e resposta dos fluxos representativos.
 - Concluir a revisão manual de acessibilidade, a validação de atributos e contrastes por família e os aceites específicos para exceções. O aceite da direção navegável autoriza o desenvolvimento e tem escopo registrado no contrato. [Contrato visual](benchmark/visual-contract.json) · [Roteiro de retomada](../.codex-context/ROADMAP.md)
+
+## Manutenção do PRD
+
+Revise este documento a cada incremento. Atualize-o junto da entrega sempre que escopo, requisitos, critérios de aceite, prioridades ou marcos mudarem. Registre resultados de execução e bloqueios no [estado da implementação](../.codex-context/STATUS.md).

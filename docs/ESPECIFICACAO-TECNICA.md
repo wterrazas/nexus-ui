@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.0 |
+| Versão do documento | 1.1 |
 | Data | 3 de dezembro de 2026 |
-| Base inspecionada | `1483550` em `main` |
+| Base inspecionada | `abd2ef8` em `main` e o incremento de alertas, diálogos e abas |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) e [feedback](../packages/feedback/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para três famílias. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para três famílias, com 18 exemplos e 61 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -46,8 +46,10 @@ Referências de benchmark sustentam a evolução do Nexus UI. A auditoria de con
 | --- | --- |
 | `nexus-ui/catalog` | `createCatalog(manifest)` valida IDs, hierarquia, ciclos, URLs canônicas e atalhos. Expõe `get`, `resolve`, `children`, `breadcrumbs` e `search`. O índice é imutável, sem estado no DOM e sem rede. `createExampleIndex(catalog, exampleManifest)` adiciona consulta por referência e por rota. |
 | `nexus-ui/appearance` | `createAppearance(options)` recebe dependências injetáveis para raiz, armazenamento, mídia e eventos. Expõe `getState`, `setMode`, `setDirection`, `reset`, `subscribe` e `dispose`. O estado expõe `mode`, `theme` e `direction`. |
-| `nexus-ui/feedback` | `mountFeedback(root)` conecta interações de alertas dispensáveis, diálogos nativos e abas a uma raiz com a marcação documentada. A função retornada remove os listeners. |
+| `nexus-ui/feedback` | `mountFeedback(root)` conecta alertas dispensáveis, validação com resumo de erros, diálogos nativos, abas e filtros de múltipla seleção a uma raiz com a marcação documentada. A função retornada remove os listeners. |
 | `nexus-ui/tokens.css` e `nexus-ui/feedback.css` | Carregar Bootstrap CSS da direção selecionada, tokens e estilos do componente nessa ordem. O portal utiliza os arquivos correspondentes do núcleo. |
+
+No módulo de feedback, `data-nexus-validation` associa campos e mensagens com `aria-describedby`. O resumo é atualizado após tentativa de envio e seus links levam a cada campo inválido. Os diálogos modais usam formulário nativo e valores de confirmação e cancelamento. O modo de fundo estático exige fechamento explícito. `data-nexus-filters` usa o total de cada status para recalcular a contagem a partir dos checkboxes selecionados. O catálogo e os HTMLs autônomos reutilizam a mesma marcação e o mesmo módulo. [Consumo e interações](design/componentes-feedback.md)
 
 Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. A prévia seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
 
@@ -150,10 +152,14 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. O primeiro lote tem oito exemplos e 26 variantes vinculadas. Completar as variantes restantes e preservar os IDs da base antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Alertas, diálogos e abas têm os 18 exemplos e 61 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. Firefox falhou ao inicializar o perfil no ambiente registrado. |
 | Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |
 
 A responsabilidade por cada decisão, as exceções aprovadas e as evidências de aceite devem ser registradas no repositório antes de fechar o respectivo requisito. [Histórico](../.codex-context/HISTORY.md) · [Roadmap](../.codex-context/ROADMAP.md)
+
+## Manutenção da especificação
+
+Revise este documento a cada incremento. Atualize-o junto da entrega quando arquitetura, APIs, contratos, dependências, distribuição, validação ou estado técnico documentado mudarem. Vincule as mudanças às evidências e aos critérios do [PRD](PRD.md).
