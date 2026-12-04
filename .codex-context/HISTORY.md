@@ -39,3 +39,5 @@
 
 - Após a apresentação e o pedido de aprovação da proposta visual, o usuário respondeu “Pode seguir”. A resposta foi registrada como autorização para iniciar a implementação por lotes.
 - O primeiro lote implementou alertas, diálogos e abas, extraiu os estilos compartilhados do portal e adicionou um HTML autônomo por família. A cobertura validada de cada variante é rastreada no inventário.
+
+- O usuário solicitou o PRD e a especificação técnica. Os documentos consolidaram os critérios do briefing, a situação verificada em `1483550` e os contratos de implementação e certificação que ainda precisam ser entregues.

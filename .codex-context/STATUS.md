@@ -15,3 +15,8 @@ Verificação de 3 de dezembro de 2026.
 - O Playwright instalou Firefox 159, mas o navegador terminou ao iniciar com “Could not find profile folder”. A tentativa com perfil persistente em uma pasta gravável teve o mesmo resultado. A suíte opcional do Firefox fica disponível para outra sessão.
 - A logomarca oficial, a revisão manual de acessibilidade, o catálogo completo e o aceite de paridade continuam pendentes. O cabeçalho mantém a marca tipográfica provisória.
 - O acesso da futura sessão no workspace Business ao repositório continua a verificar no destino.
+
+## Documentação de produto
+
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base `1483550`, a arquitetura de destino e os contratos de distribuição e auditoria.
+- Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.

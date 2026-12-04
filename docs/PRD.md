@@ -1,0 +1,95 @@
+# PRD — Nexus UI Design System
+
+| Campo | Valor |
+| --- | --- |
+| Produto | Design system corporativo para sistemas internos |
+| Versão do documento | 1.0 |
+| Data | 3 de dezembro de 2026 |
+| Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
+| Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Problema e objetivo
+
+Equipes que mantêm sistemas com stacks diferentes precisam implementar os mesmos padrões de interface, acessibilidade e comportamento. Quando cada sistema resolve essas decisões isoladamente, a adoção de novos padrões exige repetir código, documentação e testes. O Nexus UI oferece uma biblioteca reutilizável, um catálogo navegável em pt-BR e um processo de verificação para consumidores.
+
+O objetivo é permitir que uma equipe encontre a solução oficial, experimente seus estados, copie um exemplo funcional e integre os mesmos artefatos usados pelo portal. Uma equipe deve conseguir aplicar o Nexus UI a um sistema novo ou existente sem trocar a tecnologia da aplicação nem alterar suas regras de negócio.
+
+## Usuários e tarefas
+
+| Usuário | Tarefa principal | Resultado esperado |
+| --- | --- | --- |
+| Desenvolvimento de sistemas internos e legados | Encontrar e integrar componentes, formulários, tabelas, gráficos e templates | Usar arquivos locais em HTML/CSS/JS puro ou em um framework suportado. Reproduzir o exemplo em ambiente restrito. |
+| Design e manutenção do Nexus UI | Definir, documentar e evoluir os padrões | Manter tokens, APIs, exemplos e critérios de acessibilidade rastreáveis até a implementação e os testes. |
+| QA e responsáveis pela governança | Validar novas entregas e sistemas consumidores | Identificar divergências, saber o que foi testado e tomar decisões com evidência reproduzível. |
+| Agentes de desenvolvimento | Adotar ou auditar o design system em um projeto configurado | Descobrir a versão oficial, reutilizar componentes e executar a auditoria com as skills e os contratos distribuídos. |
+
+## Escopo da entrega
+
+1. **Biblioteca universal.** Núcleo de HTML semântico, CSS, JavaScript e Bootstrap estável. Uma distribuição local sem build no consumidor e uma distribuição npm. Receitas para Angular, React, Vue, Java, .NET e PHP, com adaptadores opcionais quando justificados.
+2. **Portal e catálogo.** Navegação em pt-BR, busca local, links diretos e documentação de instalação, fundamentos, temas, componentes, padrões, acessibilidade, ferramentas, IA e governança. Cada recurso tem anatomia, variantes, estados, API, exemplos, código copiável e instruções de acessibilidade.
+3. **Templates funcionais com dados fictícios.** A base inclui quatro painéis, dez destinos de e-commerce, aplicações de e-mail, arquivos, ponto de venda, chat, posts e calendário, além de CRUD, perfis, usuários, faturamento, autenticação demonstrativa, fluxos em etapas e páginas especiais. Os complementos corporativos incluem atendimento, monitoramento, auditoria, processamento assíncrono, relatórios, layouts de aplicação e integração de consumidores.
+4. **Adoção e governança.** Contratos versionados, guia de contribuição, compatibilidade e migrações, skills próprias, CLI de auditoria e template GitLab CI/CD. Dois consumidores independentes comprovam a adoção, um em HTML/CSS/JS sem build e outro em Angular moderno.
+
+Os ambientes de demonstração usam mocks locais e dados sintéticos. Integração com serviços reais, autenticação e pagamentos de produção, alterações em pipelines corporativos e publicação de pacotes exigem autorização própria. O benchmarking aproveita capacidades observadas na edição pública Bootstrap do AVAVA Studio OS e a direção visual complementa a pesquisa com o HTML Nexus UI anexado. A biblioteca e o portal usam composição, conteúdo e implementação próprios e ativos com licenças verificadas. [Briefing de trabalho](project-brief.md) · [Relatório do benchmark](benchmark/report.md)
+
+### Cobertura do catálogo
+
+| Base | Inventário atual |
+| --- | ---: |
+| Entradas de navegação | 158 |
+| Agrupadores / páginas canônicas / atalhos | 23 / 132 / 3 |
+| Grupos de demonstração analisados | 884 |
+| Exemplos de referência | 937 |
+| Variantes de referência | 3.681 |
+
+Os seis grupos são **Relatórios**, **Aplicações**, **Modelos de página**, **Componentes**, **Formulários e tabelas** e **Visualização de dados**. Preserve as entradas de menu com a profundidade funcional observada, inclusive atalhos que compartilham um destino. Cada página precisa apresentar o mesmo número de exemplos da base e mapear individualmente suas variantes de conteúdo, cor, tamanho, estado, configuração e comportamento. Grupos explicativos e capturas em viewports ou temas diferentes têm rastreio próprio. Complementos corporativos são identificados separadamente. Bloqueios técnicos ou de licença exigem evidência, alternativa original e aceite do responsável para o item específico. [Navegação](design/navigation.md) · [Metodologia e contagens](benchmark/example-counting.md)
+
+As famílias incluem ações e seleção, formulários, navegação, modais e conteúdo expansível, feedback e status, superfícies, busca, tabelas, gráficos, ícones, mapas, utilitários, widgets, padrões e templates. Tabelas simples e avançadas têm prioridade para fluxos operacionais e cobrem busca, filtros, ordenação, seleção, paginação, agrupamento, edição e exportação conforme as variantes aplicáveis. Gráficos oferecem leitura alternativa acessível.
+
+## Requisitos e critérios de aceite
+
+Os IDs REQ-01 a REQ-08 preservam o briefing de trabalho. REQ-09 a REQ-12 dão IDs à entrega de fluxos e governança já prevista no briefing.
+
+| ID | Requisito | Critério de aceite |
+| --- | --- | --- |
+| REQ-01 | Núcleo e distribuição universal | Instalar uma versão fixa via npm e usar a distribuição estática em ambiente interno sem Node.js, build, CDN ou serviços remotos no consumidor. O portal importa os mesmos artefatos e Bootstrap fundamenta grid, utilitários e componentes aplicáveis. |
+| REQ-02 | Pesquisa, originalidade e direção visual | Rastrear rotas e observações às evidências Playwright. Demonstrar direção própria em claro e escuro e registrar seu aceite. Aplicar a logomarca oficial quando fornecida, registrar licenças e validar os atributos e o checklist DG-01 a DG-12 nas interfaces aplicáveis. |
+| REQ-03 | Paridade funcional da base | A matriz conecta cada entrada a destino, exemplo, variante, implementação, snippet e teste. Por destino, as contagens da base coincidem e as lacunas têm tratamento aprovado individualmente. |
+| REQ-04 | Tokens e aparência | Gerar saídas consumíveis de uma fonte versionada. Claro, escuro, automático, reset e LTR/RTL funcionam com persistência e fallback. Configurações encontradas no benchmark têm tratamento documentado. Validar contraste, movimento reduzido e cores forçadas. |
+| REQ-05 | Portal em pt-BR | Encontrar um recurso por caminho, breadcrumb, nome, categorias, sinônimos ou variantes. Abrir o link direto e comparar as variantes na página. A página documenta a API, os estados, os tokens e as interações de teclado. |
+| REQ-06 | Exemplos executáveis e adoção | Copiar código de texto puro com dependências, instruções e dados mínimos, obter feedback e usar alternativa quando clipboard falhar. Executar código derivado da mesma fonte da demonstração em ambiente independente. Documentar as receitas de integração. |
+| REQ-07 | Acessibilidade, localização e robustez | Evidência automatizada e manual para WCAG 2.2 AA e padrões WAI-ARIA aplicáveis. Verificar teclado, foco, toque, zoom, leitor de tela, contraste e RTL. Usar pt-BR, identificadores sem perda de zeros e fuso configurável. Fixar orçamentos de desempenho a partir de baseline. |
+| REQ-08 | Engenharia, testes e release | Validar build e pacote, contratos, snippets, E2E, regressão visual com baselines próprias e dois consumidores independentes. Testar pelo menos Chromium e Firefox. Meta inicial de 85% de linhas e 80% de branches do código próprio, com cobertura dos comportamentos críticos. Publicar somente em destinos autorizados. |
+| REQ-09 | Fluxos completos e templates | Completar tarefas usando mocks, com navegação e ações funcionais, validação, feedback, erros e estados vazios conforme aplicável. Exercitar filtros de tabela, gráficos, CRUD e wizard e manter os destinos da base demonstráveis. |
+| REQ-10 | Descoberta e adoção por agentes | Disponibilizar manifesto e schemas versionados, `llms.txt` e área de IA no portal. Instalar e verificar `nexus-ui-design-system` e `nexus-ui-audit` em projeto configurado, com instruções reproduzíveis e casos positivos e negativos. |
+| REQ-11 | Auditoria de consumidores | Executar `nexus-ui init` com dry-run e `nexus-ui audit` em leitura por padrão. Relatórios HTML, JSON e Markdown com divergências e cobertura. A certificação exige nota de pelo menos 95%, sem arredondamento para aprovar, zero falhas críticas e cobertura integral aplicável da versão aprovada do Nexus UI. |
+| REQ-12 | Governança e CI | Template GitLab reproduzível localmente, com relatórios e bloqueio de merge para falha crítica, nota insuficiente ou execução incompleta. Comprovar que degradações deliberadas afetam a aprovação e as correções a restauram. Manter versões, changelog, depreciações e guias de migração. |
+
+## Indicadores de sucesso
+
+| Indicador | Como medir |
+| --- | --- |
+| Paridade da base | Diferença de contagem zero por opção na base reconciliada. Vínculo e teste verificáveis por variante aplicável. Exceções aprovadas ficam explícitas na matriz. |
+| Consumo independente | Evidência de formulário, tabela, navegação, gráficos, temas, componentes e responsividade nos dois consumidores. A instalação usa somente artefatos oficiais distribuídos. |
+| Qualidade de release | Nenhum bloqueio de build, contrato, erro não tratado, regressão não aprovada ou problema crítico/grave de acessibilidade. Cobertura de código e limitações de teste registradas. |
+| Certificação de consumidores | Nota ≥ 95%, zero críticos e 100% das verificações obrigatórias aplicáveis com evidência, conforme a versão aprovada do contrato. |
+| Adoção operacional | Uma equipe consegue instalar, localizar, copiar, executar e auditar os exemplos por meio da documentação publicada. A validação inclui criação e modernização de um consumidor em cenários controlados. |
+
+O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento de desempenho. Orçamentos técnicos devem ser definidos com evidência das primeiras distribuições e dos consumidores.
+
+## Sequência de entrega
+
+| Fase | Estado | Evidência esperada para avançar |
+| --- | --- | --- |
+| Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. O primeiro lote cobre alertas, diálogos e abas. |
+| Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
+| Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
+| Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |
+
+## Dependências e decisões em aberto
+
+- O cabeçalho usa provisoriamente o nome Nexus UI em texto. Aplicar a logomarca oficial após o fornecimento do arquivo autorizado.
+- Confirmar suporte corporativo adicional de navegadores, destino autorizado para distribuição e condições do runner. Chromium e Firefox são a matriz mínima. No ambiente atual, Firefox falhou ao inicializar o perfil.
+- Registrar ADRs de build, geração de tokens, portal e dependências especializadas antes de consolidar a distribuição. Medir bundle, tempo de carregamento e resposta dos fluxos representativos.
+- Concluir a revisão manual de acessibilidade, a validação de atributos e contrastes por família e os aceites específicos para exceções. O aceite da direção navegável autoriza o desenvolvimento e tem escopo registrado no contrato. [Contrato visual](benchmark/visual-contract.json) · [Roteiro de retomada](../.codex-context/ROADMAP.md)

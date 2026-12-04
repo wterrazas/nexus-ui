@@ -1,0 +1,159 @@
+# Especificação técnica — Nexus UI Design System
+
+| Campo | Valor |
+| --- | --- |
+| Versão do documento | 1.0 |
+| Data | 3 de dezembro de 2026 |
+| Base inspecionada | `1483550` em `main` |
+| Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
+| Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## 1. Arquitetura e fronteiras
+
+O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e JavaScript em módulos ES. Node.js 24 LTS e npm são ferramentas de desenvolvimento, teste e empacotamento. O núcleo distribuído executa no navegador sem framework. O portal pode ter ferramentas próprias de build mediante ADR. Dependências especializadas entram por capacidade e precisam justificar compatibilidade, custo de bundle, licença, acessibilidade e manutenção. Adote um único responsável pelo ciclo de vida de cada controle, incluindo inicialização, eventos, foco e descarte.
+
+| Camada | Implementação atual | Contrato de destino |
+| --- | --- | --- |
+| Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
+| Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) e [feedback](../packages/feedback/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
+| Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para três famílias. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
+
+### Fluxo de dependências de destino
+
+```mermaid
+flowchart LR
+  Benchmark["Evidências do benchmark"] --> Fontes["Tokens e metadados versionados"]
+  Fontes --> Build["Geração e validação"]
+  Build --> Dist["Distribuição estática e npm"]
+  Build --> Contratos["Contratos e documentação"]
+  Dist --> Portal["Portal e exemplos"]
+  Dist --> Consumidores["Sistemas consumidores"]
+  Contratos --> Portal
+  Contratos --> Auditoria["CLI e skills"]
+  Consumidores --> Auditoria
+  Auditoria --> CI["Relatórios e gate GitLab"]
+```
+
+Referências de benchmark sustentam a evolução do Nexus UI. A auditoria de consumidores aplica os contratos de uma versão aprovada do Nexus UI às capacidades e rotas que o sistema utiliza.
+
+## 2. APIs, dados e rotas
+
+### 2.1 APIs existentes
+
+| Exportação | Contrato atual |
+| --- | --- |
+| `nexus-ui/catalog` | `createCatalog(manifest)` valida IDs, hierarquia, ciclos, URLs canônicas e atalhos. Expõe `get`, `resolve`, `children`, `breadcrumbs` e `search`. O índice é imutável, sem estado no DOM e sem rede. `createExampleIndex(catalog, exampleManifest)` adiciona consulta por referência e por rota. |
+| `nexus-ui/appearance` | `createAppearance(options)` recebe dependências injetáveis para raiz, armazenamento, mídia e eventos. Expõe `getState`, `setMode`, `setDirection`, `reset`, `subscribe` e `dispose`. O estado expõe `mode`, `theme` e `direction`. |
+| `nexus-ui/feedback` | `mountFeedback(root)` conecta interações de alertas dispensáveis, diálogos nativos e abas a uma raiz com a marcação documentada. A função retornada remove os listeners. |
+| `nexus-ui/tokens.css` e `nexus-ui/feedback.css` | Carregar Bootstrap CSS da direção selecionada, tokens e estilos do componente nessa ordem. O portal utiliza os arquivos correspondentes do núcleo. |
+
+Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. A prévia seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
+
+As novas APIs devem publicar exemplos, valores padrão, tipos, inputs, eventos e semântica de inicialização e descarte. O aceite inclui ciclos repetidos de montagem sem duplicar efeitos e integração entre controles nativos, Bootstrap e adaptadores.
+
+### 2.2 Catálogo e portal
+
+| Endereço atual | Função |
+| --- | --- |
+| `/`, `/aparencia` | Início e preferências de aparência. |
+| `/catalogo/<área>/<recurso>` e demais caminhos canônicos do manifesto | Página de referência, demo ou página existente com ambas. `?referencia=1` abre a ficha de referência nas páginas com amostras. |
+| `/api/navigation.json`, `/api/examples.json` | JSON estático servido aos módulos da prévia. O índice de exemplos é carregado quando a ficha de referência precisa dele. |
+| `/exemplos/<família>.html?tema=dark&direcao=rtl` | Download HTML das famílias implementadas. Tema e direção têm valores limitados aos suportados. O arquivo inclui CSS e JavaScript locais da mesma fonte e funciona offline. |
+
+O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group`, `page` e `shortcut`, com `id`, `label`, `parent` quando aplicável e `route` nas entradas navegáveis. `source` conecta a entrada à referência e `keywords` acrescenta sinônimos. Atualmente o índice resolve atalhos e busca por rótulos, sinônimos, categorias e referência. A árvore visual da prévia percorre grupos e páginas. O portal de destino precisa expor cada entrada funcional, incluindo atalhos, ampliar a busca para variantes e acrescentar as áreas documentais do PRD.
+
+O [manifesto de exemplos v1](benchmark/example-inventory.json) vincula cada `reference` e suas `variants[]` a uma `plannedRoute`. Quando existe entrega vinculada, registra `implementation`, `snippet`, `test` e `implementedVariants`. `npm run benchmark:examples` valida vínculos e gera JSON, CSV e contagens. Uma variante com vínculo indica que há implementação associada. O aceite de equivalência exige também evidência funcional, atributos aplicáveis, acessibilidade e revisão do escopo. [Metodologia](benchmark/example-counting.md) · [Matriz de cobertura](benchmark/coverage-matrix.csv)
+
+O portal final deve validar unicidade, referências e links. Cada página combina finalidade, anatomia, variantes visíveis, estados, API, código, acessibilidade e referências de teste. Playgrounds complementam a galeria e expõem controles, eventos e reset. Tabelas com conteúdo bidimensional devem limitar rolagem ao contêiner, com acesso por teclado. Gráficos oferecem tabela, resumo ou alternativa de dados apropriada.
+
+### 2.3 Contrato de distribuição e schemas de destino
+
+| Artefato | Conteúdo e validação |
+| --- | --- |
+| Fonte de tokens | Primitivos, semânticos e de componente. ID, tipo, valor ou alias, modo, fonte, critério de contraste e justificativa de ajuste. Usar formato DTCG quando viável. Validar nomes, tipos, referências, ciclos, temas e sincronização do build. |
+| Manifests de biblioteca | Versão de schema e biblioteca, componentes, variantes, props, eventos, estados, dependências, tokens, seletores, receitas, demos, documentação e testes. IDs estáveis, exportações resolvíveis e schemas verificáveis em CI. |
+| Catálogo e contratos de auditoria | Rastreio entre regra, categoria, severidade, tolerância, método, evidência e versões compatíveis. O contrato visual inicial contém três regras. Expandir por família e preservar compatibilidade explicitamente. |
+| Distribuição estática | CSS e JS legíveis e minificados, módulos e assets locais, CSS LTR/RTL, tokens CSS e JSON, licença e instruções de integração sem Node.js ou build no consumidor. Gerar Sass e tipos quando aplicável. |
+| Distribuição npm | Entradas públicas, versão fixada, dependências declaradas, arquivos de distribuição e verificação em projeto isolado. O pacote atual é privado e o tarball local já foi verificado. A configuração do registro corporativo depende de autorização. |
+
+Os tokens devem cobrir cores, tipografia, números tabulares, spacing, dimensões, grid, bordas, raios, elevação, foco, z-index, movimento e visualização de dados. Mapear aliases para variáveis Bootstrap e variáveis locais de botões, campos, tabelas, badges, menus e paginação. O build deve validar contrastes obrigatórios, modos disponíveis e referências resolvidas. Correções por contraste ou licença ficam ligadas à evidência. Paletas adicionais dependem das capacidades observadas e aprovadas. Expor overrides documentados e com escopo controlado.
+
+A estratégia de evolução usa SemVer, changelog, avisos de depreciação e guia de migração para alterações incompatíveis. O portal e os consumidores de referência devem ser testados com a mesma distribuição do release. [Contrato visual](benchmark/visual-contract.json) · [Fundamentos e medições](benchmark/report.md) · [Diretrizes DG-01 a DG-12](design/visual-quality-checklist.md)
+
+## 3. Segurança, localização e desempenho
+
+- Valide entradas nas fronteiras. Escape texto e snippets, restrinja destinos de URLs e trate conteúdo HTML fornecido por usuários com sanitização apropriada. Documente CSP compatível, riscos de exportação e uploads e políticas da aplicação hospedeira. Templates utilizam mocks para operações de negócio, identidade e acesso. Autorização e validação reais pertencem ao backend do consumidor.
+- Persista localmente apenas preferências pertinentes. Use dados fictícios, sem credenciais, dados de clientes ou segredos no repositório, exemplos, fixtures, logs, capturas e relatórios. Em auditoria autenticada, utilize fixtures e credenciais de teste protegidas, respeitando o escopo autorizado.
+- Fixe versões no lockfile, catalogue dependências e licenças, audite atualizações e gere inventário de dependências ou SBOM quando viável. O portal usa Bootstrap sob MIT e Urbanist sob OFL. Recursos de terceiros só entram com origem e licença verificadas.
+- Use `Intl` e pt-BR para datas, valores, números e percentuais. Receba o fuso do consumidor e diferencie datas civis de instantes. Preserve zeros com IDs textuais. Separe mensagens da lógica, dê espaço para textos extensos e suporte LTR/RTL.
+- Sirva recursos locais, selecione módulos por necessidade e meça bundle, tempo de carga e resposta em formulários, filtros, paginação, overlays, temas e gráficos. Registre cenário, viewport, equipamento e versões. Defina limites numéricos por ADR após baseline do portal e dos consumidores.
+
+## 4. Testes, cobertura e evidências
+
+| Camada | Verificação mínima de entrega |
+| --- | --- |
+| Unidade e integração | Tokens e schemas, formatação, validação, preferências, fallback, eventos, integração Bootstrap, foco e descarte. Meta de 85% de linhas e 80% de branches no código próprio, mais cobertura explícita de comportamentos críticos. |
+| E2E | Playwright em Chromium e Firefox. Busca, rotas, clipboard e fallback, tema e persistência, formulário, tabela avançada, gráficos, CRUD, wizard e consumidores. Matriz mínima de 320, 375, 768, 1024, 1280, 1440 e 1920 CSS px. |
+| Acessibilidade | WCAG 2.2 AA e WAI-ARIA APG aplicável. axe-core mais revisão manual de teclado, nomes, foco, anúncios, zoom de 200%, reflow a 320 CSS px, leitor de tela, toque, alto contraste, movimento reduzido e RTL. Contraste de texto normal ≥ 4,5:1, texto grande ≥ 3:1 e não textual ≥ 3:1 quando aplicável. Alvos de interação com pelo menos 24 × 24 CSS px ou exceções aplicáveis. |
+| Fidelidade visual e paridade | Verificar atributos computados por tema, variante, estado e viewport. Guardar tolerâncias, evidências e ajustes aprovados. Baselines de screenshots são do próprio Nexus UI, com dados, relógio, fontes e animação controlados. Validar DG-01 a DG-12 e a matriz funcional por destino. |
+| Build e distribuição | Instalação determinística, lint, checagem de tipos quando aplicável, build e contrato. Usar `npm pack`, testar os artefatos locais e executar snippets e fluxos independentes em HTML sem build e Angular moderno. |
+| Auditoria e resiliência | Casos conforme, divergente, não aplicável, execução incompleta e bloqueada. Cobrir versões incompatíveis, token incorreto, overrides, componente recriado, regressão de tema, falha crítica de teclado, rotas inacessíveis e recuperação após correção. |
+
+### Comandos existentes
+
+A base utiliza Playwright Test 1.65.2, Playwright CLI 0.1.25 e axe-core 4.14.1. O [lockfile](../package-lock.json) fixa as dependências. Use Frontend Design para a revisão de composição e Playwright CLI para a exploração das referências e a inspeção da interface. Os testes versionados de navegador executam com Playwright Test e axe-core.
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+npm run test:browser
+npm run test:design
+npm run benchmark:examples
+npm run design:preview
+```
+
+Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_TEST_FIREFOX=1 npm run test:design` incluem os fluxos do primeiro lote. Quando houver Chromium já instalado, `BENCHMARK_CHROMIUM` aponta para o executável. A prévia usa a porta 3000 por padrão e aceita `PORT`. Consulte o [ambiente de retomada](../.codex-context/ENVIRONMENT.md) para dependências e limitações confirmadas.
+
+Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
+
+## 5. Contrato de adoção e auditoria
+
+### Descoberta e CLI
+
+- Publicar `llms.txt`, manifests, schemas, documentação e a área de IA do portal. As skills instaláveis `nexus-ui-design-system` e `nexus-ui-audit` consultam a versão adotada, documentam seus fluxos e são verificadas em sessão limpa quando disponível. A skill de desenvolvimento preserva as regras de negócio. A de auditoria opera em leitura por padrão e corrige apenas com autorização e comparação antes/depois.
+- `nexus-ui init` identifica stack e dependências, prepara referência à versão oficial e orientações do projeto. Dry-run mostra o plano e alterações destrutivas requerem confirmação.
+- `nexus-ui audit` opera sem modelo de IA. Aceita modo fonte e renderizado, URL local ou servidor configurado, versão do contrato, rotas, estados, temas, viewports, fixtures, credenciais de teste autorizadas e saídas HTML/JSON/Markdown. Modo somente fonte produz resultado parcial. Os códigos de saída propostos são `0` para aprovado, `1` para reprovado e `2` para erro ou inconclusivo. `--min-score` abaixo de 95 pode servir ao diagnóstico e mantém a certificação corporativa condicionada ao limite oficial.
+- Cada achado registra ID de regra, gravidade, rota, componente, seletor, localização quando conhecida, esperado, encontrado, diferença, evidência, correção sugerida e status. O relatório agrega nota por categoria, total de verificações, cobertura e exceções com justificativa, aceite e validade.
+
+### Níveis e cálculo
+
+| Nível | Evidência exigida |
+| --- | --- |
+| Fonte | Parsing de imports, versões, markup, estilos e tokens. |
+| Estilos computados | Propriedades e dimensões renderizadas, temas, estados e tolerâncias. |
+| Visual contextual | Capturas e comparação de regiões representativas com a versão oficial. |
+| Funcional | Fluxos, estados, teclado, foco, navegação, formulários, tabelas e overlays aplicáveis. |
+| Acessibilidade | Semântica, axe, contraste e revisão manual para verificações que a automação não cobre. |
+
+A nota atribui 20% a componentes oficiais, 15% a cores e tokens, 15% a layouts, 10% a tipografia, 10% a espaçamento e dimensionamento, 10% a interações e estados, 8% a responsividade, 7% a acessibilidade e 5% a temas. Pontuar uma regra por suas instâncias e contextos, agregar regras por peso interno versionado e calcular a nota geral com `Σ(peso × nota da categoria) / Σ(pesos aplicáveis)`. Só renormalizar exclusões comprovadamente não aplicáveis. Publicar pesos, numerador, denominador, cobertura e regras faltantes. Evidência obrigatória ausente, bloqueada ou inconclusiva impede certificação mesmo que uma nota parcial possa ser calculada.
+
+O relatório classifica a nota como excelente de 98 a 100, alta aderência de 95 a menos de 98, necessita ajustes de 90 a menos de 95, aderência parcial de 80 a menos de 90, baixa aderência de 60 a menos de 80 e não conforme abaixo de 60. A certificação aplica a nota sem arredondamento para aprovar, exige **≥ 95%, zero falhas críticas e cobertura integral aplicável**. Falhas críticas precisam de regras objetivas e testes negativos, incluindo falta do núcleo oficial ou equivalente autorizado, tema gravemente incompatível, barreiras graves de acessibilidade e operações essenciais inviáveis.
+
+### CI e release
+
+O pipeline de referência do produto instala pelo lockfile, executa análise estática, gera tokens, biblioteca e portal, testa, empacota, inspeciona dependências e registra artefatos. Publicação precisa de destino autorizado e etapa explícita. O template GitLab do consumidor fixa versões do núcleo, CLI e contrato, sobe ambiente de teste, executa Playwright, axe-core e auditoria e publica relatórios como artifacts. Configuração de runner, cache, retenção, credenciais de teste e merge request deve constar do guia. Falhas críticas, execução incompleta, nota abaixo do limite oficial ou cobertura insuficiente bloqueiam o merge previsto no template. O procedimento local executa verificações equivalentes. [Critérios de produto](PRD.md#requisitos-e-critérios-de-aceite)
+
+## 6. Decisões e lacunas técnicas
+
+| Tema | Estado e condição de fechamento |
+| --- | --- |
+| Implementação incremental | A direção navegável foi autorizada. O primeiro lote tem oito exemplos e 26 variantes vinculadas. Completar as variantes restantes e preservar os IDs da base antes de fechar a paridade. |
+| Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
+| Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
+| Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. Firefox falhou ao inicializar o perfil no ambiente registrado. |
+| Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |
+
+A responsabilidade por cada decisão, as exceções aprovadas e as evidências de aceite devem ser registradas no repositório antes de fechar o respectivo requisito. [Histórico](../.codex-context/HISTORY.md) · [Roadmap](../.codex-context/ROADMAP.md)

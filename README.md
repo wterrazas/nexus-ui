@@ -4,6 +4,11 @@ Design System corporativo para sistemas internos em português do Brasil. O núc
 
 A contagem do benchmark está concluída. A direção visual foi aprovada para avançar e o catálogo já inclui o [primeiro lote de componentes](docs/design/componentes-feedback.md). O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
 
+## Requisitos e especificação
+
+- [PRD](docs/PRD.md) reúne público, escopo, requisitos, critérios de aceite e fases de entrega.
+- [Especificação técnica](docs/ESPECIFICACAO-TECNICA.md) documenta a arquitetura atual, as APIs e os contratos de distribuição, testes, auditoria e CI.
+
 ## Proposta visual
 
 Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
