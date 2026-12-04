@@ -54,3 +54,5 @@
 - A continuidade acrescentou carrossel, rodapé e barras de progresso. O PRD e a especificação técnica chegaram à versão 1.5 com 107 exemplos e 319 variantes vinculados em 16 rotas.
 
 - A continuidade integrou a amostra existente de Botões ao catálogo e acrescentou Dicas e balões contextuais e Tipografia. O PRD e a especificação técnica chegaram à versão 1.6 com 142 exemplos e 465 variantes vinculados em 19 rotas.
+
+- A continuidade acrescentou Avatares, Bloqueio contextual e Arrastar e soltar. O PRD e a especificação técnica avançaram à versão 1.7 com 163 exemplos e 522 variantes vinculados em 22 rotas.

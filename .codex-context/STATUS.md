@@ -1,6 +1,6 @@
 # Estado atual
 
-Verificação de 3 de dezembro de 2026.
+Atualização de 4 de dezembro de 2026.
 
 - O [catálogo](../packages/catalog/README.md) já resolve as 132 páginas planejadas, os agrupadores e os atalhos. Também fornece breadcrumbs e busca local por nome, acentos, sinônimos e categoria.
 - O [serviço de aparência](../packages/appearance/README.md) aplica claro, escuro e automático e controla LTR/RTL. O teste em Chromium sincronizou as escolhas em duas abas, confirmou a persistência depois de recarregar e verificou o retorno ao modo automático após restaurar os padrões.
@@ -15,6 +15,7 @@ Verificação de 3 de dezembro de 2026.
 - O [lote de barras, listas e carregamento](../docs/design/barra-listas-e-carregamento.md) acrescentou 25 exemplos e 72 variantes. Treze rotas somam 87 exemplos e 265 variantes vinculados ao inventário. Os downloads incluem os módulos por família e a mídia de navegação sobre fotografia. A instalação do tarball em outro projeto npm confirmou os novos exports de CSS e JavaScript.
 - O [lote de carrossel, rodapé e barras de progresso](../docs/design/carrossel-rodape-e-progresso.md) acrescentou 20 exemplos e 54 variantes. Dezesseis rotas somam 107 exemplos e 319 variantes vinculados ao inventário. As novas rotas oferecem trechos copiáveis e HTMLs autônomos. O tarball instalado em outro projeto npm resolveu os exports de CSS e JavaScript de apresentação.
 - O [lote de botões, dicas e balões contextuais e tipografia](../docs/design/botoes-dicas-e-tipografia.md) acrescentou 35 exemplos e 146 variantes. Dezenove rotas somam 142 exemplos e 465 variantes vinculados ao inventário. Cada rota oferece trechos copiáveis e um HTML autônomo.
+- O [lote de avatares, bloqueio e movimento](../docs/design/avatares-bloqueio-e-movimento.md) acrescentou 21 exemplos e 57 variantes. Vinte e duas rotas somam 163 exemplos e 522 variantes vinculados ao inventário. Cada nova página oferece trechos copiáveis e HTML autônomo.
 - O CSS de tokens e o módulo de interação foram separados em pontos de entrada consumíveis. O pacote criado por `npm pack` foi instalado em outro projeto npm, que resolveu os três pontos de entrada.
 - Passaram 25 testes de unidade e integração, a verificação dos módulos no Chromium e a suíte do portal. Ela cobre fluxos por teclado, axe em claro e escuro, RTL, oito larguras entre 320 e 1920 px, regras iniciais do contrato e interações nos três HTMLs renderizados com a rede desligada.
 - No Firefox 159, o erro anterior “Could not find profile folder” foi resolvido com diretórios graváveis em `XDG_CONFIG_HOME` e `XDG_CACHE_HOME`. A abertura das abas no Cloud também exigiu desativar o sandbox de conteúdo do Firefox na execução isolada em loopback. O procedimento está no [guia de ambiente](ENVIRONMENT.md).
@@ -23,7 +24,7 @@ Verificação de 3 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos foram atualizados para a versão 1.6 com o marco de catálogo e os contratos de botões, dicas contextuais e tipografia.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos foram atualizados para a versão 1.7 com o marco de catálogo e os contratos de avatares, bloqueio contextual e arrastar e soltar.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.
@@ -46,4 +47,12 @@ Verificação de 3 de dezembro de 2026.
 - `npm run test:design` passou no Chromium 159 com teclado, foco, axe em claro e escuro, RTL e oito larguras de 320 a 1920 px. A suíte abriu os 19 downloads por `file:` com a rede desligada.
 - Os três downloads foram exercitados a 320 px, em escuro e RTL, sem requisições HTTP. A verificação incluiu formatação e menus, título e foco no código, Urbanist incorporada, abertura e fechamento de camadas, além de toque para abrir e dispensar dicas no Chromium.
 - O bloco opcional do Firefox 159 passou separadamente com os ajustes de ambiente registrados. Foram exercitados os novos controles a 390 px em escuro e a auditoria axe.
-- O próximo lote proposto cobre Avatares, Bloqueio contextual e Arrastar e soltar. A revisão manual com leitor de tela, a logomarca oficial e o aceite formal de paridade continuam abertos. [Roadmap](ROADMAP.md)
+- O lote seguinte priorizou Avatares, Bloqueio contextual e Arrastar e soltar. A revisão manual com leitor de tela, a logomarca oficial e o aceite formal de paridade continuam abertos. [Roadmap](ROADMAP.md)
+
+## Validação do lote de avatares, bloqueio e movimento
+
+- O trabalho partiu de um checkout limpo da `main` em `33bd5d5`, confirmado no remoto `wterrazas/nexus-ui`.
+- `npm run benchmark:examples` manteve 937 exemplos e 3.681 variantes de referência. `npm test` passou os 25 testes. `npm run test:browser` verificou o catálogo e a aparência no Chromium. O tarball instalado em um projeto npm separado resolveu os exports de CSS e JavaScript de interações.
+- `npm run test:design` passou no Chromium 159 com auditoria axe em claro e escuro, foco, RTL e oito larguras de 320 a 1920 px. A suíte abriu os 22 HTMLs por `file:` com a rede desligada. Foram exercitados o contador de avatares, bloqueio por cartão e por linha, progresso, cancelamento, falha e recuperação, somente leitura, diálogo modal, arraste nativo e alternância por teclado.
+- Os três downloads novos funcionaram a 320 px em escuro e RTL sem requisições HTTP. A transferência entre listas por toque foi exercitada no Chromium. O bloco opcional do Firefox 159 passou em execução isolada, com os ajustes documentados no guia de ambiente.
+- O próximo lote proposto cobre Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. A revisão manual com leitor de tela, a logomarca oficial e o aceite formal de paridade continuam abertos. [Roadmap](ROADMAP.md)

@@ -20,7 +20,7 @@ export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
-  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface' };
+  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions' };
   const modules = family.modules ?? [family.module ?? 'feedback'];
   const [bootstrap, license, tokens, ...parts] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
@@ -33,12 +33,12 @@ export async function renderComponentDownload(family, query) {
   const styles = parts.slice(0, modules.length).join('\n');
   const script = parts.slice(modules.length).join('\n');
   const initializers = modules.map(id => mounts[id] + "(document.querySelector('main'));").join('\n');
-  const mediaPath = '/assets/workspace-courtyard.webp';
-  let media = mediaPath;
-  if (family.examples.some(example => example.markup.includes(mediaPath))) {
-    const image = await readFile(new URL('apps/design-proposal' + mediaPath, root));
-    media = 'data:image/webp;base64,' + image.toString('base64');
-  }
+  const media = await Promise.all(['/assets/workspace-courtyard.webp', '/assets/team-portraits.webp']
+    .filter(path => family.examples.some(example => example.markup.includes(path)))
+    .map(async path => {
+      const image = await readFile(new URL('apps/design-proposal' + path, root));
+      return [path, 'data:image/webp;base64,' + image.toString('base64')];
+    }));
   return `<!doctype html>
 <html lang="pt-BR" dir="${direction}" data-bs-theme="${theme}">
 <head>
@@ -63,7 +63,7 @@ export async function renderComponentDownload(family, query) {
   ${family.examples.map(example => `<section aria-labelledby="exemplo-${example.id}">
     <h2 id="exemplo-${example.id}">${example.title}</h2>
     <p>${example.description}</p>
-    <div class="${family.wrapper ?? 'nexus-feedback'}">${example.markup.replaceAll(mediaPath, media)}</div>
+    <div class="${family.wrapper ?? 'nexus-feedback'}">${media.reduce((markup, [path, image]) => markup.replaceAll(path, image), example.markup)}</div>
   </section>`).join('\n  ')}
 </main>
 <script type="module">

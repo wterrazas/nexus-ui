@@ -1,3 +1,4 @@
+import { interactionFamilies } from './interaction-examples.js';
 import { interfaceFamilies } from './interface-examples.js';
 import { presentationFamilies } from './presentation-examples.js';
 import { workspaceFamilies } from './workspace-examples.js';
@@ -258,6 +259,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies].map(family => [
-  family.id, { ...family, route: '/catalogo/componentes/interface/' + family.id },
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies].map(family => [
+  family.id, { ...family, route: '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

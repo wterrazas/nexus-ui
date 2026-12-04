@@ -44,7 +44,9 @@
     "./presentation.css": "./packages/presentation/index.css",
     "./presentation": "./packages/presentation/index.js",
     "./interface.css": "./packages/interface/index.css",
-    "./interface": "./packages/interface/index.js"
+    "./interface": "./packages/interface/index.js",
+    "./interactions.css": "./packages/interactions/index.css",
+    "./interactions": "./packages/interactions/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

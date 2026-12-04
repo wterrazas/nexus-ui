@@ -30,6 +30,10 @@ const presentation = [carrossel, rodape, progresso];
 const { botoes, tipografia } = componentFamilies;
 const hints = componentFamilies['dicas-contextuais'];
 const interfaceFamilies = [botoes, hints, tipografia];
+const { avatares } = componentFamilies;
+const blocking = componentFamilies['bloqueio-contextual'];
+const movement = componentFamilies['arrastar-e-soltar'];
+const interactionFamilies = [avatares, blocking, movement];
 const componentRoutes = Object.values(componentFamilies).map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
@@ -166,6 +170,123 @@ async function checkTypography(page) {
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => [...document.fonts].some(face =>
     face.family.includes('Urbanist') && face.status === 'loaded')));
+}
+
+async function checkAvatars(page, offline = false) {
+  await expect(page.getByRole('list', { name: 'Grupo pequeno' }).getByRole('img')).toHaveCount(3);
+  const button = page.getByRole('button', { name: '+3 integrantes' });
+  await expect(button).toHaveAccessibleDescription('Diego Santos, Elisa Rocha e Fabiana Reis.');
+  await button.focus();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+  await expect(button).toBeFocused();
+  const table = page.getByRole('table', { name: 'Equipe de operação' });
+  await expect(table.getByRole('row')).toHaveCount(6);
+  const picture = page.locator('[data-portrait]').first();
+  assert.ok(await picture.evaluate(async (element, localFile) => {
+    const source = getComputedStyle(element, '::after').backgroundImage.match(/^url\("(.*)"\)$/)?.[1];
+    if (!source || (localFile && !source.startsWith('data:image/webp;base64,'))) return false;
+    const image = new Image();
+    image.src = source;
+    await image.decode();
+    return image.naturalWidth === 576 && image.naturalHeight === 384;
+  }, offline));
+}
+
+async function checkBlocking(page, audit) {
+  const start = page.getByRole('button', { name: 'Bloquear cartão' });
+  const card = page.locator('[data-nexus-block]').filter({ has: page.getByText('Pedido de revisão de cadastro.') });
+  const content = card.locator('[data-block-content]');
+  await start.press('Enter');
+  const release = page.getByRole('button', { name: 'Liberar cartão' });
+  await expect(release).toBeFocused();
+  await expect(content).toHaveAttribute('inert', '');
+  await content.locator('a').evaluate(link => link.focus());
+  await expect(release).toBeFocused();
+  await release.press('Enter');
+  await expect(start).toBeFocused();
+  await expect(content.getByRole('link')).toBeVisible();
+
+  const table = page.getByRole('table', { name: 'Permissões por protocolo' });
+  await table.getByRole('button', { name: 'Bloquear NX-302' }).press('Enter');
+  const rows = table.locator('tbody tr [data-block-content]');
+  await expect(rows.nth(1)).toHaveAttribute('inert', '');
+  await expect(rows.nth(0)).not.toHaveAttribute('inert');
+  await expect(rows.nth(2)).not.toHaveAttribute('inert');
+  await table.getByRole('button', { name: 'Liberar NX-302' }).press('Enter');
+  await expect(rows.nth(1)).not.toHaveAttribute('inert');
+
+  const job = page.getByRole('button', { name: 'Iniciar importação' });
+  const cancel = page.getByRole('button', { name: 'Cancelar importação' });
+  await job.press('Enter');
+  await expect(cancel).toBeFocused();
+  await expect(page.locator('[data-nexus-block="progress"] [data-block-content]')).toHaveAttribute('aria-busy', 'true');
+  await cancel.press('Enter');
+  await expect(page.getByText('Processamento cancelado.', { exact: true })).toBeVisible();
+  await job.press('Enter');
+  await expect(page.getByRole('progressbar', { name: 'Progresso da importação' })).toHaveAttribute('value', '100');
+  await expect(job).toBeFocused();
+
+  await page.getByRole('button', { name: 'Sincronizar fila' }).press('Enter');
+  await expect(page.getByText('Falha simulada. Tente novamente ou cancele.', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-nexus-block="recovery"] [data-block-content]')).toHaveAttribute('inert', '');
+  await page.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Sincronizar fila' })).toBeFocused();
+
+  const note = page.getByLabel('Nota de revisão');
+  await page.getByRole('button', { name: 'Bloquear edição' }).press('Enter');
+  await expect(note).toHaveAttribute('readonly', '');
+  await expect(note).toBeEnabled();
+  await page.getByRole('button', { name: 'Liberar edição' }).press('Enter');
+  await expect(note).toBeEditable();
+
+  const pageBlock = page.getByRole('button', { name: 'Aplicar bloqueio de página' });
+  await pageBlock.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Página bloqueada' });
+  await expect(dialog.getByRole('button', { name: 'Liberar página' })).toBeFocused();
+  if (audit) await audit(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(pageBlock).toBeFocused();
+}
+
+async function checkMovement(page, nativeDrag = false) {
+  const queue = page.getByRole('list', { name: 'Fila de revisão' });
+  const first = queue.getByRole('button', { name: 'Mover Conferir cadastro' });
+  const last = queue.getByRole('button', { name: 'Mover Enviar parecer' });
+  await last.press('Enter');
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  await first.press('Enter');
+  await expect(queue.getByRole('listitem').first()).toContainText('Enviar parecer');
+  await expect(last).toBeFocused();
+  await page.getByRole('button', { name: 'Restaurar ordem' }).press('Enter');
+  await expect(queue.getByRole('listitem').first()).toContainText('Conferir cadastro');
+  const work = page.getByRole('button', { name: 'Mover Revisar cadastro' });
+  const target = page.getByRole('button', { name: 'Soltar em Concluído' });
+  if (nativeDrag) await work.dragTo(target);
+  else {
+    await work.press('Enter');
+    await target.press('Enter');
+  }
+  await expect(page.getByRole('list', { name: 'Concluído' })).toContainText('Revisar cadastro');
+  await expect(work).toBeFocused();
+
+  const file = page.getByRole('button', { name: 'Mover relatorio-de-revisao.pdf' });
+  await file.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(file).toHaveAttribute('aria-pressed', 'false');
+  await expect(file).toBeFocused();
+  await file.press('Enter');
+  await page.getByRole('button', { name: 'Soltar em Arquivo' }).press('Enter');
+  await expect(page.getByRole('list', { name: 'Arquivo', exact: true })).toContainText('relatorio-de-revisao.pdf');
+
+  const alternatives = page.getByRole('list', { name: 'Documentos da revisão' });
+  const move = alternatives.getByRole('button', { name: 'Mover Relatório para cima' });
+  await move.press('Enter');
+  await expect(alternatives.getByRole('listitem').first()).toContainText('Relatório');
+  await expect(move).toBeFocused();
+  await expect(move).toHaveAttribute('aria-disabled', 'true');
 }
 
 try {
@@ -782,6 +903,15 @@ try {
   await audit();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+  await open(avatares.route);
+  await checkAvatars(page);
+  await audit();
+  await open(blocking.route);
+  await checkBlocking(page, audit);
+  await open(movement.route);
+  await checkMovement(page, true);
+  await audit();
+
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
   const standalone = await browser.newContext({ offline: true });
   try {
@@ -873,6 +1003,9 @@ try {
       if (family === botoes) await checkButtons(consumer);
       if (family === hints) await checkHints(consumer);
       if (family === tipografia) await checkTypography(consumer);
+      if (family === avatares) await checkAvatars(consumer, true);
+      if (family === blocking) await checkBlocking(consumer);
+      if (family === movement) await checkMovement(consumer);
       await consumer.close();
     }
   } finally {
@@ -918,6 +1051,13 @@ try {
     await open(family.route);
     if (family === hints) await checkHints(page, audit);
     if (family === tipografia) await checkTypography(page);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+  }
+  for (const family of interactionFamilies) {
+    await open(family.route);
+    if (family === avatares) await checkAvatars(page);
+    if (family === blocking) await checkBlocking(page);
+    if (family === movement) await checkMovement(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -989,7 +1129,15 @@ try {
       if (family === tipografia) await checkTypography(fox);
       await audit(fox);
     }
-    console.log('Alertas, diálogos, abas, carrossel, rodapé, progresso, botões, dicas e tipografia verificados no Firefox.');
+    for (const family of interactionFamilies) {
+      await fox.goto(origin + family.route);
+      if (family === avatares) await checkAvatars(fox);
+      if (family === blocking) await checkBlocking(fox);
+      if (family === movement) await checkMovement(fox);
+      await audit(fox);
+    }
+    console.log('Fluxos selecionados, incluindo avatares, bloqueios e movimento de itens, verificados no Firefox.');
+
   }
 } finally {
   await firefoxBrowser?.close();

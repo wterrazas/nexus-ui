@@ -53,3 +53,7 @@ As amostras em `apps/design-proposal/presentation-examples.js` usam `packages/pr
 ## Botões, dicas contextuais e tipografia
 
 As amostras em `apps/design-proposal/interface-examples.js` usam `packages/interface/` e reaproveitam os módulos de navegação e carregamento. Os balões nativos ficam na camada superior do navegador. O HTML autônomo de tipografia incorpora Urbanist Variable. [Contratos](../docs/design/botoes-dicas-e-tipografia.md)
+
+## Avatares, bloqueio contextual e arrastar e soltar
+
+As amostras em `apps/design-proposal/interaction-examples.js` usam `packages/interactions/` e o módulo de dicas para o contador de avatares. A distribuição HTML incorpora os retratos, os estilos e os módulos. [Contratos](../docs/design/avatares-bloqueio-e-movimento.md)
