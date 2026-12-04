@@ -36,3 +36,6 @@
 
 - O usuário pediu para avançar. A revisão chegou aos 132 destinos e 884 grupos, com validação de totais, busca e cópia nas três galerias de ícones.
 - A proposta visual em Bootstrap 5.3.9 conectou as APIs de navegação e aparência a amostras funcionais. O nome em texto substitui provisoriamente a logomarca oficial. O aceite visual segue em aberto.
+
+- Após a apresentação e o pedido de aprovação da proposta visual, o usuário respondeu “Pode seguir”. A resposta foi registrada como autorização para iniciar a implementação por lotes.
+- O primeiro lote implementou alertas, diálogos e abas, extraiu os estilos compartilhados do portal e adicionou um HTML autônomo por família. A cobertura validada de cada variante é rastreada no inventário.

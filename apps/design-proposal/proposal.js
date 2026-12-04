@@ -1,5 +1,7 @@
 import { createCatalog, createExampleIndex } from '/modules/catalog.js';
 import { createAppearance } from '/modules/appearance.js';
+import { componentFamilies } from '/component-examples.js';
+import { renderComponents } from '/component-pages.js';
 import { descriptions, renderers, routes } from '/samples.js';
 
 const main = document.querySelector('main');
@@ -22,10 +24,9 @@ const sampleLinks = [
 function home() {
   main.innerHTML = `<section class="intro" aria-labelledby="home-title">
     <div class="intro-copy">
-      <span class="proposal-label">Proposta visual</span>
       <h1 id="home-title">Catálogo de interface</h1>
       <p>Explore componentes e padrões para produtos corporativos e experimente como eles se comportam nos fluxos de trabalho.</p>
-      <a class="btn btn-primary" href="${routes.buttons}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn-primary" href="${componentFamilies.alertas.route}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="intro-example">
       <div class="preview-panel">
@@ -178,6 +179,11 @@ function inventory(examples) {
     } else {
       item.textContent = example.label;
     }
+    if (example.implementation) {
+      const demo = link('Abrir demonstração', example.implementation);
+      demo.className = 'inventory-example-link';
+      item.append(demo);
+    }
     list.append(item);
   }
   const source = document.createElement('a');
@@ -202,12 +208,17 @@ async function start() {
   renderSearch();
   if (currentPath === '/') return;
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);
-  if (sample && (!showReference || !entry)) {
-    pageHeader(...descriptions[sample], entry);
+  const family = Object.values(componentFamilies).find(item => item.route === currentPath);
+  if ((sample || family) && (!showReference || !entry)) {
+    const [title, description] = family ? [family.title, family.description] : descriptions[sample];
+    pageHeader(title, description, entry);
     const panel = document.createElement('div');
     panel.className = 'demo-stack';
     main.append(panel);
-    renderers[sample](panel, preferences);
+    if (family) {
+      renderComponents(panel, family, preferences);
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } else renderers[sample](panel, preferences);
     if (entry) {
       const reference = link('Ver exemplos e variantes de referência', entry.route + '?referencia=1');
       reference.className = 'reference-link';
@@ -217,7 +228,7 @@ async function start() {
   }
   if (entry) {
     pageHeader(entry.label, 'Página de inventário para planejar a implementação no Nexus UI.', entry);
-    if (sample) {
+    if (sample || family) {
       const demo = link('Voltar à amostra navegável', entry.route);
       demo.removeAttribute('aria-current');
       demo.className = 'reference-link return-link';

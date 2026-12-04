@@ -31,10 +31,17 @@
   },
   "exports": {
     "./catalog": "./packages/catalog/index.js",
-    "./appearance": "./packages/appearance/index.js"
+    "./appearance": "./packages/appearance/index.js",
+    "./tokens.css": "./packages/tokens/index.css",
+    "./feedback.css": "./packages/feedback/index.css",
+    "./feedback": "./packages/feedback/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",
     "bootstrap": "5.3.9"
-  }
+  },
+  "files": [
+    "packages/",
+    "README.md"
+  ]
 }

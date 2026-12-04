@@ -161,8 +161,12 @@ export function createExampleIndex(catalog, manifest) {
       variantIds.add(variant.id);
       return Object.freeze({ id: variant.id, label: variant.label });
     });
+    const implementation = typeof example.implementation === 'string' &&
+      example.implementation.startsWith(source.route + '#exemplo-') &&
+      /^[a-z0-9-]+$/.test(example.implementation.split('#')[1]) ? example.implementation : null;
     const item = Object.freeze({
       reference: example.reference, label: example.label, route: source.route,
+      ...(implementation ? { implementation } : {}),
       variants: Object.freeze(variants),
       observedStates: Object.freeze([...(example.observedStates ?? [])]),
     });

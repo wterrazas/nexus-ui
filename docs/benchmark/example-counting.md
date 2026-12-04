@@ -24,3 +24,5 @@ A revisão semântica concluiu a contagem de 132 destinos e 884 grupos, com 937 
 Para revisar uma rota, confira seus grupos no `example-boundaries.ndjson`, compare com o DOM e os registros em `route-detail.json`, descreva em português cada demonstração e atribua IDs estáveis. Registre a explicação de qualquer grupo documental. Execute `npm run benchmark:examples` para atualizar os arquivos. Caso regenere a matriz com `npm run benchmark:detail:export`, execute o compilador depois para restaurar as contagens.
 
 O teste no Chromium carrega o manifesto sem build e confirma que a página planejada de diálogos leva ao exemplo de anatomia pelo ID de referência. Para consumo da API, consulte a [documentação do catálogo](../../packages/catalog/README.md).
+
+A compilação registra os vínculos disponíveis do [primeiro lote de componentes](../design/componentes-feedback.md) no manifesto e no CSV. As contagens continuam descrevendo o inventário completo da referência.

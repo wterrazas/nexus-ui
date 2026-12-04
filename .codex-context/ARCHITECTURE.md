@@ -27,3 +27,7 @@ O [registro oficial npm](https://registry.npmjs.org/bootstrap/latest) retornou B
 ## Proposta navegável
 
 `apps/design-proposal/` contém o shell HTML, a camada visual e as amostras em módulos JavaScript. O servidor `scripts/serve-design-proposal.mjs` expõe os ativos, os dados do inventário e as duas APIs por caminhos explícitos. A prévia usa CSS Bootstrap 5.3.9 local em LTR e RTL. A navegação por caminho permite abrir rotas diretamente. As preferências usam o módulo de aparência. A rota de inventário carrega o manifesto de exemplos sob demanda.
+
+## Primeiro lote de componentes
+
+`packages/tokens/index.css` contém as variáveis CSS compartilhadas com Bootstrap e os dois temas. `packages/feedback/` exporta o CSS e `mountFeedback` sem dependência de framework. `apps/design-proposal/component-examples.js` fornece marcação e referências às variantes implementadas. O portal e o download usam a mesma fonte. O download inclui o CSS Bootstrap, os tokens, o CSS dos componentes e o módulo JavaScript no mesmo HTML. A compilação valida os vínculos antes de registrá-los no inventário.

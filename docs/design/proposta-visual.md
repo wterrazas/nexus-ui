@@ -1,6 +1,6 @@
 # Proposta visual do Nexus UI
 
-Em revisão pelo responsável pelo projeto. O [contrato visual](../benchmark/visual-contract.json) será fechado após o aceite e as verificações de fidelidade por família.
+A direção visual inicial recebeu autorização para avançar. O [contrato visual](../benchmark/visual-contract.json) registra o aceite e as primeiras regras verificáveis. A paridade será avaliada por família.
 
 ## Experimente a prévia
 
@@ -17,7 +17,9 @@ Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm run desi
 
 Cada destino do catálogo oferece acesso ao inventário revisado. As amostras têm um link para suas fichas de referência. As amostras usam dados fictícios e estado local.
 
-## Decisões submetidas a revisão
+O [primeiro lote de componentes](componentes-feedback.md) acrescenta alertas, diálogos modais e abas.
+
+## Decisões da proposta
 
 - A navegação por áreas fica à esquerda no desktop e abre sob demanda no celular. Na página inicial, uma fila de solicitações liga a apresentação à tabela funcional. Em páginas internas, título e trilha precedem a tarefa.
 - Canvas e texto retomam valores medidos nas duas aparências AVAVA. O ciano da ação principal usa `#9adbe6`, com hover `#a9e0ea`, e o acento escuro retoma o `#a0e0e7` do protótipo. Superfícies, bordas, layout, gráfico e estados foram definidos para esta composição. A altura mínima dos botões é 40,8 CSS px.
@@ -26,4 +28,4 @@ Cada destino do catálogo oferece acesso ao inventário revisado. As amostras t�
 
 ## Verificação e aceite
 
-`npm run test:design` exercita os fluxos no Chromium e executa regras automatizadas axe para WCAG 2.2 AA. Para abrir um Chromium existente, defina `BENCHMARK_CHROMIUM`. As amostras orientam uma revisão de hierarquia, densidade, aparência, navegação e funções. O aceite explícito precede a expansão do catálogo. Continue pelo [checklist DG-01 a DG-12](visual-quality-checklist.md) e registre o que foi aprovado com as evidências correspondentes.
+`npm run test:design` exercita os fluxos no Chromium e executa regras automatizadas axe para WCAG 2.2 AA. Para abrir um Chromium existente, defina `BENCHMARK_CHROMIUM`. As amostras orientam a revisão de hierarquia, densidade, aparência, navegação e funções a cada lote. Continue pelo [checklist DG-01 a DG-12](visual-quality-checklist.md) e registre o que foi aprovado com as evidências correspondentes.

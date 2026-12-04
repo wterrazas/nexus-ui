@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createCatalog, createExampleIndex } from 'nexus-ui/catalog';
-import { compileExampleInventory } from '../scripts/compile-example-inventory.mjs';
+import { compileExampleInventory, linkComponentExamples } from '../scripts/compile-example-inventory.mjs';
 
 const lookup = async filename => JSON.parse(await readFile(filename, 'utf8'));
 const [navigation, manifest, manual, summary] = await Promise.all([
@@ -20,7 +20,7 @@ test('a contagem por rota só fecha após todos os grupos terem uma revisão', (
   const resolved = result.counts.filter(count => count.complete);
   assert.equal(resolved.length, summary.routesWithReviewedCounts);
   assert.equal(result.entries.length, summary.examples);
-  assert.deepEqual(result.entries, manifest.examples);
+  assert.deepEqual(linkComponentExamples(result.entries), manifest.examples);
   assert.equal(resolved.length, result.counts.length);
   const partial = compileExampleInventory(groups, manual.slice(1));
   assert.equal(partial.counts.filter(count => count.complete).length, resolved.length - 1);
@@ -73,4 +73,15 @@ test('a fila contém exatamente os grupos ainda sem revisão', async () => {
   const csv = await readFile('docs/benchmark/example-review-queue.csv', 'utf8');
   assert.equal(csv.trimEnd().split('\n').length, pending.length + 1);
   for (const group of pending) assert.ok(csv.includes('"' + group.url + '","' + group.id + '"'));
+});
+
+test('vincula apenas variantes entregues e rejeita referência incorreta', () => {
+  const { entries } = compileExampleInventory(groups, manual);
+  const linked = linkComponentExamples(entries);
+  const sizes = linked.find(item => item.reference === 'AV-M092/G2/tamanhos');
+  assert.deepEqual(sizes.implementedVariants, ['pequeno', 'padrao', 'grande', 'extragrande']);
+  assert.match(sizes.implementation, /dialogos#exemplo-tamanhos$/);
+  assert.throws(() => linkComponentExamples(entries, {
+    invalid: { route: '/catalogo/componentes/interface/dialogos', examples: [{ reference: 'desconhecida' }] },
+  }), /incompatível/);
 });

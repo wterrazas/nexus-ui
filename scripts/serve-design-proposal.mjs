@@ -1,12 +1,20 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
+import { componentFamilies } from '../apps/design-proposal/component-examples.js';
+import { renderComponentDownload } from './render-component-download.mjs';
+
 const root = new URL('../', import.meta.url);
 const app = 'apps/design-proposal/';
 const paths = new Map([
   ['/proposal.css', app + 'proposal.css'],
   ['/proposal.js', app + 'proposal.js'],
   ['/samples.js', app + 'samples.js'],
+  ['/component-examples.js', app + 'component-examples.js'],
+  ['/component-pages.js', app + 'component-pages.js'],
+  ['/assets/tokens.css', 'packages/tokens/index.css'],
+  ['/assets/feedback.css', 'packages/feedback/index.css'],
+  ['/modules/feedback.js', 'packages/feedback/index.js'],
   ['/assets/bootstrap.css', 'node_modules/bootstrap/dist/css/bootstrap.min.css'],
   ['/assets/bootstrap.rtl.css', 'node_modules/bootstrap/dist/css/bootstrap.rtl.min.css'],
   ['/assets/urbanist.css', 'node_modules/@fontsource-variable/urbanist/index.css'],
@@ -27,13 +35,25 @@ export function createProposalServer() {
       response.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    const path = new URL(request.url, 'http://localhost').pathname;
+    const url = new URL(request.url, 'http://localhost');
+    const path = url.pathname;
+    const familyKey = path.match(/^\/exemplos\/([a-z]+)\.html$/)?.[1];
+    const family = Object.hasOwn(componentFamilies, familyKey) ? componentFamilies[familyKey] : null;
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
     const appRoute = path === '/' || path === '/aparencia' ||
       /^\/catalogo\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(path);
     const file = paths.get(path) ?? (font && 'node_modules/@fontsource-variable/urbanist/files/' + font) ??
       (appRoute ? app + 'index.html' : null);
     try {
+      if (family) {
+        const html = await renderComponentDownload(family, url.searchParams);
+        response.writeHead(200, {
+          'Content-Type': contentTypes.html,
+          'Content-Disposition': 'attachment; filename="nexus-' + family.id + '.html"',
+          'X-Content-Type-Options': 'nosniff',
+        }).end(request.method === 'HEAD' ? undefined : html);
+        return;
+      }
       if (!file) {
         response.writeHead(404).end();
         return;

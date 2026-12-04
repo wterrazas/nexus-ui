@@ -20,3 +20,5 @@ Execute as duas passagens do benchmark com os comandos do [README](../README.md)
 Os logs de sessão, screenshots e checkpoints brutos ficam em `.benchmark/` ou `.playwright-cli/` e são ignorados pelo Git. A evidência derivada está versionada em `docs/benchmark/`. Guarde os anexos autorizados do briefing e do protótipo para a próxima sessão. Use autenticação estabelecida pelo ambiente para publicar o Git e mantenha segredos fora dos arquivos do projeto.
 
 Execute `npm run design:preview` para iniciar a prévia na porta 3000. Defina `PORT` para usar outra porta livre. Em ambiente Cloud, utilize um preview HTTP aprovado para a porta selecionada. `npm run test:design` inicia seu próprio servidor efêmero e requer Chromium. A prévia carrega Bootstrap e Urbanist do lockfile, sem depender de CDN.
+
+Para incluir Firefox na verificação do primeiro lote, rode `npx playwright install firefox` e depois `NEXUS_TEST_FIREFOX=1 npm run test:design`. O script carrega o conteúdo dos arquivos baixados em um contexto isolado do Chromium com a rede desligada.

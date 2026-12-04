@@ -1,15 +1,46 @@
 {
-  "status": "pending",
+  "status": "partial",
+  "directionApproval": {
+    "status": "approved-to-proceed",
+    "response": "Pode seguir",
+    "proposalCommit": "449d54ac7b631382461a9f6c37a609c2238383a1",
+    "scope": "Direção visual navegável em claro e escuro"
+  },
   "references": [
     "visual-observations.json",
     "control-observations.json",
     "prototype-observations.json"
   ],
-  "rules": [],
+  "rules": [
+    {
+      "id": "canvas-text",
+      "scope": "Documento do portal",
+      "reference": "visual-observations.json",
+      "expected": {
+        "light": { "background": "#e8ecf1", "color": "#11131a" },
+        "dark": { "background": "#11131a", "color": "#eef0f5" }
+      },
+      "tolerancePerRgbChannel": 0
+    },
+    {
+      "id": "body-type",
+      "scope": "Corpo do portal",
+      "reference": "visual-observations.json",
+      "expected": { "family": "Urbanist Variable", "sizeCssPx": 15, "lineHeightCssPx": 22.5 },
+      "toleranceCssPx": 0
+    },
+    {
+      "id": "primary-action",
+      "scope": "Botão principal da página inicial no portal",
+      "reference": "control-observations.json",
+      "expected": { "background": "#9adbe6", "hoverBackground": "#a9e0ea", "minHeightCssPx": 40.8 },
+      "tolerancePerRgbChannel": 0,
+      "toleranceCssPx": 0.1
+    }
+  ],
   "acceptance": [
     "Confirmar cada família, variante, estado e modo aplicável no navegador.",
     "Validar licenças, contrastes e critérios DG-01 a DG-12.",
-    "Documentar por regra a origem, o valor aprovado e a tolerância.",
-    "Registrar aprovação da direção original antes da expansão."
+    "Documentar a origem, o valor e a tolerância das regras restantes."
   ]
 }

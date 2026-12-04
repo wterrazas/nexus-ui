@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 
 function fail(message) {
   throw new TypeError(message);
@@ -80,6 +81,27 @@ export function compileExampleInventory(groups, reviews) {
   return { counts, entries, pending };
 }
 
+export function linkComponentExamples(entries, families = componentFamilies) {
+  const byReference = new Map(entries.map(entry => [entry.reference, entry]));
+  for (const family of Object.values(families)) {
+    for (const example of family.examples) {
+      const entry = byReference.get(example.reference);
+      const variantIds = new Set(entry?.variants.map(variant => variant.id));
+      const covered = new Set(example.variants);
+      if (entry?.plannedRoute !== family.route || entry.implementation ||
+          !covered.size || covered.size !== example.variants.length ||
+          [...covered].some(variant => !variantIds.has(variant))) {
+        fail('Implementação incompatível com o inventário: ' + example.reference);
+      }
+      entry.implementation = family.route + '#exemplo-' + example.id;
+      entry.snippet = '/exemplos/' + family.id + '.html';
+      entry.test = 'scripts/check-design-proposal.mjs';
+      entry.implementedVariants = entry.variants.filter(variant => covered.has(variant.id)).map(variant => variant.id);
+    }
+  }
+  return entries;
+}
+
 function csv(rows) {
   return rows.map(row => row.map(cell => '"' + String(cell ?? '').replaceAll('"', '""') + '"').join(',')).join('\n') + '\n';
 }
@@ -94,6 +116,7 @@ async function run() {
   const reviews = JSON.parse(await readFile(base + 'example-review.json', 'utf8'));
   const inventory = compileExampleInventory(groups, reviews);
   const { counts, entries, pending } = inventory;
+  linkComponentExamples(entries);
   const countByUrl = new Map(counts.map(count => [count.url, count]));
   const summary = {
     routes: counts.length,
@@ -118,11 +141,15 @@ async function run() {
   await writeFile(base + 'example-inventory.csv', csv([
     ['id_exemplo', 'id_variante', 'id_menu', 'url_referencia', 'grupo', 'secao_origem', 'exemplo_planejado',
       'variante', 'estados_observados', 'evidencia', 'rota_nexus', 'implementacao', 'snippet', 'teste', 'estado'],
-    ...entries.flatMap(entry => entry.variants.map(variant => [
-      entry.reference, entry.reference + '/' + variant.id, entry.source, entry.url, entry.group,
-      entry.referenceTitle, entry.label, variant, entry.observedStates.join(' | '), entry.referenceEvidence,
-      entry.plannedRoute, entry.implementation, entry.snippet, entry.test, 'referencia-revisada',
-    ])),
+    ...entries.flatMap(entry => entry.variants.map(variant => {
+      const linked = entry.implementedVariants?.includes(variant.id);
+      return [
+        entry.reference, entry.reference + '/' + variant.id, entry.source, entry.url, entry.group,
+        entry.referenceTitle, entry.label, variant.label, entry.observedStates.join(' | '), entry.referenceEvidence,
+        entry.plannedRoute, linked ? entry.implementation : '', linked ? entry.snippet : '', linked ? entry.test : '',
+        linked ? 'implementacao-vinculada' : 'referencia-revisada',
+      ];
+    })),
   ]));
   await writeFile(base + 'example-review-queue.csv', csv([
     ['id_menu', 'url_referencia', 'grupo', 'secao_origem', 'rota_nexus',

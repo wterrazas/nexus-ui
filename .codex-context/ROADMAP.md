@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Revisão com o responsável.** Experimentar as amostras navegáveis em claro e escuro, receber a logomarca oficial e registrar o aceite explícito da direção visual e a decisão sobre eventuais ajustes.
+1. **Próximo lote.** A direção visual recebeu autorização para avançar. Completar as variantes de alertas, diálogos e abas e seguir para sanfona, conteúdo expansível, etiquetas de status e avisos temporários. Incorporar a logomarca oficial quando estiver disponível.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.
