@@ -34,7 +34,9 @@
     "./appearance": "./packages/appearance/index.js",
     "./tokens.css": "./packages/tokens/index.css",
     "./feedback.css": "./packages/feedback/index.css",
-    "./feedback": "./packages/feedback/index.js"
+    "./feedback": "./packages/feedback/index.js",
+    "./patterns.css": "./packages/patterns/index.css",
+    "./patterns": "./packages/patterns/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

@@ -12,6 +12,9 @@ const paths = new Map([
   ['/samples.js', app + 'samples.js'],
   ['/component-examples.js', app + 'component-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
+  ['/pattern-examples.js', app + 'pattern-examples.js'],
+  ['/assets/patterns.css', 'packages/patterns/index.css'],
+  ['/modules/patterns.js', 'packages/patterns/index.js'],
   ['/assets/tokens.css', 'packages/tokens/index.css'],
   ['/assets/feedback.css', 'packages/feedback/index.css'],
   ['/modules/feedback.js', 'packages/feedback/index.js'],
@@ -37,7 +40,7 @@ export function createProposalServer() {
     }
     const url = new URL(request.url, 'http://localhost');
     const path = url.pathname;
-    const familyKey = path.match(/^\/exemplos\/([a-z]+)\.html$/)?.[1];
+    const familyKey = path.match(/^\/exemplos\/([a-z]+(?:-[a-z]+)*)\.html$/)?.[1];
     const family = Object.hasOwn(componentFamilies, familyKey) ? componentFamilies[familyKey] : null;
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
     const appRoute = path === '/' || path === '/aparencia' ||

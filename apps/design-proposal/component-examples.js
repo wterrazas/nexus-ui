@@ -1,3 +1,5 @@
+import { patternFamilies } from './pattern-examples.js';
+
 const roles = [
   ['primary', 'Operação disponível', 'O lote de solicitações está pronto para revisão.'],
   ['secondary', 'Registro de referência', 'O histórico deste lote foi arquivado.'],
@@ -252,6 +254,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies].map(family => [
   family.id, { ...family, route: '/catalogo/componentes/interface/' + family.id },
 ]));

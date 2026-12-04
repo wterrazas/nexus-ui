@@ -33,3 +33,7 @@ O [registro oficial npm](https://registry.npmjs.org/bootstrap/latest) retornou B
 `packages/tokens/index.css` contém as variáveis CSS compartilhadas com Bootstrap e os dois temas. `packages/feedback/` exporta o CSS e `mountFeedback` sem dependência de framework. `apps/design-proposal/component-examples.js` fornece marcação e referências às variantes implementadas. O portal e o download usam a mesma fonte. O download inclui o CSS Bootstrap, os tokens, o CSS dos componentes e o módulo JavaScript no mesmo HTML. A compilação valida os vínculos antes de registrá-los no inventário.
 
 O módulo também controla resumo acessível de erros, confirmação de diálogos contextuais e contagens de filtros com controles nativos. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) documenta as convenções públicas de marcação e consumo.
+
+## Painéis expansíveis, etiquetas e avisos
+
+`packages/patterns/` fornece marcação nativa aprimorada, estilos e `mountPatterns`. `apps/design-proposal/pattern-examples.js` define as demos e os vínculos ao inventário. O portal e o HTML autônomo executam o mesmo módulo. O download seleciona o CSS e o JavaScript da família. [Contratos](../docs/design/paineis-etiquetas-e-avisos.md)

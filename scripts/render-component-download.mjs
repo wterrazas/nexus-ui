@@ -7,12 +7,15 @@ export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
+  const patterns = family.module === 'patterns';
+  const componentPath = patterns ? 'packages/patterns/' : 'packages/feedback/';
+  const mount = patterns ? 'mountPatterns' : 'mountFeedback';
   const [bootstrap, license, tokens, styles, script] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
     read('node_modules/bootstrap/LICENSE'),
     read('packages/tokens/index.css'),
-    read('packages/feedback/index.css'),
-    read('packages/feedback/index.js'),
+    read(componentPath + 'index.css'),
+    read(componentPath + 'index.js'),
   ]);
   return `<!doctype html>
 <html lang="pt-BR" dir="${direction}" data-bs-theme="${theme}">
@@ -26,7 +29,7 @@ export async function renderComponentDownload(family, query) {
   ${tokens}
   ${styles}
   main { max-inline-size: 55rem; margin-inline: auto; padding: 1.25rem; }
-  main section { padding: 1rem; margin-block-start: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; }
+  main > section { padding: 1rem; margin-block-start: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; }
   </style>
 </head>
 <body>
@@ -36,12 +39,12 @@ export async function renderComponentDownload(family, query) {
   ${family.examples.map(example => `<section aria-labelledby="exemplo-${example.id}">
     <h2 id="exemplo-${example.id}">${example.title}</h2>
     <p>${example.description}</p>
-    <div class="nexus-feedback">${example.markup}</div>
+    <div class="${family.wrapper ?? 'nexus-feedback'}">${example.markup}</div>
   </section>`).join('\n  ')}
 </main>
 <script type="module">
 ${script.replaceAll('</script', '<\\/script')}
-mountFeedback(document.querySelector('main'));
+${mount}(document.querySelector('main'));
 </script>
 </body>
 </html>

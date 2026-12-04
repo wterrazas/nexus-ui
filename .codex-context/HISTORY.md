@@ -44,3 +44,5 @@
 
 - O usuário determinou a revisão contínua do PRD e da especificação técnica sempre que a mudança afetar o conteúdo desses documentos. A instrução foi registrada no AGENTS.md e no guia de retomada.
 - O catálogo passou a vincular 18 exemplos e 61 variantes nas três rotas de alertas, diálogos modais e abas. Os vínculos cobrem as contagens de referência dessas páginas. A revisão formal de paridade permanece pendente.
+
+- O usuário pediu continuidade. Foram acrescentados 23 exemplos e 77 variantes de sanfona, conteúdo expansível, etiquetas e avisos temporários. O PRD e a especificação técnica incorporaram o marco de catálogo e o novo módulo de padrões.

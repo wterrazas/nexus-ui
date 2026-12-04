@@ -15,7 +15,9 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 let firefoxBrowser;
 let downloadsDirectory;
-const { alertas, dialogos, abas } = componentFamilies;
+const { alertas, dialogos, abas, sanfona, etiquetas } = componentFamilies;
+const disclosures = componentFamilies['conteudo-expansivel'];
+const notices = componentFamilies['avisos-temporarios'];
 const componentRoutes = Object.values(componentFamilies).map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
@@ -267,6 +269,114 @@ try {
   await expect(code.getByRole('status')).toHaveText('Trecho HTML copiado.');
   await audit();
 
+  await open(sanfona.route);
+  const standard = page.locator('#exemplo-padrao .nexus-accordion');
+  await expect(standard.locator('details[open] summary')).toHaveText('Recebimento');
+  await standard.getByText('Triagem', { exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(standard.locator('details[open] summary')).toHaveText('Triagem');
+  await expect(page.locator('#exemplo-sem-contorno details[open]')).toHaveCount(0);
+  const simultaneous = page.locator('#exemplo-simultaneos .nexus-accordion');
+  await simultaneous.getByText('Exceções de prazo', { exact: true }).click();
+  await expect(simultaneous.locator('details[open]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Ver lista de conferência' }).click();
+  await expect(page.locator('#accordion-checklist')).toBeVisible();
+  await audit();
+
+  await open(disclosures.route);
+  const showTerms = page.getByRole('button', { name: 'Mostrar condições' });
+  const termsLink = page.getByRole('button', { name: 'Termos do atendimento' });
+  await showTerms.click();
+  await expect(termsLink).toHaveAttribute('aria-expanded', 'true');
+  await termsLink.focus();
+  await page.keyboard.press('Space');
+  await expect(showTerms).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Alternar resumo lateral' }).click();
+  await expect(page.locator('#disclosure-sidebar')).toBeVisible();
+  await page.getByRole('button', { name: 'Equipe', exact: true }).click();
+  const both = page.getByRole('button', { name: 'Ambos', exact: true });
+  await expect(both).toHaveAttribute('aria-expanded', 'false');
+  await both.click();
+  await expect(page.locator('#disclosure-team')).toBeVisible();
+  await expect(page.locator('#disclosure-deadline')).toBeVisible();
+  await both.click();
+  await expect(page.locator('#disclosure-team')).toBeHidden();
+  await expect(page.locator('#disclosure-deadline')).toBeHidden();
+  await page.getByRole('button', { name: 'Exibir mais', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Exibir menos' })).toBeFocused();
+  await page.getByRole('button', { name: 'Detalhes do registro' }).click();
+  await expect(page.locator('#disclosure-row')).toBeVisible();
+  const advanced = page.getByRole('button', { name: 'Opções avançadas' });
+  await advanced.click();
+  await page.getByLabel('Observação').fill('Revisão do turno');
+  await advanced.click();
+  await advanced.click();
+  await expect(page.getByLabel('Observação')).toHaveValue('Revisão do turno');
+  await audit();
+
+  await open(etiquetas.route);
+  await expect(page.locator('#exemplo-solidas .nexus-badge')).toHaveCount(7);
+  const tag = page.getByLabel('Nova etiqueta');
+  await tag.fill('  infraestrutura  ');
+  await page.getByRole('button', { name: 'Adicionar etiqueta' }).click();
+  const tagSection = page.locator('#exemplo-tags [data-nexus-tags]');
+  await expect(tagSection.getByRole('status')).toHaveText('Essa etiqueta já existe.');
+  await tag.fill('Operação <local>');
+  await tag.press('Enter');
+  const remove = page.getByRole('button', { name: 'Remover etiqueta Operação <local>', exact: true });
+  await expect(remove).toBeVisible();
+  await remove.click();
+  await expect(remove).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Remover etiqueta Prioridade' })).toBeFocused();
+  await audit();
+
+  await open(notices.route);
+  await page.clock.install();
+  const compact = page.locator('[data-notice-card][data-duration="6000"]');
+  await page.getByRole('button', { name: 'Ver aviso compacto' }).click();
+  await expect(compact).toBeVisible();
+  await compact.hover();
+  await page.clock.fastForward(7000);
+  await expect(compact).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(7000);
+  await expect(compact).toBeHidden();
+  const comment = page.getByRole('button', { name: 'Receber comentário' });
+  await comment.click();
+  await page.clock.fastForward(10000);
+  await expect(page.getByLabel('Resposta')).toBeVisible();
+  await page.getByLabel('Resposta').fill('Recebido pela equipe.');
+  await page.getByRole('button', { name: 'Responder', exact: true }).click();
+  await expect(comment).toBeFocused();
+  await expect(page.getByText('Resposta registrada: Recebido pela equipe.', { exact: true })).toBeVisible();
+  await comment.click();
+  await page.getByRole('button', { name: 'Adiar', exact: true }).click();
+  await expect(page.getByText('Comentário adiado.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Arquivar minuta' }).click();
+  const activeDraft = page.locator('[data-notice-record]');
+  await expect(activeDraft).toBeHidden();
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
+  await expect(activeDraft).toBeVisible();
+  await expect(page.getByText('Arquivamento desfeito.', { exact: true })).toBeVisible();
+  for (const [position, label] of [
+    ['top-start', 'Topo no início'], ['top-center', 'Topo ao centro'], ['top-end', 'Topo no fim'],
+    ['bottom-start', 'Base no início'], ['bottom-end', 'Base no fim'],
+  ]) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    const notice = page.locator('[data-position="' + position + '"]');
+    const box = await notice.boundingBox();
+    const { width, height } = page.viewportSize();
+    if (position.startsWith('top')) assert.ok(Math.abs(box.y - 16) < 1, position);
+    else assert.ok(Math.abs(height - box.y - box.height - 16) < 1, position);
+    if (position.endsWith('start')) assert.ok(Math.abs(box.x - 16) < 1, position);
+    if (position.endsWith('center')) assert.ok(Math.abs(width - 2 * box.x - box.width) < 1, position);
+    if (position.endsWith('end')) assert.ok(Math.abs(width - box.x - box.width - 16) < 1, position);
+    await notice.getByRole('button', { name: /Fechar aviso/ }).click();
+    await expect(notice).toBeHidden();
+  }
+  await page.getByRole('button', { name: 'Mostrar atenção' }).click();
+  await audit();
+
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
   const standalone = await browser.newContext({ offline: true });
   try {
@@ -280,6 +390,7 @@ try {
       const file = join(downloadsDirectory, artifact.suggestedFilename());
       await artifact.saveAs(file);
       const consumer = await standalone.newPage();
+      consumer.setDefaultTimeout(10_000);
       const html = await readFile(file, 'utf8');
       await consumer.setContent(html);
       await expect(consumer.getByRole('heading', { name: family.title, exact: true })).toBeVisible();
@@ -296,12 +407,26 @@ try {
         await consumer.getByRole('button', { name: 'Excluir rascunho', exact: true }).click();
         await consumer.getByRole('button', { name: 'Confirmar exclusão' }).click();
         await expect(consumer.getByRole('button', { name: 'Restaurar rascunho' })).toBeFocused();
-      } else {
+      } else if (family === abas) {
         await consumer.getByRole('tab', { name: 'Produção (3)' }).click();
         await expect(consumer.getByRole('tabpanel', { name: 'Produção (3)' })).toBeVisible();
         const filters = consumer.getByRole('group', { name: 'Situação das faturas' });
         await filters.getByText('Rascunho (1)', { exact: true }).click();
         await expect(filters.getByRole('status')).toHaveText('12 faturas nos status selecionados.');
+      } else if (family === sanfona) {
+        const sanfonaExample = consumer.getByRole('region', { name: 'Sanfona padrão' });
+        await sanfonaExample.getByText('Triagem', { exact: true }).click();
+        await expect(sanfonaExample.locator('.nexus-accordion details[open] summary')).toHaveText('Triagem');
+      } else if (family === disclosures) {
+        await consumer.getByRole('button', { name: 'Mostrar condições' }).click();
+        await expect(consumer.locator('#disclosure-terms')).toBeVisible();
+      } else if (family === etiquetas) {
+        await consumer.getByRole('button', { name: 'Remover etiqueta Infraestrutura' }).click();
+        await expect(consumer.getByRole('button', { name: 'Remover etiqueta Infraestrutura' })).toHaveCount(0);
+      } else if (family === notices) {
+        await consumer.getByRole('button', { name: 'Arquivar minuta' }).click();
+        await consumer.getByRole('button', { name: 'Desfazer', exact: true }).click();
+        await expect(consumer.getByText('Arquivamento desfeito.', { exact: true })).toBeVisible();
       }
       await consumer.close();
     }
@@ -321,6 +446,11 @@ try {
   await page.getByRole('tab', { name: 'Resumo' }).focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('tab', { name: 'Produção (3)' })).toBeFocused();
+  await open(notices.route);
+  await page.getByRole('button', { name: 'Topo no início', exact: true }).click();
+  const rtlNotice = await page.locator('[data-position="top-start"]').boundingBox();
+  assert.ok(Math.abs(page.viewportSize().width - rtlNotice.x - rtlNotice.width - 16) < 1);
+  await audit();
   await open(routes.appearance);
   await page.getByLabel('Direção de leitura').selectOption('ltr');
   for (const path of ['/', routes.buttons, routes.form, routes.table, routes.dashboard, ...componentRoutes]) {

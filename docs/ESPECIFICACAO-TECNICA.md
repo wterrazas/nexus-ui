@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.1 |
+| Versão do documento | 1.2 |
 | Data | 3 de dezembro de 2026 |
-| Base inspecionada | `abd2ef8` em `main` e o incremento de alertas, diálogos e abas |
+| Base inspecionada | `d89b6e7` em `main` e o incremento de sanfona, conteúdo expansível, etiquetas e avisos temporários |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -15,9 +15,9 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Camada | Implementação atual | Contrato de destino |
 | --- | --- | --- |
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
-| Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) e [feedback](../packages/feedback/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
+| Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para três famílias, com 18 exemplos e 61 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para sete famílias, com 41 exemplos e 138 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -50,6 +50,8 @@ Referências de benchmark sustentam a evolução do Nexus UI. A auditoria de con
 | `nexus-ui/tokens.css` e `nexus-ui/feedback.css` | Carregar Bootstrap CSS da direção selecionada, tokens e estilos do componente nessa ordem. O portal utiliza os arquivos correspondentes do núcleo. |
 
 No módulo de feedback, `data-nexus-validation` associa campos e mensagens com `aria-describedby`. O resumo é atualizado após tentativa de envio e seus links levam a cada campo inválido. Os diálogos modais usam formulário nativo e valores de confirmação e cancelamento. O modo de fundo estático exige fechamento explícito. `data-nexus-filters` usa o total de cada status para recalcular a contagem a partir dos checkboxes selecionados. O catálogo e os HTMLs autônomos reutilizam a mesma marcação e o mesmo módulo. [Consumo e interações](design/componentes-feedback.md)
+
+O módulo `nexus-ui/patterns` exporta `mountPatterns(root)` e a folha `nexus-ui/patterns.css`. Sanfonas usam `details` com grupos nativos. As regiões controladas usam IDs em `aria-controls` e atualizam o estado de todos os disparadores relacionados. Tags normalizam nomes para detectar duplicatas, preservando o texto apresentado. Avisos posicionados usam propriedades lógicas em LTR/RTL. O aviso compacto tem expiração com pausa durante interação. Avisos acionáveis continuam disponíveis até a decisão. Cada download incorpora o CSS e o módulo correspondentes à família. [Contratos de marcação e consumo](design/paineis-etiquetas-e-avisos.md)
 
 Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. A prévia seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
 
@@ -152,7 +154,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. Alertas, diálogos e abas têm os 18 exemplos e 61 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Sete rotas têm 41 exemplos e 138 variantes de referência vinculados, incluindo sanfona, conteúdo expansível, etiquetas e avisos temporários. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. Firefox falhou ao inicializar o perfil no ambiente registrado. |

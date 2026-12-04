@@ -75,13 +75,13 @@ test('a fila contém exatamente os grupos ainda sem revisão', async () => {
   for (const group of pending) assert.ok(csv.includes('"' + group.url + '","' + group.id + '"'));
 });
 
-test('vincula as três famílias de feedback e rejeita referência incorreta', () => {
+test('vincula as famílias entregues e rejeita referência incorreta', () => {
   const { entries } = compileExampleInventory(groups, manual);
   const linked = linkComponentExamples(entries);
   const sizes = linked.find(item => item.reference === 'AV-M092/G2/tamanhos');
   assert.deepEqual(sizes.implementedVariants, ['pequeno', 'padrao', 'grande', 'extragrande', 'tela-inteira']);
   assert.match(sizes.implementation, /dialogos#exemplo-tamanhos$/);
-  for (const source of ['AV-M084', 'AV-M092', 'AV-M098']) {
+  for (const source of ['AV-M083', 'AV-M084', 'AV-M085', 'AV-M088', 'AV-M092', 'AV-M098', 'AV-M099']) {
     const family = linked.filter(entry => entry.source === source);
     assert.ok(family.length);
     for (const entry of family) {

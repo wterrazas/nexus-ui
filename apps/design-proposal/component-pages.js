@@ -1,4 +1,5 @@
 import { mountFeedback } from '/modules/feedback.js';
+import { mountPatterns } from '/modules/patterns.js';
 
 export function renderComponents(root, family, preferences) {
   const download = document.createElement('a');
@@ -18,7 +19,7 @@ export function renderComponents(root, family, preferences) {
     section.innerHTML = `
       <h2>${example.title}</h2>
       <p>${example.description}</p>
-      <div class="nexus-feedback">${example.markup}</div>
+      <div class="${family.wrapper ?? 'nexus-feedback'}">${example.markup}</div>
       <details class="component-source">
         <summary>Ver código HTML</summary>
         <button class="btn btn-outline-secondary" type="button">Copiar trecho HTML</button>
@@ -37,5 +38,6 @@ export function renderComponents(root, family, preferences) {
     });
     root.append(section);
   }
-  mountFeedback(root);
+  if (family.module === 'patterns') mountPatterns(root);
+  else mountFeedback(root);
 }
