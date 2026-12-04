@@ -30,41 +30,6 @@ function badge(status) {
   return '<span class="state ' + tone + '">' + status + '</span>';
 }
 
-function buttons(root) {
-  const examples = `<div class="action-row">
-  <button type="button" class="btn btn-primary">Salvar alteração</button>
-  <button type="button" class="btn btn-outline-secondary">Revisar</button>
-  <button type="button" class="btn btn-outline-danger">Cancelar</button>
-  <button type="button" class="btn btn-outline-secondary" disabled>Indisponível</button>
-</div>`;
-  root.innerHTML = `<section class="surface demo" aria-labelledby="example-heading">
-    <h2 id="example-heading">Hierarquia de ações</h2>
-    ${examples}
-    <p class="feedback" role="status">Selecione uma ação.</p>
-  </section>
-  <section class="surface demo code-sample"><div class="split"><h2>Exemplo HTML</h2>
-    <button class="btn btn-outline-secondary" type="button" id="copy-example">Copiar HTML</button></div>
-    <pre><code id="example-code"></code></pre>
-    <p id="copy-state" role="status"></p>
-  </section>`;
-  root.querySelector('#example-code').textContent = examples;
-  const messages = ['Alteração salva.', 'Alteração disponível para revisão.', 'Ação cancelada.'];
-  root.querySelectorAll('.action-row button').forEach((button, index) => {
-    button.addEventListener('click', () => {
-      root.querySelector('.feedback').textContent = messages[index];
-    });
-  });
-  root.querySelector('#copy-example').addEventListener('click', async () => {
-    const state = root.querySelector('#copy-state');
-    try {
-      await navigator.clipboard.writeText(examples);
-      state.textContent = 'HTML copiado.';
-    } catch {
-      state.textContent = 'Selecione o trecho para copiar manualmente.';
-    }
-  });
-}
-
 function form(root) {
   root.innerHTML = `<section class="surface demo form-panel" aria-labelledby="request-heading">
     <h2 id="request-heading">Nova solicitação</h2>
@@ -222,4 +187,4 @@ function appearance(root, preferences) {
   render(preferences.getState());
 }
 
-export const renderers = { buttons, form, table, dashboard, appearance };
+export const renderers = { form, table, dashboard, appearance };

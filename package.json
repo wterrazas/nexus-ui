@@ -42,7 +42,9 @@
     "./loading.css": "./packages/loading/index.css",
     "./loading": "./packages/loading/index.js",
     "./presentation.css": "./packages/presentation/index.css",
-    "./presentation": "./packages/presentation/index.js"
+    "./presentation": "./packages/presentation/index.js",
+    "./interface.css": "./packages/interface/index.css",
+    "./interface": "./packages/interface/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

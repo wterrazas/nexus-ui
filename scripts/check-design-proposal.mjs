@@ -27,6 +27,9 @@ const lists = componentFamilies.listas;
 const loading = componentFamilies.carregamento;
 const { carrossel, rodape, progresso } = componentFamilies;
 const presentation = [carrossel, rodape, progresso];
+const { botoes, tipografia } = componentFamilies;
+const hints = componentFamilies['dicas-contextuais'];
+const interfaceFamilies = [botoes, hints, tipografia];
 const componentRoutes = Object.values(componentFamilies).map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
@@ -73,6 +76,96 @@ async function checkProgress(page) {
   await expect(action).not.toHaveAttribute('aria-disabled');
   await page.getByRole('button', { name: 'Limpar temporários' }).press('Enter');
   await expect(page.getByRole('progressbar', { name: 'Capacidade utilizada' })).toHaveAttribute('aria-valuenow', '64');
+}
+
+async function checkButtons(page) {
+  const toggle = page.getByRole('button', { name: 'Fixar registro' });
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toBeFocused();
+  const save = page.getByRole('button', { name: 'Salvar registro' });
+  const originalWidth = (await save.boundingBox()).width;
+  await save.press('Enter');
+  await expect(save).toHaveAttribute('aria-disabled', 'true');
+  assert.equal((await save.boundingBox()).width, originalWidth);
+  await expect(page.getByText('Registro salvo.', { exact: true })).toBeVisible();
+  await expect(save).toBeFocused();
+  const options = page.getByRole('group', { name: 'Período' });
+  await options.getByRole('radio', { name: 'Semana' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(options.getByRole('radio', { name: 'Mês' })).toBeChecked();
+  const menu = page.getByRole('button', { name: 'Opções de envio' });
+  await menu.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Salvar rascunho' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await page.getByRole('button', { name: 'Negrito' }).press('Enter');
+  await expect(page.locator('#control-editor')).toHaveCSS('font-weight', '750');
+  await page.getByRole('button', { name: 'Inserir mídia' }).press('Enter');
+  await expect(page.locator('#control-editor-media')).toBeVisible();
+  assert.ok(await page.locator('#control-editor-media img').evaluate(image => image.complete && image.naturalWidth > 0));
+  const team = page.getByLabel('Nome da equipe', { exact: true });
+  await team.fill('Operações');
+  await team.press('Enter');
+  await expect(page.getByText('Preferência salva.', { exact: true })).toBeVisible();
+  await team.fill('Edição temporária');
+  await page.getByRole('button', { name: 'Cancelar edição' }).press('Enter');
+  await expect(team).toHaveValue('Operações');
+}
+
+async function checkHints(page, audit) {
+  const trigger = page.getByRole('button', { name: 'Dica · Topo' });
+  const tip = page.locator('#tip-top');
+  await expect(trigger).toHaveAccessibleDescription('Dica posicionada. Use Escape para dispensar.');
+  await trigger.focus();
+  await expect(tip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tip).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await page.getByRole('button', { name: 'Dica · Direita' }).hover();
+  const right = page.locator('#tip-right');
+  await expect(right).toBeVisible();
+  await right.hover();
+  await expect(right).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(right).toBeHidden();
+  const disabled = page.getByRole('group', { name: 'Motivo da indisponibilidade' });
+  await disabled.focus();
+  await expect(page.locator('#tip-disabled')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const button = page.getByRole('button', { name: 'Abrir observação' });
+  await button.press('Enter');
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('group', { name: 'Observação da fila' })).toBeVisible();
+  if (audit) await audit();
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(button).toBeFocused();
+  const hover = page.getByRole('button', { name: 'Consultar atualização' });
+  await hover.hover();
+  await expect(page.getByRole('group', { name: 'Atualização' })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(page.getByRole('group', { name: 'Atualização' })).toBeHidden();
+  const measurement = page.getByRole('button', { name: '4 pendentes' });
+  await measurement.press('Enter');
+  const balloon = page.locator('#balloon-table-alert');
+  await expect(balloon).toBeVisible();
+  const box = await balloon.boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+  await page.keyboard.press('Escape');
+  await expect(balloon).toBeHidden();
+}
+
+async function checkTypography(page) {
+  const sample = page.getByRole('region', { name: 'Exemplo de registro em JSON' });
+  await sample.focus();
+  await expect(sample).toBeFocused();
+  await expect(sample).toHaveAttribute('dir', 'ltr');
+  await expect(sample).toContainText('NX-248');
+  await expect(page.getByRole('heading', { name: 'Preparação da revisão mensal' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await page.evaluate(() => [...document.fonts].some(face =>
+    face.family.includes('Urbanist') && face.status === 'loaded')));
 }
 
 try {
@@ -141,14 +234,28 @@ try {
   await page.getByRole('button', { name: 'Salvar alteração' }).click();
   await expect(page.locator('main [role="status"]').first()).toHaveText('Alteração salva.');
   await expect(page.getByRole('button', { name: 'Indisponível' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Copiar HTML' }).click();
-  await expect(page.getByText('HTML copiado.')).toBeVisible();
+  const buttonSource = page.locator('#exemplo-solidos .component-source');
+  await buttonSource.locator('summary').press('Enter');
+  await buttonSource.getByRole('button', { name: 'Copiar trecho HTML' }).click();
+  await expect(buttonSource.getByRole('status')).toHaveText('Trecho HTML copiado.');
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /<button/);
   await audit();
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await expect(page.getByRole('heading', { name: 'Exemplos e variantes de referência' })).toBeVisible();
   await page.getByRole('link', { name: 'Voltar à amostra navegável' }).click();
   await expect(page.getByRole('heading', { name: 'Hierarquia de ações' })).toBeVisible();
+  await checkButtons(page);
+  await open(hints.route);
+  await checkHints(page, audit);
+  await audit();
+  await open(tipografia.route);
+  await checkTypography(page);
+  const typeSource = page.locator('#exemplo-codigo .component-source');
+  await typeSource.locator('summary').press('Enter');
+  await typeSource.getByRole('button', { name: 'Copiar trecho HTML' }).click();
+  await expect(typeSource.getByRole('status')).toHaveText('Trecho HTML copiado.');
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /<pre tabindex="0"/);
+  await audit();
 
   await open(routes.form);
   await page.getByRole('button', { name: 'Enviar solicitação' }).click();
@@ -763,6 +870,9 @@ try {
       } else if (family === progresso) {
         await checkProgress(consumer);
       }
+      if (family === botoes) await checkButtons(consumer);
+      if (family === hints) await checkHints(consumer);
+      if (family === tipografia) await checkTypography(consumer);
       await consumer.close();
     }
   } finally {
@@ -804,10 +914,16 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), family.route);
     await audit();
   }
+  for (const family of interfaceFamilies) {
+    await open(family.route);
+    if (family === hints) await checkHints(page, audit);
+    if (family === tipografia) await checkTypography(page);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+  }
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(routes.appearance);
   await page.getByLabel('Direção de leitura').selectOption('ltr');
-  for (const path of ['/', routes.buttons, routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
+  for (const path of ['/', routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
     await open(path);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
@@ -820,7 +936,7 @@ try {
 
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', ...Object.values(routes), ...componentRoutes]) {
+    for (const path of new Set(['/', ...Object.values(routes), ...componentRoutes])) {
       await open(path);
       await expect(page.locator('h1')).toBeVisible();
       assert.equal(await page.evaluate(() =>
@@ -866,7 +982,14 @@ try {
       if (family === progresso) await checkProgress(fox);
       await audit(fox);
     }
-    console.log('Alertas, diálogos, abas, carrossel, rodapé e progresso verificados no Firefox.');
+    for (const family of interfaceFamilies) {
+      await fox.goto(origin + family.route);
+      if (family === botoes) await checkButtons(fox);
+      if (family === hints) await checkHints(fox);
+      if (family === tipografia) await checkTypography(fox);
+      await audit(fox);
+    }
+    console.log('Alertas, diálogos, abas, carrossel, rodapé, progresso, botões, dicas e tipografia verificados no Firefox.');
   }
 } finally {
   await firefoxBrowser?.close();

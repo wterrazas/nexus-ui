@@ -2,6 +2,7 @@ import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
 import { mountNavigation } from '/modules/navigation.js';
 import { mountLoading } from '/modules/loading.js';
+import { mountInterface } from '/modules/interface.js';
 import { mountPresentation } from '/modules/presentation.js';
 
 export function renderComponents(root, family, preferences) {
@@ -29,9 +30,9 @@ export function renderComponents(root, family, preferences) {
         <pre tabindex="0" role="region" aria-label="Trecho HTML"><code></code></pre>
         <p role="status"></p>
       </details>`;
-    section.querySelector('code').textContent = example.markup.trim();
-    section.querySelector('details button').addEventListener('click', async () => {
-      const status = section.querySelector('details [role="status"]');
+    section.querySelector('.component-source code').textContent = example.markup.trim();
+    section.querySelector('.component-source button').addEventListener('click', async () => {
+      const status = section.querySelector('.component-source [role="status"]');
       try {
         await navigator.clipboard.writeText(example.markup.trim());
         status.textContent = 'Trecho HTML copiado.';
@@ -41,6 +42,6 @@ export function renderComponents(root, family, preferences) {
     });
     root.append(section);
   }
-  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation };
+  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface };
   for (const module of family.modules ?? [family.module ?? 'feedback']) mounts[module](root);
 }

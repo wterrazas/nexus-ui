@@ -49,3 +49,7 @@ As amostras em `apps/design-proposal/workspace-examples.js` usam navegação, fe
 ## Carrossel, rodapé e progresso
 
 As amostras em `apps/design-proposal/presentation-examples.js` usam `packages/presentation/` e os módulos de navegação e carregamento do rodapé. A paginação aceita um seletor opcional de tamanho. Os downloads incluem a mesma marcação e os mesmos módulos da prévia. [Contratos](../docs/design/carrossel-rodape-e-progresso.md)
+
+## Botões, dicas contextuais e tipografia
+
+As amostras em `apps/design-proposal/interface-examples.js` usam `packages/interface/` e reaproveitam os módulos de navegação e carregamento. Os balões nativos ficam na camada superior do navegador. O HTML autônomo de tipografia incorpora Urbanist Variable. [Contratos](../docs/design/botoes-dicas-e-tipografia.md)
