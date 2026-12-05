@@ -15,10 +15,16 @@
     {
       "id": "canvas-text",
       "scope": "Documento do portal",
-      "reference": "visual-observations.json",
+      "reference": "../design/padrao-visual-nexus.md",
       "expected": {
-        "light": { "background": "#e8ecf1", "color": "#11131a" },
-        "dark": { "background": "#11131a", "color": "#eef0f5" }
+        "light": {
+          "background": "#eef1f5",
+          "color": "#11131a"
+        },
+        "dark": {
+          "background": "#111219",
+          "color": "#f0f1f5"
+        }
       },
       "tolerancePerRgbChannel": 0
     },
@@ -26,21 +32,68 @@
       "id": "body-type",
       "scope": "Corpo do portal",
       "reference": "visual-observations.json",
-      "expected": { "family": "Urbanist Variable", "sizeCssPx": 15, "lineHeightCssPx": 22.5 },
+      "expected": {
+        "family": "Urbanist Variable",
+        "sizeCssPx": 15,
+        "lineHeightCssPx": 22.5
+      },
       "toleranceCssPx": 0
     },
     {
       "id": "primary-action",
       "scope": "Botão principal da página inicial no portal",
-      "reference": "control-observations.json",
-      "expected": { "background": "#9adbe6", "hoverBackground": "#a9e0ea", "minHeightCssPx": 40.8 },
+      "reference": "../design/padrao-visual-nexus.md",
+      "expected": {
+        "background": "#a1e0e8",
+        "hoverBackground": "#b3e9ee",
+        "minHeightCssPx": 40.8
+      },
       "tolerancePerRgbChannel": 0,
       "toleranceCssPx": 0.1
+    },
+    {
+      "id": "prototype-rail",
+      "scope": "Menu desktop",
+      "reference": "../design/padrao-visual-nexus.md",
+      "expected": {
+        "width": 310,
+        "sections": [
+          "Visão geral",
+          "Fundamentos",
+          "Componentes",
+          "Formulários e tabelas",
+          "Gráficos e dados"
+        ]
+      }
+    },
+    {
+      "id": "prototype-cards",
+      "scope": "Cartões e botões no catálogo",
+      "reference": "../design/padrao-visual-nexus.md",
+      "expected": {
+        "radius": "22px",
+        "pillRadius": "999px"
+      }
     }
   ],
   "acceptance": [
+    "Comparar cada alteração visual do portal com o padrão obrigatório do protótipo Nexus UI e registrar evidência clara, escura e responsiva.",
     "Confirmar cada família, variante, estado e modo aplicável no navegador.",
     "Validar licenças, contrastes e critérios DG-01 a DG-12.",
     "Documentar a origem, o valor e a tolerância das regras restantes."
-  ]
+  ],
+  "prototypeStandard": {
+    "status": "required",
+    "date": "2026-12-04",
+    "scope": "Shell, menu, composição, geometria, tipografia, paleta e estados das páginas do Nexus UI",
+    "source": "Capturas do protótipo HTML Nexus UI fornecidas pelo responsável",
+    "pages": [
+      "Visão geral",
+      "Botões",
+      "Tabelas básicas",
+      "Campos e seleção",
+      "Linhas e áreas"
+    ],
+    "guide": "../design/padrao-visual-nexus.md"
+  }
 }

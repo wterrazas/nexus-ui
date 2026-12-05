@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" dir="ltr" data-bs-theme="light">
+<html lang="pt-BR" dir="ltr" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,28 +14,40 @@
   <link rel="stylesheet" href="/assets/presentation.css">
   <link rel="stylesheet" href="/assets/interface.css">
   <link rel="stylesheet" href="/assets/interactions.css">
+  <link rel="stylesheet" href="/assets/widgets.css">
   <link rel="stylesheet" href="/proposal.css">
   <script type="module" src="/proposal.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
-  <header class="topbar">
-    <div class="top-inner">
-      <a class="brand" href="/" aria-label="Nexus UI, início">Nexus<span> UI</span></a>
-      <nav aria-label="Seções principais" class="top-nav">
-        <a href="/">Catálogo</a>
-        <a href="/catalogo/relatorios/paineis/visao-geral">Operações</a>
-        <a href="/aparencia">Aparência</a>
-      </nav>
-      <button class="btn search-trigger" type="button" id="open-search"><span aria-hidden="true">⌕</span> Buscar<span class="key-hint" aria-hidden="true">/</span></button>
-    </div>
-  </header>
   <div class="workspace">
     <aside class="sidebar" aria-label="Navegação do catálogo">
+      <div class="brand-row">
+        <a class="brand" href="/">
+          <span class="brand-mark" aria-hidden="true">N</span><span class="brand-word">Nexus<small>Design System</small></span><span class="visually-hidden">Início</span>
+        </a>
+        <button class="btn rail-toggle" id="rail-toggle" type="button" aria-label="Recolher menu" aria-controls="catalog-nav" aria-expanded="true"><span aria-hidden="true">◫</span></button>
+      </div>
+      <button class="btn search-trigger sidebar-search" type="button" id="sidebar-search"><span aria-hidden="true">⌕</span> Buscar componente <kbd aria-hidden="true">Ctrl K</kbd></button>
       <button class="btn mobile-menu" id="toggle-menu" type="button" aria-controls="catalog-nav" aria-expanded="false">Explorar catálogo <span aria-hidden="true">⌄</span></button>
       <nav id="catalog-nav" aria-label="Todas as páginas"></nav>
+      <div class="sidebar-footer">
+        <a class="sidebar-card" href="/catalogo/componentes/interface/tipografia"><strong>Explore os fundamentos</strong><span>Tokens e padrões <span class="sidebar-card-cta">Explorar <span class="arrow" aria-hidden="true">→</span></span></span></a>
+        <a class="sidebar-profile" href="/aparencia"><span aria-hidden="true">DS</span><strong>Design System<small>Aparência do catálogo</small></strong></a>
+      </div>
     </aside>
-    <main id="conteudo" tabindex="-1"><noscript>Ative o JavaScript para navegar pelo catálogo.</noscript></main>
+    <div class="work-area">
+      <header class="topbar">
+        <nav id="breadcrumb" class="breadcrumbs" aria-label="Caminho da página"></nav>
+        <div class="top-actions">
+          <button class="btn top-icon" type="button" id="open-search" aria-label="Buscar no catálogo"><span aria-hidden="true">⌕</span></button>
+          <a class="btn top-appearance" href="/aparencia">Aparência</a>
+          <button class="btn top-icon" type="button" id="quick-theme" aria-label="Alternar tema" title="Alternar tema"><span aria-hidden="true">☼</span></button>
+          <button class="btn top-icon top-direction" type="button" id="quick-direction" aria-label="RTL, alternar direção de leitura" title="Alternar direção de leitura">RTL</button>
+        </div>
+      </header>
+      <main id="conteudo" tabindex="-1"><noscript>Ative o JavaScript para navegar pelo catálogo.</noscript></main>
+    </div>
   </div>
   <dialog id="search-dialog" aria-labelledby="search-title">
     <div class="search-head">

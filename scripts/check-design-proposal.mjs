@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium, firefox, expect } from '@playwright/test';
 import axe from 'axe-core';
 import { routes } from '../apps/design-proposal/samples.js';
+import { prototypeFamilies } from '../apps/design-proposal/prototype-examples.js';
 import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 import { createProposalServer } from './serve-design-proposal.mjs';
 
@@ -34,7 +35,12 @@ const { avatares } = componentFamilies;
 const blocking = componentFamilies['bloqueio-contextual'];
 const movement = componentFamilies['arrastar-e-soltar'];
 const interactionFamilies = [avatares, blocking, movement];
-const componentRoutes = Object.values(componentFamilies).map(family => family.route);
+const mediaPlayer = componentFamilies['reproducao-de-midia'];
+const scrolling = componentFamilies.rolagem;
+const starRating = componentFamilies['avaliacao-por-estrelas'];
+const widgetFamilies = [mediaPlayer, scrolling, starRating];
+const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
+const componentRoutes = downloadableFamilies.map(family => family.route);
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
 const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(', ') + ')';
@@ -118,6 +124,7 @@ async function checkButtons(page) {
 }
 
 async function checkHints(page, audit) {
+  await page.mouse.move(0, 0);
   const trigger = page.getByRole('button', { name: 'Dica · Topo' });
   const tip = page.locator('#tip-top');
   await expect(trigger).toHaveAccessibleDescription('Dica posicionada. Use Escape para dispensar.');
@@ -289,6 +296,177 @@ async function checkMovement(page, nativeDrag = false) {
   await expect(move).toHaveAttribute('aria-disabled', 'true');
 }
 
+async function checkPrototypeRail(page) {
+  const workspace = page.locator('.workspace');
+  const navigation = page.locator('#catalog-nav');
+  await expect(navigation.locator('.rail-section-name')).toHaveText(rules['prototype-rail'].expected.sections);
+  await expect(navigation.locator('.rail-branch summary').filter({ hasText: 'Datatables' })).toBeVisible();
+  const collapse = page.getByRole('button', { name: 'Recolher menu' });
+  const rail = page.locator('.sidebar');
+  assert.equal(Math.round((await rail.boundingBox()).width), rules['prototype-rail'].expected.width);
+  await collapse.press('Enter');
+  await expect(workspace).toHaveAttribute('data-rail-collapsed', '');
+  await expect(navigation).toBeHidden();
+  await page.getByRole('button', { name: 'Expandir menu' }).press('Enter');
+  await expect(navigation).toBeVisible();
+}
+
+async function checkPrototypeButtons(page) {
+  const solid = page.locator('#exemplo-solidos');
+  await expect(solid).toHaveCSS('border-top-left-radius', rules['prototype-cards'].expected.radius);
+  await expect(solid.getByRole('button', { name: 'Contraste', exact: true })).toHaveCSS('border-top-left-radius', rules['prototype-cards'].expected.pillRadius);
+  const contour = await page.locator('#exemplo-contorno').boundingBox();
+  const sizes = await page.locator('#exemplo-tamanhos').boundingBox();
+  assert.ok(Math.abs(contour.y - sizes.y) < 1 && contour.x !== sizes.x);
+  await expect(page.locator('[data-layout="catalog-grid"] .demo-group')).toHaveCount(3);
+}
+
+async function checkPrototypeDashboard(page) {
+  await expect(page.getByRole('heading', { name: 'Biblioteca de interface' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Orçamento utilizado' })).toHaveAttribute('aria-valuenow', '64');
+  await expect(page.getByRole('heading', { name: 'Resumo operacional' })).toBeVisible();
+  const library = await page.locator('.dashboard-library').boundingBox();
+  const projects = await page.locator('.dashboard-projects').boundingBox();
+  assert.ok(Math.abs(library.y - projects.y) < 1 && library.width > projects.width);
+}
+
+async function checkPrototypePage(page, family) {
+  if (family.id === 'tabelas') {
+    await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
+    await expect(page.locator('.nexus-table-striped')).toBeVisible();
+    await expect(page.locator('.nexus-table-bordered')).toBeVisible();
+    await expect(page.locator('.nexus-table-compact')).toBeVisible();
+  } else if (family.id === 'entradas') {
+    const save = page.getByRole('button', { name: 'Salvar registro' });
+    await save.press('Enter');
+    await expect(page.getByLabel('Nome completo')).toBeFocused();
+    await page.getByLabel('Nome completo').fill('Ana Lima');
+    await page.getByLabel('E-mail', { exact: true }).fill('ana@example.com');
+    await page.getByLabel('Volume').press('ArrowRight');
+    await save.press('Enter');
+    await expect(page.getByText('Registro salvo na demonstração.')).toBeVisible();
+  } else {
+    const chart = page.getByRole('group', { name: 'Tipo da linha' });
+    await chart.getByRole('radio', { name: 'Reta' }).check();
+    await expect(page.locator('.nexus-chart-straight')).toBeVisible();
+    await expect(page.locator('.nexus-chart-default').first()).toBeHidden();
+    await page.getByText('Ver dados do gráfico', { exact: true }).first().click();
+    await expect(page.getByRole('table', { name: 'Receita, despesas e resultado' })).toBeVisible();
+  }
+}
+
+async function checkVideo(page, offline = false) {
+  const full = page.locator('[data-nexus-video]').first();
+  const video = full.locator('video');
+  const seek = full.getByRole('slider', { name: 'Posição do vídeo' });
+  await expect(seek).toBeEnabled();
+  assert.ok(await video.evaluate(element => element.duration >= 15 && element.videoWidth === 480));
+  if (offline) await expect(video).toHaveAttribute('src', /^data:video\/webm;base64,/);
+  await full.getByRole('button', { name: 'Reproduzir' }).press('Enter');
+  await expect(full.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0);
+  await full.getByRole('button', { name: 'Pausar' }).press('Enter');
+  await expect(full.getByRole('button', { name: 'Reproduzir' })).toBeFocused();
+  await seek.evaluate(range => {
+    range.value = '6';
+    range.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(6);
+  const mute = full.getByRole('button', { name: 'Silenciar' });
+  await mute.press('Enter');
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  await full.getByRole('slider', { name: 'Volume' }).press('End');
+  await full.getByRole('slider', { name: 'Volume' }).press('ArrowDown');
+  await expect.poll(() => video.evaluate(element => element.volume)).toBeLessThan(1);
+  await expect(mute).toHaveAttribute('aria-pressed', 'false');
+  await full.getByText('Configurações', { exact: true }).press('Enter');
+  await full.getByLabel('Velocidade').selectOption('1.5');
+  assert.equal(await video.evaluate(element => element.playbackRate), 1.5);
+  const floating = full.getByRole('button', { name: 'Janela flutuante', exact: true });
+  await floating.press('Enter');
+  await expect(full.locator('[data-video-shell]')).toHaveAttribute('data-floating', '');
+  await expect(full.getByRole('button', { name: 'Fechar janela flutuante' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(floating).toBeFocused();
+
+  if (!offline && await page.evaluate(() => document.fullscreenEnabled)) {
+    await full.getByRole('button', { name: 'Tela inteira', exact: true }).press('Enter');
+    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+    await full.getByRole('button', { name: 'Sair da tela inteira' }).press('Enter');
+    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
+  }
+
+  const review = page.locator('[data-nexus-video]').nth(1);
+  await review.getByRole('button', { name: 'Ir para 0:08' }).press('Enter');
+  await expect.poll(() => review.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(8);
+  await review.getByRole('button', { name: 'Solicitar alterações' }).press('Enter');
+  await expect(review.getByRole('status')).toHaveText('Alterações solicitadas para a vinheta.');
+  await review.getByRole('button', { name: 'Aprovar vinheta' }).press('Enter');
+  await expect(review.getByRole('status')).toHaveText('Vinheta aprovada.');
+
+  const chapter = page.locator('[data-nexus-video]').nth(2);
+  await chapter.getByRole('button', { name: 'Final' }).press('Enter');
+  await expect.poll(() => chapter.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(12);
+  const clip = page.locator('[data-nexus-clips]').getByRole('button', { name: 'Segundo trecho' });
+  await clip.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Segundo trecho' });
+  await expect(dialog.getByRole('button', { name: 'Fechar clipe' })).toBeFocused();
+  await expect.poll(() => dialog.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(8);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(clip).toBeFocused();
+}
+
+async function checkScrolling(page, rtl = false) {
+  const list = page.getByRole('region', { name: 'Lista de eventos' });
+  await page.getByRole('button', { name: 'Ir ao fim' }).press('Enter');
+  await expect.poll(() => list.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(2);
+  await page.getByRole('button', { name: 'Ir ao início' }).press('Enter');
+  await expect.poll(() => list.evaluate(el => el.scrollTop)).toBe(0);
+  await list.press('PageDown');
+  await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  const table = page.getByRole('region', { name: 'Tabela rolável de protocolos' });
+  await table.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+  await expect.poll(() => table.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0);
+  await table.press('ArrowDown');
+  await expect.poll(() => table.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  const strip = page.getByRole('region', { name: 'Faixa de equipes' });
+  await strip.press(rtl ? 'ArrowLeft' : 'ArrowRight');
+  await expect.poll(() => strip.evaluate(el => Math.abs(el.scrollLeft))).toBeGreaterThan(0);
+  const indicator = page.locator('[data-scroll-indicator]');
+  await page.getByRole('region', { name: 'Lista com indicador persistente' }).press('End');
+  await expect.poll(() => indicator.evaluate(el => el.value)).toBeGreaterThan(95);
+  const message = page.getByLabel('Mensagem para a equipe');
+  await message.fill('Abrir revisão no próximo turno.');
+  await message.press('Enter');
+  const history = page.getByRole('region', { name: 'Histórico da equipe' });
+  await expect(history.getByText('Você: Abrir revisão no próximo turno.')).toBeVisible();
+  await expect.poll(() => history.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(2);
+  await expect(message).toBeFocused();
+}
+
+async function checkRating(page) {
+  const first = page.getByRole('group', { name: 'Avaliação do protocolo NX-301' });
+  await first.getByRole('radio', { name: '2 estrelas' }).press('Space');
+  await first.getByRole('radio', { name: '2 estrelas' }).press('ArrowDown');
+  await expect(first.getByRole('radio', { name: '3 estrelas' })).toBeChecked();
+  await expect(first.locator('[data-filled]')).toHaveCount(3);
+  const locked = page.getByRole('group', { name: 'Avaliação entregue para NX-303' });
+  await expect(locked.getByRole('radio', { name: '4 estrelas' })).toBeDisabled();
+  await expect(locked.getByRole('radio', { name: '4 estrelas' })).toBeChecked();
+  await expect(page.getByRole('img', { name: '3,5 de 5' })).toBeVisible();
+  for (const [label, value] of [['Qualidade', 5], ['Prazo', 4], ['Comunicação', 4], ['Orçamento', 5]]) {
+    await page.getByRole('group', { name: label }).getByRole('radio', { name: value + ' estrelas' }).press('Space');
+  }
+  await page.getByRole('button', { name: 'Registrar avaliação' }).press('Enter');
+  await expect(page.getByText('Avaliação registrada. Média: 4,5 de 5.', { exact: true })).toBeVisible();
+  const recommendation = page.getByRole('group', { name: 'Probabilidade de recomendar' });
+  await recommendation.getByRole('radio', { name: '0', exact: true }).press('Space');
+  await expect(recommendation.getByRole('radio', { name: '0', exact: true })).toBeChecked();
+  await recommendation.getByRole('radio', { name: '10', exact: true }).press('Space');
+  await expect(page.getByText('Recomendação: 10 de 10.', { exact: true })).toBeVisible();
+}
+
 try {
   browser = await chromium.launch({ executablePath: process.env.BENCHMARK_CHROMIUM });
   const context = await browser.newContext({
@@ -332,6 +510,10 @@ try {
   await open('/');
   await expect(page.getByRole('heading', { name: 'Catálogo de interface' })).toBeVisible();
   await expect(page.locator('#catalog-nav a')).toHaveCount(132);
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+  await checkCanvas('dark');
+  await checkPrototypeRail(page);
+  await page.getByRole('button', { name: 'Alternar tema' }).click();
   await checkCanvas('light');
   const primaryRule = rules['primary-action'];
   const primary = page.locator('.intro .btn-primary');
@@ -352,6 +534,8 @@ try {
   await expect(page.getByRole('heading', { name: 'Exemplos e variantes de referência' })).toBeVisible();
 
   await open(routes.buttons);
+  await checkPrototypeButtons(page);
+  await page.getByText('Testar ações de exemplo', { exact: true }).click();
   await page.getByRole('button', { name: 'Salvar alteração' }).click();
   await expect(page.locator('main [role="status"]').first()).toHaveText('Alteração salva.');
   await expect(page.getByRole('button', { name: 'Indisponível' })).toBeDisabled();
@@ -364,7 +548,7 @@ try {
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await expect(page.getByRole('heading', { name: 'Exemplos e variantes de referência' })).toBeVisible();
   await page.getByRole('link', { name: 'Voltar à amostra navegável' }).click();
-  await expect(page.getByRole('heading', { name: 'Hierarquia de ações' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sólidos' })).toBeVisible();
   await checkButtons(page);
   await open(hints.route);
   await checkHints(page, audit);
@@ -408,6 +592,7 @@ try {
   await audit();
 
   await open(routes.dashboard);
+  await checkPrototypeDashboard(page);
   await expect(page.locator('#chart li')).toHaveCount(7);
   await page.getByLabel('Período', { exact: true }).selectOption('month');
   await expect(page.locator('#chart li')).toHaveCount(4);
@@ -474,8 +659,8 @@ try {
   assert.ok(Math.abs(centered.y * 2 + centered.height - page.viewportSize().height) <= 1);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Abrir conferência de registros' }).click();
-  const scrolling = page.getByRole('region', { name: 'Registros para conferência' });
-  assert.ok(await scrolling.evaluate(element => element.scrollHeight > element.clientHeight));
+  const recordScroll = page.getByRole('region', { name: 'Registros para conferência' });
+  assert.ok(await recordScroll.evaluate(element => element.scrollHeight > element.clientHeight));
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Abrir diálogo com fundo estático' }).click();
   const fixed = page.getByRole('dialog', { name: 'Confirmar fechamento do lote' });
@@ -544,7 +729,7 @@ try {
   await group.getByText('Vencido (2)', { exact: true }).click();
   await expect(group.getByRole('status')).toHaveText('6 faturas nos status selecionados.');
   const code = page.locator('#exemplo-abas details');
-  await code.getByText('Ver código HTML').click();
+  await code.locator('summary').click();
   await code.getByRole('button', { name: 'Copiar trecho HTML' }).click();
   await expect(code.getByRole('status')).toHaveText('Trecho HTML copiado.');
   await audit();
@@ -912,10 +1097,30 @@ try {
   await checkMovement(page, true);
   await audit();
 
+  await open(mediaPlayer.route);
+  const range = await page.request.get(origin + '/assets/revisao-operacional.webm', { headers: { Range: 'bytes=0-63' } });
+  assert.equal(range.status(), 206);
+  assert.match(range.headers()['content-range'], /^bytes 0-63\/\d+$/);
+  assert.equal((await range.body()).length, 64);
+  await checkVideo(page);
+  await audit();
+  await open(scrolling.route);
+  await checkScrolling(page);
+  await audit();
+  await open(starRating.route);
+  await checkRating(page);
+  await audit();
+
+  for (const family of prototypeFamilies) {
+    await open(family.route);
+    await checkPrototypePage(page, family);
+    await audit();
+  }
+
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
   const standalone = await browser.newContext({ offline: true });
   try {
-    for (const family of Object.values(componentFamilies)) {
+    for (const family of downloadableFamilies) {
       await open(family.route);
       const [artifact] = await Promise.all([
         page.waitForEvent('download'),
@@ -1006,6 +1211,10 @@ try {
       if (family === avatares) await checkAvatars(consumer, true);
       if (family === blocking) await checkBlocking(consumer);
       if (family === movement) await checkMovement(consumer);
+      if (family === mediaPlayer) await checkVideo(consumer, true);
+      if (family === scrolling) await checkScrolling(consumer);
+      if (family === starRating) await checkRating(consumer);
+      if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
       await consumer.close();
     }
   } finally {
@@ -1013,8 +1222,8 @@ try {
   }
 
   await open(routes.appearance);
-  await page.getByLabel('Tema').selectOption('dark');
-  await page.getByLabel('Direção de leitura').selectOption('rtl');
+  await page.getByLabel('Tema', { exact: true }).selectOption('dark');
+  await page.getByLabel('Direção de leitura', { exact: true }).selectOption('rtl');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -1060,9 +1269,16 @@ try {
     if (family === movement) await checkMovement(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
   }
+  for (const family of widgetFamilies) {
+    await open(family.route);
+    if (family === mediaPlayer) await checkVideo(page);
+    if (family === scrolling) await checkScrolling(page, true);
+    if (family === starRating) await checkRating(page);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+  }
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(routes.appearance);
-  await page.getByLabel('Direção de leitura').selectOption('ltr');
+  await page.getByLabel('Direção de leitura', { exact: true }).selectOption('ltr');
   for (const path of ['/', routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
     await open(path);
     await expect(page.locator('h1')).toBeVisible();
@@ -1086,12 +1302,11 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(routes.appearance);
   await page.getByRole('button', { name: 'Restaurar padrões' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
   await page.getByRole('button', { name: 'Explorar catálogo' }).click();
   await expect(page.getByRole('navigation', { name: 'Todas as páginas' })).toBeVisible();
-  await page.getByText('Componentes', { exact: true }).click();
-  await expect(page.getByText('Interface', { exact: true })).toBeVisible();
-  await page.getByText('Interface', { exact: true }).click();
+  const interfaceMenu = page.locator('.rail-branch').filter({ has: page.locator('summary', { hasText: 'Interface' }) });
+  if (!await interfaceMenu.evaluate(menu => menu.open)) await interfaceMenu.locator('summary').click();
   await page.getByRole('link', { name: 'Botões', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Botões' })).toBeVisible();
   assert.deepEqual(errors, []);
@@ -1136,7 +1351,14 @@ try {
       if (family === movement) await checkMovement(fox);
       await audit(fox);
     }
-    console.log('Fluxos selecionados, incluindo avatares, bloqueios e movimento de itens, verificados no Firefox.');
+    for (const family of widgetFamilies) {
+      await fox.goto(origin + family.route);
+      if (family === mediaPlayer) await checkVideo(fox);
+      if (family === scrolling) await checkScrolling(fox);
+      if (family === starRating) await checkRating(fox);
+      await audit(fox);
+    }
+    console.log('Fluxos selecionados, incluindo vídeo, rolagem e avaliações, verificados no Firefox.');
 
   }
 } finally {

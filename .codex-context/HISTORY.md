@@ -56,3 +56,6 @@
 - A continuidade integrou a amostra existente de Botões ao catálogo e acrescentou Dicas e balões contextuais e Tipografia. O PRD e a especificação técnica chegaram à versão 1.6 com 142 exemplos e 465 variantes vinculados em 19 rotas.
 
 - A continuidade acrescentou Avatares, Bloqueio contextual e Arrastar e soltar. O PRD e a especificação técnica avançaram à versão 1.7 com 163 exemplos e 522 variantes vinculados em 22 rotas.
+
+- A continuidade acrescentou Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. Os documentos de produto avançaram à versão 1.8 com 180 exemplos e 595 variantes vinculados em 25 rotas.
+- Em 4 de dezembro, o responsável apontou diferenças entre a prévia e as telas de Botões e Visão geral do protótipo HTML do Nexus. A direção registrada em `449d54a` adotou uma composição própria. Na sequência, o responsável tornou o padrão do protótipo obrigatório, pediu o alinhamento de Tabelas básicas, Campos e seleção e Linhas e áreas e indicou o menu a aplicar.

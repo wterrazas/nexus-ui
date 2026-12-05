@@ -57,3 +57,7 @@ As amostras em `apps/design-proposal/interface-examples.js` usam `packages/inter
 ## Avatares, bloqueio contextual e arrastar e soltar
 
 As amostras em `apps/design-proposal/interaction-examples.js` usam `packages/interactions/` e o módulo de dicas para o contador de avatares. A distribuição HTML incorpora os retratos, os estilos e os módulos. [Contratos](../docs/design/avatares-bloqueio-e-movimento.md)
+
+## Mídia, rolagem e avaliações
+
+As amostras em `apps/design-proposal/widget-examples.js` usam `packages/widgets/`. Os arquivos HTML incluem o WebM demonstrativo na rota de reprodução de mídia e a fotografia de avaliação na rota correspondente. [Contratos](../docs/design/midia-rolagem-e-avaliacoes.md)

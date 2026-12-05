@@ -13,7 +13,8 @@
 .nexus-control-row + .nexus-control-row { margin-block-start: .75rem; }
 
 .nexus-interface .btn {
-  --bs-btn-font-weight: 750;
+  --bs-btn-font-weight: 620;
+  --bs-btn-border-radius: var(--nexus-pill, 100vmax);
   min-block-size: 2.55rem;
 }
 
@@ -23,6 +24,7 @@
 .nexus-interface .btn[data-control-tone] {
   --control-ink: var(--text);
   --control-fill: var(--subtle);
+  --control-outline: var(--muted);
   --bs-btn-color: var(--control-ink);
   --bs-btn-bg: var(--control-fill);
   --bs-btn-border-color: var(--control-border, var(--interactive-border));
@@ -37,19 +39,24 @@
   --bs-btn-disabled-border-color: var(--bs-btn-border-color);
 }
 
-.nexus-interface .btn[data-control-tone="contrast"] { --control-ink: var(--surface); --control-fill: var(--text); }
+.nexus-interface .btn[data-control-tone="contrast"] {
+  --control-ink: var(--contrast-ink);
+  --control-fill: var(--contrast-fill);
+  --control-border: var(--contrast-fill);
+}
 .nexus-interface .btn[data-control-tone="primary"] {
   --control-ink: var(--primary-ink);
   --control-fill: var(--primary);
   --control-hover: var(--primary-hover);
   --control-border: var(--primary-ink);
 }
-.nexus-interface .btn[data-control-tone="success"] { --control-ink: var(--done-ink); --control-fill: var(--done-bg); }
-.nexus-interface .btn[data-control-tone="info"] { --control-ink: var(--received-ink); --control-fill: var(--received-bg); }
-.nexus-interface .btn[data-control-tone="warning"] { --control-ink: var(--waiting-ink); --control-fill: var(--waiting-bg); }
+.nexus-interface .btn[data-control-tone="success"] { --control-ink: var(--primary-ink); --control-fill: var(--button-success); --control-outline: var(--done-ink); }
+.nexus-interface .btn[data-control-tone="info"] { --control-ink: var(--primary-ink); --control-fill: var(--button-info); --control-outline: var(--received-ink); }
+.nexus-interface .btn[data-control-tone="warning"] { --control-ink: var(--primary-ink); --control-fill: var(--button-warning); --control-outline: var(--waiting-ink); }
 .nexus-interface .btn[data-control-tone="danger"] {
-  --control-ink: var(--bs-danger-text-emphasis);
-  --control-fill: var(--bs-danger-bg-subtle);
+  --control-ink: var(--primary-ink);
+  --control-fill: var(--button-danger);
+  --control-outline: var(--bs-danger-text-emphasis);
 }
 .nexus-interface .btn[data-control-tone="quiet"] { --bs-btn-bg: transparent; --bs-btn-border-color: transparent; }
 .nexus-interface .btn[data-control-tone="link"] {
@@ -60,8 +67,19 @@
   text-underline-offset: .15em;
 }
 
-.nexus-interface .btn[data-control-outline] { --bs-btn-bg: transparent; --bs-btn-border-color: var(--control-ink); }
-.nexus-interface .btn[data-control-outline][data-control-tone="primary"] { --control-ink: var(--accent); }
+.nexus-interface .btn[data-control-outline] {
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--control-outline);
+  --bs-btn-color: var(--control-outline);
+  --bs-btn-disabled-color: var(--control-outline);
+}
+[data-bs-theme="dark"] .nexus-interface .btn[data-control-outline][data-control-tone="success"] { --control-outline: var(--button-success); }
+[data-bs-theme="dark"] .nexus-interface .btn[data-control-outline][data-control-tone="info"] { --control-outline: var(--button-info); }
+[data-bs-theme="dark"] .nexus-interface .btn[data-control-outline][data-control-tone="warning"] { --control-outline: var(--button-warning); }
+[data-bs-theme="dark"] .nexus-interface .btn[data-control-outline][data-control-tone="danger"] { --control-outline: var(--button-danger); }
+.nexus-interface .btn[data-control-outline][data-control-tone="primary"] { --control-outline: var(--accent); }
+.nexus-button-demo-extra { margin-block-start: .75rem; color: var(--muted); }
+.nexus-button-demo-extra[open] summary { margin-block-end: .6rem; }
 .nexus-interface .btn[aria-pressed="true"],
 .nexus-control-choice:checked + label {
   box-shadow: inset 0 0 0 2px var(--accent);

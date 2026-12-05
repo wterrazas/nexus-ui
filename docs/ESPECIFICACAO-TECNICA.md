@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.7 |
+| Versão do documento | 1.8 |
 | Data | 4 de dezembro de 2026 |
-| Base inspecionada | `33bd5d5` em `main` e o incremento de avatares, bloqueio contextual e arrastar e soltar |
+| Base inspecionada | `a2bfb5d` em `main` e o incremento de mídia, rolagem e avaliações |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -15,9 +15,9 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Camada | Implementação atual | Contrato de destino |
 | --- | --- | --- |
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
-| Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
+| Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para vinte e duas famílias, com 163 exemplos e 522 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para vinte e cinco famílias, com 180 exemplos e 595 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -63,7 +63,9 @@ O módulo `nexus-ui/interface` exporta `mountInterface(root)` e a folha `nexus-u
 
 O módulo `nexus-ui/interactions` exporta `mountInteractions(root)` e `nexus-ui/interactions.css`. Os bloqueios usam `inert`, `readOnly` ou diálogo nativo conforme o alvo. A movimentação usa arraste nativo e controles acionáveis por teclado e toque, com alterações no DOM, foco e status acessível. O download de avatares incorpora os retratos fictícios do catálogo. [Contratos de avatares, bloqueio e movimento](design/avatares-bloqueio-e-movimento.md)
 
-Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. A prévia seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
+O módulo `nexus-ui/widgets` exporta `mountWidgets(root)` e `nexus-ui/widgets.css`. Os exemplos usam vídeo local, Fullscreen, diálogos nativos, regiões roláveis focalizáveis e controles nativos de avaliação. O servidor de prévia aceita intervalos de bytes do WebM para busca por posição. O download incorpora a mídia demonstrativa. [Contratos de mídia, rolagem e avaliações](design/midia-rolagem-e-avaliacoes.md)
+
+Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. O portal adota escuro como padrão inicial, mantém o modo seguir o sistema como escolha e seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
 
 As novas APIs devem publicar exemplos, valores padrão, tipos, inputs, eventos e semântica de inicialização e descarte. O aceite inclui ciclos repetidos de montagem sem duplicar efeitos e integração entre controles nativos, Bootstrap e adaptadores.
 
@@ -76,7 +78,7 @@ As novas APIs devem publicar exemplos, valores padrão, tipos, inputs, eventos e
 | `/api/navigation.json`, `/api/examples.json` | JSON estático servido aos módulos da prévia. O índice de exemplos é carregado quando a ficha de referência precisa dele. |
 | `/exemplos/<família>.html?tema=dark&direcao=rtl` | Download HTML das famílias implementadas. Tema e direção têm valores limitados aos suportados. O arquivo inclui CSS e JavaScript locais da mesma fonte e funciona offline. |
 
-O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group`, `page` e `shortcut`, com `id`, `label`, `parent` quando aplicável e `route` nas entradas navegáveis. `source` conecta a entrada à referência e `keywords` acrescenta sinônimos. Atualmente o índice resolve atalhos e busca por rótulos, sinônimos, categorias e referência. A árvore visual da prévia percorre grupos e páginas. O portal de destino precisa expor cada entrada funcional, incluindo atalhos, ampliar a busca para variantes e acrescentar as áreas documentais do PRD.
+O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group`, `page` e `shortcut`, com `id`, `label`, `parent` quando aplicável e `route` nas entradas navegáveis. `source` conecta a entrada à referência e `keywords` acrescenta sinônimos. Atualmente o índice resolve atalhos e busca por rótulos, sinônimos, categorias e referência. O menu do portal segue a ordem, os agrupamentos e os estados do protótipo. O grupo Catálogo completo e a busca preservam o acesso às 132 rotas. As páginas de referência visual reutilizam a moldura e a renderização de cartões do catálogo. [Padrão visual obrigatório](design/padrao-visual-nexus.md) O portal de destino precisa expor cada entrada funcional, incluindo atalhos, ampliar a busca para variantes e acrescentar as áreas documentais do PRD.
 
 O [manifesto de exemplos v1](benchmark/example-inventory.json) vincula cada `reference` e suas `variants[]` a uma `plannedRoute`. Quando existe entrega vinculada, registra `implementation`, `snippet`, `test` e `implementedVariants`. `npm run benchmark:examples` valida vínculos e gera JSON, CSV e contagens. Uma variante com vínculo indica que há implementação associada. O aceite de equivalência exige também evidência funcional, atributos aplicáveis, acessibilidade e revisão do escopo. [Metodologia](benchmark/example-counting.md) · [Matriz de cobertura](benchmark/coverage-matrix.csv)
 
@@ -129,7 +131,7 @@ npm run benchmark:examples
 npm run design:preview
 ```
 
-Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_TEST_FIREFOX=1 npm run test:design` incluem os fluxos selecionados de alertas, diálogos, abas, carrossel, rodapé, progresso, botões, dicas, tipografia, avatares, bloqueio e movimento de itens. Quando houver Chromium já instalado, `BENCHMARK_CHROMIUM` aponta para o executável. A prévia usa a porta 3000 por padrão e aceita `PORT`. Consulte o [ambiente de retomada](../.codex-context/ENVIRONMENT.md) para dependências e limitações confirmadas.
+Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_TEST_FIREFOX=1 npm run test:design` incluem os fluxos selecionados de alertas, diálogos, abas, carrossel, rodapé, progresso, botões, dicas, tipografia, avatares, bloqueio, movimento de itens, mídia, rolagem e avaliações. Quando houver Chromium já instalado, `BENCHMARK_CHROMIUM` aponta para o executável. A prévia usa a porta 3000 por padrão e aceita `PORT`. Consulte o [ambiente de retomada](../.codex-context/ENVIRONMENT.md) para dependências e limitações confirmadas.
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
@@ -164,7 +166,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. Vinte e duas rotas têm 163 exemplos e 522 variantes de referência vinculados, incluindo avatares, bloqueio contextual e arrastar e soltar. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Vinte e cinco rotas têm 180 exemplos e 595 variantes de referência vinculados, incluindo mídia, rolagem e avaliações. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |

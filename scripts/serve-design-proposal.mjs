@@ -1,22 +1,29 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
+import { prototypeFamilies } from '../apps/design-proposal/prototype-examples.js';
 import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 import { renderComponentDownload } from './render-component-download.mjs';
 
 const root = new URL('../', import.meta.url);
+const downloads = new Map([...Object.values(componentFamilies), ...prototypeFamilies].map(family => [family.id, family]));
 const app = 'apps/design-proposal/';
 const paths = new Map([
   ['/proposal.css', app + 'proposal.css'],
   ['/proposal.js', app + 'proposal.js'],
   ['/samples.js', app + 'samples.js'],
   ['/component-examples.js', app + 'component-examples.js'],
+  ['/prototype-examples.js', app + 'prototype-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],
   ['/presentation-examples.js', app + 'presentation-examples.js'],
   ['/interface-examples.js', app + 'interface-examples.js'],
   ['/interaction-examples.js', app + 'interaction-examples.js'],
+  ['/widget-examples.js', app + 'widget-examples.js'],
+  ['/assets/widgets.css', 'packages/widgets/index.css'],
+  ['/modules/widgets.js', 'packages/widgets/index.js'],
+  ['/assets/revisao-operacional.webm', app + 'assets/revisao-operacional.webm'],
   ['/assets/interactions.css', 'packages/interactions/index.css'],
   ['/modules/interactions.js', 'packages/interactions/index.js'],
   ['/assets/team-portraits.webp', app + 'assets/team-portraits.webp'],
@@ -46,8 +53,30 @@ const paths = new Map([
 const contentTypes = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
-  woff2: 'font/woff2', webp: 'image/webp',
+  woff2: 'font/woff2', webp: 'image/webp', webm: 'video/webm',
 };
+
+function writeVideoRange(request, response, data) {
+  const range = request.headers.range;
+  if (!range || request.method !== 'GET') return false;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  if (!match) return false;
+  const [, from, to] = match;
+  const start = from ? Number(from) : Math.max(0, data.length - Number(to));
+  const end = from && to ? Math.min(Number(to), data.length - 1) : data.length - 1;
+  if (!Number.isSafeInteger(start) || end < start || start >= data.length) {
+    response.writeHead(416, { 'Content-Range': 'bytes */' + data.length }).end();
+    return true;
+  }
+  response.writeHead(206, {
+    'Content-Type': contentTypes.webm,
+    'Content-Range': 'bytes ' + start + '-' + end + '/' + data.length,
+    'Content-Length': end + 1 - start,
+    'Accept-Ranges': 'bytes',
+    'X-Content-Type-Options': 'nosniff',
+  }).end(data.subarray(start, end + 1));
+  return true;
+}
 
 export function createProposalServer() {
   return createServer(async (request, response) => {
@@ -58,7 +87,7 @@ export function createProposalServer() {
     const url = new URL(request.url, 'http://localhost');
     const path = url.pathname;
     const familyKey = path.match(/^\/exemplos\/([a-z]+(?:-[a-z]+)*)\.html$/)?.[1];
-    const family = Object.hasOwn(componentFamilies, familyKey) ? componentFamilies[familyKey] : null;
+    const family = downloads.get(familyKey);
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
     const appRoute = path === '/' || path === '/aparencia' ||
       /^\/catalogo\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(path);
@@ -79,8 +108,12 @@ export function createProposalServer() {
         return;
       }
       const data = await readFile(new URL(file, root));
+      const extension = file.split('.').at(-1);
+      if (extension === 'webm' && writeVideoRange(request, response, data)) return;
       response.writeHead(200, {
-        'Content-Type': contentTypes[file.split('.').at(-1)],
+        'Content-Type': contentTypes[extension],
+        'Content-Length': data.length,
+        ...(extension === 'webm' ? { 'Accept-Ranges': 'bytes' } : {}),
         'Cache-Control': 'no-cache',
         'X-Content-Type-Options': 'nosniff',
       }).end(request.method === 'HEAD' ? undefined : data);

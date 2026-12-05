@@ -12,6 +12,11 @@ Este projeto usa o repositório [wterrazas/nexus-ui](https://github.com/wterraza
 - [ENVIRONMENT.md](.codex-context/ENVIRONMENT.md) — preparação do ambiente e dependências.
 - [HANDOFF.md](.codex-context/HANDOFF.md) — retomada do trabalho em outra sessão.
 
+## Padrão visual obrigatório
+
+- Siga o [padrão visual do protótipo Nexus UI](docs/design/padrao-visual-nexus.md) ao criar ou alterar telas, componentes e navegação. Aplique o [contrato verificável](docs/benchmark/visual-contract.json) e use os tokens e padrões compartilhados.
+- Compare a tela no tema escuro em desktop com as referências do protótipo e valide também tema claro, layout estreito e RTL. Registre a evidência e obtenha aceite explícito do responsável para desvios de composição, navegação ou identidade visual.
+
 ## Fluxo de trabalho
 
 1. Antes de editar, leia `.codex-context/HANDOFF.md` e `.codex-context/STATUS.md`. Consulte os demais documentos conforme a tarefa.

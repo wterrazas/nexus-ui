@@ -10,7 +10,7 @@ export const descriptions = {
   buttons: ['Botões', 'Escolha a ênfase de cada ação e confira seus estados de interação.'],
   form: ['Validação de formulário', 'Experimente o preenchimento e os retornos de erro e confirmação.'],
   table: ['Tabela com filtros avançados', 'Localize, ordene e exporte solicitações de exemplo.'],
-  dashboard: ['Visão geral de operações', 'Acompanhe o volume de solicitações e a evolução por período.'],
+  dashboard: ['Visão geral', 'Componentes, dados e padrões para sistemas internos.'],
   appearance: ['Aparência', 'Ajuste o tema e a direção de leitura do catálogo.'],
 };
 
@@ -138,14 +138,49 @@ const dashboardData = {
 };
 
 function dashboard(root) {
-  root.innerHTML = `<section aria-labelledby="dashboard-heading"><div class="split">
-    <h2 id="dashboard-heading">Indicadores do período</h2>
-    <div class="period"><label for="period">Período</label><select class="form-select" id="period"><option value="week">Últimos 7 dias</option><option value="month">Últimas 4 semanas</option></select></div>
-  </div><div id="metrics" class="metrics"></div></section>
-  <section class="surface demo" aria-labelledby="chart-title">
-    <h2 id="chart-title">Volume de solicitações</h2><div class="legend"><span>Recebidas</span><span>Concluídas</span></div>
-    <ul class="chart" id="chart"></ul>
-  </section>`;
+  root.innerHTML = `<div class="dashboard-hero-grid">
+    <section class="surface demo dashboard-library" aria-labelledby="dashboard-library-title">
+      <div><h2 id="dashboard-library-title">Biblioteca de interface</h2><p>Padrões de design para sistemas internos</p>
+        <h3>Construa com consistência.</h3><p>Componentes, dados e padrões de interação.</p>
+        <ul class="dashboard-rings" role="list">
+          ${[['Entrega', 87], ['Capacidade', 72], ['Orçamento', 64]].map(([label, value]) =>
+            `<li><span class="dashboard-ring" style="--ring-value:${value}%"><strong>${value}%</strong></span><span>${label}</span></li>`,
+          ).join('')}
+        </ul>
+        <a class="btn btn-contrast" href="${routes.buttons}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+      <div class="dashboard-mark" aria-hidden="true"></div>
+    </section>
+    <section class="surface demo dashboard-projects" aria-labelledby="dashboard-budget-title">
+      <h2 id="dashboard-budget-title">Acompanhamento de projetos</h2><p>Indicadores fictícios do mês</p>
+      <div class="dashboard-total"><span>Orçamento total</span><strong>R$ 480.000</strong></div>
+      <h3>Execução orçamentária</h3>
+      <div class="dashboard-budget-track" role="progressbar" aria-label="Orçamento utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><span></span></div>
+      <dl class="dashboard-budget-values"><div><dt>Utilizado</dt><dd>R$ 307.200</dd></div><div><dt>Disponível</dt><dd>R$ 172.800</dd></div></dl>
+    </section>
+  </div>
+  <section class="surface demo dashboard-summary" aria-labelledby="dashboard-heading">
+    <h2 id="dashboard-heading">Resumo operacional</h2><p>Este mês · todos os sistemas</p>
+    <div class="metrics">${[['Receita', 'R$ 412.600', '18%'], ['Novos projetos', '24', '9%'],
+      ['Horas registradas', '1.436 h', '4%'], ['Unidades ativas', '38', '14%']].map(([label, value, change]) =>
+      `<article class="metric"><span>${label}</span><strong>${value}</strong><small><span class="dashboard-trend" aria-hidden="true">↑</span> ${change} vs. mês anterior</small></article>`,
+    ).join('')}</div>
+  </section>
+  <div class="dashboard-chart-grid">
+    <section class="surface demo" aria-labelledby="chart-title">
+      <div class="split dashboard-chart-heading">
+        <div><h2 id="chart-title">Volume de solicitações</h2><div class="legend"><span>Recebidas</span><span>Concluídas</span></div></div>
+        <div class="period"><label for="period">Período</label><select class="form-select" id="period"><option value="week">Últimos 7 dias</option><option value="month">Últimas 4 semanas</option></select></div>
+      </div>
+      <ul class="chart" id="chart"></ul>
+      <div id="metrics" class="metrics dashboard-chart-metrics"></div>
+    </section>
+    <section class="surface demo" aria-labelledby="dashboard-revenue-title">
+      <h2 id="dashboard-revenue-title">Receita por serviço</h2><p>Distribuição das áreas</p>
+      <div class="dashboard-donut" aria-hidden="true"></div>
+      <ul class="dashboard-services"><li>Operações · 45%</li><li>Plataforma · 33%</li><li>Atendimento · 22%</li></ul>
+    </section>
+  </div>`;
   const period = root.querySelector('#period');
   function render() {
     const { received, done, labels, response } = dashboardData[period.value];

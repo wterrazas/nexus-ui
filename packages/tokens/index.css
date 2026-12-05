@@ -1,14 +1,24 @@
 :root, [data-bs-theme="light"] {
   color-scheme: light;
-  --canvas: #e8ecf1;
+  --canvas: #eef1f5;
   --surface: #fbfcfe;
   --subtle: #f0f3f7;
   --text: #11131a;
   --muted: #4c5867;
   --line: #cdd6e0;
   --interactive-border: #778597;
-  --primary: #9adbe6;
-  --primary-hover: #a9e0ea;
+  --primary: #a1e0e8;
+  --nexus-card-radius: 1.375rem;
+  --nexus-pill: 999px;
+  --rail-highlight: #d9e9ed;
+  --rail-border: #a6b5c1;
+  --contrast-fill: #171b25;
+  --contrast-ink: #f5f6fa;
+  --button-success: #67d6a5;
+  --button-info: #bdaaf0;
+  --button-warning: #f8bd67;
+  --button-danger: #f4927d;
+  --primary-hover: #b3e9ee;
   --primary-ink: #112b34;
   --accent: #165766;
   --focus: #116675;
@@ -33,12 +43,12 @@
 }
 [data-bs-theme="dark"] {
   color-scheme: dark;
-  --canvas: #11131a;
-  --surface: #1b1e28;
-  --subtle: #232836;
-  --text: #eef0f5;
+  --canvas: #111219;
+  --surface: #181b24;
+  --subtle: #262b35;
+  --text: #f0f1f5;
   --muted: #b1bdca;
-  --line: #374253;
+  --line: #2e333e;
   --interactive-border: #8190a5;
   --accent: #a0e0e7;
   --focus: #a0e0e7;
@@ -51,8 +61,12 @@
   --done-ink: #b2e5d6;
   --received-bg: #273b57;
   --received-ink: #c6dafa;
-  --bar-a: #82cbd8;
-  --bar-b: #b5ade7;
+  --bar-a: #a1e0e8;
+  --bar-b: #bdaaf0;
+  --rail-highlight: #28333d;
+  --rail-border: #3a4651;
+  --contrast-fill: #f1f2f6;
+  --contrast-ink: #171b25;
   --bs-link-color-rgb: 160, 224, 231;
   --bs-link-hover-color-rgb: 198, 239, 244;
 }

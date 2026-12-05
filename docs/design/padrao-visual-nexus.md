@@ -1,0 +1,13 @@
+# Padrão visual obrigatório do Nexus UI
+
+Em 4 de dezembro de 2026, o responsável definiu o protótipo HTML do Nexus UI como referência visual obrigatória para novas entregas e alterações. As capturas fornecidas incluem o menu, Visão geral, Botões, Tabelas básicas, Campos e seleção e Linhas e áreas. A proposta de 449d54a permanece como registro histórico. O AVAVA orienta o benchmark funcional e o inventário.
+
+## Regras da interface
+
+- **Estrutura.** Use uma barra lateral persistente em desktop, com largura de 310 px em viewport amplo, contorno, cantos amplos, identificação do Nexus UI e busca. O menu de referência agrupa Visão geral, Fundamentos, Componentes, Formulários e tabelas e Gráficos e dados. Use símbolos, contagens, filhos recuados e indicação do item ativo. O menu recolhe em desktop e abre sob demanda em telas estreitas. O restante das rotas permanece acessível pelo catálogo completo e pela busca.
+- **Aparência.** O portal estreia em tema escuro. Mantenha claro, escuro e seguir o sistema como preferências, incluindo persistência e RTL. Use Urbanist, fundo carvão, superfícies em camadas, acento ciano e cores semânticas. Use os tokens de contraste, foco, paleta, bordas e raios compartilhados. O nome e o símbolo em texto são provisórios até o recebimento da marca oficial.
+- **Cabeçalhos e cartões.** Use breadcrumb em cápsula, ações globais na faixa superior e título com descrição curta. Os cartões do portal têm raio de 22 px. Os botões de ação usam formato de cápsula. O acesso ao código fica no canto superior do cartão com nome acessível. Adapte colunas e fluxo em telas estreitas.
+- **Telas de referência.** Visão geral tem biblioteca e orçamento em dois cartões no topo, resumo operacional e gráficos. Botões começa com Sólidos em toda a largura e apresenta cartões em duas colunas. Tabelas mostra padrão e compacta em largura total, com zebrada e bordada em paralelo. Formulários reúne campos num cartão largo e opções de seleção no cartão ao lado. Linhas e áreas combina um gráfico principal largo, comparação anual, pares de gráficos e uma série final em largura total.
+- **Comportamento.** Preserve estados, busca, navegação, interações, código copiável, downloads e semântica. Valide contraste, foco, teclado, zoom, tema claro e escuro, RTL e reflow. Dados fictícios e componentes de apoio seguem os mesmos tokens.
+
+Compare cada incremento com as telas do próprio Nexus UI e registre as regras e a evidência no contrato visual. O responsável aprova exceções de layout ou identidade. O aceite de paridade por variante segue seu fluxo de validação. [Contrato visual](../benchmark/visual-contract.json) · [Checklist DG-01 a DG-12](visual-quality-checklist.md)

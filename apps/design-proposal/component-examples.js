@@ -1,3 +1,4 @@
+import { widgetFamilies } from './widget-examples.js';
 import { interactionFamilies } from './interaction-examples.js';
 import { interfaceFamilies } from './interface-examples.js';
 import { presentationFamilies } from './presentation-examples.js';
@@ -259,6 +260,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies].map(family => [
   family.id, { ...family, route: '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

@@ -45,22 +45,23 @@ const legacyActions = [
 
 const buttonExamples = [
   interfaceExample('AV-M086/G1/solidos', 'contraste primaria secundaria sucesso informacao aviso perigo discreta link',
-    'Hierarquia de ações', 'Experimente a amostra de ações e compare a ênfase de cada papel.',
-    controlDemo(controlRow(legacyActions) + controlRow([
-      ['contrast', 'Contraste'], ...roleButtons, ['quiet', 'Discreta'], ['link', 'Link'],
-    ].map(([tone, label]) => control(label, label + ' selecionada.', { tone }))), 'Selecione uma ação.')),
+    'Sólidos', 'Cores semânticas e ação de contraste.',
+    controlDemo(controlRow([
+      ['contrast', 'Contraste'], ...roleButtons, ['quiet', 'Sutil'], ['link', 'Link'],
+    ].map(([tone, label]) => control(label, label + ' selecionada.', { tone }))) +
+      '<details class="nexus-button-demo-extra"><summary>Testar ações de exemplo</summary>' + controlRow(legacyActions) + '</details>')),
   interfaceExample('AV-M086/G2/contorno', 'primaria secundaria sucesso informacao aviso perigo',
-    'Ações com contorno', 'Compare ações com borda e preenchimento transparente.',
+    'Contorno', 'Alternativas para ações secundárias.',
     controlDemo(controlRow(roleButtons.map(([tone, label]) => control(label, label + ' selecionada.', { tone, outline: true }))))),
   interfaceExample('AV-M086/G3/tamanhos', 'contraste-pequeno contraste-padrao contraste-grande discreto-pequeno discreto-padrao discreto-grande',
-    'Escala de tamanhos', 'Compare as alturas pequena, padrão e grande.',
+    'Tamanhos', 'Pequeno, padrão e grande.',
     controlDemo(['contrast', 'quiet'].map((tone, index) => controlRow([['sm', 'Pequeno'], ['', 'Padrão'], ['lg', 'Grande']].map(
       ([size, label]) => control(label, 'Tamanho ' + label.toLowerCase() + ' selecionado.', { tone, size, extra: 'aria-label="' + (index ? 'Discreto' : 'Contraste') + ' · ' + label + '"' }),
     ))).join(''))),
   interfaceExample('AV-M086/G4/com-rotulo', 'adicao-antes-do-texto filtro-antes-do-texto exportacao-antes-do-texto continuacao-depois-do-texto',
-    'Ícone com rótulo', 'Posicione o símbolo ao lado do texto da ação.',
+    'Com ícones', 'Ações com texto e símbolos de apoio.',
     controlDemo(controlRow([
-      control('Adicionar', 'Item adicionado.', { icon: '+', tone: 'primary' }),
+      control('Novo registro', 'Item adicionado.', { icon: '+', tone: 'contrast' }),
       control('Filtrar', 'Filtro selecionado.', { icon: '≡' }),
       control('Exportar', 'Exportação selecionada.', { icon: '↓' }),
       control('Continuar', 'Próxima etapa selecionada.', { icon: '→', end: true }),
@@ -75,7 +76,7 @@ const buttonExamples = [
       control('Mais opções', 'Opções adicionais selecionadas.', { icon: '⋯', iconOnly: true, size: 'sm' }),
     ]))),
   interfaceExample('AV-M086/G5/estados', 'pressionada desabilitada-em-contraste desabilitada-discreta carregamento-temporario alternancia',
-    'Estados de ação', 'Compare indisponibilidade, seleção e carregamento temporário.',
+    'Estados', 'Ativo, desabilitado, carregando e alternável.',
     controlDemo(controlRow([
       control('Seleção inicial', 'Realce', { tone: 'primary', extra: 'aria-pressed="true"' }),
       control('Ação bloqueada', '', { tone: 'contrast', extra: 'disabled' }),
@@ -287,7 +288,9 @@ const typographyExamples = [
 
 export const interfaceFamilies = [
   { id: 'botoes', title: 'Botões', description: 'Escolha a ênfase de cada ação e confira seus estados de interação.',
-    examples: buttonExamples, modules: ['interface', 'navigation', 'loading'], wrapper: 'nexus-interface nexus-navigation' },
+    examples: buttonExamples, modules: ['interface', 'navigation', 'loading'], wrapper: 'nexus-interface nexus-navigation',
+    groups: [['solidos'], ['contorno'], ['tamanhos'], ['com-rotulo', 'so-icone'], ['estados'],
+      ['alinhamento', 'segmentos'], ['dividido', 'menu'], ['ferramentas'], ['rodape'], ['largura']] },
   { id: 'dicas-contextuais', title: 'Dicas e balões contextuais', description: 'Ofereça explicações junto a ações, campos e dados.',
     examples: hintExamples, modules: ['interface'], wrapper: 'nexus-interface' },
   { id: 'tipografia', title: 'Tipografia', description: 'Organize e destaque texto com a escala visual do Nexus UI.',

@@ -1,10 +1,10 @@
 # Proposta visual do Nexus UI
 
-A direção visual inicial recebeu autorização para avançar. O [contrato visual](../benchmark/visual-contract.json) registra o aceite e as primeiras regras verificáveis. A paridade será avaliada por família.
+A proposta inicial recebeu autorização para avançar. Em dezembro de 2026, o responsável tornou obrigatório o [padrão visual do protótipo Nexus UI](padrao-visual-nexus.md). O [contrato visual](../benchmark/visual-contract.json) registra as regras atuais e o escopo do aceite. A paridade será avaliada por família.
 
 ## Experimente a prévia
 
-Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm run design:preview` e abra `http://localhost:3000/` na máquina em que o servidor está rodando. Uma sessão Cloud pode usar seu portal HTTP configurado. Em **Aparência**, escolha **Claro**, **Escuro** ou **Seguir o sistema**. A direção é independente e a preferência é guardada no navegador.
+Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm run design:preview` e abra `http://localhost:3000/` na máquina em que o servidor está rodando. Uma sessão Cloud pode usar seu portal HTTP configurado. Em **Aparência**, escolha **Claro**, **Escuro** ou **Seguir o sistema**. O portal abre em escuro na primeira visita. A direção é independente e a preferência é guardada no navegador.
 
 | Rota | O que experimentar |
 | --- | --- |
@@ -21,8 +21,8 @@ O [primeiro lote de componentes](componentes-feedback.md) acrescenta alertas, di
 
 ## Decisões da proposta
 
-- A navegação por áreas fica à esquerda no desktop e abre sob demanda no celular. Na página inicial, uma fila de solicitações liga a apresentação à tabela funcional. Em páginas internas, título e trilha precedem a tarefa.
-- Canvas e texto retomam valores medidos nas duas aparências AVAVA. O ciano da ação principal usa `#9adbe6`, com hover `#a9e0ea`, e o acento escuro retoma o `#a0e0e7` do protótipo. Superfícies, bordas, layout, gráfico e estados foram definidos para esta composição. A altura mínima dos botões é 40,8 CSS px.
+- A navegação segue os agrupamentos do protótipo em uma barra lateral persistente no desktop. A busca e o grupo Catálogo completo oferecem os demais destinos. O cabeçalho contém breadcrumb e ações de aparência.
+- Canvas, superfícies e controles seguem os tokens do padrão visual atual. A ação principal usa ciano e os botões têm formato de cápsula. Visão geral, Botões, Tabelas básicas, Campos e seleção e Linhas e áreas reproduzem as composições aprovadas como referência.
 - Urbanist mantém corpo de 15 px e entrelinha de 22,5 px. A fonte vem do pacote público [Fontsource Urbanist](https://fontsource.org/fonts/urbanist), sob [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/urbanist/OFL.txt). Bootstrap 5.3.9 fornece formulários, botões, tabela e CSS LTR/RTL, sob [licença MIT](https://github.com/twbs/bootstrap/blob/v5.3.9/LICENSE).
 - O cabeçalho usa provisoriamente o nome Nexus UI em texto até a entrega da logomarca oficial.
 

@@ -1,24 +1,32 @@
 import { createCatalog, createExampleIndex } from '/modules/catalog.js';
 import { createAppearance } from '/modules/appearance.js';
+import { prototypeFamilies } from '/prototype-examples.js';
 import { componentFamilies } from '/component-examples.js';
 import { renderComponents } from '/component-pages.js';
 import { descriptions, renderers, routes } from '/samples.js';
 
 const main = document.querySelector('main');
 const sidebar = document.querySelector('#catalog-nav');
-const preferences = createAppearance();
+const preferences = createAppearance({ defaultMode: 'dark' });
 const bootstrap = document.querySelector('#bootstrap-sheet');
-function updateDirection({ direction }) {
+const quickTheme = document.querySelector('#quick-theme');
+const quickDirection = document.querySelector('#quick-direction');
+quickTheme.addEventListener('click', () => preferences.setMode(preferences.getState().theme === 'dark' ? 'light' : 'dark'));
+quickDirection.addEventListener('click', () => preferences.setDirection(preferences.getState().direction === 'rtl' ? 'ltr' : 'rtl'));
+function updateDirection({ direction, theme }) {
   bootstrap.href = direction === 'rtl' ? '/assets/bootstrap.rtl.css' : '/assets/bootstrap.css';
+  quickTheme.setAttribute('aria-pressed', String(theme === 'dark'));
+  quickDirection.setAttribute('aria-pressed', String(direction === 'rtl'));
 }
 updateDirection(preferences.getState());
 preferences.subscribe(updateDirection);
 
+const [tablePrototype, formPrototype] = prototypeFamilies;
 const sampleLinks = [
-  ['buttons', 'Componentes', 'Ações e estados de interação'],
-  ['form', 'Formulários', 'Preenchimento e mensagens de retorno'],
-  ['table', 'Tabelas', 'Pesquisa, navegação e exportação'],
-  ['dashboard', 'Painéis', 'Indicadores e evolução no tempo'],
+  { route: routes.buttons, title: 'Botões', area: 'Componentes', focus: 'Ações e estados de interação' },
+  { ...formPrototype, area: 'Formulários', focus: 'Campos, seleção e validação' },
+  { ...tablePrototype, area: 'Tabelas', focus: 'Estilos e densidade de registros' },
+  { route: routes.dashboard, title: 'Visão geral', area: 'Painéis', focus: 'Indicadores e evolução no tempo' },
 ];
 
 function home() {
@@ -39,10 +47,10 @@ function home() {
   </section>
   <section class="section-space" aria-labelledby="samples-title">
     <div class="section-heading"><h2 id="samples-title">Exemplos navegáveis</h2><a href="/aparencia">Ajustar aparência <span class="arrow" aria-hidden="true">→</span></a></div>
-    <div class="sample-grid">${sampleLinks.map(([key, area, focus]) => `
-      <a class="surface sample-card" href="${routes[key]}">
+    <div class="sample-grid">${sampleLinks.map(({ route, title, area, focus }) => `
+      <a class="surface sample-card" href="${route}">
         <span class="area">${area}</span><span class="arrow" aria-hidden="true">→</span>
-        <h3>${descriptions[key][0]}</h3><p>${focus}</p>
+        <h3>${title}</h3><p>${focus}</p>
       </a>`).join('')}</div>
   </section>
   <section class="section-space surface browse"><h2>Encontre uma página</h2><p>Use a navegação por área ou busque pelo nome de um componente, tela ou fluxo.</p>
@@ -61,6 +69,13 @@ function openSearch() {
   search.focus();
 }
 document.querySelector('#open-search').addEventListener('click', openSearch);
+document.querySelector('#sidebar-search').addEventListener('click', openSearch);
+document.querySelector('#rail-toggle').addEventListener('click', event => {
+  const button = event.currentTarget;
+  const collapsed = document.querySelector('.workspace').toggleAttribute('data-rail-collapsed');
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.setAttribute('aria-label', collapsed ? 'Expandir menu' : 'Recolher menu');
+});
 document.querySelector('#toggle-menu').addEventListener('click', event => {
   const button = event.currentTarget;
   const open = button.getAttribute('aria-expanded') === 'true';
@@ -68,8 +83,9 @@ document.querySelector('#toggle-menu').addEventListener('click', event => {
   sidebar.classList.toggle('expanded', !open);
 });
 document.addEventListener('keydown', event => {
-  if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey &&
-      !event.target.closest('input, textarea, select, [contenteditable]') && !dialog.open) {
+  const shortcut = (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) ||
+    (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey);
+  if (shortcut && !event.target.closest('input, textarea, select, [contenteditable]') && !dialog.open) {
     event.preventDefault();
     openSearch();
   }
@@ -108,20 +124,89 @@ document.querySelector('#search-form').addEventListener('submit', event => {
 
 const showReference = new URLSearchParams(location.search).has('referencia');
 const currentPath = location.pathname.replace(/\/$/, '') || '/';
-document.querySelectorAll('.top-nav a').forEach(anchor => {
-  if (anchor.pathname === currentPath) anchor.setAttribute('aria-current', 'page');
-});
+const formBase = '/catalogo/formularios-e-tabelas';
+const graphBase = '/catalogo/visualizacao/graficos';
+const railSections = [
+  ['Visão geral', [['Dashboard', '⌂', [['Visão geral', routes.dashboard]]]]],
+  ['Fundamentos', [['Identidade visual', '◇', [['Tipografia', componentFamilies.tipografia.route]]]]],
+  ['Componentes', [
+    ['Interface', '⊙', [['Botões', routes.buttons], ['Badges e alertas', componentFamilies.alertas.route]]],
+    ['Formulários', '▤', [['Campos e seleção', formBase + '/campos/entradas']]],
+  ]],
+  ['Formulários e tabelas', [
+    ['Tabelas', '▦', [['Tabelas básicas', formBase + '/tabelas']]],
+    ['Datatables', '⊞', [['Avançada', routes.table], ['Agrupamento', formBase + '/tabelas-interativas/agrupamento'],
+      ['Editável', formBase + '/tabelas-interativas/edicao']]],
+  ]],
+  ['Gráficos e dados', [['Gráficos', '◴', [['Linhas e áreas', graphBase + '/linhas-e-areas'], ['Barras e colunas', graphBase + '/barras'],
+    ['Pizza e donut', graphBase + '/setores'], ['Radar e dispersão', graphBase + '/radar'],
+    ['Mistos e sparklines', graphBase + '/combinados']]]]],
+];
+const curatedRoutes = new Set(railSections.flatMap(([, groups]) => groups.flatMap(([, , links]) => links.map(([, route]) => route))));
+
+function renderRail(ancestors) {
+  for (const [heading, groups] of railSections) {
+    const section = document.createElement('section');
+    section.className = 'rail-section';
+    const title = document.createElement('p');
+    title.textContent = heading;
+    title.className = 'rail-section-name';
+    section.append(title);
+    for (const [label, glyph, links] of groups) {
+      const details = document.createElement('details');
+      details.className = 'rail-branch';
+      details.open = links.some(([, path]) => path === currentPath) || ['Dashboard', 'Interface', 'Formulários'].includes(label);
+      const summary = document.createElement('summary');
+      const icon = document.createElement('span');
+      icon.className = 'rail-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = glyph;
+      const name = document.createElement('span');
+      name.textContent = label;
+      const count = document.createElement('span');
+      count.className = 'rail-count';
+      count.setAttribute('aria-hidden', 'true');
+      count.textContent = String(links.length);
+      summary.append(icon, name, count);
+      const list = document.createElement('ul');
+      for (const [text, path] of links) {
+        const item = document.createElement('li');
+        item.append(link(text, path));
+        list.append(item);
+      }
+      details.append(summary, list);
+      section.append(details);
+    }
+    sidebar.append(section);
+  }
+  const rest = document.createElement('details');
+  rest.className = 'rail-rest';
+  rest.open = currentPath !== '/' && !curatedRoutes.has(currentPath) && Boolean(ancestors.size);
+  const summary = document.createElement('summary');
+  summary.textContent = 'Catálogo completo';
+  rest.append(summary, sidebarTree(null, ancestors));
+  sidebar.append(rest);
+  const active = sidebar.querySelector('[aria-current="page"]');
+  if (active && sidebar.clientHeight) {
+    const bounds = sidebar.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.bottom > bounds.bottom) sidebar.scrollTop += item.bottom - bounds.bottom + 14;
+  }
+}
+
 function sidebarTree(parentId, ancestors) {
   const list = document.createElement('ul');
   for (const entry of catalog.children(parentId)) {
-    if (entry.type === 'shortcut') continue;
+    if (entry.type === 'shortcut' || curatedRoutes.has(entry.route)) continue;
     const item = document.createElement('li');
     if (entry.type === 'group') {
       const branch = document.createElement('details');
       const summary = document.createElement('summary');
       summary.textContent = entry.label;
       branch.open = ancestors.has(entry.id);
-      branch.append(summary, sidebarTree(entry.id, ancestors));
+      const children = sidebarTree(entry.id, ancestors);
+      if (!children.children.length) continue;
+      branch.append(summary, children);
       item.append(branch);
     } else {
       item.append(link(entry.label, entry.route));
@@ -131,24 +216,41 @@ function sidebarTree(parentId, ancestors) {
   return list;
 }
 
-function pageHeader(title, text, entry) {
-  const crumbs = document.createElement('div');
-  crumbs.className = 'breadcrumbs';
-  crumbs.append(link('Catálogo', '/'));
-  for (const node of entry ? catalog.breadcrumbs(entry.id).slice(0, -1) : []) {
-    const part = document.createElement('span');
-    part.textContent = node.label;
-    crumbs.append(part);
+function breadcrumbs(title, entry) {
+  const trail = document.querySelector('#breadcrumb');
+  const homeLink = link('Nexus', '/');
+  const label = document.createElement('span');
+  label.className = 'breadcrumb-current';
+  label.textContent = title;
+  label.setAttribute('aria-current', 'page');
+  if (currentPath === '/') {
+    trail.replaceChildren(label);
+    return;
   }
+  const parents = entry ? catalog.breadcrumbs(entry.id).slice(0, -1) : [];
+  const context = parents.at(-1);
+  const group = document.createElement('span');
+  group.textContent = context?.label ?? '';
+  trail.replaceChildren(homeLink, ...(context ? [group] : []), label);
+}
+
+function pageHeader(title, text, entry) {
+  breadcrumbs(title, entry);
   const header = document.createElement('header');
   header.className = 'page-heading';
   const h1 = document.createElement('h1');
   h1.textContent = title;
   const description = document.createElement('p');
   description.textContent = text;
-  header.append(crumbs, h1, description);
+  const copy = document.createElement('div');
+  copy.className = 'page-heading-copy';
+  copy.append(h1, description);
+  const actions = document.createElement('div');
+  actions.className = 'page-heading-actions';
+  header.append(copy, actions);
   main.append(header);
   document.title = title + ' · Nexus UI';
+  return actions;
 }
 
 function inventory(examples) {
@@ -204,21 +306,31 @@ async function start() {
   if (currentPath === '/') home();
   catalog = createCatalog(await loadJson('/api/navigation.json'));
   const entry = catalog.resolve(currentPath);
-  sidebar.append(sidebarTree(null, new Set(entry ? catalog.breadcrumbs(entry.id).map(node => node.id) : [])));
+  renderRail(new Set(entry ? catalog.breadcrumbs(entry.id).map(node => node.id) : []));
   renderSearch();
-  if (currentPath === '/') return;
+  if (currentPath === '/') {
+    breadcrumbs('Catálogo', entry);
+    return;
+  }
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);
-  const family = Object.values(componentFamilies).find(item => item.route === currentPath);
+  const family = [...Object.values(componentFamilies), ...prototypeFamilies].find(item => item.route === currentPath);
   if ((sample || family) && (!showReference || !entry)) {
     const [title, description] = family ? [family.title, family.description] : descriptions[sample];
-    pageHeader(title, description, entry);
+    const actions = pageHeader(title, description, entry);
     const panel = document.createElement('div');
     panel.className = 'demo-stack';
     main.append(panel);
     if (family) {
-      renderComponents(panel, family, preferences);
+      renderComponents(panel, family, preferences, actions);
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-    } else renderers[sample](panel, preferences);
+    } else {
+      renderers[sample](panel, preferences);
+      if (sample === 'dashboard') {
+        const components = link('Ver componentes →', routes.buttons);
+        components.className = 'btn btn-contrast';
+        actions.append(components);
+      }
+    }
     if (entry) {
       const reference = link('Ver exemplos e variantes de referência', entry.route + '?referencia=1');
       reference.className = 'reference-link';
