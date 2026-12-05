@@ -21,7 +21,7 @@ O [primeiro lote de componentes](componentes-feedback.md) acrescenta alertas, di
 
 ## Decisões da proposta
 
-- A navegação segue os agrupamentos do protótipo em uma barra lateral persistente no desktop. A busca e o grupo Catálogo completo oferecem os demais destinos. O cabeçalho contém breadcrumb e ações de aparência.
+- A navegação segue os agrupamentos do protótipo em uma barra lateral persistente no desktop. Todas as páginas ficam na mesma árvore, com ícones nos grupos expansíveis. A busca oferece acesso direto às páginas. O cabeçalho contém breadcrumb e ações de aparência.
 - Canvas, superfícies e controles seguem os tokens do padrão visual atual. A ação principal usa ciano e os botões têm formato de cápsula. Visão geral, Botões, Tabelas básicas, Campos e seleção e Linhas e áreas reproduzem as composições aprovadas como referência.
 - Urbanist mantém corpo de 15 px e entrelinha de 22,5 px. A fonte vem do pacote público [Fontsource Urbanist](https://fontsource.org/fonts/urbanist), sob [SIL OFL 1.1](https://github.com/google/fonts/blob/main/ofl/urbanist/OFL.txt). Bootstrap 5.3.9 fornece formulários, botões, tabela e CSS LTR/RTL, sob [licença MIT](https://github.com/twbs/bootstrap/blob/v5.3.9/LICENSE).
 - O cabeçalho usa provisoriamente o nome Nexus UI em texto até a entrega da logomarca oficial.

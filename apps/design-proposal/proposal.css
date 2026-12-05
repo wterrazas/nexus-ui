@@ -74,7 +74,6 @@ p { color: var(--muted); }
 .sidebar-search > span, .top-icon > span { font: 1.25rem/1 "DejaVu Sans", system-ui, sans-serif; }
 #catalog-nav { overflow: auto; padding: .2rem .3rem .2rem 0; scrollbar-width: thin; scrollbar-color: var(--interactive-border) transparent; }
 #catalog-nav ul { list-style: none; padding: 0; margin: 0; }
-#catalog-nav details ul { padding-inline-start: .48rem; margin-inline-start: .45rem; border-inline-start: 1px solid var(--line); }
 #catalog-nav summary, #catalog-nav a {
   padding: .47rem .6rem;
   border-radius: .55rem;
@@ -84,8 +83,6 @@ p { color: var(--muted); }
   overflow-wrap: anywhere;
 }
 #catalog-nav a { display: block; color: var(--muted); }
-#catalog-nav > ul > li > details > summary { margin-block: .22rem; border: 1px solid var(--line); border-radius: .8rem; }
-#catalog-nav summary::marker { color: var(--accent); font-size: .74em; }
 #catalog-nav :is(a, summary):hover { color: var(--text); background: var(--subtle); }
 #catalog-nav summary:focus-visible, #catalog-nav a:focus-visible { outline-offset: -2px; }
 #catalog-nav a[aria-current] { color: var(--text); background: var(--subtle); font-weight: 760; }
@@ -418,8 +415,8 @@ dialog::backdrop { background: #11131ab0; }
 .rail-section-name::after { content: ""; flex: 1; border-block-start: 1px solid var(--line); }
 #catalog-nav .rail-branch > summary { display: flex; align-items: center; gap: .65rem; min-block-size: 2.65rem; }
 #catalog-nav .rail-branch > summary::-webkit-details-marker { display: none; }
-.rail-branch > summary::after { content: "⌄"; color: var(--muted); }
-.rail-branch[open] > summary::after { transform: rotate(180deg); }
+.rail-branch > summary::after { content: ""; flex: none; inline-size: .35rem; block-size: .35rem; border: solid var(--muted); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.rail-branch[open] > summary::after { transform: rotate(225deg); }
 .rail-icon, .rail-count { flex: none; display: inline-grid; place-items: center; border: 1px solid var(--line); color: var(--muted); }
 .rail-icon { inline-size: 1.85rem; block-size: 1.85rem; border-radius: .63rem; background: var(--canvas); font-family: "DejaVu Sans", sans-serif; }
 .rail-count { margin-inline-start: auto; border-radius: 50%; inline-size: 1.32rem; block-size: 1.32rem; color: var(--accent); font-size: .72rem; }
@@ -432,11 +429,10 @@ dialog::backdrop { background: #11131ab0; }
 #catalog-nav .rail-branch a { padding-inline: .8rem; }
 #catalog-nav .rail-branch a::before { content: ""; display: inline-block; inline-size: .2rem; block-size: .2rem; margin-inline-end: .65rem; border-radius: 50%; background: currentColor; vertical-align: .2em; }
 #catalog-nav .rail-branch:has(a[aria-current]) > summary { background: var(--rail-highlight); border-radius: .75rem; }
-.rail-branch:has(a[aria-current]) .rail-icon, .rail-branch:has(a[aria-current]) .rail-count {
+.rail-branch:has(a[aria-current]) > summary :is(.rail-icon, .rail-count) {
   background: var(--primary);
   color: var(--primary-ink);
 }
-#catalog-nav .rail-rest { margin-block-start: .75rem; border-block-start: 1px solid var(--line); }
 .sidebar-card > span { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem; }
 .sidebar-card-cta { padding: .22rem .55rem; border-radius: var(--nexus-pill); color: var(--surface); background: var(--text); }
 [data-bs-theme="dark"] .sidebar-card-cta { color: var(--text); background: var(--canvas); }

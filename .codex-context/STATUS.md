@@ -2,6 +2,10 @@
 
 Atualização de 4 de dezembro de 2026.
 
+- O portal usa um único menu lateral no padrão do protótipo. As 132 páginas canônicas aparecem uma vez cada. Todos os itens pais usam ícone, contagem e expansor, inclusive nos níveis internos. A página ativa abre os grupos ancestrais. A busca continua oferecendo os atalhos do manifesto.
+- Verificação específica da navegação em Chromium a 320 px confirmou abertura por teclado, caminho ativo visível e ausência de rolagem horizontal em escuro RTL e claro LTR. No Firefox a 390 px, o caminho ativo abriu e o grupo interno recolheu ao pressionar Espaço com o foco preservado. O teste de design compara todas as rotas e verifica ícones e expansão por teclado.
+- Neste incremento, `npm test` passou com 25 testes e `npm run test:browser` verificou as 132 rotas. A suíte de design passou no Chromium, com axe em claro e escuro, RTL, oito larguras e exemplos offline. Na rodada opcional com Firefox, o vídeo não avançou após acionar Reproduzir. O caso isolado reproduziu o mesmo resultado na base `eb8343c` e no menu atualizado. A reprodução do vídeo no Firefox Cloud segue pendente.
+
 - O [catálogo](../packages/catalog/README.md) já resolve as 132 páginas planejadas, os agrupadores e os atalhos. Também fornece breadcrumbs e busca local por nome, acentos, sinônimos e categoria.
 - O [serviço de aparência](../packages/appearance/README.md) aplica claro, escuro e automático e controla LTR/RTL. O teste em Chromium sincronizou as escolhas em duas abas, confirmou a persistência depois de recarregar e verificou o retorno ao modo automático após restaurar os padrões.
 - A [terceira passagem](../docs/benchmark/gap-review.md) verificou 176 alvos de âncoras, incluindo cinco que precisaram de um clique para expandir o painel. Revisou os 129 controles antes ignorados, com 121 transições observadas e oito já ativos. Foram registradas 325 unidades estruturais candidatas a exemplo nos 884 grupos de 132 páginas.
@@ -20,7 +24,7 @@ Atualização de 4 de dezembro de 2026.
 - O CSS de tokens e o módulo de interação foram separados em pontos de entrada consumíveis. O pacote criado por `npm pack` foi instalado em outro projeto npm, que resolveu os três pontos de entrada.
 - Passaram 25 testes de unidade e integração, a verificação dos módulos no Chromium e a suíte do portal. Ela cobre fluxos por teclado, axe em claro e escuro, RTL, oito larguras entre 320 e 1920 px, regras iniciais do contrato e interações nos três HTMLs renderizados com a rede desligada.
 - No Firefox 159, o erro anterior “Could not find profile folder” foi resolvido com diretórios graváveis em `XDG_CONFIG_HOME` e `XDG_CACHE_HOME`. A abertura das abas no Cloud também exigiu desativar o sandbox de conteúdo do Firefox na execução isolada em loopback. O procedimento está no [guia de ambiente](ENVIRONMENT.md).
-- A logomarca oficial, a revisão manual de acessibilidade, o catálogo completo e o aceite de paridade continuam pendentes. O cabeçalho mantém a marca tipográfica provisória.
+- A logomarca oficial, a revisão manual de acessibilidade, a implementação dos exemplos restantes e o aceite de paridade continuam pendentes. O cabeçalho mantém a marca tipográfica provisória.
 - O acesso da futura sessão no workspace Business ao repositório continua a verificar no destino.
 
 ## Documentação de produto

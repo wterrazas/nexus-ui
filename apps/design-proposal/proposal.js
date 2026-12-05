@@ -81,6 +81,7 @@ document.querySelector('#toggle-menu').addEventListener('click', event => {
   const open = button.getAttribute('aria-expanded') === 'true';
   button.setAttribute('aria-expanded', String(!open));
   sidebar.classList.toggle('expanded', !open);
+  if (!open) revealActiveRailLink();
 });
 document.addEventListener('keydown', event => {
   const shortcut = (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) ||
@@ -127,24 +128,71 @@ const currentPath = location.pathname.replace(/\/$/, '') || '/';
 const formBase = '/catalogo/formularios-e-tabelas';
 const graphBase = '/catalogo/visualizacao/graficos';
 const railSections = [
-  ['Visão geral', [['Dashboard', '⌂', [['Visão geral', routes.dashboard]]]]],
+  ['Visão geral', [['Dashboard', '⌂', [['Visão geral', routes.dashboard]], 'relatorios.paineis', 'Outros painéis'], ['Operações comerciais', '▥', [], 'relatorios.comercio']]],
   ['Fundamentos', [['Identidade visual', '◇', [['Tipografia', componentFamilies.tipografia.route]]]]],
   ['Componentes', [
-    ['Interface', '⊙', [['Botões', routes.buttons], ['Badges e alertas', componentFamilies.alertas.route]]],
-    ['Formulários', '▤', [['Campos e seleção', formBase + '/campos/entradas']]],
+    ['Interface', '⊙', [['Botões', routes.buttons], ['Badges e alertas', componentFamilies.alertas.route]], 'componentes.interface', 'Mais componentes'],
+    ['Formulários', '▤', [['Campos e seleção', formBase + '/campos/entradas']], 'formularios-e-tabelas.campos', 'Outros campos'],
+    ['Painéis de conteúdo', '▣', [], 'componentes.paineis-de-conteudo'],
+    ['Interações avançadas', '↔', [], 'componentes.interacoes'],
+    ['Ícones', '◇', [], 'componentes.icones'],
   ]],
   ['Formulários e tabelas', [
     ['Tabelas', '▦', [['Tabelas básicas', formBase + '/tabelas']]],
     ['Datatables', '⊞', [['Avançada', routes.table], ['Agrupamento', formBase + '/tabelas-interativas/agrupamento'],
-      ['Editável', formBase + '/tabelas-interativas/edicao']]],
+      ['Editável', formBase + '/tabelas-interativas/edicao']], 'formularios-e-tabelas.tabelas-interativas'],
+    ['Layouts de formulário', '▤', [], 'formularios-e-tabelas.layouts'],
+    ['Formulário em etapas', '⇥', [], 'formularios-e-tabelas.formulario-em-etapas'],
+    ['Validação', '✓', [['Validação de formulário', routes.form]]],
   ]],
   ['Gráficos e dados', [['Gráficos', '◴', [['Linhas e áreas', graphBase + '/linhas-e-areas'], ['Barras e colunas', graphBase + '/barras'],
     ['Pizza e donut', graphBase + '/setores'], ['Radar e dispersão', graphBase + '/radar'],
-    ['Mistos e sparklines', graphBase + '/combinados']]]]],
+    ['Mistos e sparklines', graphBase + '/combinados']], 'visualizacao.graficos', 'Outros gráficos'], ['Mapas', '◎', [['Mapas', '/catalogo/visualizacao/mapas']]]]],
+  ['Aplicações e modelos', [['Aplicações', '⊞', [], 'aplicacoes'], ['Modelos de página', '▤', [], 'paginas']]],
 ];
-const curatedRoutes = new Set(railSections.flatMap(([, groups]) => groups.flatMap(([, , links]) => links.map(([, route]) => route))));
+const featuredRoutes = new Set(railSections.flatMap(([, groups]) => groups.flatMap(([, , links]) => links.map(([, route]) => route))));
 
-function renderRail(ancestors) {
+function railItem(element) {
+  const item = document.createElement('li');
+  item.append(element);
+  return item;
+}
+
+function railBranch(label, glyph, list, expanded = false) {
+  if (!list.children.length) return null;
+  const details = document.createElement('details');
+  details.className = 'rail-branch';
+  details.open = expanded || Boolean(list.querySelector('[aria-current="page"]'));
+  const summary = document.createElement('summary');
+  const icon = document.createElement('span');
+  icon.className = 'rail-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = glyph;
+  const name = document.createElement('span');
+  name.textContent = label;
+  const count = document.createElement('span');
+  count.className = 'rail-count';
+  count.setAttribute('aria-hidden', 'true');
+  count.textContent = String(list.querySelectorAll('a').length);
+  summary.append(icon, name, count);
+  details.append(summary, list);
+  return details;
+}
+
+function railChildren(parentId) {
+  const list = document.createElement('ul');
+  if (!parentId) return list;
+  for (const entry of catalog.children(parentId)) {
+    if (entry.type === 'shortcut' || featuredRoutes.has(entry.route)) continue;
+    const element = entry.type === 'group'
+      ? railBranch(entry.label, '▤', railChildren(entry.id))
+      : link(entry.label, entry.route);
+    if (element) list.append(railItem(element));
+  }
+  return list;
+}
+
+function renderRail() {
   for (const [heading, groups] of railSections) {
     const section = document.createElement('section');
     section.className = 'rail-section';
@@ -152,68 +200,29 @@ function renderRail(ancestors) {
     title.textContent = heading;
     title.className = 'rail-section-name';
     section.append(title);
-    for (const [label, glyph, links] of groups) {
-      const details = document.createElement('details');
-      details.className = 'rail-branch';
-      details.open = links.some(([, path]) => path === currentPath) || ['Dashboard', 'Interface', 'Formulários'].includes(label);
-      const summary = document.createElement('summary');
-      const icon = document.createElement('span');
-      icon.className = 'rail-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = glyph;
-      const name = document.createElement('span');
-      name.textContent = label;
-      const count = document.createElement('span');
-      count.className = 'rail-count';
-      count.setAttribute('aria-hidden', 'true');
-      count.textContent = String(links.length);
-      summary.append(icon, name, count);
-      const list = document.createElement('ul');
-      for (const [text, path] of links) {
-        const item = document.createElement('li');
-        item.append(link(text, path));
-        list.append(item);
+    for (const [label, glyph, links, parentId, subgroup] of groups) {
+      const children = railChildren(parentId);
+      const list = subgroup ? document.createElement('ul') : children;
+      list.prepend(...links.map(([text, path]) => railItem(link(text, path))));
+      if (subgroup) {
+        const branch = railBranch(subgroup, glyph, children);
+        if (branch) list.append(railItem(branch));
       }
-      details.append(summary, list);
-      section.append(details);
+      const branch = railBranch(label, glyph, list, ['Dashboard', 'Interface', 'Formulários'].includes(label));
+      if (branch) section.append(branch);
     }
     sidebar.append(section);
   }
-  const rest = document.createElement('details');
-  rest.className = 'rail-rest';
-  rest.open = currentPath !== '/' && !curatedRoutes.has(currentPath) && Boolean(ancestors.size);
-  const summary = document.createElement('summary');
-  summary.textContent = 'Catálogo completo';
-  rest.append(summary, sidebarTree(null, ancestors));
-  sidebar.append(rest);
+  revealActiveRailLink();
+}
+
+function revealActiveRailLink() {
   const active = sidebar.querySelector('[aria-current="page"]');
   if (active && sidebar.clientHeight) {
     const bounds = sidebar.getBoundingClientRect();
     const item = active.getBoundingClientRect();
     if (item.bottom > bounds.bottom) sidebar.scrollTop += item.bottom - bounds.bottom + 14;
   }
-}
-
-function sidebarTree(parentId, ancestors) {
-  const list = document.createElement('ul');
-  for (const entry of catalog.children(parentId)) {
-    if (entry.type === 'shortcut' || curatedRoutes.has(entry.route)) continue;
-    const item = document.createElement('li');
-    if (entry.type === 'group') {
-      const branch = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.textContent = entry.label;
-      branch.open = ancestors.has(entry.id);
-      const children = sidebarTree(entry.id, ancestors);
-      if (!children.children.length) continue;
-      branch.append(summary, children);
-      item.append(branch);
-    } else {
-      item.append(link(entry.label, entry.route));
-    }
-    list.append(item);
-  }
-  return list;
 }
 
 function breadcrumbs(title, entry) {
@@ -306,7 +315,7 @@ async function start() {
   if (currentPath === '/') home();
   catalog = createCatalog(await loadJson('/api/navigation.json'));
   const entry = catalog.resolve(currentPath);
-  renderRail(new Set(entry ? catalog.breadcrumbs(entry.id).map(node => node.id) : []));
+  renderRail();
   renderSearch();
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);

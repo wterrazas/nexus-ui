@@ -59,3 +59,4 @@
 
 - A continuidade acrescentou Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. Os documentos de produto avançaram à versão 1.8 com 180 exemplos e 595 variantes vinculados em 25 rotas.
 - Em 4 de dezembro, o responsável apontou diferenças entre a prévia e as telas de Botões e Visão geral do protótipo HTML do Nexus. A direção registrada em `449d54a` adotou uma composição própria. Na sequência, o responsável tornou o padrão do protótipo obrigatório, pediu o alinhamento de Tabelas básicas, Campos e seleção e Linhas e áreas e indicou o menu a aplicar.
+- O responsável solicitou remover o agrupador “Catálogo completo” e incorporar seus destinos ao menu lateral do protótipo, com ícones em todos os itens pais. O PRD, a especificação técnica e o contrato visual registram essa decisão.

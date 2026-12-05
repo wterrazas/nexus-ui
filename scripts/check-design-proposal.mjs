@@ -41,6 +41,7 @@ const starRating = componentFamilies['avaliacao-por-estrelas'];
 const widgetFamilies = [mediaPlayer, scrolling, starRating];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
+const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
 const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(', ') + ')';
@@ -300,6 +301,17 @@ async function checkPrototypeRail(page) {
   const workspace = page.locator('.workspace');
   const navigation = page.locator('#catalog-nav');
   await expect(navigation.locator('.rail-section-name')).toHaveText(rules['prototype-rail'].expected.sections);
+  const canonicalRoutes = navigationManifest.entries.filter(entry => entry.type === 'page').map(entry => entry.route).sort();
+  const menuRoutes = await navigation.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')).sort());
+  assert.deepEqual(menuRoutes, canonicalRoutes);
+  await expect(navigation.locator('summary').filter({ hasText: 'Catálogo completo' })).toHaveCount(0);
+  await expect(navigation.locator('summary:not(:has(> .rail-icon))')).toHaveCount(0);
+  const models = navigation.locator('summary').filter({ hasText: 'Modelos de página' });
+  await models.press('Enter');
+  await expect(models.locator('..')).toHaveAttribute('open', '');
+  await expect(navigation.locator('summary').filter({ hasText: 'Autenticação' })).toBeVisible();
+  await models.press('Enter');
+
   await expect(navigation.locator('.rail-branch summary').filter({ hasText: 'Datatables' })).toBeVisible();
   const collapse = page.getByRole('button', { name: 'Recolher menu' });
   const rail = page.locator('.sidebar');
