@@ -62,3 +62,5 @@
 - O responsável solicitou remover o agrupador “Catálogo completo” e incorporar seus destinos ao menu lateral do protótipo, com ícones em todos os itens pais. O PRD, a especificação técnica e o contrato visual registram essa decisão.
 
 - Em 10 de dezembro, o responsável solicitou a publicação de cada incremento no Sites e no GitHub e um painel detalhado de andamento. O lote de confirmações, separadores e linha do tempo foi vinculado ao inventário. O painel usa os totais versionados de cobertura e registra a conclusão de marcos por etapa.
+
+- Em 10 de dezembro, a continuidade acrescentou Linha do tempo em tela cheia, Orientação guiada e Navegação em árvore. O responsável reiterou que cada incremento deve publicar a versão atualizada do painel junto do catálogo no Sites.

@@ -43,6 +43,10 @@ const confirmations = componentFamilies.confirmacoes;
 const separators = componentFamilies.separadores;
 const timelines = componentFamilies['linha-do-tempo'];
 const sequenceFamilies = [confirmations, separators, timelines];
+const wideTimeline = componentFamilies['linha-do-tempo-ampla'];
+const guidedTour = componentFamilies['orientacao-guiada'];
+const treeNavigation = componentFamilies.arvore;
+const guidedFamilies = [wideTimeline, guidedTour, treeNavigation];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -90,6 +94,74 @@ async function checkSequences(page, family, audit) {
   if (family === timelines) {
     await expect(page.locator('.nexus-sequence [aria-current="step"]')).toHaveCount(3);
     await expect(page.locator('.nexus-sequence-horizontal time')).toHaveCount(3);
+  }
+}
+
+async function checkGuidedInteractions(page, family, audit) {
+  if (family === wideTimeline) {
+    const opener = page.getByRole('button', { name: 'Abrir linha do tempo em tela cheia' });
+    await opener.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Linha do tempo da central de atendimento' });
+    await expect(dialog.getByRole('button', { name: 'Fechar linha do tempo' })).toBeFocused();
+    await dialog.getByRole('link', { name: 'Novembro' }).click();
+    await expect(dialog.getByRole('heading', { name: 'Novembro' })).toBeFocused();
+    if (audit) await audit();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    const history = page.locator('[data-nexus-chronology]');
+    await history.getByLabel('Categoria').selectOption('milestone');
+    await expect(history.getByRole('listitem')).toHaveCount(2);
+    await expect(history.getByRole('listitem').first()).toContainText('Entrega aprovada');
+    await history.getByLabel('Ordem temporal').selectOption('oldest');
+    await expect(history.getByRole('listitem').first()).toContainText('Cronograma aprovado');
+    const search = history.getByLabel('Buscar evento');
+    await search.fill('COORDENACAO');
+    await expect(history.getByRole('listitem')).toHaveCount(1);
+    await search.fill('inexistente');
+    await expect(history.getByRole('status')).toHaveText('Nenhum evento encontrado.');
+    await search.clear();
+    await page.getByRole('navigation', { name: 'Ir a um período' }).getByRole('link', { name: 'Dezembro' }).click();
+    await expect(page.locator('#history-2026-12')).toBeFocused();
+  }
+  if (family === guidedTour) {
+    const opener = page.getByRole('button', { name: 'Iniciar tour', exact: true });
+    await opener.press('Enter');
+    const panel = page.getByRole('region', { name: 'Orientação' });
+    await expect(panel).toBeFocused();
+    await expect(panel.locator('[data-guide-position]')).toHaveText('Etapa 1 de 4');
+    await panel.getByRole('button', { name: 'Próxima etapa' }).click();
+    await expect(panel.getByRole('heading', { name: 'Criar primeira fatura fictícia' })).toBeVisible();
+    if (audit) await audit();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await page.getByLabel('Modo do tour').selectOption('target');
+    await page.getByRole('button', { name: 'Testar configurações' }).click();
+    await page.getByRole('button', { name: 'Exportar', exact: true }).and(page.locator('[data-highlighted]')).click();
+    await expect(panel.getByRole('heading', { name: 'Compartilhar' })).toBeVisible();
+    await panel.getByRole('button', { name: 'Dispensar tour' }).click();
+    await page.getByRole('button', { name: 'Abrir resumo de novidades' }).click();
+    await panel.getByRole('button', { name: 'Concluir tour' }).click();
+    await expect(page.getByText('Tour concluído.', { exact: true })).toBeVisible();
+  }
+  if (family === treeNavigation) {
+    const file = page.getByRole('button', { name: 'Cronograma.pdf' });
+    await page.getByRole('button', { name: 'Expandir tudo' }).press('Enter');
+    await file.press('Enter');
+    await expect(file).toHaveAttribute('aria-current', 'true');
+    await page.getByRole('button', { name: 'Recolher tudo' }).click();
+    await expect(file).toBeHidden();
+    const parent = page.getByLabel('Todas as permissões de Clientes');
+    const child = page.getByLabel('Consultar clientes');
+    await parent.check();
+    await expect(child).toBeChecked();
+    await child.uncheck();
+    await expect(parent).toHaveJSProperty('indeterminate', true);
+    const search = page.getByRole('searchbox', { name: 'Buscar cliente ou projeto' });
+    await search.fill('migracao ipe');
+    await expect(page.getByRole('button', { name: 'Migração Ipê' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Clientes e projetos fictícios' }).getByText('Cliente Aurora')).toBeHidden();
+    await search.clear();
+    await expect(page.getByRole('button', { name: 'Migração Ipê' })).toBeHidden();
   }
 }
 
@@ -1273,6 +1345,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (guidedFamilies.includes(family)) await checkGuidedInteractions(consumer, family);
       if (sequenceFamilies.includes(family)) await checkSequences(consumer, family);
       if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
       await consumer.close();
@@ -1342,7 +1415,14 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }
+  for (const family of guidedFamilies) {
+    await open(family.route);
+    await checkGuidedInteractions(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
   await open('/andamento');
+  await expect(page.getByText('12 exemplos e 39 variantes vinculados nesta entrega.', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Rotas com exemplos vinculados' })).toHaveAttribute('max', '132');
   await expect(page.getByRole('progressbar', { name: 'Variantes vinculadas' })).toHaveAttribute('max', '3681');

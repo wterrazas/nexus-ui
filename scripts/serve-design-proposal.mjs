@@ -21,6 +21,7 @@ export const proposalAssets = new Map([
   ['/presentation-examples.js', app + 'presentation-examples.js'],
   ['/interface-examples.js', app + 'interface-examples.js'],
   ['/interaction-examples.js', app + 'interaction-examples.js'],
+  ['/guided-examples.js', app + 'guided-examples.js'],
   ['/sequence-examples.js', app + 'sequence-examples.js'],
   ['/assets/sequences.css', 'packages/sequences/index.css'],
   ['/modules/sequences.js', 'packages/sequences/index.js'],

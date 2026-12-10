@@ -2,6 +2,8 @@ const localePercent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximum
 const localeNumber = new Intl.NumberFormat('pt-BR');
 const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
+const latestSources = new Set(['AV-M112', 'AV-M113', 'AV-M114']);
+
 const stages = [
   ['Pesquisa e direção visual', [
     [true, 'Inventário funcional de 132 destinos e 884 grupos revisados.'],
@@ -49,6 +51,11 @@ export function renderProjectProgress(container, entries, { examples }) {
   const variants = linked.reduce((total, item) => total + item.implementedVariants.length, 0);
   const totalVariants = examples.reduce((total, item) => total + item.variants.length, 0);
 
+  const latest = linked.filter(item => latestSources.has(item.source));
+  const latestVariants = latest.reduce((total, item) => total + item.implementedVariants.length, 0);
+  const latestRoutes = [...new Set(latest.map(item => item.plannedRoute))];
+  const pageLabels = new Map(entries.filter(entry => entry.type === 'page').map(entry => [entry.route, entry.label]));
+
   container.innerHTML = `
     <section class="surface demo" aria-labelledby="progress-coverage-title">
       <h2 id="progress-coverage-title">Cobertura do catálogo</h2>
@@ -73,12 +80,8 @@ export function renderProjectProgress(container, entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
-      <p>19 exemplos e 63 variantes vinculados nas três famílias abaixo.</p>
-      <ul>
-        <li><a href="/catalogo/componentes/interacoes/confirmacoes">Confirmações e avisos</a></li>
-        <li><a href="/catalogo/componentes/interacoes/separadores">Separadores com texto</a></li>
-        <li><a href="/catalogo/componentes/interacoes/linha-do-tempo">Linha do tempo</a></li>
-      </ul>
+      <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nesta entrega.</p>
+      <ul>${latestRoutes.map(route => `<li><a href="${route}">${pageLabels.get(route)}</a></li>`).join('')}</ul>
       <p class="mb-0"><a href="${repository}.codex-context/ROADMAP.md">Roadmap</a> · <a href="${repository}.codex-context/STATUS.md">Validações e pendências</a></p>
     </section>`;
 }

@@ -65,3 +65,7 @@ As amostras em `apps/design-proposal/widget-examples.js` usam `packages/widgets/
 ## Confirmações, separadores, linha do tempo e andamento
 
 `packages/sequences/` exporta CSS compartilhado e `mountSequences(root)` para avisos baseados em diálogo nativo. As demos em `apps/design-proposal/sequence-examples.js` alimentam o portal e o download HTML. `/andamento` lê os manifestos de navegação e exemplos e os marcos versionados de cada etapa. `scripts/build-sites.mjs` empacota o mesmo portal, ativos locais e downloads por tema e direção para o Sites. [Contratos](../docs/design/confirmacoes-separadores-linha-do-tempo.md)
+
+## Linha do tempo em tela cheia, orientação e árvore
+
+O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a filtragem e busca de eventos, os passos do tour e os comportamentos da árvore. As demonstrações em `apps/design-proposal/guided-examples.js` fornecem a marcação ao portal e aos downloads. O painel seleciona as fontes do lote atual e resolve os nomes das rotas pelos manifestos. [Contratos](../docs/design/linha-do-tempo-ampla-orientacao-e-arvore.md)

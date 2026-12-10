@@ -69,3 +69,67 @@
   color: var(--bs-info-text-emphasis);
   margin-inline-end: .4rem;
 }
+
+.nexus-expanded-timeline {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: clamp(.85rem, 3vw, 2rem);
+  overflow: auto;
+  background: var(--canvas);
+  color: var(--bs-body-color);
+  border: 0;
+}
+.nexus-expanded-timeline::backdrop { background: var(--canvas); }
+.nexus-expanded-timeline > div { max-inline-size: 66rem; margin-inline: auto; }
+.nexus-chronology-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.nexus-expanded-timeline [tabindex="-1"]:focus,
+.nexus-guide-panel:focus { outline: 2px solid var(--bs-info-text-emphasis); outline-offset: 3px; }
+.nexus-period-links { display: flex; flex-wrap: wrap; gap: .55rem; }
+.nexus-guide-workspace, .nexus-guide-panel, .nexus-tree-permission {
+  padding: .85rem;
+  border-radius: var(--nexus-card-radius);
+  border: 1px solid var(--line);
+}
+.nexus-guide-workspace { margin-block: .85rem; }
+[data-nexus-guide][data-guide-active]:not([data-guide-active="clear"]) .nexus-guide-workspace {
+  background: var(--bs-tertiary-bg);
+}
+[data-guide-target][data-highlighted] {
+  outline: 2px solid var(--bs-info-text-emphasis);
+  outline-offset: 2px;
+}
+.nexus-guide-panel { background: var(--bs-tertiary-bg); }
+.nexus-guide-panel [data-guide-position] { color: var(--bs-secondary-color); }
+.nexus-tree, .nexus-tree ul, .nexus-tree-outline, .nexus-tree-outline ul {
+  list-style: none;
+  padding-inline-start: 0;
+  margin-block-end: .45rem;
+}
+.nexus-tree ul, .nexus-tree-outline ul {
+  margin-inline-start: .45rem;
+  padding-inline-start: .8rem;
+  border-inline-start: 1px solid var(--line);
+}
+.nexus-tree summary, .nexus-tree button, .nexus-tree-outline a {
+  min-block-size: 1.8rem;
+  padding: .2rem .35rem;
+  overflow-wrap: anywhere;
+}
+.nexus-tree-outline a { display: inline-block; }
+.nexus-tree button[aria-current] {
+  color: var(--bs-info-text-emphasis);
+  background: var(--bs-info-bg-subtle);
+  border-radius: var(--nexus-pill);
+}
+.nexus-tree-permission { margin-block: .65rem; }
+.nexus-tree-permission legend { float: none; inline-size: auto; font-size: 1rem; font-weight: 700; }
+.nexus-tree-permission label { display: block; padding-block: .2rem; }
+.nexus-tree-permission label:not(:first-of-type) { padding-inline-start: 1.35rem; }

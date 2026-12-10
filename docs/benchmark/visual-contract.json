@@ -91,6 +91,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-10",
+      "scope": ["Linha do tempo em tela cheia", "Orientação guiada", "Navegação em árvore", "Andamento do projeto"],
+      "comparison": "Navegação, títulos, cartões e ações do padrão Nexus, com controle de foco nos novos fluxos.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {
