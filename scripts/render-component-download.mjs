@@ -16,11 +16,24 @@ async function embedUrbanist() {
   };
 }
 
+async function embedPhosphor(weights) {
+  const base = 'node_modules/@phosphor-icons/web/';
+  const license = await read(base + 'LICENSE');
+  const css = await Promise.all(weights.map(async weight => {
+    const directory = base + 'src/' + weight + '/';
+    const stylesheet = await read(directory + 'style.css');
+    const filename = weight === 'fill' ? 'Phosphor-Fill.woff2' : 'Phosphor.woff2';
+    const bytes = await readFile(new URL(directory + filename, root));
+    return stylesheet.replace(/src:\s*url\([\s\S]*?;/, 'src: url(data:font/woff2;base64,' + bytes.toString('base64') + ') format("woff2");');
+  }));
+  return { license, css: css.join('\n') };
+}
+
 export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
-  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences' };
+  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities' };
   const modules = family.modules ?? [family.module ?? 'feedback'];
   const [bootstrap, license, tokens, ...parts] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
@@ -30,6 +43,7 @@ export async function renderComponentDownload(family, query) {
     ...modules.map(id => read('packages/' + id + '/index.js')),
   ]);
   const font = family.embedUrbanist ? await embedUrbanist() : null;
+  const icons = family.iconWeights ? await embedPhosphor(family.iconWeights) : null;
   const styles = parts.slice(0, modules.length).join('\n');
   const script = parts.slice(modules.length).join('\n');
   const initializers = modules.map(id => mounts[id] + "(document.querySelector('main'));").join('\n');
@@ -52,10 +66,12 @@ export async function renderComponentDownload(family, query) {
   <title>${family.title} · Nexus UI</title>
   <!-- Bootstrap · ${license} -->
   ${font ? '<!-- Urbanist · ' + font.license + ' -->' : ''}
+  ${icons ? '<!-- Phosphor · ' + icons.license + ' -->' : ''}
   <style>
   ${bootstrap.replace(/\/\*# sourceMappingURL=.*?\*\//, '')}
   ${tokens}
   ${font?.css ?? ''}
+  ${icons?.css ?? ''}
   ${styles}
   main { max-inline-size: 55rem; margin-inline: auto; padding: 1.25rem; }
   main > section { padding: 1rem; margin-block-start: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--nexus-card-radius); }
@@ -66,7 +82,7 @@ export async function renderComponentDownload(family, query) {
 <main>
   <h1>${family.title}</h1>
   <p>${family.description}</p>
-  ${family.examples.map(example => `<section aria-labelledby="exemplo-${example.id}">
+  ${family.examples.map(example => `<section aria-labelledby="exemplo-${example.id}"${example.galleryRole ? ` data-icon-section="${example.galleryRole}"` : ''}>
     <h2 id="exemplo-${example.id}">${example.title}</h2>
     <p>${example.description}</p>
     <div class="${family.wrapper ?? 'nexus-feedback'}">${media.reduce((markup, [path, embedded]) => markup.replaceAll(path, embedded), example.markup)}</div>

@@ -99,6 +99,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-10",
+      "scope": ["Utilitários de interação", "Ícones de contorno", "Ícones preenchidos", "Andamento do projeto"],
+      "comparison": "Navegação, cartões, ações, cores semânticas e controles do padrão Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, fontes locais e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

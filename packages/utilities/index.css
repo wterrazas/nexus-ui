@@ -1,0 +1,60 @@
+.nexus-utility-actions, .nexus-icon-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.nexus-utility-copy {
+  display: grid;
+  gap: .7rem;
+}
+.nexus-utility-copy label { flex: 1 1 12rem; }
+.nexus-utility-actions i, .nexus-icon-grid i { font-size: 1.5rem; vertical-align: middle; }
+.nexus-utility-value {
+  display: block;
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.nexus-utility-formats { display: flex; flex-wrap: wrap; gap: .6rem; }
+.nexus-utility-formats label {
+  padding: .45rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--nexus-pill);
+}
+.nexus-icon-samples > span {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .4rem;
+  min-inline-size: 4.4rem;
+  min-block-size: 4.4rem;
+  padding: .45rem;
+}
+.nexus-icon-samples i { font-size: var(--icon-size, 1.65rem); }
+.nexus-icon-group summary { min-block-size: 2rem; padding-block: .25rem; cursor: pointer; }
+.nexus-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: .45rem;
+  list-style: none;
+  padding: 0;
+  margin-block: .5rem 0;
+}
+.nexus-icon-grid button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .4rem;
+  inline-size: 100%;
+  min-block-size: 4.25rem;
+  block-size: 100%;
+  padding: .45rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+}
+.nexus-icon-grid button:hover { background: var(--bs-tertiary-bg); }
+.nexus-utility-formats label:focus-within, .nexus-icon-group summary:focus-visible {
+  outline: 2px solid var(--bs-info-text-emphasis);
+  outline-offset: 2px;
+}

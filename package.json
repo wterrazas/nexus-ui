@@ -51,10 +51,13 @@
     "./widgets.css": "./packages/widgets/index.css",
     "./widgets": "./packages/widgets/index.js",
     "./sequences.css": "./packages/sequences/index.css",
-    "./sequences": "./packages/sequences/index.js"
+    "./sequences": "./packages/sequences/index.js",
+    "./utilities.css": "./packages/utilities/index.css",
+    "./utilities": "./packages/utilities/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",
+    "@phosphor-icons/web": "2.1.2",
     "bootstrap": "5.3.9"
   },
   "files": [

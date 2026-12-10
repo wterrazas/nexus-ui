@@ -2,6 +2,7 @@ import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
 import { mountNavigation } from '/modules/navigation.js';
 import { mountLoading } from '/modules/loading.js';
+import { mountUtilities } from '/modules/utilities.js';
 import { mountSequences } from '/modules/sequences.js';
 import { mountWidgets } from '/modules/widgets.js';
 import { mountInteractions } from '/modules/interactions.js';
@@ -30,6 +31,7 @@ export function renderComponents(root, family, preferences, actions) {
     section.className = 'surface demo component-example';
     section.id = 'exemplo-' + example.id;
     if (example.span) section.dataset.span = example.span;
+    if (example.galleryRole) section.dataset.iconSection = example.galleryRole;
     section.innerHTML = `
       <h2>${example.title}</h2>
       <p>${example.description}</p>
@@ -71,6 +73,6 @@ export function renderComponents(root, family, preferences, actions) {
       root.append(group);
     }
   }
-  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets, sequences: mountSequences };
+  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets, sequences: mountSequences, utilities: mountUtilities };
   for (const module of family.modules ?? [family.module ?? 'feedback']) mounts[module](root);
 }

@@ -47,6 +47,8 @@ const wideTimeline = componentFamilies['linha-do-tempo-ampla'];
 const guidedTour = componentFamilies['orientacao-guiada'];
 const treeNavigation = componentFamilies.arvore;
 const guidedFamilies = [wideTimeline, guidedTour, treeNavigation];
+const { utilitarios, contorno, preenchidos } = componentFamilies;
+const utilityFamilies = [utilitarios, contorno, preenchidos];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -162,6 +164,58 @@ async function checkGuidedInteractions(page, family, audit) {
     await expect(page.getByRole('list', { name: 'Clientes e projetos fictícios' }).getByText('Cliente Aurora')).toBeHidden();
     await search.clear();
     await expect(page.getByRole('button', { name: 'Migração Ipê' })).toBeHidden();
+  }
+}
+
+async function checkUtilities(page, family, audit) {
+  if (family === utilitarios) {
+    const address = page.getByLabel('Endereço de atendimento');
+    await page.getByRole('button', { name: 'Copiar endereço com ícone' }).press('Enter');
+    await expect(page.locator('[data-nexus-copy] [role="status"]')).toHaveText(/atendimento@example\.com|valor selecionado/);
+    await expect(address).toHaveValue('atendimento@example.com');
+    await page.getByRole('button', { name: 'Iniciar contagem' }).click();
+    await expect(page.locator('[data-counter-value]')).toHaveText('1.280');
+    await expect(page.locator('[data-nexus-relative-time] time').first()).toHaveText('há 5 minutos');
+    await expect(page.locator('[data-nexus-relative-time] time').first()).toHaveAttribute('datetime', /^\d{4}-/);
+    await page.getByRole('button', { name: 'Expandir texto' }).press('Enter');
+    await expect(page.locator('[data-full-text]')).toBeVisible();
+    await page.getByRole('button', { name: 'Recolher texto' }).press('Enter');
+    await expect(page.locator('[data-full-text]')).toBeHidden();
+    await page.getByRole('radio', { name: 'Percentual' }).check();
+    await expect(page.locator('[data-format-amount]')).toHaveText('42,5%');
+    return;
+  }
+  const filled = family === preenchidos;
+  const weight = filled ? 'ph-fill' : 'ph';
+  const search = page.getByRole('searchbox', { name: 'Buscar ícones' });
+  await expect(page.locator('[data-icon-id]')).toHaveCount(307);
+  await search.fill(weight + ' ph-house');
+  const copy = page.getByRole('button', { name: 'Copiar ' + weight + ' ph-house', exact: true });
+  await expect(copy).toBeVisible();
+  await expect(page.locator('[data-icon-section="category"]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-icon-section="demo"]:visible')).toHaveCount(0);
+  const glyphs = await copy.locator('i').evaluate(async icon => {
+    await document.fonts.ready;
+    const pseudo = getComputedStyle(icon, '::before');
+    return { content: pseudo.content, loaded: [...document.fonts].some(font =>
+      font.family.replaceAll('"', '') === pseudo.fontFamily.replaceAll('"', '') && font.status === 'loaded') };
+  });
+  assert.ok(glyphs.loaded && !['normal', 'none', '""'].includes(glyphs.content));
+  await copy.press('Enter');
+  await expect(page.getByLabel('Classes selecionadas')).toHaveValue(weight + ' ph-house');
+  await expect(page.locator('[data-copy-status]')).toHaveText(/Copiado:|valor selecionado/);
+  if (audit) await audit();
+  await search.fill('nexus-sem-resultados');
+  await expect(page.locator('[data-icon-count]')).toHaveText('Nenhum ícone encontrado.');
+  await search.clear();
+  await expect(copy).toBeHidden();
+  if (filled) {
+    const bookmark = page.getByRole('button', { name: 'Marcar como favorito' });
+    await bookmark.press('Enter');
+    await expect(bookmark).toHaveAttribute('aria-pressed', 'true');
+    await expect(bookmark.locator('i')).toHaveClass('ph-fill ph-bookmark');
+    await bookmark.press('Enter');
+    await expect(bookmark.locator('i')).toHaveClass('ph ph-bookmark');
   }
 }
 
@@ -1345,6 +1399,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (utilityFamilies.includes(family)) await checkUtilities(consumer, family);
       if (guidedFamilies.includes(family)) await checkGuidedInteractions(consumer, family);
       if (sequenceFamilies.includes(family)) await checkSequences(consumer, family);
       if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
@@ -1421,8 +1476,14 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }
+  for (const family of utilityFamilies) {
+    await open(family.route);
+    await checkUtilities(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
   await open('/andamento');
-  await expect(page.getByText('12 exemplos e 39 variantes vinculados nesta entrega.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Última entrega' }).locator('p').first()).toContainText(/\d+ exemplos e \d+ variantes vinculados/);
   await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Rotas com exemplos vinculados' })).toHaveAttribute('max', '132');
   await expect(page.getByRole('progressbar', { name: 'Variantes vinculadas' })).toHaveAttribute('max', '3681');

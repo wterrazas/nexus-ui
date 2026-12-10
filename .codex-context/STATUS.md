@@ -2,11 +2,17 @@
 
 Atualização de 10 de dezembro de 2026.
 
+- O [lote de utilitários e ícones Phosphor](../docs/design/utilitarios-e-icones-phosphor.md) vinculou 39 exemplos e 661 variantes. A cobertura do catálogo é de 34 de 132 rotas, 250 de 937 exemplos e 1.358 de 3.681 variantes. Cada galeria apresenta 307 símbolos em 12 categorias. O painel publicado combina os totais do inventário e a lista de marcos.
+- Validação do lote. Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium 159 com axe em claro e escuro, teclado, RTL, oito larguras e 37 HTMLs offline. A inspeção dirigida confirmou 614 correspondências de glifo nas duas fontes, cópia e alternativa por seleção, movimento reduzido, formatação BRL, filtros e restauração de categorias. Um consumidor npm isolado resolveu os exports e os dois pesos Phosphor. O build estático conferiu as três rotas e os totais do painel.
+- Próximo lote proposto na ordem do manifesto. Ícones Font Awesome, Campos de entrada e Seletores. Permanecem em aberto o aceite formal de paridade, a revisão manual de acessibilidade, a logomarca oficial e a reprodução de vídeo no Firefox Cloud.
+
+## Incremento anterior
+
 - O [lote de linha do tempo em tela cheia, orientação guiada e navegação em árvore](../docs/design/linha-do-tempo-ampla-orientacao-e-arvore.md) vinculou 12 exemplos e 39 variantes. O catálogo soma 31 rotas, 211 exemplos e 697 variantes vinculados de 132 rotas, 937 exemplos e 3.681 variantes de referência. O painel calcula os indicadores e as contagens da última entrega e é publicado junto do catálogo a cada incremento.
 - Validação do lote. Passaram 25 testes de unidade e integração e a verificação dos 132 caminhos no Chromium 159. A suíte de design passou com teclado, foco, axe em claro e escuro, RTL, oito larguras e 34 HTMLs offline. A checagem dirigida cobriu busca, filtros, ordenação, âncoras, passos do tour, estado parcial de permissões e restauração da expansão. A versão estática conferiu as três rotas e os totais do painel.
 - Próximo lote proposto na ordem do manifesto. Utilitários de interação, Ícones de contorno e Ícones preenchidos. Seguem pendentes o aceite formal de paridade, a revisão manual de acessibilidade, a logomarca oficial e a reprodução de vídeo no Firefox Cloud.
 
-## Incremento anterior
+## Validação do lote de confirmações, separadores e linha do tempo
 
 - O [lote de confirmações, separadores e linha do tempo](../docs/design/confirmacoes-separadores-linha-do-tempo.md) vinculou 19 exemplos e 63 variantes. São 28 rotas com 199 exemplos e 658 variantes vinculados. A referência permanece em 132 rotas, 937 exemplos e 3.681 variantes.
 - O painel `/andamento` acompanha cobertura a partir dos manifestos e mostra os marcos concluídos e pendentes por etapa. A publicação privada no Sites usa o portal estático gerado de fontes versionadas.
@@ -40,7 +46,7 @@ Atualização de 10 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.10, com a cobertura atual, o painel de andamento e os contratos de linha do tempo em tela cheia, orientação guiada e navegação em árvore.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.11, com a cobertura atual, o painel de andamento e os contratos de utilitários e ícones Phosphor.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.

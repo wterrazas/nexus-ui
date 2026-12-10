@@ -21,6 +21,15 @@ export const proposalAssets = new Map([
   ['/presentation-examples.js', app + 'presentation-examples.js'],
   ['/interface-examples.js', app + 'interface-examples.js'],
   ['/interaction-examples.js', app + 'interaction-examples.js'],
+  ['/utility-examples.js', app + 'utility-examples.js'],
+  ['/icon-groups.js', app + 'icon-groups.js'],
+  ['/assets/utilities.css', 'packages/utilities/index.css'],
+  ['/modules/utilities.js', 'packages/utilities/index.js'],
+  ['/assets/phosphor/regular/style.css', 'node_modules/@phosphor-icons/web/src/regular/style.css'],
+  ['/assets/phosphor/regular/Phosphor.woff2', 'node_modules/@phosphor-icons/web/src/regular/Phosphor.woff2'],
+  ['/assets/phosphor/fill/style.css', 'node_modules/@phosphor-icons/web/src/fill/style.css'],
+  ['/assets/phosphor/fill/Phosphor-Fill.woff2', 'node_modules/@phosphor-icons/web/src/fill/Phosphor-Fill.woff2'],
+  ['/assets/phosphor/LICENSE.txt', 'node_modules/@phosphor-icons/web/LICENSE'],
   ['/guided-examples.js', app + 'guided-examples.js'],
   ['/sequence-examples.js', app + 'sequence-examples.js'],
   ['/assets/sequences.css', 'packages/sequences/index.css'],
@@ -58,7 +67,7 @@ export const proposalAssets = new Map([
 const contentTypes = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
-  woff2: 'font/woff2', webp: 'image/webp', webm: 'video/webm',
+  txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', webp: 'image/webp', webm: 'video/webm',
 };
 
 function writeVideoRange(request, response, data) {

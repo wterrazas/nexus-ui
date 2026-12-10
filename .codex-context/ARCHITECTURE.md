@@ -69,3 +69,7 @@ As amostras em `apps/design-proposal/widget-examples.js` usam `packages/widgets/
 ## Linha do tempo em tela cheia, orientação e árvore
 
 O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a filtragem e busca de eventos, os passos do tour e os comportamentos da árvore. As demonstrações em `apps/design-proposal/guided-examples.js` fornecem a marcação ao portal e aos downloads. O painel seleciona as fontes do lote atual e resolve os nomes das rotas pelos manifestos. [Contratos](../docs/design/linha-do-tempo-ampla-orientacao-e-arvore.md)
+
+## Utilitários de interação e galerias
+
+`packages/utilities/` fornece as interações de cópia, contagem, horário relativo, expansão de texto, formatação e pesquisa de ícones. O catálogo mantém os identificadores Phosphor por categoria em `apps/design-proposal/icon-groups.js`. O portal carrega o CSS e WOFF2 da dependência oficial com o aviso MIT. Os downloads incorporam somente os pesos usados na família. [Contratos](../docs/design/utilitarios-e-icones-phosphor.md)

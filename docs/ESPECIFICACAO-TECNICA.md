@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.10 |
+| Versão do documento | 1.11 |
 | Data | 10 de dezembro de 2026 |
-| Base inspecionada | `c30191e` em `main` e o incremento de linha do tempo em tela cheia, orientação guiada e navegação em árvore |
+| Base inspecionada | `ade9a62` em `main` e o incremento de utilitários de interação e galerias Phosphor |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para trinta e uma famílias, com 211 exemplos e 697 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para trinta e quatro famílias, com 250 exemplos e 1.358 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -72,6 +72,8 @@ As novas APIs devem publicar exemplos, valores padrão, tipos, inputs, eventos e
 O módulo `nexus-ui/sequences` expõe `mountSequences(root)` e `nexus-ui/sequences.css`. O diálogo usa painéis nomeados, validação nativa e restauração de foco. Separadores e linhas do tempo usam HTML e CSS com propriedades lógicas. [Contratos e exemplos](design/confirmacoes-separadores-linha-do-tempo.md)
 
 O mesmo módulo inicializa o diálogo de linha do tempo em tela cheia, a filtragem e ordenação de eventos, o tour por etapas e as árvores de arquivos e permissões. O tour usa painel não modal com destaque do alvo e restaura o foco ao concluir ou dispensar. A árvore usa controles nativos de expansão e preserva a expansão ao limpar a busca. [Contratos e exemplos](design/linha-do-tempo-ampla-orientacao-e-arvore.md)
+
+O módulo `nexus-ui/utilities` exporta `mountUtilities(root)` e a folha `nexus-ui/utilities.css`. As galerias usam Phosphor Web 2.1.2 sob MIT, com CSS e WOFF2 servidos localmente e arquivos incorporados nos downloads. A busca revela as galerias correspondentes, oferece cópia com alternativa por seleção e restaura a expansão ao limpar. [Contratos e licenças](design/utilitarios-e-icones-phosphor.md)
 
 ### 2.2 Catálogo e portal
 
@@ -172,7 +174,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. Trinta e uma rotas têm 211 exemplos e 697 variantes de referência vinculados, incluindo linha do tempo em tela cheia, orientação guiada e navegação em árvore. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Trinta e quatro rotas têm 250 exemplos e 1.358 variantes de referência vinculados, incluindo utilitários de interação e galerias Phosphor. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
