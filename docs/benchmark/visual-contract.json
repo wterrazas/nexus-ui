@@ -83,6 +83,16 @@
     "Validar licenças, contrastes e critérios DG-01 a DG-12.",
     "Documentar a origem, o valor e a tolerância das regras restantes."
   ],
+  "evidence": [
+    {
+      "date": "2026-12-10",
+      "scope": ["Confirmações e avisos", "Separadores com texto", "Linha do tempo", "Andamento do projeto"],
+      "comparison": "Árvore do catálogo, breadcrumb, cartões, tokens e ações compartilhadas do Nexus UI.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
+    }
+  ],
   "prototypeStandard": {
     "status": "required",
     "date": "2026-12-04",

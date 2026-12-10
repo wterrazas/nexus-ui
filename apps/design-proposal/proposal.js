@@ -1,3 +1,4 @@
+import { renderProjectProgress } from '/project-progress.js';
 import { createCatalog, createExampleIndex } from '/modules/catalog.js';
 import { createAppearance } from '/modules/appearance.js';
 import { prototypeFamilies } from '/prototype-examples.js';
@@ -34,6 +35,7 @@ function home() {
     <div class="intro-copy">
       <h1 id="home-title">Catálogo de interface</h1>
       <p>Explore componentes e padrões para produtos corporativos e experimente como eles se comportam nos fluxos de trabalho.</p>
+      <a class="btn btn-outline-secondary" href="/andamento">Andamento do projeto</a>
       <a class="btn btn-primary" href="${componentFamilies.alertas.route}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="intro-example">
@@ -313,12 +315,21 @@ async function loadJson(url) {
 
 async function start() {
   if (currentPath === '/') home();
-  catalog = createCatalog(await loadJson('/api/navigation.json'));
+  const navigation = await loadJson('/api/navigation.json');
+  catalog = createCatalog(navigation);
   const entry = catalog.resolve(currentPath);
   renderRail();
   renderSearch();
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);
+    return;
+  }
+  if (currentPath === '/andamento') {
+    document.querySelector('#progress-link').setAttribute('aria-current', 'page');
+    pageHeader('Andamento do projeto', 'Acompanhe a cobertura do catálogo, os marcos entregues e o trabalho restante.');
+    const dashboard = document.createElement('div');
+    main.append(dashboard);
+    renderProjectProgress(dashboard, navigation.entries, await loadJson('/api/examples.json'));
     return;
   }
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);

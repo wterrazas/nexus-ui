@@ -1,6 +1,11 @@
 # Estado atual
 
-Atualização de 4 de dezembro de 2026.
+Atualização de 10 de dezembro de 2026.
+
+- O [lote de confirmações, separadores e linha do tempo](../docs/design/confirmacoes-separadores-linha-do-tempo.md) vinculou 19 exemplos e 63 variantes. São 28 rotas com 199 exemplos e 658 variantes vinculados. A referência permanece em 132 rotas, 937 exemplos e 3.681 variantes.
+- O painel `/andamento` acompanha cobertura a partir dos manifestos e mostra os marcos concluídos e pendentes por etapa. A publicação privada no Sites usa o portal estático gerado de fontes versionadas.
+- Validação do lote: 25 testes de unidade e integração, módulos e 132 caminhos no Chromium, além de teclado, axe e reflow do painel e das novas rotas em escuro a 1440 px e em claro LTR e escuro RTL a 320 px. O build estático gerou 135 rotas e foi conferido com navegação, contagens e HTML autônomo em escuro RTL. Um projeto npm isolado instalou o tarball e resolveu os exports JavaScript e CSS de sequences. A suíte completa `npm run test:design` passou no Chromium 159, com axe em claro e escuro, RTL, oito larguras e 31 HTMLs exercitados offline. O lote também confirmou fechamento por fundo, aviso temporizado e retorno de foco.
+- O próximo lote proposto na ordem do manifesto é Linha do tempo em tela cheia, Orientação guiada e Navegação em árvore. A paridade formal, a revisão manual, a logomarca e a reprodução de vídeo no Firefox Cloud seguem pendentes.
 
 - O portal usa um único menu lateral no padrão do protótipo. As 132 páginas canônicas aparecem uma vez cada. Todos os itens pais usam ícone, contagem e expansor, inclusive nos níveis internos. A página ativa abre os grupos ancestrais. A busca continua oferecendo os atalhos do manifesto.
 - Verificação específica da navegação em Chromium a 320 px confirmou abertura por teclado, caminho ativo visível e ausência de rolagem horizontal em escuro RTL e claro LTR. No Firefox a 390 px, o caminho ativo abriu e o grupo interno recolheu ao pressionar Espaço com o foco preservado. O teste de design compara todas as rotas e verifica ícones e expansão por teclado.
@@ -29,7 +34,7 @@ Atualização de 4 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos foram atualizados para a versão 1.8 com o marco de catálogo e os contratos de mídia, rolagem e avaliações.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.9, com o marco do catálogo, o painel de andamento e os contratos de confirmações, separadores e linha do tempo.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.

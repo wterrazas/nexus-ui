@@ -39,12 +39,59 @@ const mediaPlayer = componentFamilies['reproducao-de-midia'];
 const scrolling = componentFamilies.rolagem;
 const starRating = componentFamilies['avaliacao-por-estrelas'];
 const widgetFamilies = [mediaPlayer, scrolling, starRating];
+const confirmations = componentFamilies.confirmacoes;
+const separators = componentFamilies.separadores;
+const timelines = componentFamilies['linha-do-tempo'];
+const sequenceFamilies = [confirmations, separators, timelines];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
 const contract = JSON.parse(await readFile(new URL('../docs/benchmark/visual-contract.json', import.meta.url), 'utf8'));
 const rules = Object.fromEntries(contract.rules.map(rule => [rule.id, rule]));
 const rgb = hex => 'rgb(' + hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)).join(', ') + ')';
+
+async function checkConfirmations(page, audit) {
+  const opener = page.getByRole('button', { name: 'Excluir projeto fictício' });
+  await opener.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Excluir projeto fictício' });
+  await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+  if (audit) await audit();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
+  await dialog.getByRole('button', { name: 'Excluir projeto' }).click();
+  await expect(page.getByText('Exclusão simulada.', { exact: true })).toBeVisible();
+
+  const rename = page.getByRole('button', { name: 'Renomear', exact: true });
+  await rename.click();
+  const name = page.getByLabel('Novo nome');
+  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await expect(name).toBeFocused();
+  await name.fill('Central de testes');
+  await name.press('Enter');
+  await expect(page.getByText('Nome simulado: Central de testes')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Três etapas' }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page.getByText('3 de 3 · Concluir a simulação', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Concluir', exact: true }).click();
+  await expect(page.getByText('Três etapas concluídas.', { exact: true })).toBeVisible();
+}
+
+async function checkSequences(page, family, audit) {
+  if (family === confirmations) await checkConfirmations(page, audit);
+  if (family === separators) {
+    await page.getByText('Continuar por e-mail', { exact: true }).press('Enter');
+    await expect(page.getByLabel('E-mail fictício')).toBeVisible();
+    await expect(page.getByText('Mensagens ainda não lidas', { exact: true })).toBeVisible();
+  }
+  if (family === timelines) {
+    await expect(page.locator('.nexus-sequence [aria-current="step"]')).toHaveCount(3);
+    await expect(page.locator('.nexus-sequence-horizontal time')).toHaveCount(3);
+  }
+}
 
 async function checkCarousel(page, rtl = false) {
   const carousel = page.getByRole('region', { name: 'Etapas do projeto' });
@@ -521,7 +568,7 @@ try {
 
   await open('/');
   await expect(page.getByRole('heading', { name: 'Catálogo de interface' })).toBeVisible();
-  await expect(page.locator('#catalog-nav a')).toHaveCount(132);
+  await expect(page.locator('#catalog-nav a[href^="/catalogo/"]')).toHaveCount(132);
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
   await checkCanvas('dark');
   await checkPrototypeRail(page);
@@ -1226,6 +1273,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (sequenceFamilies.includes(family)) await checkSequences(consumer, family);
       if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
       await consumer.close();
     }
@@ -1288,10 +1336,22 @@ try {
     if (family === starRating) await checkRating(page);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
   }
+  for (const family of sequenceFamilies) {
+    await open(family.route);
+    await checkSequences(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  await open('/andamento');
+  await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Rotas com exemplos vinculados' })).toHaveAttribute('max', '132');
+  await expect(page.getByRole('progressbar', { name: 'Variantes vinculadas' })).toHaveAttribute('max', '3681');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await audit();
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(routes.appearance);
   await page.getByLabel('Direção de leitura', { exact: true }).selectOption('ltr');
-  for (const path of ['/', routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
+  for (const path of ['/', '/andamento', routes.form, routes.table, routes.dashboard, ...componentRoutes]) {
     await open(path);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');

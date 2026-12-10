@@ -8,9 +8,10 @@ import { renderComponentDownload } from './render-component-download.mjs';
 const root = new URL('../', import.meta.url);
 const downloads = new Map([...Object.values(componentFamilies), ...prototypeFamilies].map(family => [family.id, family]));
 const app = 'apps/design-proposal/';
-const paths = new Map([
+export const proposalAssets = new Map([
   ['/proposal.css', app + 'proposal.css'],
   ['/proposal.js', app + 'proposal.js'],
+  ['/project-progress.js', app + 'project-progress.js'],
   ['/samples.js', app + 'samples.js'],
   ['/component-examples.js', app + 'component-examples.js'],
   ['/prototype-examples.js', app + 'prototype-examples.js'],
@@ -20,6 +21,9 @@ const paths = new Map([
   ['/presentation-examples.js', app + 'presentation-examples.js'],
   ['/interface-examples.js', app + 'interface-examples.js'],
   ['/interaction-examples.js', app + 'interaction-examples.js'],
+  ['/sequence-examples.js', app + 'sequence-examples.js'],
+  ['/assets/sequences.css', 'packages/sequences/index.css'],
+  ['/modules/sequences.js', 'packages/sequences/index.js'],
   ['/widget-examples.js', app + 'widget-examples.js'],
   ['/assets/widgets.css', 'packages/widgets/index.css'],
   ['/modules/widgets.js', 'packages/widgets/index.js'],
@@ -89,9 +93,9 @@ export function createProposalServer() {
     const familyKey = path.match(/^\/exemplos\/([a-z]+(?:-[a-z]+)*)\.html$/)?.[1];
     const family = downloads.get(familyKey);
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
-    const appRoute = path === '/' || path === '/aparencia' ||
+    const appRoute = path === '/' || path === '/aparencia' || path === '/andamento' ||
       /^\/catalogo\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(path);
-    const file = paths.get(path) ?? (font && 'node_modules/@fontsource-variable/urbanist/files/' + font) ??
+    const file = proposalAssets.get(path) ?? (font && 'node_modules/@fontsource-variable/urbanist/files/' + font) ??
       (appRoute ? app + 'index.html' : null);
     try {
       if (family) {

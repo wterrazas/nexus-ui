@@ -2,6 +2,7 @@ import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
 import { mountNavigation } from '/modules/navigation.js';
 import { mountLoading } from '/modules/loading.js';
+import { mountSequences } from '/modules/sequences.js';
 import { mountWidgets } from '/modules/widgets.js';
 import { mountInteractions } from '/modules/interactions.js';
 import { mountInterface } from '/modules/interface.js';
@@ -11,8 +12,12 @@ export function renderComponents(root, family, preferences, actions) {
   const download = document.createElement('a');
   download.className = 'btn btn-outline-secondary align-self-start';
   download.textContent = 'Baixar exemplos em HTML';
+  download.download = 'nexus-' + family.id + '.html';
   const updateDownload = ({ theme, direction }) => {
-    download.href = '/exemplos/' + family.id + '.html?tema=' + theme + '&direcao=' + direction;
+    const path = family.id + '.html';
+    download.href = document.documentElement.hasAttribute('data-static-site')
+      ? '/exemplos/' + theme + '/' + direction + '/' + path
+      : '/exemplos/' + path + '?tema=' + theme + '&direcao=' + direction;
   };
   updateDownload(preferences.getState());
   preferences.subscribe(updateDownload);
@@ -66,6 +71,6 @@ export function renderComponents(root, family, preferences, actions) {
       root.append(group);
     }
   }
-  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets };
+  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets, sequences: mountSequences };
   for (const module of family.modules ?? [family.module ?? 'feedback']) mounts[module](root);
 }

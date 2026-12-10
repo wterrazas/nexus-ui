@@ -61,3 +61,7 @@ As amostras em `apps/design-proposal/interaction-examples.js` usam `packages/int
 ## Mídia, rolagem e avaliações
 
 As amostras em `apps/design-proposal/widget-examples.js` usam `packages/widgets/`. Os arquivos HTML incluem o WebM demonstrativo na rota de reprodução de mídia e a fotografia de avaliação na rota correspondente. [Contratos](../docs/design/midia-rolagem-e-avaliacoes.md)
+
+## Confirmações, separadores, linha do tempo e andamento
+
+`packages/sequences/` exporta CSS compartilhado e `mountSequences(root)` para avisos baseados em diálogo nativo. As demos em `apps/design-proposal/sequence-examples.js` alimentam o portal e o download HTML. `/andamento` lê os manifestos de navegação e exemplos e os marcos versionados de cada etapa. `scripts/build-sites.mjs` empacota o mesmo portal, ativos locais e downloads por tema e direção para o Sites. [Contratos](../docs/design/confirmacoes-separadores-linha-do-tempo.md)

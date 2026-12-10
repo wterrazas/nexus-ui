@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.8 |
-| Data | 4 de dezembro de 2026 |
-| Base inspecionada | `a2bfb5d` em `main` e o incremento de mídia, rolagem e avaliações |
+| Versão do documento | 1.9 |
+| Data | 10 de dezembro de 2026 |
+| Base inspecionada | `9c10d08` em `main` e o incremento de confirmações, separadores, linha do tempo e andamento |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para vinte e cinco famílias, com 180 exemplos e 595 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para vinte e oito famílias, com 199 exemplos e 658 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -69,7 +69,11 @@ Na API de aparência, preferência explícita persistida prevalece sobre o padr�
 
 As novas APIs devem publicar exemplos, valores padrão, tipos, inputs, eventos e semântica de inicialização e descarte. O aceite inclui ciclos repetidos de montagem sem duplicar efeitos e integração entre controles nativos, Bootstrap e adaptadores.
 
+O módulo `nexus-ui/sequences` expõe `mountSequences(root)` e `nexus-ui/sequences.css`. O diálogo usa painéis nomeados, validação nativa e restauração de foco. Separadores e linhas do tempo usam HTML e CSS com propriedades lógicas. [Contratos e exemplos](design/confirmacoes-separadores-linha-do-tempo.md)
+
 ### 2.2 Catálogo e portal
+
+A rota `/andamento` usa os manifestos locais para calcular cobertura e uma lista versionada de marcos por etapa. `npm run sites:build` gera os destinos navegáveis do mesmo portal e quatro combinações de tema e direção para os downloads, com Bootstrap, fontes e mídias locais.
 
 | Endereço atual | Função |
 | --- | --- |
@@ -166,7 +170,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. Vinte e cinco rotas têm 180 exemplos e 595 variantes de referência vinculados, incluindo mídia, rolagem e avaliações. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Vinte e oito rotas têm 199 exemplos e 658 variantes de referência vinculados, incluindo confirmações, separadores e linha do tempo. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |

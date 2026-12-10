@@ -2,7 +2,7 @@
 
 Design System corporativo para sistemas internos em português do Brasil. O núcleo será consumível em HTML, CSS e JavaScript com Bootstrap, também em aplicações que adotem um framework. O portal usará os mesmos artefatos distribuídos aos sistemas consumidores.
 
-A contagem do benchmark está concluída. A direção visual foi aprovada para avançar e o catálogo já inclui 25 rotas de componentes com exemplos vinculados. O lote mais recente cobre [reprodução de mídia, rolagem e avaliações](docs/design/midia-rolagem-e-avaliacoes.md). O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
+A contagem do benchmark está concluída. A direção visual foi aprovada para avançar e o catálogo já inclui 28 rotas de componentes com exemplos vinculados. O lote mais recente cobre [confirmações, separadores e linha do tempo](docs/design/confirmacoes-separadores-linha-do-tempo.md). O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
 
 ## Requisitos e especificação
 
@@ -12,6 +12,10 @@ A contagem do benchmark está concluída. A direção visual foi aprovada para a
 ## Proposta visual
 
 Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
+
+## Andamento e publicação
+
+Abra o [Nexus UI no Sites](https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site) e acesse **Andamento do projeto** para acompanhar os marcos e a cobertura do catálogo. No ambiente local, abra `/andamento` na prévia. Execute `npm run sites:build` para gerar a versão estática em `dist/`.
 
 ## Pesquisa e testes
 

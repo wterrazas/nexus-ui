@@ -469,3 +469,19 @@ dialog::backdrop { background: #11131ab0; }
     font-size: .82rem;
   }
 }
+
+.progress-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem 1.5rem;
+}
+.progress-indicator { display: grid; gap: .4rem; }
+.progress-indicator-heading { display: flex; justify-content: space-between; gap: .75rem; }
+.progress-indicator progress { inline-size: 100%; block-size: .8rem; accent-color: var(--bs-info-text-emphasis); }
+.progress-indicator > span { color: var(--bs-secondary-color); }
+.progress-milestones { list-style: none; margin-block: 1rem 0; padding: 0; }
+.progress-milestones li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .5rem; margin-block-end: .65rem; }
+.progress-milestones li > span:last-child { flex: 1 1 12rem; }
+
+.progress-release a { display: inline-flex; align-items: center; min-block-size: 1.625rem; }
+#progress-link[aria-current="page"] { border-color: var(--primary); }
