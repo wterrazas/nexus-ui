@@ -49,6 +49,10 @@ const treeNavigation = componentFamilies.arvore;
 const guidedFamilies = [wideTimeline, guidedTour, treeNavigation];
 const { utilitarios, contorno, preenchidos } = componentFamilies;
 const utilityFamilies = [utilitarios, contorno, preenchidos];
+const fontAwesome = componentFamilies['font-awesome'];
+const inputFamily = prototypeFamilies.find(family => family.id === 'entradas');
+const selectFamily = componentFamilies.selecao;
+const controlsFamilies = [fontAwesome, inputFamily, selectFamily];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -216,6 +220,75 @@ async function checkUtilities(page, family, audit) {
     await expect(bookmark.locator('i')).toHaveClass('ph-fill ph-bookmark');
     await bookmark.press('Enter');
     await expect(bookmark.locator('i')).toHaveClass('ph ph-bookmark');
+  }
+}
+
+async function checkNewControls(page, family, audit) {
+  if (family === fontAwesome) {
+    const search = page.getByRole('searchbox', { name: 'Buscar ícones' });
+    await expect(page.locator('[data-icon-id]')).toHaveCount(354);
+    for (const classes of ['fa-solid fa-house', 'fa-regular fa-bell', 'fa-brands fa-github']) {
+      await search.fill(classes);
+      const result = page.getByRole('button', { name: 'Copiar ' + classes, exact: true });
+      await expect(result).toBeVisible();
+      assert.ok(await result.locator('i').evaluate(async icon => {
+        await document.fonts.ready;
+        const glyph = getComputedStyle(icon, '::before');
+        return glyph.content !== 'none' && glyph.content !== 'normal' && document.fonts.check(
+          glyph.fontWeight + ' 24px ' + glyph.fontFamily,
+        );
+      }));
+      await result.press('Enter');
+      await expect(page.getByLabel('Classes selecionadas')).toHaveValue(classes);
+    }
+    if (audit) await audit();
+    await search.clear();
+    await expect(page.locator('[data-icon-id]:visible')).toHaveCount(0);
+  }
+  if (family === inputFamily) {
+    const password = page.getByLabel('Senha da demonstração', { exact: true });
+    await password.fill('senha-ficticia');
+    const toggle = page.getByRole('button', { name: 'Mostrar senha' });
+    await toggle.press('Enter');
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.press('Space');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('senha-ficticia');
+    const code = page.getByLabel('Código de referência');
+    await page.getByRole('button', { name: 'Aplicar código' }).press('Enter');
+    await expect(code).toBeFocused();
+    await code.fill('NX204');
+    await code.press('Enter');
+    await expect(page.getByText('Código aplicado na demonstração: NX204.')).toBeVisible();
+    await expect(page.getByLabel('Conta desabilitada')).toBeDisabled();
+    await expect(page.getByLabel('E-mail inválido')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByLabel('Cliente', { exact: true })).toHaveAttribute('list', 'entry-clients');
+  }
+  if (family === selectFamily) {
+    const search = page.getByRole('searchbox', { name: 'Buscar fuso' });
+    const timezone = page.getByLabel('Fuso horário', { exact: true });
+    await search.fill('sao paulo');
+    await timezone.selectOption('São Paulo');
+    await search.fill('sem-resultado');
+    await expect(timezone).toBeDisabled();
+    await search.clear();
+    await expect(timezone).toBeEnabled();
+    const city = page.getByLabel('Cidade', { exact: true });
+    const country = page.getByLabel('País de origem', { exact: true });
+    await expect(city).toBeDisabled();
+    await country.selectOption('br');
+    await city.selectOption('Recife');
+    await country.selectOption('pt');
+    await expect(city).toHaveValue('');
+    await city.selectOption('Lisboa');
+    await page.getByLabel('Colunas visíveis').selectOption(['Protocolo', 'Prazo']);
+    await expect(page.getByLabel('Colunas visíveis')).toHaveValues(['Protocolo', 'Prazo']);
+    await page.getByRole('checkbox', { name: 'Portal', exact: true }).check();
+    await expect(page.getByText('Canais selecionados: Portal.', { exact: true })).toBeVisible();
+    await page.getByLabel('Nova etiqueta').fill('Piloto');
+    await page.getByRole('button', { name: 'Adicionar etiqueta' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Remover etiqueta Piloto' })).toBeVisible();
   }
 }
 
@@ -1399,6 +1472,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (controlsFamilies.includes(family)) await checkNewControls(consumer, family);
       if (utilityFamilies.includes(family)) await checkUtilities(consumer, family);
       if (guidedFamilies.includes(family)) await checkGuidedInteractions(consumer, family);
       if (sequenceFamilies.includes(family)) await checkSequences(consumer, family);
@@ -1479,6 +1553,12 @@ try {
   for (const family of utilityFamilies) {
     await open(family.route);
     await checkUtilities(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of controlsFamilies) {
+    await open(family.route);
+    await checkNewControls(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

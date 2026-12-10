@@ -29,11 +29,22 @@ async function embedPhosphor(weights) {
   return { license, css: css.join('\n') };
 }
 
+async function embedFontAwesome() {
+  const base = 'node_modules/@fortawesome/fontawesome-free/';
+  const [source, license] = await Promise.all([read(base + 'css/all.min.css'), read(base + 'LICENSE.txt')]);
+  const singleFormat = source.replace(/,url\(\.\.\/webfonts\/[^)]+\.ttf\) format\("truetype"\)/g, '');
+  const fonts = await Promise.all([...singleFormat.matchAll(/url\(\.\.\/(webfonts\/[^)]+\.woff2)\)/g)].map(async ([url, path]) => {
+    const bytes = await readFile(new URL(base + path, root));
+    return [url, 'url(data:font/woff2;base64,' + bytes.toString('base64') + ')'];
+  }));
+  return { license, css: fonts.reduce((css, [url, embedded]) => css.replace(url, embedded), singleFormat) };
+}
+
 export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
-  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities' };
+  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities', forms: 'mountForms' };
   const modules = family.modules ?? [family.module ?? 'feedback'];
   const [bootstrap, license, tokens, ...parts] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
@@ -44,6 +55,7 @@ export async function renderComponentDownload(family, query) {
   ]);
   const font = family.embedUrbanist ? await embedUrbanist() : null;
   const icons = family.iconWeights ? await embedPhosphor(family.iconWeights) : null;
+  const fontAwesome = family.fontAwesome ? await embedFontAwesome() : null;
   const styles = parts.slice(0, modules.length).join('\n');
   const script = parts.slice(modules.length).join('\n');
   const initializers = modules.map(id => mounts[id] + "(document.querySelector('main'));").join('\n');
@@ -67,11 +79,13 @@ export async function renderComponentDownload(family, query) {
   <!-- Bootstrap · ${license} -->
   ${font ? '<!-- Urbanist · ' + font.license + ' -->' : ''}
   ${icons ? '<!-- Phosphor · ' + icons.license + ' -->' : ''}
+  ${fontAwesome ? '<!-- Font Awesome · ' + fontAwesome.license + ' -->' : ''}
   <style>
   ${bootstrap.replace(/\/\*# sourceMappingURL=.*?\*\//, '')}
   ${tokens}
   ${font?.css ?? ''}
   ${icons?.css ?? ''}
+  ${fontAwesome?.css ?? ''}
   ${styles}
   main { max-inline-size: 55rem; margin-inline: auto; padding: 1.25rem; }
   main > section { padding: 1rem; margin-block-start: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--nexus-card-radius); }

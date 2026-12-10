@@ -1,0 +1,26 @@
+.nexus-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: .8rem;
+}
+.nexus-field-grid > *, .nexus-field-affix > * { min-inline-size: 0; }
+.nexus-field-stack { display: grid; gap: .75rem; }
+.nexus-field-affix { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.nexus-field-affix input { flex: 1 1 11rem; }
+.nexus-field-prefix { color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+.nexus-field-grid textarea, .nexus-field-stack textarea { min-block-size: 6rem; }
+.nexus-select-tones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.nexus-select-tones label {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-block-size: 2rem;
+  padding: .3rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--nexus-pill);
+  cursor: pointer;
+}
+.nexus-select-tones label:focus-within { outline: 2px solid var(--bs-info-text-emphasis); outline-offset: 2px; }
+.nexus-select-tones input { margin-block-start: 0; }
+.nexus-password-toggle[aria-pressed="true"] { border-color: var(--bs-info-text-emphasis); color: var(--bs-info-text-emphasis); }

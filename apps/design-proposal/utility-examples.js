@@ -1,3 +1,4 @@
+import { fontAwesomeGroups } from './font-awesome-groups.js';
 import { iconGroups } from './icon-groups.js';
 
 function example(reference, variants, title, description, markup) {
@@ -48,32 +49,29 @@ const utilities = [
 ];
 
 function icon(weight, name) {
-  return `<i class="${weight} ph-${name}" aria-hidden="true"></i>`;
+  return `<i class="${weight} ${weight.startsWith('fa-') ? 'fa' : 'ph'}-${name}" aria-hidden="true"></i>`;
 }
 
-function iconFamily(filled) {
-  const source = filled ? 'AV-M118' : 'AV-M117';
-  const id = filled ? 'preenchidos' : 'contorno';
-  const weight = filled ? 'ph-fill' : 'ph';
-  const total = iconGroups.reduce((sum, [, , items]) => sum + items.length, 0);
+function iconFamily({ id, source, title, weight, groups, iconWeights, fontAwesome = false, filled = false }) {
+  const total = groups.reduce((sum, [, , items]) => sum + items.length, 0);
   const sizes = [16, 20, 24, 28, 32, 40];
   const tones = [['primario', 'Primário', 'primary'], ['sucesso', 'Sucesso', 'success'], ['informacao', 'Informação', 'info'],
     ['aviso', 'Aviso', 'warning'], ['perigo', 'Perigo', 'danger'], ['atenuado', 'Atenuado', 'secondary']];
-  const actions = [['novo-projeto', 'Novo projeto', 'plus'], ['exportar', 'Exportar', 'download-simple'],
-    ['compartilhar', 'Compartilhar', 'share-network'], ['excluir', 'Excluir', 'trash']];
+  const actions = [['novo-projeto', 'Novo projeto', 'plus'], ['exportar', 'Exportar', fontAwesome ? 'download' : 'download-simple'],
+    ['compartilhar', 'Compartilhar', fontAwesome ? 'share-nodes' : 'share-network'], ['excluir', 'Excluir', 'trash']];
   function make(key, variants, title, description, markup) {
     const galleryRole = key === 'G3/consulta' ? 'search' : key.startsWith('G3/') ? 'category' : 'demo';
     return { ...example(source + '/' + key, variants, title, description, markup), galleryRole };
   }
 
   return {
-    id, path: 'icones', title: filled ? 'Ícones preenchidos' : 'Ícones de contorno',
-    description: 'Explore ícones Phosphor por categoria, busque pelo nome e copie o identificador para usar com texto ou rótulo acessível.',
-    iconWeights: filled ? ['regular', 'fill'] : ['regular'],
+    id, path: 'icones', title,
+    description: 'Explore ícones por categoria, busque pelo nome e copie o identificador para usar com texto ou rótulo acessível.',
+    iconWeights, fontAwesome,
     modules: ['utilities'], wrapper: 'nexus-utilities', layout: 'catalog-grid',
     examples: [
       make('G3/consulta', ['busca-por-nome', 'copiar-identificador'], 'Busca e cópia de identificadores',
-        'Digite um nome em inglês ou o identificador Phosphor. Selecione um ícone nos resultados para copiar suas classes.',
+        'Digite um nome em inglês ou o identificador do ícone. Selecione um ícone nos resultados para copiar suas classes.',
         `<div data-icon-search class="nexus-utility-copy">
           <label>Buscar ícones <input class="form-control" type="search" placeholder="Ex.: house"></label>
           <span data-icon-count role="status">${total} ícones encontrados.</span>
@@ -85,7 +83,7 @@ function iconFamily(filled) {
           `<span style="--icon-size:${size}px">${icon(weight, 'star')}<small>${size} px</small></span>`).join('') + '</div>'),
       make('G1/cores', tones.map(([variant]) => variant), 'Papéis cromáticos', 'Acompanhe as cores semânticas de um rótulo ou mensagem.',
         '<div class="nexus-icon-samples">' + tones.map(([, label, tone]) =>
-          `<span class="text-${tone}-emphasis">${icon(weight, 'info')}<small>${label}</small></span>`).join('') + '</div>'),
+          `<span class="text-${tone}-emphasis">${icon(weight, fontAwesome ? 'circle-info' : 'info')}<small>${label}</small></span>`).join('') + '</div>'),
       make('G2/uso', actions.map(([variant]) => variant), 'Ícones em ações', 'Combine um ícone com texto para identificar a ação.',
         `<div data-icon-actions><div class="nexus-utility-actions">${actions.map(([, label, glyph]) =>
           `<button type="button" class="${pill}" data-icon-action="${label} · ação simulada.">${icon(weight, glyph)} ${label}</button>`).join('')}</div>
@@ -93,22 +91,31 @@ function iconFamily(filled) {
       ...(filled ? [make('G2/estilos', ['contorno-inativo', 'preenchimento-ativo'], 'Alternância de marcador',
         'Ative ou desative o marcador para comparar o contorno e o preenchimento.',
         `<button class="${pill} nexus-utility-actions" type="button" data-icon-marker aria-pressed="false">${icon('ph', 'bookmark')} Marcar como favorito</button>`)] : []),
-      ...iconGroups.map(([key, label, names]) => make('G3/' + key, names.map(name => weight + '-ph-' + name),
+      ...(fontAwesome ? [make('G2/estilos', ['solido', 'regular', 'marca'], 'Estilos de ícones',
+        'Compare opções sólidas, regulares e de identidade de marcas.',
+        `<div class="nexus-icon-samples"><span>${icon('fa-solid', 'star')} Sólido</span>
+          <span>${icon('fa-regular', 'star')} Regular</span><span>${icon('fa-brands', 'github')} Marca</span></div>`)] : []),
+      ...groups.map(([key, label, identifiers]) => make('G3/' + key, identifiers.map(value => value.replace(' ', '-')),
         'Ícones de ' + label, 'Abra a categoria para inspecionar e copiar os identificadores.',
         `<details class="nexus-icon-group" data-icon-group="${label}">
-          <summary>${names.length} ícones de ${label}</summary><ul class="nexus-icon-grid" role="list">${names.map(name =>
-            `<li><button class="btn" type="button" data-icon-id="${weight} ph-${name}" aria-label="Copiar ${weight} ph-${name}">
-              ${icon(weight, name)}<span>${name}</span>
+          <summary>${identifiers.length} ícones de ${label}</summary><ul class="nexus-icon-grid" role="list">${identifiers.map(value =>
+            `<li><button class="btn" type="button" data-icon-id="${value}" aria-label="Copiar ${value}">
+              <i aria-hidden="true" class="${value}"></i><span>${value.split(' ')[1].slice(3)}</span>
             </button></li>`).join('')}</ul>
         </details>`)),
     ],
   };
 }
 
+function phosphorGroups(weight) {
+  return iconGroups.map(([key, label, names]) => [key, label, names.map(name => weight + ' ph-' + name)]);
+}
+
 export const utilityFamilies = [
   { id: 'utilitarios', path: 'interacoes', title: 'Utilitários de interação',
     description: 'Copie valores, anime uma contagem, apresente datas relativas e alterne o formato de números.',
     examples: utilities, modules: ['utilities'], iconWeights: ['regular'], wrapper: 'nexus-utilities', layout: 'catalog-grid' },
-  iconFamily(false),
-  iconFamily(true),
+  iconFamily({ id: 'contorno', source: 'AV-M117', title: 'Ícones de contorno', weight: 'ph', groups: phosphorGroups('ph'), iconWeights: ['regular'] }),
+  iconFamily({ id: 'preenchidos', source: 'AV-M118', title: 'Ícones preenchidos', weight: 'ph-fill', groups: phosphorGroups('ph-fill'), iconWeights: ['regular', 'fill'], filled: true }),
+  iconFamily({ id: 'font-awesome', source: 'AV-M119', title: 'Ícones Font Awesome', weight: 'fa-solid', groups: fontAwesomeGroups, fontAwesome: true }),
 ];

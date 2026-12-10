@@ -66,3 +66,5 @@
 - Em 10 de dezembro, a continuidade acrescentou Linha do tempo em tela cheia, Orientação guiada e Navegação em árvore. O responsável reiterou que cada incremento deve publicar a versão atualizada do painel junto do catálogo no Sites.
 
 - Em 10 de dezembro, o lote de utilitários e galerias Phosphor acrescentou 39 exemplos e 661 variantes vinculados. A publicação do painel e do catálogo seguiu o mesmo fluxo no Sites.
+
+- Em 10 de dezembro, a continuidade entregou Ícones Font Awesome, Campos de entrada e Seletores, com 35 exemplos e 424 variantes vinculadas. O formulário de referência foi preservado na rota Campos de entrada.

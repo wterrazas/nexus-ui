@@ -73,3 +73,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Utilitários de interação e galerias
 
 `packages/utilities/` fornece as interações de cópia, contagem, horário relativo, expansão de texto, formatação e pesquisa de ícones. O catálogo mantém os identificadores Phosphor por categoria em `apps/design-proposal/icon-groups.js`. O portal carrega o CSS e WOFF2 da dependência oficial com o aviso MIT. Os downloads incorporam somente os pesos usados na família. [Contratos](../docs/design/utilitarios-e-icones-phosphor.md)
+
+## Font Awesome, entradas e seletores
+
+`packages/forms/` fornece os comportamentos locais de senha, aplicação de código, filtros de opções, canais e seletores dependentes. A rota Campos de entrada combina a composição do protótipo com os exemplos vinculados. O compilador inclui os vínculos da mesma família usada pelo portal e pelo download. A galeria Font Awesome reutiliza os controles de busca e cópia de utilitários e carrega fontes da biblioteca oficial. [Contratos](../docs/design/font-awesome-campos-e-seletores.md)

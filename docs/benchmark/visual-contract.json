@@ -107,6 +107,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, fontes locais e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-10",
+      "scope": ["Ícones Font Awesome", "Campos de entrada", "Seletores", "Andamento do projeto"],
+      "comparison": "Navegação, tipografia, cartões e controles do Nexus, preservando a composição do formulário de referência.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco, fontes locais e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

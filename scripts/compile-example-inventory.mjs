@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { prototypeFamilies } from '../apps/design-proposal/prototype-examples.js';
 import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 
 function fail(message) {
@@ -81,7 +82,12 @@ export function compileExampleInventory(groups, reviews) {
   return { counts, entries, pending };
 }
 
-export function linkComponentExamples(entries, families = componentFamilies) {
+const implementedFamilies = [
+  ...Object.values(componentFamilies),
+  ...prototypeFamilies.map(family => ({ ...family, examples: family.examples.filter(example => example.reference) })),
+];
+
+export function linkComponentExamples(entries, families = implementedFamilies) {
   const byReference = new Map(entries.map(entry => [entry.reference, entry]));
   for (const family of Object.values(families)) {
     for (const example of family.examples) {

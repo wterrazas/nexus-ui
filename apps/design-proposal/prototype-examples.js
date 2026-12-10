@@ -1,3 +1,5 @@
+import { inputExamples } from './form-examples.js';
+
 const units = ['Aurora Digital', 'Verde Norte', 'Horizonte Tech', 'Vértice Serviços', 'Sol Nascente', 'Estação Criativa',
   'Nuvem Labs', 'Polo Sistemas', 'Rio Claro', 'Norte Connect', 'Alameda', 'Ponto Azul', 'Aurora Digital 2', 'Verde Norte 2'];
 const tableStates = [['Concluído', 'success'], ['Em análise', 'info'], ['Vencido', 'danger'], ['Rascunho', 'warning']];
@@ -137,7 +139,7 @@ export const prototypeFamilies = [
   { id: 'tabelas', route: '/catalogo/formularios-e-tabelas/tabelas', title: 'Tabelas', description: 'Estilos, densidade e estrutura.',
     examples: tables, layout: 'prototype-grid', wrapper: 'nexus-widgets', modules: ['widgets'] },
   { id: 'entradas', route: '/catalogo/formularios-e-tabelas/campos/entradas', title: 'Formulários', description: 'Campos, seleções e validação.',
-    examples: forms, layout: 'prototype-grid', wrapper: 'nexus-widgets', modules: ['widgets'] },
+    examples: [...forms, ...inputExamples], layout: 'prototype-grid', wrapper: 'nexus-widgets', modules: ['widgets', 'forms', 'utilities'] },
   { id: 'linhas-e-areas', route: '/catalogo/visualizacao/graficos/linhas-e-areas', title: 'Linhas e áreas', description: 'Tendências ao longo do tempo.',
     examples: graphs, layout: 'prototype-grid', wrapper: 'nexus-widgets', modules: ['widgets'] },
 ];
