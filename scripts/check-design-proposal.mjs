@@ -85,6 +85,10 @@ const lineCharts = prototypeFamilies.find(family => family.id === 'linhas-e-area
 const barCharts = componentFamilies['barras-e-colunas'];
 const sectorCharts = componentFamilies['pizza-e-donut'];
 const chartFamilies = [lineCharts, barCharts, sectorCharts];
+const radarCharts = componentFamilies.radar;
+const mixedCharts = componentFamilies['graficos-combinados'];
+const sparkCharts = componentFamilies.minigraficos;
+const advancedChartFamilies = [radarCharts, mixedCharts, sparkCharts];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1192,6 +1196,36 @@ async function checkChartExamples(page, family) {
   await expect(hours.locator('.nexus-sector-legend li')).toHaveCount(6);
 }
 
+async function checkAdvancedCharts(page, family) {
+  if (family === radarCharts) {
+    const toggle = page.getByRole('radio', { name: 'Somente linhas' });
+    await toggle.press('Space');
+    await expect(toggle).toBeChecked();
+    await expect(page.locator('.nexus-radar-content').first().locator('.nexus-radar-area').first()).toHaveCSS('fill-opacity', '0');
+    const target = page.getByRole('heading', { name: 'Competências contra meta' }).locator('..');
+    await target.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(target.getByRole('row', { name: 'Pesquisa 78 85 -7' })).toBeVisible();
+    return;
+  }
+  if (family === mixedCharts) {
+    const pareto = page.getByRole('heading', { name: 'Diagrama de Pareto' }).locator('..');
+    await pareto.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(pareto.getByRole('row', { name: 'Outros 9 100' })).toBeVisible();
+    const forecast = page.getByRole('heading', { name: 'Projeção de receita', exact: true }).locator('..');
+    await forecast.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(forecast.getByRole('row', { name: 'Jun — 83 79' })).toBeVisible();
+    await expect(forecast.locator('polyline[stroke-dasharray]')).toHaveCount(1);
+    return;
+  }
+  const revenue = page.getByRole('heading', { name: 'Receita semanal' }).locator('..');
+  await expect(revenue.locator('.nexus-spark-metric strong')).toHaveText('51');
+  const annual = page.getByRole('heading', { name: 'Comparações anuais em minigráficos' }).locator('..');
+  await expect(annual.locator('.nexus-spark-plot polyline')).toHaveCount(6);
+  await annual.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+  const data = annual.getByRole('table', { name: 'Comparações anuais por período', exact: true });
+  await expect(data.getByRole('row', { name: 'Jun 31 24 14 11 8 7' })).toBeVisible();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2078,6 +2112,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (advancedChartFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkAdvancedCharts(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (chartFamilies.includes(family)) await checkChartExamples(consumer, family);
       if (tableFamilies.includes(family)) await checkTableExamples(consumer, family);
       if (stepFamilies.includes(family)) await checkFormSteps(consumer, family);
@@ -2221,6 +2260,13 @@ try {
   for (const family of chartFamilies) {
     await open(family.route);
     await checkChartExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of advancedChartFamilies) {
+    await open(family.route);
+    await checkAdvancedCharts(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

@@ -84,3 +84,5 @@
 - O lote de agrupamento, edição e exportação vinculou 3 exemplos e 27 variantes. O painel passou a indicar 58 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/agrupamento-edicao-exportacao.md)
 
 - O lote de linhas e áreas, barras e colunas, pizza e donut vinculou 20 exemplos e 54 variantes. O painel passou a indicar 61 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/graficos-linhas-barras-setores.md)
+
+- O lote de radar, gráficos combinados e minigráficos vinculou 20 exemplos e 46 variantes. O painel passou a indicar 64 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/radar-combinados-minigraficos.md)

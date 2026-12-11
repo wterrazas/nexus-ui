@@ -179,6 +179,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-11",
+      "scope": ["Radar", "Gráficos combinados", "Minigráficos", "Andamento do projeto"],
+      "comparison": "Os cartões, a tipografia, as cores das séries e as tabelas seguem o catálogo Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

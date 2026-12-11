@@ -1,14 +1,14 @@
-const graphBase = '/catalogo/visualizacao/graficos';
-const colors = ['var(--bar-a)', 'var(--bar-b)', '#bd874a', '#b76680', '#478f73', '#7189b9'];
+export const graphBase = '/catalogo/visualizacao/graficos';
+export const colors = ['var(--bar-a)', 'var(--bar-b)', '#bd874a', '#b76680', '#478f73', '#7189b9'];
 const number = new Intl.NumberFormat('pt-BR');
-const format = value => number.format(value);
-const example = (source, key, title, description, variants, markup, span = '') => ({
+export const format = value => number.format(value);
+export const example = (source, key, title, description, variants, markup, span = '') => ({
   id: key.split('/').at(-1), reference: source + '/' + key, title, description, variants: variants.split(' '), markup, span,
 });
 const bars = (...args) => example('AV-M151', ...args);
 const sectors = (...args) => example('AV-M152', ...args);
 
-function dataTable(title, headers, rows) {
+export function dataTable(title, headers, rows) {
   return `<details class="nexus-chart-data"><summary>Ver dados do gráfico</summary>
     <div class="nexus-prototype-overflow" role="region" aria-label="Dados de ${title}" tabindex="0">
       <table class="table nexus-prototype-table">
@@ -20,7 +20,7 @@ function dataTable(title, headers, rows) {
   </details>`;
 }
 
-function legend(labels) {
+export function legend(labels) {
   return `<ul class="nexus-chart-legend" role="list">${labels.map((label, index) =>
     `<li style="--series-color:${colors[index]}">${label}</li>`).join('')}</ul>`;
 }
@@ -78,7 +78,7 @@ const quarterData = [
   [['Web', 35, 45], ['Marca', 24, 37], ['Foto', 20, 25]],
   [['Web', 39, 49], ['Marca', 26, 41], ['Foto', 22, 27]],
 ];
-function choices(label, name, options) {
+export function choices(label, name, options) {
   return `<fieldset class="nexus-chart-toggle nexus-chart-choice">
     <legend>${label}</legend>${options.map((option, index) =>
       `<label><input type="radio" name="${name}" value="${index}"${index === 0 ? ' checked' : ''}> ${option}</label>`).join('')}

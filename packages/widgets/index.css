@@ -349,3 +349,16 @@
 .nexus-circular-indicators { display: flex; flex-wrap: wrap; justify-content: center; }
 .nexus-circular-indicators li { display: grid; justify-items: center; gap: .5rem; text-align: center; }
 .nexus-circular-indicators .nexus-sector-plot { inline-size: 7rem; }
+
+.nexus-chart-axis { stroke: var(--line); }
+.nexus-radar-plot { max-block-size: 18rem; }
+.nexus-radar-content:has([name="radares-competencia"][value="1"]:checked) .nexus-radar-area { fill-opacity: 0; }
+.nexus-radar-plot text, .nexus-mixed-plot text { font-size: 11px; }
+.nexus-mixed-plot { max-block-size: 24rem; }
+.nexus-spark-metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .65rem; }
+.nexus-spark-metric strong { font-size: 1.65rem; }
+.nexus-spark-metric span { color: var(--muted); }
+.nexus-spark-metric .nexus-spark-plot { flex-basis: 100%; max-inline-size: 12rem; }
+.nexus-spark-plot { display: block; inline-size: 100%; overflow: visible; }
+.nexus-spark-table .nexus-spark-plot { inline-size: min(8rem, 100%); min-inline-size: 5rem; }
+.nexus-spark-table td { position: relative; }

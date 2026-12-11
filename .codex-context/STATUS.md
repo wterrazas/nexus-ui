@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de radar, combinados e minigráficos](../docs/design/radar-combinados-minigraficos.md) vinculou 20 exemplos e 46 variantes. A cobertura chegou a 64 de 132 rotas, 424 de 937 exemplos e 2.240 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram alternância de preenchimento, diferença contra a meta, Pareto acumulado, projeção e tabelas por ano. O build estático confirmou o painel, as três rotas e os downloads offline em RTL a 320 px.
+- Próximo destino na ordem do manifesto. Mapas interativos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de linhas, barras e setores
+
 - O [lote de gráficos de linhas, barras e setores](../docs/design/graficos-linhas-barras-setores.md) vinculou 20 exemplos e 54 variantes. A cobertura chegou a 61 de 132 rotas, 404 de 937 exemplos e 2.194 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos HTML offline. As verificações dirigidas cobriram alternância de curva, modo e trimestre, valores negativos, eventos, percentuais e consulta às tabelas. O build estático confirmou os totais do painel, as rotas diretas e os downloads.
 - Próximo lote na ordem do manifesto. Radar, Gráficos combinados e Minigráficos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

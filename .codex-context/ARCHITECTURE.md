@@ -109,3 +109,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Gráficos de linhas, barras e setores
 
 O catálogo renderiza os gráficos a partir dos mesmos dados usados nas tabelas e nas legendas. As linhas e colunas usam SVG, as barras horizontais e os setores usam CSS e os controles de modo e período usam radios nativos. Os exemplos HTML contêm dados e estilos locais e podem ser usados offline. [Contratos](../docs/design/graficos-linhas-barras-setores.md)
+
+## Radar, gráficos combinados e minigráficos
+
+As amostras em SVG reutilizam a paleta, as tabelas e os seletores da família anterior. O radar usa uma escala comum, os combinados mapeiam cada série ao eixo e à unidade correspondentes e os minigráficos comparam séries dentro da mesma célula. Os downloads incluem os dados e permitem consulta offline. [Contratos](../docs/design/radar-combinados-minigraficos.md)

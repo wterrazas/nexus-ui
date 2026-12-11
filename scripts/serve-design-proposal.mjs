@@ -16,6 +16,7 @@ export const proposalAssets = new Map([
   ['/component-examples.js', app + 'component-examples.js'],
   ['/prototype-examples.js', app + 'prototype-examples.js'],
   ['/chart-examples.js', app + 'chart-examples.js'],
+  ['/advanced-chart-examples.js', app + 'advanced-chart-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],
