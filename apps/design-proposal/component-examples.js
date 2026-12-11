@@ -1,3 +1,4 @@
+import { dashboardFamilies } from './dashboard-examples.js';
 import { mapFamily } from './map-examples.js';
 import { advancedChartFamilies } from './advanced-chart-examples.js';
 import { chartFamilies } from './chart-examples.js';
@@ -274,6 +275,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies].map(family => [
   family.id, { ...family, route: family.route ?? '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

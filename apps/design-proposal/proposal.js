@@ -343,15 +343,16 @@ async function start() {
     if (family) {
       if (sample === 'form') renderers.form(panel, preferences);
       if (sample === 'table') renderers.table(panel, preferences);
+      if (sample === 'dashboard') renderers.dashboard(panel, preferences);
       renderComponents(panel, family, preferences, actions);
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } else {
       renderers[sample](panel, preferences);
-      if (sample === 'dashboard') {
-        const components = link('Ver componentes →', routes.buttons);
-        components.className = 'btn btn-contrast';
-        actions.append(components);
-      }
+    }
+    if (sample === 'dashboard') {
+      const components = link('Ver componentes →', routes.buttons);
+      components.className = 'btn btn-contrast';
+      actions.append(components);
     }
     if (entry) {
       const reference = link('Ver exemplos e variantes de referência', entry.route + '?referencia=1');

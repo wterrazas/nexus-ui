@@ -485,3 +485,7 @@ dialog::backdrop { background: #11131ab0; }
 
 .progress-release a { display: inline-flex; align-items: center; min-block-size: 1.625rem; }
 #progress-link[aria-current="page"] { border-color: var(--primary); }
+
+.demo-stack[data-layout="prototype-grid"] > :is(.dashboard-hero-grid, .dashboard-summary, .dashboard-chart-grid) {
+  grid-column: 1 / -1;
+}

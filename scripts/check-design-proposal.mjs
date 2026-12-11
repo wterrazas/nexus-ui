@@ -90,6 +90,10 @@ const mixedCharts = componentFamilies['graficos-combinados'];
 const sparkCharts = componentFamilies.minigraficos;
 const advancedChartFamilies = [radarCharts, mixedCharts, sparkCharts];
 const maps = componentFamilies['mapas-interativos'];
+const overviewDashboard = componentFamilies['visao-geral'];
+const operationsDashboard = componentFamilies['painel-operacional'];
+const projectsDashboard = componentFamilies['painel-de-projetos'];
+const dashboardFamilies = [overviewDashboard, operationsDashboard, projectsDashboard];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1270,6 +1274,75 @@ async function checkMaps(page) {
   await expect(route.getByRole('status')).toHaveText('Alfama · Dia 3 · Encerramento');
 }
 
+async function checkDashboardExamples(page, family) {
+  const section = name => page.getByRole('heading', { name, exact: true }).locator('..');
+  if (family === overviewDashboard) {
+    const calendar = section('Calendário mensal em painel');
+    await calendar.getByRole('button', { name: 'Mês seguinte' }).press('Enter');
+    await expect(calendar.getByRole('status')).toHaveText('Janeiro de 2027');
+    await calendar.getByRole('button', { name: 'Mês anterior' }).press('Enter');
+    await expect(calendar.getByRole('status')).toHaveText('Dezembro de 2026');
+    const approvals = section('Arquivos sujeitos a aprovação');
+    const menu = approvals.getByText('Ações de Briefing.pdf', { exact: true });
+    await menu.press('Enter');
+    await approvals.getByRole('button', { name: 'Aprovar' }).press('Enter');
+    await expect(approvals.getByRole('row', { name: /Briefing.pdf/ })).toContainText('Aprovado');
+    await expect(menu).toBeFocused();
+    const notes = section('Notas do dia');
+    await notes.getByRole('button', { name: 'Próxima nota' }).press('Enter');
+    await expect(notes.getByRole('status')).toHaveText('Nota 2 de 3');
+    await notes.getByRole('button', { name: 'Dispensar nota' }).press('Enter');
+    await expect(notes.getByRole('status')).toHaveText('Nota 3 de 3');
+    await notes.getByRole('button', { name: 'Nota anterior' }).press('Enter');
+    await expect(notes.getByRole('status')).toHaveText('Nota 1 de 3');
+    return;
+  }
+  if (family === operationsDashboard) {
+    const profit = section('Lucro líquido por período');
+    await profit.getByLabel('Período de lucro').selectOption({ label: 'Trinta dias' });
+    await expect(profit.locator('[data-dashboard-panel="2"]')).toBeVisible();
+    const health = section('Clientes com saúde operacional');
+    await health.getByLabel('Saúde dos clientes').selectOption({ label: 'Em risco' });
+    await expect(health.getByRole('rowheader')).toHaveText('Alameda');
+    await health.getByRole('button', { name: 'Marcar ação para Alameda' }).press('Enter');
+    await expect(health.getByRole('status')).toHaveText('Ação registrada para Alameda.');
+    const workload = section('Carga da equipe com distribuição de tarefas');
+    await workload.getByRole('button', { name: 'Atribuir automaticamente' }).press('Enter');
+    await expect(workload.getByText('Lia Nunes', { exact: true })).toBeVisible();
+    await workload.getByRole('button', { name: 'Restaurar atribuições' }).press('Enter');
+    await expect(workload.getByText('Sem responsável', { exact: true })).toHaveCount(3);
+    const payments = section('Pagamentos recentes');
+    await payments.getByLabel('Intervalo de pagamentos').selectOption({ label: 'Últimas 48 horas' });
+    await payments.getByLabel('Situação de pagamentos').selectOption({ label: 'Vencido' });
+    await expect(payments.getByRole('rowheader')).toHaveText('PG-602');
+    return;
+  }
+  const map = section('Mapa de clientes por região');
+  await map.getByLabel('Indicador do mapa regional').selectOption({ label: 'Receita' });
+  const visible = map.locator('[data-dashboard-panel="1"]');
+  await visible.getByRole('list', { name: 'Locais do mapa' }).getByRole('button', { name: /Portugal/ }).press('Enter');
+  await expect(visible.locator('[data-map-selection]')).toContainText('R$ 58.000 em receita');
+  await visible.getByRole('button', { name: 'Ampliar' }).press('Enter');
+  await expect(visible.locator('[data-map-scale]')).toHaveText('125%');
+  const planner = section('Planejamento de chamadas entre fusos');
+  await planner.getByLabel('Duração da chamada').selectOption({ label: '1 hora' });
+  await planner.getByLabel('Fuso de exibição').selectOption({ label: 'São Paulo' });
+  await planner.getByLabel('Horário em UTC').selectOption({ label: '15:30' });
+  await expect(planner.getByRole('status')).toContainText('12:30–13:30 · São Paulo');
+  const directory = section('Diretório de clientes');
+  await directory.getByLabel('Buscar cliente').fill('mare');
+  await expect(directory.getByRole('rowheader')).toHaveText('Maré');
+  await directory.getByRole('checkbox', { name: 'Selecionar clientes visíveis' }).check();
+  await expect(directory.getByRole('checkbox', { name: 'Selecionar Maré' })).toBeChecked();
+  const calls = section('Próximas chamadas');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    calls.getByRole('button', { name: 'Baixar convite de Aurora' }).press('Enter'),
+  ]);
+  assert.equal(download.suggestedFilename(), 'chamada-aurora.ics');
+  assert.match(await readFile(await download.path(), 'utf8'), /DTSTART:20261211T140000Z/);
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2156,6 +2229,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (dashboardFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkDashboardExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (family === maps) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkMaps(consumer);
@@ -2325,6 +2403,13 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
   await page.evaluate(() => window.scrollTo(0, 0));
   await audit();
+  for (const family of dashboardFamilies) {
+    await open(family.route);
+    await checkDashboardExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
   await open('/andamento');
   await expect(page.getByRole('region', { name: 'Última entrega' }).locator('p').first()).toContainText(/\d+ exemplos e \d+ variantes vinculados/);
   await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();

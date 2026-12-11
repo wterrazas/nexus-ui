@@ -117,3 +117,7 @@ As amostras em SVG reutilizam a paleta, as tabelas e os seletores da família an
 ## Mapas interativos
 
 O módulo de widgets recebe marcadores como botões HTML e mantém seleção e filtro sincronizados com a lista. Os exemplos usam SVG esquemático incorporado ao HTML e coordenadas relativas à ilustração. O zoom das unidades tem limites explícitos e a vista pode rolar dentro do cartão em telas estreitas. [Contratos](../docs/design/mapas-interativos.md)
+
+## Painéis de Visão geral, operação e projetos
+
+Os exemplos reutilizam os gráficos, tabelas e mapas do catálogo. O módulo de widgets controla painéis por período, filtros de tabela, seleção, notas e ações locais. A Visão geral preserva a demonstração existente e acrescenta exemplos com âncoras de inventário. O download HTML inclui o lote de exemplos e os convites de calendário são gerados no navegador. [Contratos](../docs/design/paineis-visao-operacao-projetos.md)

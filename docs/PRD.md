@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.22 |
+| Versão do documento | 1.23 |
 | Data | 11 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -82,7 +82,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Fase | Estado | Evidência esperada para avançar |
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
-| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Sessenta e cinco rotas do catálogo têm 427 exemplos e 2.247 variantes vinculados ao inventário. O novo lote cobre mapas interativos. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. O aceite formal dessas famílias segue aberto. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Sessenta e oito rotas do catálogo têm 464 exemplos e 2.356 variantes vinculados ao inventário. O novo lote cobre Visão geral, Painel operacional e Painel de projetos. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. O aceite formal dessas famílias segue aberto. |
 | Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |

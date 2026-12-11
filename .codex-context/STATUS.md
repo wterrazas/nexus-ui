@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de Visão geral, Painel operacional e Painel de projetos](../docs/design/paineis-visao-operacao-projetos.md) vinculou 37 exemplos e 109 variantes. A cobertura chegou a 68 de 132 rotas, 464 de 937 exemplos e 2.356 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram o calendário, aprovação e retorno de foco, notas, filtros de pagamento, restauração de tarefas, tela cheia do mapa, seleção por lote, conversão de fuso e convite de calendário. O build estático confirmou o painel, as três rotas e os downloads offline em RTL a 320 px.
+- Próximo lote entre os destinos ainda sem vínculos. Painel de indicadores, Categorias e Novo produto. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de mapas interativos
+
 - O [lote de mapas interativos](../docs/design/mapas-interativos.md) vinculou 3 exemplos e 7 variantes. A cobertura chegou a 65 de 132 rotas, 427 de 937 exemplos e 2.247 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram os filtros, a seleção entre mapa e lista, o zoom com limites e as quatro paradas. O build estático confirmou o painel, a rota e o download em RTL a 320 px.
 - Próximo lote entre os destinos ainda sem vínculos. Visão geral, Painel operacional e Painel de projetos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

@@ -1,4 +1,4 @@
-const atlantic = `<svg viewBox="0 0 800 400" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+export const atlantic = `<svg viewBox="0 0 800 400" aria-hidden="true" focusable="false" preserveAspectRatio="none">
   <path class="nexus-map-grid" d="M0 80h800M0 160h800M0 240h800M0 320h800M160 0v400M320 0v400M480 0v400M640 0v400"/>
   <path class="nexus-map-land" d="M0 0H259L270 53 277 80 263 101 282 109 289 133 278 147 283 162 266 171 250 202 187 220 171 240 166 270 143 289 145 320 158 346 134 363 113 330 99 315 85 313 70 345 36 366 0 342ZM352 0H464L477 37 458 75 430 87 414 117 382 97 365 76ZM583 0H800V259L766 253 744 264 709 251 683 253 668 231 634 224 625 258 591 272 575 247 577 216 594 201 596 171 613 153 626 115 650 91 662 54 639 42 620 63 607 91 591 74ZM551 139L580 123 584 148 576 172 567 191 546 173ZM566 289L609 275 645 280 669 269 702 283 737 274 800 288V400H576L556 372 549 335Z"/>
   <path class="nexus-map-roads" d="M0 96L247 118M0 183L220 166M0 268L167 238M80 0L112 322M159 0L179 221M617 213L800 157M602 181L800 99M648 93L710 250M696 0L764 255M752 0L782 244"/>
@@ -43,7 +43,7 @@ const stops = [
   { name: 'Alfama', detail: 'Dia 3 · Encerramento', x: 84.375, y: 27 },
 ];
 
-function placesMap(title, points, drawing, { filters = false, zoom = false, ordered = false } = {}) {
+export function placesMap(title, points, drawing, { filters = false, zoom = false, ordered = false, fullscreen = false } = {}) {
   const list = ordered ? 'ol' : 'ul';
   return `<div class="nexus-map" data-nexus-map>
     <div class="nexus-map-toolbar">
@@ -54,6 +54,7 @@ function placesMap(title, points, drawing, { filters = false, zoom = false, orde
         <button type="button" class="btn btn-outline-secondary" data-map-zoom="out" aria-disabled="true">Reduzir</button>
         <button type="button" class="btn btn-outline-secondary" data-map-zoom="in">Ampliar</button>
         <button type="button" class="btn btn-outline-secondary" data-map-zoom="reset">Restaurar zoom</button>
+        ${fullscreen ? '<button type="button" class="btn btn-outline-secondary" data-map-fullscreen>Tela cheia</button>' : ''}
       </div><output data-map-scale aria-live="polite">100%</output>` : ''}
     </div>
     ${filters ? `<ul class="nexus-map-legend" role="list">${Object.entries(states).map(([key, label]) =>

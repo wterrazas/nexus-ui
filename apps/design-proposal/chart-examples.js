@@ -57,7 +57,7 @@ function columnPlot(rows, { min = 0, max = 100, stacked = false, target = null }
   </svg>`;
 }
 
-function columns(title, labels, rows, options = {}) {
+export function columns(title, labels, rows, options = {}) {
   return legend(labels) + columnPlot(rows, options) +
     dataTable(title, ['Categoria', ...labels], rows.map(([label, ...values]) => [label, ...values.map(format)]));
 }
@@ -114,7 +114,7 @@ const barExamples = [
 
 const services = ['Web', 'Marca', 'Embalagem', 'Fotografia', 'Movimento', 'Impressão'];
 const serviceVariants = 'web marca embalagem fotografia movimento impressao';
-function distribution(title, labels, values, unit, ring = false) {
+export function distribution(title, labels, values, unit, ring = false) {
   const total = values.reduce((sum, value) => sum + value, 0);
   let end = 0;
   const segments = values.map((value, index) => {

@@ -670,6 +670,8 @@ function mountMap(scope, signal) {
   const scale = scope.querySelector('[data-map-scale]');
   const zoomIn = scope.querySelector('[data-map-zoom="in"]');
   const zoomOut = scope.querySelector('[data-map-zoom="out"]');
+  const fullscreen = scope.querySelector('[data-map-fullscreen]');
+  const doc = scope.ownerDocument;
   let selected = -1;
   let zoom = 100;
 
@@ -715,11 +717,184 @@ function mountMap(scope, signal) {
     else zoom += action === zoomIn ? 25 : -25;
     render();
   }, { signal });
+  fullscreen?.addEventListener('click', async () => {
+    try {
+      if (doc.fullscreenElement === scope) await doc.exitFullscreen();
+      else await scope.requestFullscreen();
+    } catch {
+      selection.textContent = 'A tela cheia não está disponível neste navegador.';
+    }
+  }, { signal });
+  if (fullscreen) doc.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = doc.fullscreenElement === scope ? 'Sair da tela cheia' : 'Tela cheia';
+  }, { signal });
   filter?.addEventListener('change', () => {
     if (filter.value && pins[selected]?.dataset.mapState !== filter.value) selected = -1;
     render();
   }, { signal });
   render();
+}
+
+function mountDashboardViews(scope, signal) {
+  const panels = [...scope.querySelectorAll(':scope > [data-dashboard-panel]')];
+  const select = scope.querySelector('[data-dashboard-view]');
+  const steps = [...scope.querySelectorAll('[data-dashboard-step]')];
+  const dismiss = scope.querySelector('[data-dashboard-dismiss]');
+  const label = scope.querySelector('[data-dashboard-label]');
+  let index = Number(scope.dataset.dashboardInitial ?? 0);
+  const available = panels.map((_, index) => index);
+
+  function render() {
+    panels.forEach((panel, position) => { panel.hidden = position !== available[index]; });
+    if (label) label.textContent = panels[available[index]]?.dataset.dashboardName ?? 'Nenhuma nota restante.';
+    steps.forEach(button => {
+      const next = index + Number(button.dataset.dashboardStep);
+      button.setAttribute('aria-disabled', String(next < 0 || next >= available.length));
+    });
+    dismiss?.setAttribute('aria-disabled', String(available.length === 0));
+  }
+  select?.addEventListener('change', () => {
+    index = Number(select.value);
+    render();
+  }, { signal });
+  for (const button of steps) button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    index += Number(button.dataset.dashboardStep);
+    render();
+  }, { signal });
+  dismiss?.addEventListener('click', () => {
+    if (!available.length) return;
+    available.splice(index, 1);
+    index = Math.max(0, Math.min(index, available.length - 1));
+    render();
+  }, { signal });
+  render();
+}
+
+function mountDashboardTable(scope, signal) {
+  const rows = [...scope.querySelectorAll('[data-dashboard-row]')];
+  const filters = [...scope.querySelectorAll('[data-dashboard-filter]')];
+  const search = scope.querySelector('[data-dashboard-search]');
+  const order = scope.querySelector('[data-dashboard-sort]');
+  const all = scope.querySelector('[data-dashboard-all]');
+  const batch = scope.querySelector('[data-dashboard-batch]');
+  const status = scope.querySelector('[data-dashboard-status]');
+  const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').trim();
+  const selected = () => [...scope.querySelectorAll('[data-dashboard-pick]:checked')];
+  const visiblePicks = () => rows.filter(row => !row.hidden).map(row => row.querySelector('[data-dashboard-pick]'));
+
+  function selectionSummary() {
+    if (all) {
+      const visible = visiblePicks();
+      const count = visible.filter(check => check.checked).length;
+      all.checked = visible.length > 0 && count === visible.length;
+      all.indeterminate = count > 0 && count < visible.length;
+    }
+    status.textContent = selected().length + ' clientes selecionados.';
+  }
+
+  function render() {
+    const text = normalize(search?.value ?? '');
+    for (const row of rows) {
+      row.hidden = !normalize(row.dataset.name ?? '').includes(text) || filters.some(filter => {
+        if (filter.value === '0') return false;
+        if (filter.dataset.dashboardFilter === 'range') return Number(row.dataset.days) >= (filter.value === '1' ? 2 : 7);
+        return row.dataset[filter.dataset.dashboardFilter] !== filter.value;
+      });
+    }
+    if (order && rows.length) {
+      const sort = order.value;
+      const body = rows[0].parentElement;
+      body.append(...[...rows].sort((a, b) => {
+        if (sort === 'name') return a.dataset.name.localeCompare(b.dataset.name, 'pt-BR');
+        return sort === 'revenue' ? Number(b.dataset.revenue) - Number(a.dataset.revenue) : Number(a.dataset.health) - Number(b.dataset.health);
+      }));
+    }
+    const count = rows.filter(row => !row.hidden).length;
+    status.textContent = count === 1 ? '1 registro.' : count + ' registros.';
+    if (all) {
+      const visible = visiblePicks();
+      const count = visible.filter(check => check.checked).length;
+      all.checked = visible.length > 0 && count === visible.length;
+      all.indeterminate = count > 0 && count < visible.length;
+      status.textContent += ' ' + selected().length + ' clientes selecionados.';
+    }
+  }
+
+  for (const control of [...filters, ...(order ? [order] : [])]) control.addEventListener('change', render, { signal });
+  search?.addEventListener('input', render, { signal });
+  all?.addEventListener('change', () => {
+    for (const check of visiblePicks()) check.checked = all.checked;
+    selectionSummary();
+  }, { signal });
+  scope.addEventListener('change', event => {
+    if (event.target.matches('[data-dashboard-pick]')) selectionSummary();
+  }, { signal });
+  batch?.addEventListener('click', () => {
+    const count = selected().length;
+    status.textContent = count ? count + (count === 1 ? ' lembrete registrado.' : ' lembretes registrados.') : 'Selecione pelo menos um cliente.';
+  }, { signal });
+  if (rows.length) render();
+}
+
+function mountDashboard(root, signal) {
+  for (const scope of root.querySelectorAll('[data-dashboard-views]')) mountDashboardViews(scope, signal);
+  for (const scope of root.querySelectorAll('[data-dashboard-table]')) mountDashboardTable(scope, signal);
+  for (const scope of root.querySelectorAll('[data-dashboard-work]')) scope.addEventListener('click', event => {
+    const action = event.target.closest('[data-dashboard-assign], [data-dashboard-restore]');
+    if (!action) return;
+    const assign = action.hasAttribute('data-dashboard-assign');
+    scope.querySelectorAll('[data-dashboard-owner]').forEach((owner, index) => {
+      owner.textContent = assign ? ['Lia Nunes', 'João Alves', 'Bia Torres'][index] : 'Sem responsável';
+    });
+    scope.querySelector('[data-dashboard-status]').textContent = assign ? 'Três tarefas distribuídas.' : 'Atribuições restauradas.';
+  }, { signal });
+  for (const scope of root.querySelectorAll('[data-dashboard-planner]')) {
+    const time = scope.querySelector('[data-dashboard-time]');
+    const zone = scope.querySelector('[data-dashboard-zone]');
+    const duration = scope.querySelector('[data-dashboard-duration]');
+    function render() {
+      const start = [840, 930, 1020][Number(time.value)] - [0, 180, 300][Number(zone.value)];
+      const end = start + (duration.value === '0' ? 30 : 60);
+      const clock = minutes => [Math.floor(minutes / 60), minutes % 60].map(value => String(value).padStart(2, '0')).join(':');
+      scope.querySelector('[data-dashboard-status]').textContent =
+        clock(start) + '–' + clock(end) + ' · ' + zone.selectedOptions[0].textContent + ' · 11 de dezembro de 2026';
+    }
+    scope.addEventListener('change', render, { signal });
+    render();
+  }
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-dashboard-action], [data-dashboard-ics]');
+    if (!button) return;
+    const scope = button.closest('.nexus-widgets');
+    const status = scope.querySelector('[data-dashboard-status]');
+    if (button.dataset.dashboardAction) {
+      status.textContent = button.dataset.dashboardAction;
+      if (button.dataset.dashboardReplace) {
+        button.closest('tr').querySelector('[data-dashboard-row-status]').textContent = button.dataset.dashboardReplace;
+      }
+      const menu = button.closest('details.nexus-dashboard-menu');
+      if (menu) {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      }
+      return;
+    }
+    const doc = scope.ownerDocument;
+    const browser = doc.defaultView;
+    const name = button.dataset.dashboardIcs;
+    const start = button.dataset.dashboardStart;
+    const calendar = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Nexus UI//Demonstrações//PT',
+      'BEGIN:VEVENT', 'UID:' + start + '-' + name.toLowerCase() + '@nexus.example', 'DTSTAMP:20261201T120000Z',
+      'DTSTART:' + start, 'DURATION:PT30M', 'SUMMARY:Chamada fictícia com ' + name, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const url = browser.URL.createObjectURL(new Blob([calendar], { type: 'text/calendar;charset=utf-8' }));
+    const link = doc.createElement('a');
+    link.href = url;
+    link.download = 'chamada-' + name.toLowerCase() + '.ics';
+    link.click();
+    browser.setTimeout(() => browser.URL.revokeObjectURL(url), 1000);
+    status.textContent = 'Convite de ' + name + ' preparado.';
+  }, { signal });
 }
 
 export function mountWidgets(root) {
@@ -729,6 +904,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-clips]')) mountClipDialog(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-scroll]')) mountScrollPanel(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
+  mountDashboard(root, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);
   for (const form of root.querySelectorAll('[data-nexus-prototype-form]')) {
