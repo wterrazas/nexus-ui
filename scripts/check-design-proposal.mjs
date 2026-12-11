@@ -89,6 +89,7 @@ const radarCharts = componentFamilies.radar;
 const mixedCharts = componentFamilies['graficos-combinados'];
 const sparkCharts = componentFamilies.minigraficos;
 const advancedChartFamilies = [radarCharts, mixedCharts, sparkCharts];
+const maps = componentFamilies['mapas-interativos'];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1226,6 +1227,49 @@ async function checkAdvancedCharts(page, family) {
   await expect(data.getByRole('row', { name: 'Jun 31 24 14 11 8 7' })).toBeVisible();
 }
 
+async function checkMaps(page) {
+  const clients = page.getByRole('heading', { name: 'Mapa e lista de clientes fictícios' }).locator('..');
+  const markers = clients.getByRole('region', { name: 'Mapa de clientes' });
+  const list = clients.getByRole('list', { name: 'Locais do mapa' });
+  await expect(markers.getByRole('button')).toHaveCount(25);
+  await expect(list.getByRole('button')).toHaveCount(25);
+  const filter = clients.getByLabel('Estado dos clientes');
+  for (const [value, count] of [['active', 9], ['prospect', 8], ['paused', 8], ['', 25]]) {
+    await filter.selectOption(value);
+    await expect(markers.getByRole('button')).toHaveCount(count);
+    await expect(list.getByRole('button')).toHaveCount(count);
+  }
+  const farol = markers.getByRole('button', { name: /Selecionar no mapa: Farol Norte$/ });
+  await farol.press('Enter');
+  await expect(list.getByRole('button', { name: /Farol Norte/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(clients.getByRole('status')).toHaveText('Farol Norte · Vancouver · Ativo');
+  await filter.selectOption('paused');
+  await expect(clients.getByRole('status')).toContainText('8 locais');
+  await expect(farol).toHaveCount(0);
+  await filter.selectOption('');
+  const maré = list.getByRole('button', { name: /Maré Studio/ });
+  await maré.press('Enter');
+  await expect(markers.getByRole('button', { name: /Selecionar no mapa: Maré Studio$/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(maré).toBeFocused();
+
+  const offices = page.getByRole('heading', { name: 'Mapa de unidades' }).locator('..');
+  await offices.getByRole('list').getByRole('button', { name: /Lisboa/ }).press('Enter');
+  await expect(offices.getByRole('button', { name: /Selecionar no mapa: Lisboa$/ })).toHaveAttribute('aria-pressed', 'true');
+  const enlarge = offices.getByRole('button', { name: 'Ampliar' });
+  for (let index = 0; index < 4; index += 1) await enlarge.press('Enter');
+  await expect(offices.locator('[data-map-scale]')).toHaveText('200%');
+  await expect(enlarge).toHaveAttribute('aria-disabled', 'true');
+  await offices.getByRole('button', { name: 'Reduzir' }).press('Enter');
+  await expect(offices.locator('[data-map-scale]')).toHaveText('175%');
+  await offices.getByRole('button', { name: 'Restaurar zoom' }).press('Enter');
+  await expect(offices.locator('[data-map-scale]')).toHaveText('100%');
+
+  const route = page.getByRole('heading', { name: 'Mapa com trajeto' }).locator('..');
+  await expect(route.getByRole('list', { name: 'Etapas do trajeto' }).getByRole('listitem')).toHaveCount(4);
+  await route.getByRole('button', { name: /Selecionar no mapa: Alfama$/ }).press('Enter');
+  await expect(route.getByRole('status')).toHaveText('Alfama · Dia 3 · Encerramento');
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2112,6 +2156,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (family === maps) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkMaps(consumer);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320);
+      }
       if (advancedChartFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkAdvancedCharts(consumer, family);
@@ -2271,6 +2320,11 @@ try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
   }
+  await open(maps.route);
+  await checkMaps(page);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await audit();
   await open('/andamento');
   await expect(page.getByRole('region', { name: 'Última entrega' }).locator('p').first()).toContainText(/\d+ exemplos e \d+ variantes vinculados/);
   await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();

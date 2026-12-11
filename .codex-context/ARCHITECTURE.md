@@ -113,3 +113,7 @@ O catálogo renderiza os gráficos a partir dos mesmos dados usados nas tabelas 
 ## Radar, gráficos combinados e minigráficos
 
 As amostras em SVG reutilizam a paleta, as tabelas e os seletores da família anterior. O radar usa uma escala comum, os combinados mapeiam cada série ao eixo e à unidade correspondentes e os minigráficos comparam séries dentro da mesma célula. Os downloads incluem os dados e permitem consulta offline. [Contratos](../docs/design/radar-combinados-minigraficos.md)
+
+## Mapas interativos
+
+O módulo de widgets recebe marcadores como botões HTML e mantém seleção e filtro sincronizados com a lista. Os exemplos usam SVG esquemático incorporado ao HTML e coordenadas relativas à ilustração. O zoom das unidades tem limites explícitos e a vista pode rolar dentro do cartão em telas estreitas. [Contratos](../docs/design/mapas-interativos.md)

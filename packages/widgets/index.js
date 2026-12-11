@@ -660,6 +660,68 @@ function mountInteractiveTable(scope, signal) {
   render();
 }
 
+function mountMap(scope, signal) {
+  const pins = [...scope.querySelectorAll('[data-map-pin]')];
+  const items = [...scope.querySelectorAll('[data-map-item]')];
+  const filter = scope.querySelector('[data-map-filter]');
+  const plane = scope.querySelector('.nexus-map-plane');
+  const viewport = scope.querySelector('.nexus-map-scroll');
+  const selection = scope.querySelector('[data-map-selection]');
+  const scale = scope.querySelector('[data-map-scale]');
+  const zoomIn = scope.querySelector('[data-map-zoom="in"]');
+  const zoomOut = scope.querySelector('[data-map-zoom="out"]');
+  let selected = -1;
+  let zoom = 100;
+
+  function render() {
+    let visible = 0;
+    pins.forEach((pin, index) => {
+      const show = !filter?.value || filter.value === pin.dataset.mapState;
+      pin.hidden = !show;
+      items[index].parentElement.hidden = !show;
+      pin.setAttribute('aria-pressed', String(index === selected));
+      items[index].setAttribute('aria-pressed', String(index === selected));
+      if (show) visible += 1;
+    });
+    if (selected >= 0) {
+      const item = items[selected];
+      selection.textContent = item.querySelector('[data-map-name]').textContent + ' · ' + item.querySelector('[data-map-detail]').textContent;
+    } else {
+      selection.textContent = visible + ' locais · selecione um marcador ou um item da lista.';
+    }
+    if (!scale) return;
+    const pin = pins[selected];
+    plane.style.transformOrigin = pin ? pin.style.getPropertyValue('--pin-x') + ' ' + pin.style.getPropertyValue('--pin-y') : '50% 50%';
+    plane.style.setProperty('--map-scale', zoom / 100);
+    scale.textContent = zoom + '%';
+    zoomIn.setAttribute('aria-disabled', String(zoom === 200));
+    zoomOut.setAttribute('aria-disabled', String(zoom === 100));
+  }
+
+  scope.addEventListener('click', event => {
+    const place = event.target.closest('[data-map-pin], [data-map-item]');
+    if (place) {
+      const index = Number(place.dataset.mapPin ?? place.dataset.mapItem);
+      selected = selected === index ? -1 : index;
+      render();
+      if (selected >= 0 && place.hasAttribute('data-map-item')) {
+        viewport.scrollLeft = pins[selected].offsetLeft - viewport.clientWidth / 2;
+      }
+      return;
+    }
+    const action = event.target.closest('[data-map-zoom]');
+    if (!action || action.getAttribute('aria-disabled') === 'true') return;
+    if (action.dataset.mapZoom === 'reset') zoom = 100;
+    else zoom += action === zoomIn ? 25 : -25;
+    render();
+  }, { signal });
+  filter?.addEventListener('change', () => {
+    if (filter.value && pins[selected]?.dataset.mapState !== filter.value) selected = -1;
+    render();
+  }, { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -667,6 +729,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-clips]')) mountClipDialog(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-scroll]')) mountScrollPanel(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
+  for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);
   for (const form of root.querySelectorAll('[data-nexus-prototype-form]')) {
     const output = form.querySelector('[role="status"]');

@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de mapas interativos](../docs/design/mapas-interativos.md) vinculou 3 exemplos e 7 variantes. A cobertura chegou a 65 de 132 rotas, 427 de 937 exemplos e 2.247 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram os filtros, a seleção entre mapa e lista, o zoom com limites e as quatro paradas. O build estático confirmou o painel, a rota e o download em RTL a 320 px.
+- Próximo lote entre os destinos ainda sem vínculos. Visão geral, Painel operacional e Painel de projetos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de radar, combinados e minigráficos
+
 - O [lote de radar, combinados e minigráficos](../docs/design/radar-combinados-minigraficos.md) vinculou 20 exemplos e 46 variantes. A cobertura chegou a 64 de 132 rotas, 424 de 937 exemplos e 2.240 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram alternância de preenchimento, diferença contra a meta, Pareto acumulado, projeção e tabelas por ano. O build estático confirmou o painel, as três rotas e os downloads offline em RTL a 320 px.
 - Próximo destino na ordem do manifesto. Mapas interativos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
