@@ -139,6 +139,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-11",
+      "scope": ["Formulário horizontal", "Ações fixas", "Etapas numeradas", "Andamento do projeto"],
+      "comparison": "Menu, cartões, campos, barra de ações e diálogo seguem a composição do Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

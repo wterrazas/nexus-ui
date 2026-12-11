@@ -173,11 +173,123 @@ function mountFormDialog(root, signal) {
   dialog.querySelector('[data-close-vertical-dialog]').addEventListener('click', () => dialog.close(), { signal });
   dialog.addEventListener('close', () => {
     if (dialog.returnValue === 'submitted') {
-      status.textContent = 'Convite fictício preparado.';
+      status.textContent = root.dataset.dialogSuccess || 'Convite fictício preparado.';
       dialog.querySelector('form').reset();
     }
     open.focus();
   }, { signal });
+}
+
+function mountRepeatable(root, signal) {
+  const template = root.querySelector('template');
+  const list = root.querySelector('[data-row-list]');
+  const add = root.querySelector('[data-add-row]');
+  const status = root.querySelector('[role="status"]');
+  function addRow(focus) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    list.append(row);
+    if (focus) row.querySelector('input').focus();
+  }
+  add.addEventListener('click', () => {
+    addRow(true);
+    status.textContent = 'Linha adicionada.';
+  }, { signal });
+  list.addEventListener('click', event => {
+    const remove = event.target.closest('[data-remove-row]');
+    if (!remove) return;
+    const row = remove.closest('[data-repeat-row]');
+    const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+    row.remove();
+    (neighbor?.querySelector('[data-remove-row]') ?? add).focus();
+    status.textContent = 'Linha removida.';
+  }, { signal });
+  root.addEventListener('submit', event => {
+    event.preventDefault();
+    status.textContent = 'Itens fictícios registrados.';
+  }, { signal });
+  addRow(false);
+}
+
+function mountEditableSummary(root, signal) {
+  const form = root.querySelector('form');
+  const edit = root.querySelector('[data-summary-edit]');
+  const display = root.querySelector('[data-summary-display]');
+  const status = root.querySelector('[role="status"]');
+  const fields = [...form.querySelectorAll('input')];
+  const values = [...display.querySelectorAll('dd')];
+  function close() {
+    form.hidden = true;
+    display.hidden = false;
+    edit.focus();
+  }
+  edit.addEventListener('click', () => {
+    fields.forEach((field, index) => { field.value = values[index].textContent; });
+    display.hidden = true;
+    form.hidden = false;
+    fields[0].focus();
+  }, { signal });
+  form.querySelector('[data-summary-cancel]').addEventListener('click', close, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    fields.forEach((field, index) => { values[index].textContent = field.value.trim(); });
+    status.textContent = 'Dados fictícios atualizados.';
+    close();
+  }, { signal });
+}
+
+function mountLiveSummary(form, signal) {
+  function update() {
+    for (const item of form.querySelectorAll('[data-summary-value]')) {
+      const field = form.elements.namedItem(item.dataset.summaryValue);
+      item.textContent = field.value || 'Não preenchido';
+    }
+  }
+  form.addEventListener('input', update, { signal });
+  form.addEventListener('reset', () => queueMicrotask(update), { signal });
+  update();
+}
+
+function mountWizard(form, signal) {
+  const panels = [...form.querySelectorAll('[data-wizard-panel]')];
+  const markers = [...form.querySelectorAll('[data-wizard-marker]')];
+  const previous = form.querySelector('[data-wizard-back]');
+  const next = form.querySelector('[data-wizard-next]');
+  const status = form.querySelector('[data-wizard-status]');
+  const last = panels.length - 1;
+  let current = 0;
+  function show(moveFocus = false) {
+    panels.forEach((panel, index) => {
+      panel.hidden = panel.disabled = index !== current;
+      if (!markers[index]) return;
+      markers[index].dataset.stepState = index < current ? 'complete' : index === current ? 'current' : 'future';
+      if (index === current) markers[index].setAttribute('aria-current', 'step');
+      else markers[index].removeAttribute('aria-current');
+    });
+    previous.disabled = current === 0;
+    next.textContent = current === last ? 'Concluir' : 'Avançar';
+    for (const value of form.querySelectorAll('[data-wizard-value]')) {
+      value.textContent = form.elements.namedItem(value.dataset.wizardValue)?.value || 'Não preenchido';
+    }
+    status.textContent = 'Etapa ' + (current + 1) + ' de ' + panels.length + '.';
+    if (moveFocus) panels[current].querySelector('[data-step-heading]').focus();
+  }
+  previous.addEventListener('click', () => {
+    if (current > 0) { current--; show(true); }
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (current < last) {
+      current++;
+      show(true);
+      return;
+    }
+    const dialog = form.closest('dialog');
+    if (dialog) dialog.close('submitted');
+    else status.textContent = 'Fluxo fictício concluído.';
+  }, { signal });
+  form.addEventListener('reset', () => queueMicrotask(() => { current = 0; show(); }), { signal });
+  show();
 }
 
 export function mountFormWorkflows(root) {
@@ -185,6 +297,8 @@ export function mountFormWorkflows(root) {
   for (const [selector, mount] of [
     ['[data-nexus-ranges]', mountRangeControls], ['[data-nexus-upload]', mountUpload],
     ['[data-nexus-vertical-form]', mountVerticalForm], ['[data-nexus-vertical-dialog]', mountFormDialog],
+    ['[data-nexus-repeatable]', mountRepeatable], ['[data-nexus-edit-summary]', mountEditableSummary],
+    ['[data-nexus-live-summary]', mountLiveSummary], ['[data-nexus-wizard]', mountWizard],
   ]) {
     for (const element of root.querySelectorAll(selector)) mount(element, controller.signal);
   }

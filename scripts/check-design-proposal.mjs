@@ -65,6 +65,10 @@ const ranges = componentFamilies.intervalos;
 const upload = componentFamilies.anexos;
 const vertical = componentFamilies.vertical;
 const workflowFamilies = [ranges, upload, vertical];
+const horizontalLayout = componentFamilies.horizontal;
+const fixedLayout = componentFamilies['acoes-fixas'];
+const numberedSteps = componentFamilies.numerado;
+const layoutFamilies = [horizontalLayout, fixedLayout, numberedSteps];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -552,6 +556,93 @@ async function checkFormWorkflows(page, family, audit) {
     await dialog.getByRole('button', { name: 'Preparar convite' }).press('Enter');
     await expect(page.locator('[data-dialog-result]')).toHaveText('Convite fictício preparado.');
     await expect(opener).toBeFocused();
+  }
+}
+
+async function checkFormLayouts(page, family, audit) {
+  if (family === horizontalLayout) {
+    const configuration = page.locator('form').filter({ has: page.getByLabel('E-mail de faturamento') });
+    const name = configuration.getByLabel('Nome', { exact: true });
+    const save = configuration.getByRole('button', { name: 'Salvar configuração' });
+    await save.press('Enter');
+    await expect(name).toBeFocused();
+    await name.fill('Configuração fictícia');
+    await configuration.getByLabel('E-mail de faturamento').fill('financeiro@example.com');
+    await save.press('Enter');
+    await expect(configuration.getByRole('status')).toHaveText('Configuração fictícia salva.');
+    const edit = page.getByRole('button', { name: 'Editar dados' });
+    await edit.press('Enter');
+    const owner = page.getByLabel('Responsável', { exact: true });
+    await expect(owner).toBeFocused();
+    await owner.fill('Luiza Lima');
+    await page.getByRole('button', { name: 'Cancelar edição' }).press('Enter');
+    await expect(edit).toBeFocused();
+    await edit.press('Enter');
+    await expect(owner).toHaveValue('Ana Lima');
+    await owner.fill('Luiza Lima');
+    await page.getByRole('button', { name: 'Salvar dados' }).press('Enter');
+    await expect(page.getByText('Luiza Lima', { exact: true })).toBeVisible();
+    const rows = page.locator('[data-repeat-row]');
+    await page.getByRole('button', { name: 'Adicionar linha' }).press('Enter');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.last().getByLabel('Item')).toBeFocused();
+    await rows.last().getByRole('button', { name: 'Remover linha' }).press('Enter');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first().getByRole('button', { name: 'Remover linha' })).toBeFocused();
+  }
+  if (family === fixedLayout) {
+    const region = page.getByRole('region', { name: 'Área de edição do projeto' });
+    const save = page.getByRole('button', { name: 'Salvar projeto' });
+    const before = await save.boundingBox();
+    assert.ok(before);
+    assert.ok(await region.evaluate(element => { element.scrollTop = element.scrollHeight; return element.scrollTop > 0; }));
+    const after = await save.boundingBox();
+    assert.ok(after && Math.abs(after.y - before.y) < 1);
+    await page.getByLabel('Nome do projeto', { exact: true }).fill('Projeto em edição');
+    await page.getByLabel('Responsável pela edição').fill('Pedro Reis');
+    await save.press('Enter');
+    await expect(page.getByText('Projeto fictício salvo.', { exact: true })).toBeVisible();
+    await page.getByLabel('Projeto para resumo').fill('Projeto piloto');
+    await expect(page.getByRole('complementary', { name: 'Resumo da edição' })).toContainText('Projeto piloto');
+    const wizard = page.locator('[data-nexus-wizard]');
+    const name = wizard.getByLabel('Nome para o fluxo');
+    await name.fill('Ana Reis');
+    await wizard.getByRole('button', { name: 'Avançar' }).press('Enter');
+    await expect(wizard.getByLabel('Contato para o fluxo')).toBeVisible();
+    await wizard.getByRole('button', { name: 'Voltar' }).press('Enter');
+    await expect(name).toHaveValue('Ana Reis');
+  }
+  if (family === numberedSteps) {
+    const wizard = page.locator('[data-nexus-wizard]').first();
+    const advance = wizard.getByRole('button', { name: 'Avançar' });
+    const account = wizard.getByLabel('E-mail da conta fictícia');
+    await advance.press('Enter');
+    await expect(account).toBeFocused();
+    await account.fill('piloto@example.com');
+    await advance.press('Enter');
+    await expect(wizard.locator('[aria-current="step"]')).toHaveText('2Dados pessoais');
+    await wizard.getByLabel('Nome da pessoa').fill('Ana Lima');
+    await wizard.getByRole('button', { name: 'Voltar' }).press('Enter');
+    await expect(account).toHaveValue('piloto@example.com');
+    await advance.press('Enter');
+    await expect(wizard.getByLabel('Nome da pessoa')).toHaveValue('Ana Lima');
+    await advance.press('Enter');
+    await advance.press('Enter');
+    await expect(wizard.locator('[data-wizard-value="wizard-profile"]')).toHaveText('Não preenchido');
+    await expect(wizard.locator('[data-wizard-value="wizard-account"]')).toHaveText('piloto@example.com');
+    await wizard.getByRole('button', { name: 'Concluir' }).press('Enter');
+    await expect(wizard.getByRole('status')).toHaveText('Fluxo fictício concluído.');
+    const open = page.getByRole('button', { name: 'Convidar equipe' });
+    await open.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Convite de equipe fictícia' });
+    const team = dialog.getByLabel('Nome da equipe fictícia');
+    await expect(team).toBeFocused();
+    if (audit) await audit();
+    await team.fill('Equipe piloto');
+    await dialog.getByRole('button', { name: 'Avançar' }).press('Enter');
+    await dialog.getByRole('button', { name: 'Concluir' }).press('Enter');
+    await expect(open).toBeFocused();
+    await expect(page.locator('[data-dialog-result]')).toHaveText('Convite de equipe fictícia preparado.');
   }
 }
 
@@ -1735,6 +1826,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (layoutFamilies.includes(family)) await checkFormLayouts(consumer, family);
       if (workflowFamilies.includes(family)) await checkFormWorkflows(consumer, family);
       if (extrasFamilies.includes(family)) await checkFieldExtras(consumer, family);
       if (selectionFamilies.includes(family)) await checkSelectionComponents(consumer, family);
@@ -1843,6 +1935,12 @@ try {
   for (const family of workflowFamilies) {
     await open(family.route);
     await checkFormWorkflows(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of layoutFamilies) {
+    await open(family.route);
+    await checkFormLayouts(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

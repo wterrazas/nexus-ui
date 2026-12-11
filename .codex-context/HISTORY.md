@@ -74,3 +74,5 @@
 - Em 11 de dezembro, a continuidade entregou Alternadores, Recursos auxiliares e Seletores de data e hora. Foram vinculados 19 exemplos e 53 variantes.
 
 - Em 11 de dezembro, a continuidade entregou Controles de intervalo, Upload de arquivos e Formulário vertical. Foram vinculados 17 exemplos e 48 variantes.
+
+- Em 11 de dezembro, a continuidade entregou Formulário horizontal, Ações fixas e Etapas numeradas. Foram vinculados 13 exemplos e 46 variantes.

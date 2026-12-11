@@ -89,3 +89,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Intervalos, anexos e formulário vertical
 
 `packages/form-workflows/` sincroniza sliders e campos, mantém anexos de demonstração com prévias locais e usa formulários nativos e diálogo modal nos exemplos verticais. A página de andamento e as três rotas usam os manifestos da mesma revisão. [Contratos](../docs/design/intervalos-anexos-formulario-vertical.md)
+
+## Formulário horizontal, ações fixas e etapas
+
+`packages/form-workflows/` também controla linhas repetíveis, resumo vinculado e navegação por etapas. O assistente valida apenas os controles habilitados, preserva valores quando volta e restaura o foco ao concluir um diálogo. [Contratos](../docs/design/layout-horizontal-acoes-etapas.md)
