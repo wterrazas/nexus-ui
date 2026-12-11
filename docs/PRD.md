@@ -3,8 +3,8 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.12 |
-| Data | 10 de dezembro de 2026 |
+| Versão do documento | 1.13 |
+| Data | 11 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
 
@@ -82,7 +82,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Fase | Estado | Evidência esperada para avançar |
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
-| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Trinta e sete rotas do catálogo têm 285 exemplos e 1.782 variantes vinculados ao inventário. O novo lote cobre ícones Font Awesome, campos de entrada e seletores. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. O aceite formal dessas famílias segue aberto. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. Quarenta rotas do catálogo têm 311 exemplos e 1.884 variantes vinculados ao inventário. O novo lote cobre caixas e botões de opção, opções personalizadas e editores de conteúdo. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. O aceite formal dessas famílias segue aberto. |
 | Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |

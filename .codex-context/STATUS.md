@@ -1,6 +1,12 @@
 # Estado atual
 
-Atualização de 10 de dezembro de 2026.
+Atualização de 11 de dezembro de 2026.
+
+- O [lote de caixas, opções personalizadas e editores](../docs/design/opcoes-e-editores.md) vinculou 26 exemplos e 102 variantes. A cobertura é de 40 de 132 rotas, 311 de 937 exemplos e 1.884 de 3.681 variantes. O painel acompanha os novos totais e os três destinos da entrega.
+- Validação do lote. Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium 159 com axe em claro e escuro, teclado, RTL, oito larguras e 42 HTMLs offline. A checagem dirigida verificou o estado misto das caixas, a seleção por linha, os cartões e a edição de texto com barra contextual, links HTTP(S), colagem em texto simples e envio simulado. O build estático conferiu o painel e as três rotas, e um consumidor npm isolado resolveu os exports de formulários e editores.
+- Próximo lote na ordem do manifesto. Alternadores, Recursos auxiliares e Seletores de data e hora. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e a reprodução de vídeo no Firefox Cloud.
+
+## Validação do lote de Font Awesome, campos de entrada e seletores
 
 - O [lote de Font Awesome, campos de entrada e seletores](../docs/design/font-awesome-campos-e-seletores.md) vinculou 35 exemplos e 424 variantes. A cobertura é de 37 de 132 rotas, 285 de 937 exemplos e 1.782 de 3.681 variantes. A galeria apresenta 354 símbolos em 14 categorias. O formulário de referência e seus cartões continuam disponíveis junto dos exemplos de entrada.
 - Validação do lote. Passaram 25 testes, a checagem dos 132 caminhos e a suíte Chromium 159 com axe em claro e escuro, teclado, RTL, oito larguras e 39 HTMLs offline. A checagem dirigida confirmou 354 identificadores da biblioteca oficial, alternância de senha, validação nativa de código, busca de fusos por texto sem acentos, seleção múltipla, canais, etiquetas e limpeza da cidade ao trocar de país. O build estático conferiu as três rotas e os totais do painel. Um consumidor npm isolado resolveu os exports de formulários e o CSS Font Awesome.
@@ -52,7 +58,7 @@ Atualização de 10 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.12, com a cobertura atual e os contratos de Font Awesome, campos de entrada e seletores.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.13, com a cobertura atual e os contratos de opções de formulário e editores.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.

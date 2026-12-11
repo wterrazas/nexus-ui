@@ -53,6 +53,10 @@ const fontAwesome = componentFamilies['font-awesome'];
 const inputFamily = prototypeFamilies.find(family => family.id === 'entradas');
 const selectFamily = componentFamilies.selecao;
 const controlsFamilies = [fontAwesome, inputFamily, selectFamily];
+const choices = componentFamilies.opcoes;
+const customChoices = componentFamilies['opcoes-personalizadas'];
+const editors = componentFamilies.editores;
+const selectionFamilies = [choices, customChoices, editors];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -289,6 +293,78 @@ async function checkNewControls(page, family, audit) {
     await page.getByLabel('Nova etiqueta').fill('Piloto');
     await page.getByRole('button', { name: 'Adicionar etiqueta' }).press('Enter');
     await expect(page.getByRole('button', { name: 'Remover etiqueta Piloto' })).toBeVisible();
+  }
+}
+
+async function checkSelectionComponents(page, family, audit) {
+  if (family === choices) {
+    const all = page.getByRole('checkbox', { name: 'Selecionar todos os arquivos' });
+    const logo = page.getByRole('checkbox', { name: 'Logotipo' });
+    await logo.press('Space');
+    await expect(all).toHaveJSProperty('indeterminate', true);
+    await all.press('Space');
+    await expect(all).toBeChecked();
+    await expect(page.getByText('5 de 5 selecionados.')).toBeVisible();
+    await all.press('Space');
+    await expect(logo).not.toBeChecked();
+    const row = page.getByRole('row', { name: 'Projetos' });
+    await row.getByRole('checkbox', { name: 'Todas as permissões de Projetos' }).check();
+    await expect(row.getByRole('checkbox', { name: 'Editar em Projetos' })).toBeChecked();
+    await row.getByRole('checkbox', { name: 'Excluir em Projetos' }).uncheck();
+    await expect(row.getByRole('checkbox', { name: 'Todas as permissões de Projetos' })).toHaveJSProperty('indeterminate', true);
+    await expect(page.getByRole('checkbox', { name: 'Auditoria ativa (bloqueada)' })).toBeDisabled();
+    const mode = page.getByRole('radio', { name: 'Lista', exact: true });
+    await mode.press('ArrowDown');
+    await expect(page.getByRole('radio', { name: 'Quadro', exact: true })).toBeChecked();
+  }
+  if (family === customChoices) {
+    const storage = page.getByRole('group', { name: 'Capacidade', exact: true });
+    await storage.getByRole('radio', { name: 'Intermediária 100 GB' }).press('Space');
+    await expect(storage.getByRole('radio', { name: 'Intermediária 100 GB' })).toBeChecked();
+    await storage.getByRole('radio', { name: 'Alta 500 GB' }).check();
+    await expect(storage.getByRole('radio', { name: 'Intermediária 100 GB' })).not.toBeChecked();
+    const reviewer = page.getByRole('group', { name: 'Revisores do projeto' });
+    await reviewer.getByRole('checkbox', { name: 'Ana Lima Design' }).check();
+    await reviewer.getByRole('checkbox', { name: 'Caio Costa Produto' }).check();
+    await expect(reviewer.locator('input:checked')).toHaveCount(2);
+    const template = page.getByRole('group', { name: 'Modelo inicial' });
+    await template.getByRole('radio', { name: 'Campanha' }).check();
+    const image = template.locator('img');
+    assert.ok(await image.evaluate(node => node.complete && node.naturalWidth > 0));
+  }
+  if (family === editors) {
+    const full = page.locator('[data-nexus-editor]').first();
+    const area = full.getByRole('textbox', { name: 'Conteúdo da entrega' });
+    await area.press('Control+a');
+    await full.getByRole('button', { name: 'Negrito', exact: true }).click();
+    await expect(area.locator('b, strong')).toContainText('Revise o plano');
+    await full.getByRole('button', { name: 'Link', exact: true }).click();
+    const url = full.getByLabel('Endereço do link');
+    await url.fill('javascript:void(0)');
+    await full.getByRole('button', { name: 'Inserir link' }).click();
+    await expect(url).toBeVisible();
+    await expect(url).toHaveJSProperty('validationMessage', 'Informe um endereço HTTP ou HTTPS completo.');
+    await url.fill('https://example.com/revisao');
+    await full.getByRole('button', { name: 'Inserir link' }).click();
+    await expect(area.locator('a')).toHaveAttribute('href', 'https://example.com/revisao');
+    const context = page.locator('[data-editor-contextual]');
+    const controls = context.getByRole('group', { name: 'Formatação de trecho do briefing' });
+    await expect(controls).toBeHidden();
+    const excerpt = context.getByRole('textbox', { name: 'Trecho do briefing' });
+    await excerpt.press('Control+a');
+    await expect(controls).toBeVisible();
+    if (audit) await audit();
+    await excerpt.press('Tab');
+    const contextualBold = controls.getByRole('button', { name: 'Negrito' });
+    await expect(contextualBold).toBeFocused();
+    await contextualBold.press('Enter');
+    await expect(excerpt.locator('b, strong')).toContainText('Selecione um trecho');
+    const comment = page.getByRole('textbox', { name: 'Comentário da revisão' });
+    await comment.fill('Revisão simulada.');
+    await page.getByRole('button', { name: 'Enviar comentário fictício' }).click();
+    await expect(comment).toBeEmpty();
+    await expect(page.getByText('Comentário enviado na demonstração.')).toBeVisible();
+    await expect(page.getByRole('article', { name: 'Briefing publicado' }).locator('[contenteditable]')).toHaveCount(0);
   }
 }
 
@@ -1472,6 +1548,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (selectionFamilies.includes(family)) await checkSelectionComponents(consumer, family);
       if (controlsFamilies.includes(family)) await checkNewControls(consumer, family);
       if (utilityFamilies.includes(family)) await checkUtilities(consumer, family);
       if (guidedFamilies.includes(family)) await checkGuidedInteractions(consumer, family);
@@ -1559,6 +1636,12 @@ try {
   for (const family of controlsFamilies) {
     await open(family.route);
     await checkNewControls(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of selectionFamilies) {
+    await open(family.route);
+    await checkSelectionComponents(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

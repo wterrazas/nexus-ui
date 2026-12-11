@@ -2,6 +2,7 @@ import { mountFeedback } from '/modules/feedback.js';
 import { mountPatterns } from '/modules/patterns.js';
 import { mountNavigation } from '/modules/navigation.js';
 import { mountLoading } from '/modules/loading.js';
+import { mountEditors } from '/modules/editors.js';
 import { mountForms } from '/modules/forms.js';
 import { mountUtilities } from '/modules/utilities.js';
 import { mountSequences } from '/modules/sequences.js';
@@ -74,6 +75,6 @@ export function renderComponents(root, family, preferences, actions) {
       root.append(group);
     }
   }
-  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets, sequences: mountSequences, utilities: mountUtilities, forms: mountForms };
+  const mounts = { feedback: mountFeedback, patterns: mountPatterns, navigation: mountNavigation, loading: mountLoading, presentation: mountPresentation, interface: mountInterface, interactions: mountInteractions, widgets: mountWidgets, sequences: mountSequences, utilities: mountUtilities, forms: mountForms, editors: mountEditors };
   for (const module of family.modules ?? [family.module ?? 'feedback']) mounts[module](root);
 }

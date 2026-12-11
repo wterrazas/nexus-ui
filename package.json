@@ -55,7 +55,9 @@
     "./utilities.css": "./packages/utilities/index.css",
     "./utilities": "./packages/utilities/index.js",
     "./forms.css": "./packages/forms/index.css",
-    "./forms": "./packages/forms/index.js"
+    "./forms": "./packages/forms/index.js",
+    "./editors.css": "./packages/editors/index.css",
+    "./editors": "./packages/editors/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

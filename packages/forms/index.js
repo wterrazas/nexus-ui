@@ -66,12 +66,30 @@ function bindChannels(root, signal) {
   update();
 }
 
+function bindCheckGroup(root, signal) {
+  const all = root.querySelector('[data-check-all]');
+  const items = [...root.querySelectorAll('[data-check-item]:enabled')];
+  const status = root.querySelector('[role="status"]');
+  function update() {
+    const selected = items.filter(item => item.checked).length;
+    all.checked = selected === items.length && selected > 0;
+    all.indeterminate = selected > 0 && selected < items.length;
+    if (status) status.textContent = selected + ' de ' + items.length + ' selecionados.';
+  }
+  root.addEventListener('change', event => {
+    if (event.target === all) items.forEach(item => { item.checked = all.checked; });
+    update();
+  }, { signal });
+  root.closest('form')?.addEventListener('reset', () => queueMicrotask(update), { signal });
+  update();
+}
+
 export function mountForms(root) {
   const controller = new AbortController();
   for (const [selector, bind] of [
     ['[data-nexus-password]', bindPassword], ['[data-nexus-apply-code]', bindCode],
     ['[data-nexus-option-search]', bindOptionSearch], ['[data-nexus-dependent-select]', bindDependent],
-    ['[data-nexus-channels]', bindChannels],
+    ['[data-nexus-channels]', bindChannels], ['[data-nexus-check-group]', bindCheckGroup],
   ]) {
     for (const element of root.querySelectorAll(selector)) bind(element, controller.signal);
   }

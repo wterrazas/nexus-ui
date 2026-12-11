@@ -77,3 +77,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Font Awesome, entradas e seletores
 
 `packages/forms/` fornece os comportamentos locais de senha, aplicação de código, filtros de opções, canais e seletores dependentes. A rota Campos de entrada combina a composição do protótipo com os exemplos vinculados. O compilador inclui os vínculos da mesma família usada pelo portal e pelo download. A galeria Font Awesome reutiliza os controles de busca e cópia de utilitários e carrega fontes da biblioteca oficial. [Contratos](../docs/design/font-awesome-campos-e-seletores.md)
+
+## Opções de formulário e editores
+
+`packages/forms/` sincroniza caixas de seleção gerais com os controles habilitados e oferece estilos para opções nativas em cartões. `packages/editors/` inicializa os exemplos de texto formatado e preserva o intervalo selecionado durante as ações da barra. A entrada por colagem usa texto simples e o formulário valida o protocolo dos links. As mesmas fontes abastecem o portal e os HTMLs autônomos. [Contratos](../docs/design/opcoes-e-editores.md)

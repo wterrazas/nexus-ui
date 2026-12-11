@@ -1,0 +1,26 @@
+.nexus-editor-shell { display: grid; gap: .65rem; }
+.nexus-editor-toolbar { display: flex; flex-wrap: wrap; gap: .4rem; }
+.nexus-editor-toolbar .btn { min-block-size: 2rem; }
+.nexus-editor-toolbar [aria-pressed="true"] {
+  border-color: var(--bs-info-text-emphasis);
+  background: var(--bs-info-bg-subtle);
+  color: var(--bs-info-text-emphasis);
+}
+.nexus-editor-area {
+  min-block-size: 7rem;
+  padding: .7rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .6rem;
+  background: var(--bs-body-bg);
+  overflow-wrap: anywhere;
+}
+.nexus-editor-area:focus-visible { outline: 2px solid var(--bs-info-text-emphasis); outline-offset: 2px; }
+.nexus-editor-area blockquote {
+  border-inline-start: 3px solid var(--bs-info-text-emphasis);
+  padding-inline-start: .65rem;
+  margin-inline-start: 0;
+}
+.nexus-editor-area pre { white-space: pre-wrap; }
+.nexus-editor-area a { color: var(--bs-info-text-emphasis); text-decoration: underline; }
+.nexus-editor-link-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-block-start: .45rem; }
+.nexus-editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }

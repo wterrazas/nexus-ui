@@ -44,7 +44,7 @@ export async function renderComponentDownload(family, query) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
-  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities', forms: 'mountForms' };
+  const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities', forms: 'mountForms', editors: 'mountEditors' };
   const modules = family.modules ?? [family.module ?? 'feedback'];
   const [bootstrap, license, tokens, ...parts] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
