@@ -341,6 +341,7 @@ async function start() {
     panel.className = 'demo-stack';
     main.append(panel);
     if (family) {
+      if (sample === 'form') renderers.form(panel, preferences);
       renderComponents(panel, family, preferences, actions);
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } else {

@@ -77,19 +77,20 @@ const horizontal = [
     </form>`),
 ];
 
-function markers(titles) {
+function markers(titles, icons) {
   return `<ol class="nexus-flow-steps" aria-label="Etapas do fluxo" role="list">${titles.map((title,index) =>
-    `<li data-wizard-marker><span aria-hidden="true">${index+1}</span><span>${title}</span></li>`).join('')}</ol>`;
+    `<li data-wizard-marker><span aria-hidden="true">${icons ? `<i class="ph ph-${icons[index]}"></i>` : index+1}</span><span>${title}</span></li>`).join('')}</ol>`;
 }
-function wizard(panels, { numbered = true } = {}) {
-  return `<form class="nexus-flow-stack" data-nexus-wizard novalidate>
-    ${numbered ? markers(panels.map(([name]) => name)) : ''}
+export function wizard(panels, { numbered = true, icons, vertical = false } = {}) {
+  return `<form class="nexus-flow-stack${vertical ? ' nexus-vertical-flow' : ''}" data-nexus-wizard novalidate>
+    ${numbered ? markers(panels.map(([name]) => name), icons) : ''}
+    <div class="nexus-flow-stack nexus-wizard-content">
     ${panels.map(([title,content],index) => `<fieldset class="nexus-flow-stack nexus-flow-panel" data-wizard-panel${index ? ' hidden disabled' : ''}>
       <legend class="h6" tabindex="-1" data-step-heading>${title}</legend>${content}
     </fieldset>`).join('')}
     <div class="nexus-flow-bar">${button('Voltar','data-wizard-back disabled')}${submit('Avançar','data-wizard-next')}
       <p class="mb-0" role="status" data-wizard-status></p>
-    </div>
+    </div></div>
   </form>`;
 }
 

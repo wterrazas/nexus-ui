@@ -69,6 +69,10 @@ const horizontalLayout = componentFamilies.horizontal;
 const fixedLayout = componentFamilies['acoes-fixas'];
 const numberedSteps = componentFamilies.numerado;
 const layoutFamilies = [horizontalLayout, fixedLayout, numberedSteps];
+const iconSteps = componentFamilies['com-icones'];
+const verticalSteps = componentFamilies['etapas-verticais'];
+const validation = componentFamilies.validacao;
+const stepFamilies = [iconSteps, verticalSteps, validation];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -643,6 +647,72 @@ async function checkFormLayouts(page, family, audit) {
     await dialog.getByRole('button', { name: 'Concluir' }).press('Enter');
     await expect(open).toBeFocused();
     await expect(page.locator('[data-dialog-result]')).toHaveText('Convite de equipe fictícia preparado.');
+  }
+}
+
+async function checkFormSteps(page, family, audit) {
+  if (family === iconSteps) {
+    const wizard = page.locator('[data-nexus-wizard]').first();
+    const advance = wizard.getByRole('button', { name: 'Avançar' });
+    const campaign = wizard.getByLabel('Nome da campanha');
+    await advance.press('Enter');
+    await expect(campaign).toBeFocused();
+    await expect(wizard.locator('[aria-current="step"]')).toHaveAttribute('data-step-state', 'invalid');
+    await campaign.fill('Campanha piloto');
+    await advance.press('Enter');
+    await expect(wizard.locator('[aria-current="step"]')).toHaveText('Público');
+    await wizard.getByLabel('Público da campanha').fill('Equipe interna');
+    await advance.press('Enter');
+    await wizard.getByLabel('Canal principal').fill('Portal');
+    await advance.press('Enter');
+    await expect(wizard.locator('[data-wizard-value="launch-channel"]')).toHaveText('Portal');
+    await wizard.getByRole('button', { name: 'Concluir' }).press('Enter');
+    await expect(wizard.getByRole('status')).toHaveText('Fluxo fictício concluído.');
+  }
+  if (family === verticalSteps) {
+    const wizard = page.locator('[data-nexus-wizard]').first();
+    const links = wizard.getByRole('list', { name: 'Etapas do fluxo' });
+    await expect(links.getByRole('listitem')).toHaveCount(6);
+    await wizard.getByLabel('Nome do estúdio fictício').fill('Estúdio piloto');
+    await wizard.getByRole('button', { name: 'Avançar' }).press('Enter');
+    await expect(wizard.locator('[data-wizard-panel]:visible legend')).toBeFocused();
+    await expect(wizard.getByLabel('Pessoa responsável')).toBeVisible();
+    await wizard.getByRole('button', { name: 'Voltar' }).press('Enter');
+    await expect(wizard.getByLabel('Nome do estúdio fictício')).toHaveValue('Estúdio piloto');
+    await expect(links.locator('[aria-current="step"]')).toContainText('Perfil');
+  }
+  if (family === validation) {
+    const submit = page.getByRole('button', { name: 'Validar cadastro' });
+    await submit.press('Enter');
+    const email = page.getByLabel('E-mail do cadastro');
+    await expect(email).toBeFocused();
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    if (audit) await audit();
+    await email.fill('teste@example.com');
+    await page.getByLabel('Nome de usuário').fill('piloto_01');
+    await page.getByLabel('Senha da demonstração').fill('ficticia123');
+    const confirmation = page.getByLabel('Confirmação da senha');
+    await confirmation.fill('outra123');
+    await expect(page.getByText('As senhas precisam ser iguais.', { exact: true })).toBeVisible();
+    await confirmation.fill('ficticia123');
+    await page.getByRole('checkbox', { name: 'Aceitar os termos da demonstração' }).check();
+    await submit.press('Enter');
+    await expect(page.getByText('Dados fictícios validados.', { exact: true })).toBeVisible();
+    const code = page.getByLabel('Código fictício', { exact: true });
+    const verify = page.getByRole('button', { name: 'Verificar código' });
+    const state = page.locator('[data-nexus-validation-states]');
+    for (const [value, expected] of [['ocupado', 'error'], ['revisar', 'warning'], ['livre', 'success']]) {
+      await code.fill(value);
+      await verify.press('Enter');
+      await expect(state).toHaveAttribute('data-validation-state', expected);
+    }
+    await page.getByLabel('Cliente para validação').selectOption('Estúdio Aurora');
+    await page.getByRole('button', { name: 'Validar escolhas' }).press('Enter');
+    await expect(page.getByText('Selecione pelo menos um canal.', { exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Portal', exact: true }).check();
+    await expect(page.getByText('Selecione pelo menos um canal.', { exact: true })).toHaveCount(0);
+    await page.getByLabel('Faixa de orçamento (R$)').fill('999');
+    await expect(page.getByText('Informe um valor entre 1000 e 15000.', { exact: true })).toBeVisible();
   }
 }
 
@@ -1826,6 +1896,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (stepFamilies.includes(family)) await checkFormSteps(consumer, family);
       if (layoutFamilies.includes(family)) await checkFormLayouts(consumer, family);
       if (workflowFamilies.includes(family)) await checkFormWorkflows(consumer, family);
       if (extrasFamilies.includes(family)) await checkFieldExtras(consumer, family);
@@ -1941,6 +2012,12 @@ try {
   for (const family of layoutFamilies) {
     await open(family.route);
     await checkFormLayouts(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of stepFamilies) {
+    await open(family.route);
+    await checkFormSteps(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

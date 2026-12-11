@@ -93,3 +93,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Formulário horizontal, ações fixas e etapas
 
 `packages/form-workflows/` também controla linhas repetíveis, resumo vinculado e navegação por etapas. O assistente valida apenas os controles habilitados, preserva valores quando volta e restaura o foco ao concluir um diálogo. [Contratos](../docs/design/layout-horizontal-acoes-etapas.md)
+
+## Etapas com ícones, etapas verticais e validação
+
+`packages/form-workflows/` compartilha a navegação e a validação dos assistentes e implementa as regras e os estados de formulário. O catálogo de validação preserva a demonstração anterior e acrescenta os quatro exemplos do inventário. [Contratos](../docs/design/etapas-icones-verticais-validacao.md)

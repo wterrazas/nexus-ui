@@ -1,3 +1,4 @@
+import { formStepFamilies } from './form-step-examples.js';
 import { formLayoutFamilies } from './form-layout-examples.js';
 import { formWorkflowFamilies } from './form-workflow-examples.js';
 import { fieldExtrasFamilies } from './field-extras-examples.js';
@@ -269,6 +270,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies].map(family => [
   family.id, { ...family, route: family.route ?? '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de etapas com ícones, etapas verticais e validação](../docs/design/etapas-icones-verticais-validacao.md) vinculou 10 exemplos e 42 variantes. A cobertura é de 52 de 132 rotas, 370 de 937 exemplos e 2.073 de 3.681 variantes.
+- Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com axe em claro e escuro, teclado, RTL e oito larguras. Os fluxos dos três novos itens passaram no catálogo e nos HTMLs offline. O build estático confirmou os totais do painel e os três destinos e downloads.
+- Próximo lote na ordem do manifesto. Tabelas, Tabela interativa básica e Tabela com filtros avançados. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de formulário horizontal, ações fixas e etapas numeradas
+
 - O [lote de formulário horizontal, ações fixas e etapas numeradas](../docs/design/layout-horizontal-acoes-etapas.md) vinculou 13 exemplos e 46 variantes. A cobertura é de 49 de 132 rotas, 360 de 937 exemplos e 2.031 de 3.681 variantes.
 - Validação do lote. Passaram 25 testes, os 132 caminhos e a suíte de design no Chromium 159 com axe em claro e escuro, teclado, RTL, oito larguras e 51 HTMLs offline. As verificações dirigidas cobriram validação nativa, cancelamento sem alteração, inclusão e remoção com foco, ações visíveis durante a rolagem, resumo atualizado, preservação de dados ao voltar e fechamento de diálogo com foco restaurado. O build estático confirmou os totais do painel e os três destinos e downloads.
 - Próximo lote na ordem do manifesto. Etapas com ícones, Etapas verticais e Validação de formulário. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
@@ -76,7 +82,7 @@ Atualização de 11 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.16, com a cobertura atual e os contratos de formulário horizontal, ações fixas e etapas.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.17, com a cobertura atual e os contratos de etapas com ícones, etapas verticais e validação.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.

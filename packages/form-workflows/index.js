@@ -278,7 +278,11 @@ function mountWizard(form, signal) {
   }, { signal });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
+    if (!form.reportValidity()) {
+      if (markers[current]) markers[current].dataset.stepState = 'invalid';
+      status.textContent = 'Revise os campos da etapa ' + (current + 1) + '.';
+      return;
+    }
     if (current < last) {
       current++;
       show(true);
@@ -292,6 +296,92 @@ function mountWizard(form, signal) {
   show();
 }
 
+function fieldMessage(field) {
+  if (field.validity.customError) return field.validationMessage;
+  if (field.validity.valueMissing) return 'Preencha ou selecione esta opção.';
+  if (field.validity.typeMismatch) return field.type === 'email' ? 'Informe um e-mail válido.' : 'Informe uma URL completa.';
+  if (field.validity.rangeUnderflow || field.validity.rangeOverflow) {
+    if (field.type === 'date') return 'Escolha uma data a partir de ' + field.dataset.dateLabel + '.';
+    return 'Informe um valor entre ' + field.min + ' e ' + field.max + '.';
+  }
+  return field.dataset.validationHint || 'Confira o formato do valor.';
+}
+
+function mountValidatedForm(form, signal) {
+  const fields = [...form.querySelectorAll('[data-checked-field]')];
+  const messages = new Map([...form.querySelectorAll('[data-field-error]')].map(item => [item.dataset.fieldError, item]));
+  const status = form.querySelector('[role="status"]');
+  const confirmation = form.querySelector('[data-password-confirmation]');
+  const password = form.querySelector('[data-validation-password]');
+  const channels = [...form.querySelectorAll('[data-validation-channel]')];
+  let submitted = false;
+  function constraints() {
+    if (confirmation) {
+      confirmation.setCustomValidity(confirmation.value && confirmation.value !== password.value ? 'As senhas precisam ser iguais.' : '');
+    }
+    if (channels.length) {
+      channels[0].setCustomValidity(channels.some(input => input.checked) ? '' : 'Selecione pelo menos um canal.');
+    }
+  }
+  function show(field) {
+    const invalid = !field.validity.valid;
+    if (invalid) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+    messages.get(field.id).textContent = invalid ? fieldMessage(field) : '';
+    return invalid;
+  }
+  function update(event) {
+    constraints();
+    if (fields.includes(event.target)) show(event.target);
+    if (confirmation?.value && event.target === password) show(confirmation);
+    if (channels.includes(event.target)) show(channels[0]);
+    if (submitted) status.textContent = '';
+  }
+  form.addEventListener('input', update, { signal });
+  form.addEventListener('change', update, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    submitted = true;
+    constraints();
+    const invalid = fields.filter(show);
+    if (invalid.length) {
+      status.textContent = invalid.length === 1 ? 'Revise o campo destacado.' : 'Revise os ' + invalid.length + ' campos destacados.';
+      invalid[0].focus();
+    } else {
+      status.textContent = 'Dados fictícios validados.';
+    }
+  }, { signal });
+}
+
+function mountValidationStates(root, signal) {
+  const input = root.querySelector('input');
+  const status = root.querySelector('[role="status"]');
+  let timer;
+  function show(state, text) {
+    root.dataset.validationState = state;
+    status.textContent = text;
+    if (state === 'error') input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  function reset() {
+    clearTimeout(timer);
+    show('neutral', 'Digite um código fictício para verificar.');
+  }
+  input.addEventListener('input', reset, { signal });
+  root.querySelector('button').addEventListener('click', () => {
+    const value = input.value.trim().toLowerCase();
+    reset();
+    if (!value) { input.focus(); return; }
+    show('pending', 'Verificando código…');
+    timer = setTimeout(() => {
+      if (value === 'ocupado') show('error', 'Erro: código já utilizado.');
+      else if (value === 'revisar') show('warning', 'Aviso: o código precisa de revisão.');
+      else show('success', 'Sucesso: código disponível na demonstração.');
+    }, 350);
+  }, { signal });
+  signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+}
+
 export function mountFormWorkflows(root) {
   const controller = new AbortController();
   for (const [selector, mount] of [
@@ -299,6 +389,7 @@ export function mountFormWorkflows(root) {
     ['[data-nexus-vertical-form]', mountVerticalForm], ['[data-nexus-vertical-dialog]', mountFormDialog],
     ['[data-nexus-repeatable]', mountRepeatable], ['[data-nexus-edit-summary]', mountEditableSummary],
     ['[data-nexus-live-summary]', mountLiveSummary], ['[data-nexus-wizard]', mountWizard],
+    ['[data-nexus-validated-form]', mountValidatedForm], ['[data-nexus-validation-states]', mountValidationStates],
   ]) {
     for (const element of root.querySelectorAll(selector)) mount(element, controller.signal);
   }

@@ -76,3 +76,5 @@
 - Em 11 de dezembro, a continuidade entregou Controles de intervalo, Upload de arquivos e Formulário vertical. Foram vinculados 17 exemplos e 48 variantes.
 
 - Em 11 de dezembro, a continuidade entregou Formulário horizontal, Ações fixas e Etapas numeradas. Foram vinculados 13 exemplos e 46 variantes.
+
+- Em 11 de dezembro, a continuidade entregou Etapas com ícones, Etapas verticais e Validação de formulário. Foram vinculados 10 exemplos e 42 variantes.
