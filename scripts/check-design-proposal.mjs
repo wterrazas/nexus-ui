@@ -61,6 +61,10 @@ const switches = componentFamilies.alternadores;
 const auxiliary = componentFamilies.auxiliares;
 const dateControls = componentFamilies.datas;
 const extrasFamilies = [switches, auxiliary, dateControls];
+const ranges = componentFamilies.intervalos;
+const upload = componentFamilies.anexos;
+const vertical = componentFamilies.vertical;
+const workflowFamilies = [ranges, upload, vertical];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -470,6 +474,84 @@ async function checkFieldExtras(page, family, audit) {
     const leap = page.getByRole('button', { name: '29 de fevereiro de 2028' });
     await leap.press('Enter');
     await expect(leap).toHaveAttribute('aria-pressed', 'true');
+  }
+}
+
+async function checkFormWorkflows(page, family, audit) {
+  if (family === ranges) {
+    const radius = page.getByRole('slider', { name: 'Raio de borda', exact: true });
+    const field = page.getByRole('spinbutton', { name: 'Raio de borda em número' });
+    await radius.press('ArrowUp');
+    await expect(field).toHaveValue('13');
+    await field.fill('24');
+    await field.press('Tab');
+    await expect(radius).toHaveValue('24');
+    await expect(page.locator('.nexus-radius-preview')).toHaveCSS('border-top-left-radius', '24px');
+    const lower = page.getByRole('spinbutton', { name: 'Limite inferior em número' });
+    await lower.fill('95');
+    await lower.press('Tab');
+    await expect(lower).toHaveValue('80');
+    await page.getByRole('button', { name: 'Predefinição voz' }).click();
+    await expect(page.getByLabel('910 Hz', { exact: true })).toHaveValue('5');
+    await page.getByRole('slider', { name: 'Orçamento atual' }).press('End');
+    await expect(page.getByText('Acima do orçamento previsto')).toBeVisible();
+  }
+  if (family === upload) {
+    const files = page.locator('[data-nexus-upload="list"]');
+    await files.getByRole('button', { name: 'Adicionar exemplos' }).press('Enter');
+    await expect(files.getByRole('button', { name: 'Remover relatorio.txt' })).toBeVisible();
+    await files.getByRole('button', { name: 'Remover relatorio.txt' }).press('Enter');
+    await expect(files.getByRole('button', { name: 'Remover checklist.csv' })).toBeFocused();
+    await files.locator('[data-upload-drop]').evaluate(el => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File(['Conteúdo local'], 'arrastado.txt', { type: 'text/plain' }));
+      el.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }));
+    });
+    await expect(files.getByText('arrastado.txt', { exact: true })).toBeVisible();
+    const images = page.locator('[data-nexus-upload="images"]');
+    await images.getByLabel('Selecionar imagens para a grade').setInputFiles({
+      name: 'incorreto.txt', mimeType: 'text/plain', buffer: Buffer.from('texto'),
+    });
+    await expect(images.getByRole('status')).toContainText('1 recusado');
+    await images.getByRole('button', { name: 'Adicionar exemplos' }).press('Enter');
+    await expect(images.locator('img')).toHaveCount(2);
+    await expect.poll(() => images.locator('img').first().evaluate(image => image.naturalWidth)).toBe(180);
+    await page.getByLabel('Selecionar imagem de perfil').setInputFiles({
+      name: 'perfil.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aT2kAAAAASUVORK5CYII=','base64'),
+    });
+    await expect(page.getByRole('img', { name: 'Prévia da imagem de perfil' })).toBeVisible();
+    await page.getByRole('button', { name: 'Remover perfil.png' }).click();
+    await expect(page.getByRole('img', { name: 'Prévia da imagem de perfil' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Remover briefing.txt' }).click();
+    await page.getByLabel('Mensagem fictícia').fill('Revisão fictícia concluída.');
+    await page.getByRole('button', { name: 'Enviar mensagem fictícia' }).press('Enter');
+    await expect(page.getByText('Mensagem fictícia enviada na demonstração.')).toBeVisible();
+  }
+  if (family === vertical) {
+    const save = page.getByRole('button', { name: 'Salvar cadastro' });
+    await save.press('Enter');
+    const company = page.getByLabel('Nome da empresa');
+    await expect(company).toBeFocused();
+    await company.fill('Estúdio piloto');
+    await page.getByLabel('E-mail da empresa').fill('piloto@example.com');
+    await page.getByLabel('Endereço comercial').fill('Rua da Demonstração, 12');
+    await save.press('Enter');
+    await expect(page.getByText('Cadastro fictício validado.', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Limpar', exact: true }).press('Enter');
+    await expect(company).toHaveValue('');
+    const opener = page.getByRole('button', { name: 'Abrir convite' });
+    await opener.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Convidar participante' });
+    const email = dialog.getByLabel('E-mail do participante');
+    await expect(email).toBeFocused();
+    if (audit) await audit();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await opener.press('Enter');
+    await email.fill('participante@example.com');
+    await dialog.getByRole('button', { name: 'Preparar convite' }).press('Enter');
+    await expect(page.locator('[data-dialog-result]')).toHaveText('Convite fictício preparado.');
+    await expect(opener).toBeFocused();
   }
 }
 
@@ -1653,6 +1735,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (workflowFamilies.includes(family)) await checkFormWorkflows(consumer, family);
       if (extrasFamilies.includes(family)) await checkFieldExtras(consumer, family);
       if (selectionFamilies.includes(family)) await checkSelectionComponents(consumer, family);
       if (controlsFamilies.includes(family)) await checkNewControls(consumer, family);
@@ -1754,6 +1837,12 @@ try {
   for (const family of extrasFamilies) {
     await open(family.route);
     await checkFieldExtras(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of workflowFamilies) {
+    await open(family.route);
+    await checkFormWorkflows(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de controles de intervalo, upload de arquivos e formulário vertical](../docs/design/intervalos-anexos-formulario-vertical.md) vinculou 17 exemplos e 48 variantes. A cobertura é de 46 de 132 rotas, 347 de 937 exemplos e 1.985 de 3.681 variantes.
+- Validação do lote. Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium 159 com axe em claro e escuro, RTL, oito larguras e 48 HTMLs offline. A verificação dirigida cobriu limites sincronizados, predefinições, arraste e seleção de arquivos, recusa de tipo, prévias locais, remoção com foco, validação nativa e diálogo vertical. O build estático confirmou o painel, as três rotas e os downloads. Um consumidor npm isolado resolveu os exports do módulo.
+- Próximo lote na ordem do manifesto. Formulário horizontal, Ações fixas e Etapas numeradas. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de alternadores, recursos auxiliares e datas
+
 - O [lote de alternadores, recursos auxiliares e seletores de data e hora](../docs/design/alternadores-auxiliares-datas.md) vinculou 19 exemplos e 53 variantes. A cobertura é de 43 de 132 rotas, 330 de 937 exemplos e 1.937 de 3.681 variantes. O painel usa os mesmos manifestos publicados no catálogo.
 - Validação do lote. Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium 159 com axe em claro e escuro, RTL, oito larguras e 45 HTMLs offline. A checagem dirigida cobriu dependências, cancelar e confirmar com restauração de foco, limites numéricos, colagem com zero à esquerda, PNG, desfazer, intervalo inválido e ano bissexto. O build estático confirmou os totais do painel e os três destinos e downloads. Um consumidor npm isolado resolveu os exports do novo módulo.
 - Próximo lote na ordem do manifesto. Controles de intervalo, Upload de arquivos e Formulário vertical. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e a reprodução de vídeo no Firefox Cloud.
@@ -64,7 +70,7 @@ Atualização de 11 de dezembro de 2026.
 
 ## Documentação de produto
 
-- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.14, com a cobertura atual e os contratos de alternadores, utilitários de formulário e datas.
+- O [PRD](../docs/PRD.md) consolida o escopo e os 12 requisitos rastreáveis. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) descreve a base atual, a arquitetura de destino e os contratos de distribuição e auditoria. Ambos estão na versão 1.15, com a cobertura atual e os contratos de intervalos, anexos e formulário vertical.
 - Conferidos os links locais, as contagens e os comandos dos documentos. Passaram `npm test` (25 testes), `npm run test:browser` e `npm run test:design` no Chromium.
 - Na ampliação de alertas, diálogos e abas, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados resumo de erros, foco, tela inteira, fundo estático, fluxos de diálogo, filtros de seleção múltipla e os downloads offline. A auditoria automatizada incluiu os estados de erro e diálogo aberto.
 - Na entrega de sanfona, conteúdo expansível, etiquetas e avisos, passaram os 25 testes unitários e as duas suítes Chromium. Foram exercitados teclado, duplicidade de etiquetas, estados simultâneos, pausa e fechamento do aviso temporizado, resposta e desfazer, cinco posições, RTL, oito larguras e os sete HTMLs autônomos sem rede. A checagem a 320 px também abriu os detalhes da tabela e o aviso com campo de resposta.

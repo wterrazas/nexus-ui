@@ -85,3 +85,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Alternadores, recursos auxiliares e datas
 
 `packages/field-extras/` implementa opções dependentes, confirmação modal e controles auxiliares com dados locais. As datas usam campos nativos e um calendário incorporado com dia civil estável. O painel, o catálogo e os HTMLs autônomos são empacotados na mesma revisão. [Contratos](../docs/design/alternadores-auxiliares-datas.md)
+
+## Intervalos, anexos e formulário vertical
+
+`packages/form-workflows/` sincroniza sliders e campos, mantém anexos de demonstração com prévias locais e usa formulários nativos e diálogo modal nos exemplos verticais. A página de andamento e as três rotas usam os manifestos da mesma revisão. [Contratos](../docs/design/intervalos-anexos-formulario-vertical.md)

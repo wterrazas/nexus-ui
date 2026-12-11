@@ -72,3 +72,5 @@
 - Em 10 de dezembro, a continuidade entregou caixas e botões de opção, opções personalizadas e editores de conteúdo. Foram vinculados 26 exemplos e 102 variantes.
 
 - Em 11 de dezembro, a continuidade entregou Alternadores, Recursos auxiliares e Seletores de data e hora. Foram vinculados 19 exemplos e 53 variantes.
+
+- Em 11 de dezembro, a continuidade entregou Controles de intervalo, Upload de arquivos e Formulário vertical. Foram vinculados 17 exemplos e 48 variantes.

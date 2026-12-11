@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.14 |
+| Versão do documento | 1.15 |
 | Data | 11 de dezembro de 2026 |
-| Base inspecionada | `8b9eb43` em `main` e o incremento de alternadores, recursos auxiliares e datas |
+| Base inspecionada | `28d3b62` em `main` e o incremento de intervalos, anexos e formulário vertical |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para quarenta e três famílias, com 330 exemplos e 1.937 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para quarenta e seis famílias, com 347 exemplos e 1.985 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -80,6 +80,8 @@ O módulo `nexus-ui/forms` exporta `mountForms(root)` e `nexus-ui/forms.css`. As
 As opções em cartões preservam controles HTML nativos. O grupo de caixas usa o estado `indeterminate` no controle geral. `nexus-ui/editors` expõe `mountEditors(root)` e `nexus-ui/editors.css`. Os exemplos ricos usam `contenteditable` com comandos de edição do navegador, colagem em texto simples e links HTTP(S). [Contratos](design/opcoes-e-editores.md)
 
 O módulo `nexus-ui/field-extras` expõe `mountFieldExtras(root)` e `nexus-ui/field-extras.css`. Usa controles nativos para alternadores, números e datas. Acrescenta sincronização de estados, colagem de dígitos, prévia de assinatura com exportação PNG local e calendário com aritmética UTC. [Contratos](design/alternadores-auxiliares-datas.md)
+
+O módulo `nexus-ui/form-workflows` expõe `mountFormWorkflows(root)` e `nexus-ui/form-workflows.css`. Sincroniza limites nativos, opera filas de anexos locais com descarte de URLs temporárias e oferece formulários verticais com validação nativa. [Contratos](design/intervalos-anexos-formulario-vertical.md)
 
 ### 2.2 Catálogo e portal
 
@@ -180,7 +182,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. Quarenta e três rotas têm 330 exemplos e 1.937 variantes de referência vinculados, incluindo alternadores, recursos auxiliares e seletores de data e hora. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. Quarenta e seis rotas têm 347 exemplos e 1.985 variantes de referência vinculados, incluindo intervalos, anexos e formulário vertical. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |

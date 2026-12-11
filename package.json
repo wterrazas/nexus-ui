@@ -59,7 +59,9 @@
     "./editors.css": "./packages/editors/index.css",
     "./editors": "./packages/editors/index.js",
     "./field-extras.css": "./packages/field-extras/index.css",
-    "./field-extras": "./packages/field-extras/index.js"
+    "./field-extras": "./packages/field-extras/index.js",
+    "./form-workflows.css": "./packages/form-workflows/index.css",
+    "./form-workflows": "./packages/form-workflows/index.js"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",
