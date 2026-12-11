@@ -82,3 +82,5 @@
 - O lote de tabelas, tabela interativa básica e tabela com filtros avançados vinculou 11 exemplos e 40 variantes. A demonstração de solicitações e seu CSV continuam disponíveis na rota de filtros. [Contratos e evidências](../docs/design/tabelas-e-filtros.md)
 
 - O lote de agrupamento, edição e exportação vinculou 3 exemplos e 27 variantes. O painel passou a indicar 58 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/agrupamento-edicao-exportacao.md)
+
+- O lote de linhas e áreas, barras e colunas, pizza e donut vinculou 20 exemplos e 54 variantes. O painel passou a indicar 61 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/graficos-linhas-barras-setores.md)

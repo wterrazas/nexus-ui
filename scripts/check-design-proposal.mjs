@@ -81,6 +81,10 @@ const groupedTables = componentFamilies['tabelas-agrupamento'];
 const editableTables = componentFamilies['tabelas-edicao'];
 const exportingTables = componentFamilies['tabelas-extensoes'];
 const advancedTableFamilies = [groupedTables, editableTables, exportingTables];
+const lineCharts = prototypeFamilies.find(family => family.id === 'linhas-e-areas');
+const barCharts = componentFamilies['barras-e-colunas'];
+const sectorCharts = componentFamilies['pizza-e-donut'];
+const chartFamilies = [lineCharts, barCharts, sectorCharts];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1149,6 +1153,45 @@ async function checkAdvancedTable(page, family) {
   await expect(scope.getByRole('columnheader', { name: 'Orçamento', exact: true })).toBeVisible();
 }
 
+async function checkChartExamples(page, family) {
+  if (family === lineCharts) {
+    await page.getByRole('radio', { name: 'Reta' }).check();
+    await expect(page.locator('.nexus-chart-straight')).toBeVisible();
+    await expect(page.locator('.nexus-chart-default').first()).toBeHidden();
+    await expect(page.getByText('Eventos · Jan — Revisão · Jun — Nova campanha', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Visitas à central de ajuda' })).toBeVisible();
+    const cash = page.getByRole('heading', { name: 'Fluxo de caixa', exact: true }).locator('..');
+    await cash.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(cash.getByRole('columnheader', { name: 'Saídas' })).toBeVisible();
+    await expect(cash.getByRole('cell', { name: '-5', exact: true })).toBeVisible();
+    return;
+  }
+  if (family === barCharts) {
+    const mode = page.getByRole('group', { name: 'Exibição' });
+    await mode.getByRole('radio', { name: 'Empilhadas' }).press('Space');
+    const quarter = page.getByRole('group', { name: 'Período' });
+    await quarter.getByRole('radio', { name: '4º trimestre' }).press('Space');
+    const selected = page.locator('[data-chart-quarter="3"]');
+    await expect(selected.locator('[data-chart-mode="1"] svg')).toBeVisible();
+    await expect(selected.locator('[data-chart-mode="0"]')).toBeHidden();
+    await expect(page.locator('[data-chart-quarter="0"]')).toBeHidden();
+    await selected.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(selected.getByRole('table', { name: 'Colunas por serviço — 4º trimestre' })).toBeVisible();
+    await expect(selected.getByRole('row', { name: 'Web 39 49' })).toBeVisible();
+    const variation = page.getByRole('heading', { name: 'Variação mensal', exact: true }).locator('..');
+    await variation.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    await expect(variation.getByRole('row', { name: 'Fev -4' })).toBeVisible();
+    return;
+  }
+  await expect(page.getByText('64%', { exact: true })).toBeVisible();
+  const income = page.getByRole('heading', { name: 'Distribuição de receita', exact: true }).locator('..');
+  await expect(income.getByText('96 R$ mil', { exact: true })).toBeVisible();
+  await income.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+  await expect(income.getByRole('table', { name: 'Receita por serviço' }).getByRole('row', { name: 'Web 96 33,1' })).toBeVisible();
+  const hours = page.getByRole('heading', { name: 'Horas por serviço', exact: true }).locator('..');
+  await expect(hours.locator('.nexus-sector-legend li')).toHaveCount(6);
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2035,6 +2078,7 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (chartFamilies.includes(family)) await checkChartExamples(consumer, family);
       if (tableFamilies.includes(family)) await checkTableExamples(consumer, family);
       if (stepFamilies.includes(family)) await checkFormSteps(consumer, family);
       if (layoutFamilies.includes(family)) await checkFormLayouts(consumer, family);
@@ -2170,6 +2214,13 @@ try {
   for (const family of advancedTableFamilies) {
     await open(family.route);
     await checkAdvancedTable(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of chartFamilies) {
+    await open(family.route);
+    await checkChartExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

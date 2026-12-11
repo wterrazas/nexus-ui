@@ -282,3 +282,70 @@
   .nexus-table-print table { width: 100%; border-collapse: collapse; }
   .nexus-table-print :is(td, th) { border: 1px solid #444; padding: .5rem; text-align: start; }
 }
+
+.nexus-chart-events { color: var(--muted); font-size: .875rem; }
+.nexus-column-plot { max-block-size: 24rem; }
+.nexus-column-plot text { font-size: 11px; }
+.nexus-chart-baseline { stroke: var(--interactive-border); fill: none; }
+.nexus-chart-choice { justify-content: flex-start; margin-block-end: .65rem; }
+.nexus-chart-choice legend { float: none; font-size: .95rem; font-weight: 600; margin-block-end: .3rem; }
+.nexus-column-controls :is([data-chart-quarter], [data-chart-mode]) { display: none; }
+.nexus-column-controls:has([name="column-quarter"][value="0"]:checked) [data-chart-quarter="0"],
+.nexus-column-controls:has([name="column-quarter"][value="1"]:checked) [data-chart-quarter="1"],
+.nexus-column-controls:has([name="column-quarter"][value="2"]:checked) [data-chart-quarter="2"],
+.nexus-column-controls:has([name="column-quarter"][value="3"]:checked) [data-chart-quarter="3"],
+.nexus-column-controls:has([name="column-mode"][value="0"]:checked) [data-chart-mode="0"],
+.nexus-column-controls:has([name="column-mode"][value="1"]:checked) [data-chart-mode="1"] { display: block; }
+
+.nexus-horizontal-bars, .nexus-sector-legend, .nexus-circular-indicators {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: .75rem;
+}
+.nexus-horizontal-bars li, .nexus-sector-legend li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .3rem .75rem;
+}
+.nexus-chart-track { grid-column: 1 / -1; border-radius: 1rem; background: var(--subtle); }
+.nexus-chart-track span { display: block; inline-size: var(--bar-size); block-size: .65rem; background: var(--series-color); border-radius: inherit; }
+.nexus-distribution { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; }
+.nexus-sector-plot {
+  inline-size: min(100%, 11rem);
+  aspect-ratio: 1;
+  background: var(--sectors);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.nexus-sector-ring > :is(span, strong) {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  inline-size: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface);
+}
+.nexus-sector-ring small { font-size: .75rem; font-weight: 500; color: var(--muted); }
+.nexus-sector-legend { flex: 1 1 11rem; gap: .45rem; }
+.nexus-sector-legend li { border-block-end: 1px solid var(--line); padding-block: .25rem; }
+.nexus-sector-legend li span::before {
+  content: "";
+  display: inline-block;
+  inline-size: .6rem;
+  block-size: .6rem;
+  margin-inline-end: .4rem;
+  border-radius: 50%;
+  background: var(--series-color);
+}
+.nexus-circular-indicators { display: flex; flex-wrap: wrap; justify-content: center; }
+.nexus-circular-indicators li { display: grid; justify-items: center; gap: .5rem; text-align: center; }
+.nexus-circular-indicators .nexus-sector-plot { inline-size: 7rem; }

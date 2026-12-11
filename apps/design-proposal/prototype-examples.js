@@ -60,6 +60,7 @@ const months = ['Nov', 'Dez', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', '
 const revenue = [38, 42, 40, 45, 47, 51, 49, 54, 55, 62, 61, 64];
 const expense = [30, 32, 31, 34, 35, 36, 37, 38, 40, 42, 43, 44];
 const previous = [29, 32, 31, 34, 35, 37, 36, 40, 41, 44, 43, 46];
+const balance = [6, 4, -5, -3, 7, 9, 3, 8, -4, 12, 10, 14];
 const chartColors = ['var(--accent)', 'var(--contrast-fill)', 'var(--bar-b)'];
 
 function plotSeries(points, shape) {
@@ -73,7 +74,7 @@ function plotSeries(points, shape) {
   }).join(' ');
 }
 
-function prototypeGraph(id, series, { min = 0, max = 80, shape = 'smooth', area = false, target = 0 } = {}) {
+function prototypeGraph(id, series, { min = 0, max = 80, shape = 'smooth', area = false, target = 0, annotations = [] } = {}) {
   const width = 660;
   const height = 238;
   const paddingStart = 45;
@@ -88,13 +89,19 @@ function prototypeGraph(id, series, { min = 0, max = 80, shape = 'smooth', area 
     ${months.map((month, index) => '<text x="' + points(months)[index][0] + '" y="228" text-anchor="middle">' + month + '</text>').join('')}
     ${target ? '<path class="nexus-chart-target" d="M' + paddingStart + ',' + scale(target) + 'H' + (width - paddingEnd) + '"/>' +
       '<text x="' + (width - paddingEnd) + '" y="' + (scale(target) - 7) + '" text-anchor="end">Meta ' + target + '</text>' : ''}
+    ${annotations.map(([index, label], position) => {
+      const x = points(months)[index][0];
+      const y = 29 + position * 19;
+      return `<path class="nexus-chart-grid" d="M${x},16V${bottom}"/>
+        <text x="${x + 5}" y="${y}">${label}</text>`;
+    }).join('')}
     ${series.map(([, values, explicitColor], index) => {
       const coordinates = points(values);
       const stroke = explicitColor || chartColors[index];
       const path = plotSeries(coordinates, shape);
       const gradient = id + '-fill-' + index;
       const ground = scale(Math.max(min, 0));
-      return (area ? `<defs><linearGradient id="${gradient}" x2="0%" y2="100%"><stop offset="0%" stop-color="${stroke}" stop-opacity=".34"/><stop offset="100%" stop-color="${stroke}" stop-opacity=".03"/></linearGradient></defs>
+      return (area && (!Array.isArray(area) || area.includes(index)) ? `<defs><linearGradient id="${gradient}" x2="0%" y2="100%"><stop offset="0%" stop-color="${stroke}" stop-opacity=".34"/><stop offset="100%" stop-color="${stroke}" stop-opacity=".03"/></linearGradient></defs>
         <path d="${path} V${ground} H${paddingStart} Z" fill="url(#${gradient})"/>` : '') +
         `<path d="${path}" fill="none" stroke="${stroke}" stroke-width="2.1" vector-effect="non-scaling-stroke"/>` +
         coordinates.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2" fill="' + stroke + '"/>').join('');
@@ -110,6 +117,7 @@ function graphContent(id, title, series, options = {}) {
       <label><input type="radio" name="${id}-curve" value="straight"> Reta</label>
     </fieldset>` : ''}
     ${metrics}
+    ${options.annotations ? `<p class="nexus-chart-events mb-2">Eventos · ${options.annotations.map(([index, label]) => months[index] + ' — ' + label).join(' · ')}</p>` : ''}
     <ul class="nexus-chart-legend" role="list">${series.map(([label, , color], index) =>
       `<li style="--series-color:${color || chartColors[index]}">${label}</li>`,
     ).join('')}</ul>
@@ -130,11 +138,19 @@ const graphs = [
   ['compara', 'Este ano × ano anterior', 'Receita anual em milhares.', [['Este ano', revenue], ['Ano anterior', previous]], { area: true, metrics: '<p class="nexus-chart-metrics">R$ 608 mil <span>R$ 505 mil</span></p>' }, 'narrow'],
   ['servicos', 'Volume por serviço', 'Séries de área sobrepostas.', [['Operações', [26, 28, 29, 34, 36, 38, 39, 42, 40, 44, 47, 48]],
     ['Atendimento', [17, 18, 17, 20, 22, 23, 25, 26, 27, 29, 31, 32]], ['Tecnologia', [8, 10, 9, 12, 13, 15, 16, 17, 16, 18, 20, 21]]], { max: 60, area: true }],
-  ['meta', 'Meta e evolução', 'Valores realizados e linha de referência.', [['Realizado', [38, 42, 40, 45, 47, 51, 49, 54, 55, 62, 61, 64]]], { min: 30, max: 70, target: 55 }],
-  ['fluxo', 'Fluxo de caixa', 'Área acima e abaixo de zero.', [['Saldo', [6, 4, -5, -3, 7, 9, 3, 8, -4, 12, 10, 14], 'var(--done-ink)']], { min: -5, max: 15, area: true, shape: 'straight' }],
+  ['meta', 'Meta e evolução', 'Valores realizados, linha de referência e eventos do período.', [['Realizado', [38, 42, 40, 45, 47, 51, 49, 54, 55, 62, 61, 64]]], { min: 30, max: 70, target: 55, annotations: [[2, 'Revisão'], [7, 'Nova campanha']] }],
+  ['fluxo', 'Fluxo de caixa', 'Receitas, saídas e saldo mensal em milhares.', [['Receitas', revenue], ['Saídas', revenue.map((value, index) => value - balance[index])], ['Saldo', balance, 'var(--done-ink)']], { min: -20, max: 80, area: [2], shape: 'straight' }],
   ['projetos', 'Projetos ativos', 'Linha em degraus.', [['Projetos', [7, 7, 6, 8, 9, 9, 11, 12, 10, 9, 11, 10], 'var(--bar-b)']], { max: 16, shape: 'step' }],
-  ['visitas', 'Acessos ao portal', 'Volume mensal de acessos em milhares.', [['Acessos', [14, 16, 12, 18, 19, 18, 23, 25, 27, 29, 28, 34]]], { max: 40, area: true }, 'full'],
-].map(([id, title, description, series, options, span]) => prototype(id, title, description, graphContent(id, title, series, options), span));
+  ['visitas', 'Acessos ao portal', 'Volume mensal de acessos em milhares.', [['Acessos', [14, 16, 12, 18, 19, 18, 23, 25, 27, 29, 28, 34]]], { max: 40, area: true }],
+  ['visitas-b', 'Visitas à central de ajuda', 'Sessões mensais em milhares.', [['Visitas', [8, 10, 9, 13, 12, 15, 17, 19, 20, 18, 23, 25]]], { max: 40, area: true }],
+].map(([id, title, description, series, options, span], index) => {
+  const [reference, ...variants] = [
+    'G1/curva curva-suave segmentos-retos', 'G2/anos ano-atual-e-anterior', 'G3/areas series-por-servico',
+    'G4/metas meta-e-anotacoes', 'G5/fluxo receitas-e-saidas', 'G6/projetos evolucao-de-volume',
+    'G7/visitas-a primeiro-grafico-de-visitas', 'G7/visitas-b segundo-grafico-de-visitas',
+  ][index].split(' ');
+  return { ...prototype(id, title, description, graphContent(id, title, series, options), span), reference: 'AV-M150/' + reference, variants };
+});
 
 export const prototypeFamilies = [
   { id: 'tabelas', route: '/catalogo/formularios-e-tabelas/tabelas', title: 'Tabelas', description: 'Estilos, densidade e estrutura.',

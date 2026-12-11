@@ -105,3 +105,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Agrupamento, edição e exportação em tabelas
 
 `packages/widgets/` usa os mesmos registros da tabela para renderizar grupos, aplicar alterações locais e gerar cópias, arquivos e a vista de impressão. A edição usa valores inteiros em centavos para o subtotal. Os formatos de saída usam todas as linhas que atendem à busca, na ordenação ativa, e somente as colunas visíveis. [Contratos](../docs/design/agrupamento-edicao-exportacao.md)
+
+## Gráficos de linhas, barras e setores
+
+O catálogo renderiza os gráficos a partir dos mesmos dados usados nas tabelas e nas legendas. As linhas e colunas usam SVG, as barras horizontais e os setores usam CSS e os controles de modo e período usam radios nativos. Os exemplos HTML contêm dados e estilos locais e podem ser usados offline. [Contratos](../docs/design/graficos-linhas-barras-setores.md)
