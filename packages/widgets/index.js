@@ -251,6 +251,106 @@ function mountRatingPanel(scope, signal) {
   }
 }
 
+function mountInteractiveTable(scope, signal) {
+  const doc = scope.ownerDocument;
+  const body = scope.querySelector('tbody');
+  const rows = [...body.rows];
+  const sorts = [...scope.querySelectorAll('[data-sort-column]')];
+  const search = scope.querySelector('[data-table-search]');
+  const filters = [...scope.querySelectorAll('[data-table-filter]')];
+  const size = scope.querySelector('[data-table-size]');
+  const count = scope.querySelector('[data-table-count]');
+  const pagination = scope.querySelector('[data-table-pagination]');
+  const pages = scope.querySelector('[data-table-pages]');
+  const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+  const cellValue = cell => cell.dataset.sortValue ?? cell.textContent.trim();
+  const entries = rows.map(row => ({ row, search: normalize([...row.cells].map(cell => cell.textContent).join(' ')) }));
+  let page = 0;
+  let order = null;
+  let direction = 1;
+
+  function matchesFilter(row, field) {
+    if (!field.value) return true;
+    const value = cellValue(row.cells[Number(field.dataset.tableFilter)]);
+    if (!field.value.includes(':')) return value === field.value;
+    const [min, max] = field.value.split(':').map(Number);
+    return Number(value) > min && Number(value) <= max;
+  }
+
+  function render() {
+    const query = normalize(search?.value ?? '');
+    const results = entries.filter(({ row, search: text }) =>
+      text.includes(query) && filters.every(field => matchesFilter(row, field)));
+    if (order) {
+      const index = Number(order.dataset.sortColumn);
+      const numeric = order.dataset.sortType === 'number';
+      results.sort(({ row: a }, { row: b }) => {
+        const first = cellValue(a.cells[index]);
+        const second = cellValue(b.cells[index]);
+        return direction * (numeric ? Number(first) - Number(second) : collator.compare(first, second));
+      });
+    }
+    const pageSize = Number(size?.value ?? Math.max(1, results.length));
+    const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
+    page = Math.max(0, Math.min(page, pageCount - 1));
+    const start = page * pageSize;
+    body.replaceChildren(...results.slice(start, start + pageSize).map(({ row }) => row));
+    if (!results.length) {
+      const cell = body.insertRow().insertCell();
+      cell.colSpan = sorts.length;
+      cell.textContent = 'Nenhum registro corresponde aos filtros.';
+    }
+    if (!pagination) return;
+    count.textContent = results.length ? `${start + 1}–${Math.min(start + pageSize, results.length)} de ${results.length} registros` : '0 registros';
+    const restoreFocus = pages.contains(doc.activeElement);
+    pages.replaceChildren();
+    for (let index = 0; results.length && index < pageCount; index += 1) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = index === page ? 'btn btn-primary' : 'btn btn-outline-secondary';
+      button.dataset.tablePage = index;
+      button.textContent = index + 1;
+      if (index === page) button.setAttribute('aria-current', 'page');
+      pages.append(button);
+      if (restoreFocus && index === page) button.focus();
+    }
+    pagination.querySelector('[data-table-move="-1"]').setAttribute('aria-disabled', String(page === 0));
+    pagination.querySelector('[data-table-move="1"]').setAttribute('aria-disabled', String(page === pageCount - 1));
+  }
+
+  for (const button of sorts) button.addEventListener('click', () => {
+    direction = button === order ? -direction : 1;
+    order = button;
+    for (const sort of sorts) {
+      const header = sort.closest('th');
+      if (sort === order) header.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+      else header.removeAttribute('aria-sort');
+      sort.querySelector('span').textContent = sort !== order ? '↕' : direction === 1 ? '↑' : '↓';
+    }
+    page = 0;
+    render();
+  }, { signal });
+  function restart() {
+    page = 0;
+    render();
+  }
+  search?.addEventListener('input', restart, { signal });
+  for (const field of [...filters, ...(size ? [size] : [])]) field.addEventListener('change', restart, { signal });
+  scope.querySelector('[data-table-clear]')?.addEventListener('click', () => {
+    search.value = '';
+    for (const field of filters) field.value = '';
+    restart();
+  }, { signal });
+  pagination?.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    page = button.dataset.tablePage === undefined ? page + Number(button.dataset.tableMove) : Number(button.dataset.tablePage);
+    render();
+  }, { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -258,6 +358,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-clips]')) mountClipDialog(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-scroll]')) mountScrollPanel(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
+  for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);
   for (const form of root.querySelectorAll('[data-nexus-prototype-form]')) {
     const output = form.querySelector('[role="status"]');
     const name = form.elements.namedItem('name');

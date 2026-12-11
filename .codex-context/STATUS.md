@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de tabelas e filtros](../docs/design/tabelas-e-filtros.md) vinculou 11 exemplos e 40 variantes. A cobertura chegou a 55 de 132 rotas, 381 de 937 exemplos e 2.113 de 3.681 variantes.
+- Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com axe em claro e escuro, teclado, RTL, oito larguras e exemplos HTML offline. Os fluxos dirigidos verificaram paginação e foco, ordenação numérica, busca sem acentos, composição e limpeza de filtros, totais e detalhes de projeto. O build estático confirmou os totais do painel, as três rotas e os downloads.
+- Próximo lote na ordem do manifesto. Agrupamento de linhas, Edição em tabela e Colunas e exportação. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de etapas com ícones, etapas verticais e validação
+
 - O [lote de etapas com ícones, etapas verticais e validação](../docs/design/etapas-icones-verticais-validacao.md) vinculou 10 exemplos e 42 variantes. A cobertura é de 52 de 132 rotas, 370 de 937 exemplos e 2.073 de 3.681 variantes.
 - Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com axe em claro e escuro, teclado, RTL e oito larguras. Os fluxos dos três novos itens passaram no catálogo e nos HTMLs offline. O build estático confirmou os totais do painel e os três destinos e downloads.
 - Próximo lote na ordem do manifesto. Tabelas, Tabela interativa básica e Tabela com filtros avançados. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

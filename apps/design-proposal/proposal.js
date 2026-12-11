@@ -141,7 +141,7 @@ const railSections = [
   ]],
   ['Formulários e tabelas', [
     ['Tabelas', '▦', [['Tabelas básicas', formBase + '/tabelas']]],
-    ['Datatables', '⊞', [['Avançada', routes.table], ['Agrupamento', formBase + '/tabelas-interativas/agrupamento'],
+    ['Datatables', '⊞', [['Básica', componentFamilies['tabelas-interativas-basicas'].route], ['Avançada', routes.table], ['Agrupamento', formBase + '/tabelas-interativas/agrupamento'],
       ['Editável', formBase + '/tabelas-interativas/edicao']], 'formularios-e-tabelas.tabelas-interativas'],
     ['Layouts de formulário', '▤', [], 'formularios-e-tabelas.layouts'],
     ['Formulário em etapas', '⇥', [], 'formularios-e-tabelas.formulario-em-etapas'],
@@ -342,6 +342,7 @@ async function start() {
     main.append(panel);
     if (family) {
       if (sample === 'form') renderers.form(panel, preferences);
+      if (sample === 'table') renderers.table(panel, preferences);
       renderComponents(panel, family, preferences, actions);
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } else {

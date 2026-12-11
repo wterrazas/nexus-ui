@@ -62,7 +62,7 @@ function form(root) {
 }
 
 function table(root) {
-  root.innerHTML = `<section class="surface demo" aria-labelledby="table-heading">
+  root.innerHTML = `<section class="surface demo" data-span="full" aria-labelledby="table-heading">
     <div class="split"><h2 id="table-heading">Solicitações internas</h2><button class="btn btn-outline-secondary" type="button" id="export">Exportar CSV</button></div>
     <div class="filters">
       <div class="field"><label for="table-query">Buscar solicitação</label><input id="table-query" class="form-control" type="search" placeholder="ID, assunto ou equipe"></div>

@@ -22,6 +22,7 @@ export const proposalAssets = new Map([
   ['/interface-examples.js', app + 'interface-examples.js'],
   ['/interaction-examples.js', app + 'interaction-examples.js'],
   ['/form-step-examples.js', app + 'form-step-examples.js'],
+  ['/table-examples.js', app + 'table-examples.js'],
   ['/form-layout-examples.js', app + 'form-layout-examples.js'],
   ['/form-workflow-examples.js', app + 'form-workflow-examples.js'],
   ['/assets/form-workflows.css', 'packages/form-workflows/index.css'],

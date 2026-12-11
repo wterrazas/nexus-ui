@@ -97,3 +97,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Etapas com ícones, etapas verticais e validação
 
 `packages/form-workflows/` compartilha a navegação e a validação dos assistentes e implementa as regras e os estados de formulário. O catálogo de validação preserva a demonstração anterior e acrescenta os quatro exemplos do inventário. [Contratos](../docs/design/etapas-icones-verticais-validacao.md)
+
+## Tabelas e filtros
+
+`apps/design-proposal/table-examples.js` declara as amostras e `packages/widgets/` monta as tabelas interativas sobre o HTML semântico. O mesmo código funciona no catálogo e nos exemplos offline. A tabela de solicitações mantém o fluxo próprio de exportação CSV. [Contratos](../docs/design/tabelas-e-filtros.md)

@@ -73,6 +73,10 @@ const iconSteps = componentFamilies['com-icones'];
 const verticalSteps = componentFamilies['etapas-verticais'];
 const validation = componentFamilies.validacao;
 const stepFamilies = [iconSteps, verticalSteps, validation];
+const basicTables = prototypeFamilies[0];
+const clientTables = componentFamilies['tabelas-interativas-basicas'];
+const filteredTables = componentFamilies['tabelas-filtros'];
+const tableFamilies = [basicTables, clientTables, filteredTables];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1012,12 +1016,63 @@ async function checkPrototypeDashboard(page) {
   assert.ok(Math.abs(library.y - projects.y) < 1 && library.width > projects.width);
 }
 
+async function checkTableExamples(page, family) {
+  if (family === basicTables) {
+    await expect(page.getByRole('table', { name: 'Tabela compacta com total' }).locator('tfoot')).toContainText('2.550,00');
+    const open = page.getByText('Detalhes de Portal Aurora', { exact: true });
+    await open.press('Enter');
+    await expect(page.getByText('Revisão da página inicial', { exact: true })).toBeVisible();
+    const overflow = page.getByRole('region', { name: 'Área rolável: Tabela com vários meses' });
+    assert.ok(await overflow.evaluate(region => region.scrollWidth >= region.clientWidth));
+    return;
+  }
+  const scope = page.locator('[data-nexus-interactive-table]').first();
+  const search = scope.getByRole('searchbox');
+  const pages = scope.getByRole('navigation');
+  const count = scope.getByRole('status');
+  await expect(count).toHaveText('1–5 de 12 registros');
+  await pages.getByRole('button', { name: '2', exact: true }).press('Enter');
+  await expect(pages.getByRole('button', { name: '2', exact: true })).toBeFocused();
+  await expect(count).toHaveText('6–10 de 12 registros');
+  await pages.getByRole('button', { name: 'Próxima' }).press('Enter');
+  await expect(count).toHaveText('11–12 de 12 registros');
+  await expect(pages.getByRole('button', { name: 'Próxima' })).toHaveAttribute('aria-disabled', 'true');
+  await scope.getByLabel('Registros por página').selectOption('10');
+  await expect(count).toHaveText('1–10 de 12 registros');
+  if (family === clientTables) {
+    const files = page.getByRole('table', { name: 'Arquivos de projeto' });
+    const sort = files.getByRole('button', { name: 'Tamanho' });
+    await sort.press('Enter');
+    await expect(files.getByRole('rowheader').first()).toHaveText('Cronograma');
+    await expect(files.getByRole('columnheader', { name: 'Tamanho' })).toHaveAttribute('aria-sort', 'ascending');
+    await sort.press('Enter');
+    await expect(files.getByRole('rowheader').first()).toHaveText('Relatório');
+    await search.fill('estudio mare');
+    await expect(scope.getByRole('rowheader')).toHaveText('Estúdio Maré');
+    await search.fill('sem resultados');
+  } else {
+    await scope.getByLabel('Estado da fatura').selectOption('Vencido');
+    await expect(count).toHaveText('1–3 de 3 registros');
+    await scope.getByLabel('Responsável').selectOption('Bia Torres');
+    await expect(scope.getByRole('rowheader')).toHaveText('FT-203');
+    await scope.getByLabel('Faixa de valor').selectOption('2000:5000');
+    await expect(scope.getByRole('rowheader')).toHaveText('FT-203');
+    await search.fill('alameda');
+  }
+  await expect(count).toHaveText('0 registros');
+  await expect(scope.getByText('Nenhum registro corresponde aos filtros.')).toBeVisible();
+  if (family === filteredTables) {
+    await scope.getByRole('button', { name: 'Limpar filtros' }).press('Enter');
+    await expect(count).toHaveText('1–10 de 12 registros');
+  }
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
-    await expect(page.locator('.nexus-table-striped')).toBeVisible();
-    await expect(page.locator('.nexus-table-bordered')).toBeVisible();
-    await expect(page.locator('.nexus-table-compact')).toBeVisible();
+    await expect(page.locator('.nexus-table-striped').first()).toBeVisible();
+    await expect(page.locator('.nexus-table-bordered').first()).toBeVisible();
+    await expect(page.locator('.nexus-table-compact').first()).toBeVisible();
   } else if (family.id === 'entradas') {
     const save = page.getByRole('button', { name: 'Salvar registro' });
     await save.press('Enter');
@@ -1255,19 +1310,20 @@ try {
   await audit();
 
   await open(routes.table);
-  await page.getByRole('button', { name: 'Próxima' }).click();
-  await expect(page.getByText('5–8 de 8 solicitações')).toBeVisible();
-  await page.getByRole('button', { name: 'Anterior' }).click();
-  await page.getByRole('button', { name: 'Assunto' }).click();
-  await expect(page.locator('th[aria-sort]')).toHaveText(/Assunto/);
-  await page.getByLabel('Buscar solicitação').fill('permissao');
-  await expect(page.getByText('Permissão de edição')).toBeVisible();
-  await page.getByLabel('Status', { exact: true }).selectOption('Concluída');
-  await expect(page.getByText('Nenhuma solicitação encontrada.')).toBeVisible();
-  await page.getByLabel('Status', { exact: true }).selectOption('');
+  const requestsTable = page.locator('section[aria-labelledby=table-heading]');
+  await requestsTable.getByRole('button', { name: 'Próxima' }).click();
+  await expect(requestsTable.getByText('5–8 de 8 solicitações')).toBeVisible();
+  await requestsTable.getByRole('button', { name: 'Anterior' }).click();
+  await requestsTable.getByRole('button', { name: 'Assunto' }).click();
+  await expect(requestsTable.locator('th[aria-sort]')).toHaveText(/Assunto/);
+  await requestsTable.getByLabel('Buscar solicitação').fill('permissao');
+  await expect(requestsTable.getByText('Permissão de edição')).toBeVisible();
+  await requestsTable.getByLabel('Status', { exact: true }).selectOption('Concluída');
+  await expect(requestsTable.getByText('Nenhuma solicitação encontrada.')).toBeVisible();
+  await requestsTable.getByLabel('Status', { exact: true }).selectOption('');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Exportar CSV' }).click(),
+    requestsTable.getByRole('button', { name: 'Exportar CSV' }).click(),
   ]);
   assert.equal(download.suggestedFilename(), 'solicitacoes-nexus.csv');
   assert.match(await readFile(await download.path(), 'utf8'), /NX-202,Permissão de edição/);
@@ -1896,6 +1952,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (tableFamilies.includes(family)) await checkTableExamples(consumer, family);
       if (stepFamilies.includes(family)) await checkFormSteps(consumer, family);
       if (layoutFamilies.includes(family)) await checkFormLayouts(consumer, family);
       if (workflowFamilies.includes(family)) await checkFormWorkflows(consumer, family);
@@ -2018,6 +2075,12 @@ try {
   for (const family of stepFamilies) {
     await open(family.route);
     await checkFormSteps(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of tableFamilies) {
+    await open(family.route);
+    await checkTableExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }

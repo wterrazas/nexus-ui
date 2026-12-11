@@ -221,3 +221,34 @@
 @media (max-width: 35rem) {
   .nexus-prototype-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.nexus-table-highlight tbody tr:hover { background: var(--subtle); }
+.nexus-table-progress { display: inline-flex; align-items: center; gap: .45rem; }
+.nexus-table-progress progress { inline-size: 5rem; accent-color: var(--accent); }
+.nexus-table-controls, .nexus-table-footer, [data-table-pagination], [data-table-pages] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.nexus-table-controls { align-items: end; margin-block-end: 1rem; }
+.nexus-table-field { display: grid; gap: .3rem; flex: 1 1 10rem; min-inline-size: 0; }
+.nexus-table-field span { font-weight: 600; }
+.nexus-table-field :is(input, select) { min-inline-size: 0; }
+.nexus-table-footer { justify-content: space-between; margin-block-start: 1rem; }
+.nexus-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  border: 0;
+  padding: .3rem;
+  margin-inline: -.3rem;
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+.nexus-table-sort:hover { background: var(--subtle); }
+[data-table-pagination] [aria-disabled="true"] { opacity: .6; cursor: default; }
