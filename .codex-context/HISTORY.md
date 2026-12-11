@@ -70,3 +70,5 @@
 - Em 10 de dezembro, a continuidade entregou Ícones Font Awesome, Campos de entrada e Seletores, com 35 exemplos e 424 variantes vinculadas. O formulário de referência foi preservado na rota Campos de entrada.
 
 - Em 10 de dezembro, a continuidade entregou caixas e botões de opção, opções personalizadas e editores de conteúdo. Foram vinculados 26 exemplos e 102 variantes.
+
+- Em 11 de dezembro, a continuidade entregou Alternadores, Recursos auxiliares e Seletores de data e hora. Foram vinculados 19 exemplos e 53 variantes.

@@ -81,3 +81,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Opções de formulário e editores
 
 `packages/forms/` sincroniza caixas de seleção gerais com os controles habilitados e oferece estilos para opções nativas em cartões. `packages/editors/` inicializa os exemplos de texto formatado e preserva o intervalo selecionado durante as ações da barra. A entrada por colagem usa texto simples e o formulário valida o protocolo dos links. As mesmas fontes abastecem o portal e os HTMLs autônomos. [Contratos](../docs/design/opcoes-e-editores.md)
+
+## Alternadores, recursos auxiliares e datas
+
+`packages/field-extras/` implementa opções dependentes, confirmação modal e controles auxiliares com dados locais. As datas usam campos nativos e um calendário incorporado com dia civil estável. O painel, o catálogo e os HTMLs autônomos são empacotados na mesma revisão. [Contratos](../docs/design/alternadores-auxiliares-datas.md)

@@ -57,6 +57,10 @@ const choices = componentFamilies.opcoes;
 const customChoices = componentFamilies['opcoes-personalizadas'];
 const editors = componentFamilies.editores;
 const selectionFamilies = [choices, customChoices, editors];
+const switches = componentFamilies.alternadores;
+const auxiliary = componentFamilies.auxiliares;
+const dateControls = componentFamilies.datas;
+const extrasFamilies = [switches, auxiliary, dateControls];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -365,6 +369,107 @@ async function checkSelectionComponents(page, family, audit) {
     await expect(comment).toBeEmpty();
     await expect(page.getByText('Comentário enviado na demonstração.')).toBeVisible();
     await expect(page.getByRole('article', { name: 'Briefing publicado' }).locator('[contenteditable]')).toHaveCount(0);
+  }
+}
+
+async function checkFieldExtras(page, family, audit) {
+  if (family === switches) {
+    const master = page.getByRole('switch', { name: 'Notificações por e-mail' });
+    const mentions = page.getByRole('switch', { name: 'Menções', exact: true });
+    await expect(mentions).toBeDisabled();
+    await master.press('Space');
+    await expect(mentions).toBeEnabled();
+    await expect(mentions).toBeChecked();
+    await master.press('Space');
+    await expect(mentions).toBeDisabled();
+    const twoFactors = page.getByRole('switch', { name: 'Dois fatores na demonstração' });
+    await twoFactors.press('Space');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('button', { name: 'Manter ativo' })).toBeFocused();
+    if (audit) await audit();
+    await page.keyboard.press('Escape');
+    await expect(twoFactors).toBeChecked();
+    await expect(twoFactors).toBeFocused();
+    await twoFactors.press('Space');
+    await dialog.getByRole('button', { name: 'Confirmar desativação' }).click();
+    await expect(twoFactors).not.toBeChecked();
+    await expect(twoFactors).toBeFocused();
+  }
+  if (family === auxiliary) {
+    const count = page.getByRole('spinbutton', { name: 'Pessoas' });
+    await count.fill('49');
+    const increase = page.getByRole('button', { name: 'Aumentar pessoas' });
+    await increase.press('Enter');
+    await increase.press('Enter');
+    await expect(count).toHaveValue('50');
+    await page.getByRole('button', { name: 'Violeta', exact: true }).click();
+    await expect(page.getByLabel('Cor hexadecimal')).toHaveValue('#7656ac');
+    await page.getByLabel('Cor hexadecimal').fill('#123456');
+    await expect(page.getByLabel('Cor personalizada')).toHaveValue('#123456');
+    const firstDigit = page.getByRole('textbox', { name: 'Dígito 1', exact: true });
+    await firstDigit.evaluate(el => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', '01 2345');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    });
+    await expect(firstDigit).toHaveValue('0');
+    await expect(page.getByRole('textbox', { name: 'Dígito 6', exact: true })).toHaveValue('5');
+    await page.getByRole('button', { name: 'Conferir código fictício' }).click();
+    await expect(page.getByText('Código de demonstração preenchido.')).toBeVisible();
+    const masked = page.getByLabel('Valor fictício', { exact: true });
+    await page.getByRole('button', { name: 'Mostrar valor' }).click();
+    await expect(masked).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Gerar substituto' }).click();
+    await expect(masked).toHaveValue(/^DEMO-[0-9A-F]{8}$/);
+    const edit = page.getByRole('button', { name: 'Editar cliente' });
+    await edit.press('Enter');
+    await page.getByLabel('Novo valor de cliente').fill('Aurora Piloto');
+    await page.getByRole('button', { name: 'Salvar', exact: true }).press('Enter');
+    await expect(page.locator('[data-edit-value]').first()).toHaveText('Aurora Piloto');
+    await expect(edit).toBeFocused();
+    const signature = page.locator('[data-nexus-signature]');
+    await signature.getByLabel('Nome fictício para assinatura').fill('Pessoa de Teste');
+    const download = signature.getByRole('button', { name: 'Baixar PNG' });
+    await expect(download).toBeEnabled();
+    const [png] = await Promise.all([page.waitForEvent('download'), download.click()]);
+    assert.equal(png.suggestedFilename(), 'assinatura-demonstracao.png');
+    assert.equal((await readFile(await png.path())).subarray(1, 4).toString(), 'PNG');
+    await signature.getByRole('button', { name: 'Limpar assinatura' }).click();
+    await expect(download).toBeDisabled();
+    const canvas = signature.getByRole('img');
+    await canvas.scrollIntoViewIfNeeded();
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + 12, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + 24);
+    await page.mouse.up();
+    const undo = signature.getByRole('button', { name: 'Desfazer traço' });
+    await expect(undo).toBeEnabled();
+    await undo.click();
+    await expect(download).toBeDisabled();
+  }
+  if (family === dateControls) {
+    const start = page.getByLabel('Data inicial', { exact: true });
+    const finish = page.getByLabel('Data final', { exact: true });
+    await start.fill('2026-12-11');
+    await finish.fill('2026-12-09');
+    await expect(finish).toHaveJSProperty('validationMessage', 'A data final deve ser igual ou posterior à inicial.');
+    await finish.fill('2026-12-12');
+    await expect(page.getByText('Intervalo selecionado:', { exact: false }).filter({ visible: true })).toBeVisible();
+    const weekday = page.getByLabel('Dia útil', { exact: true });
+    await weekday.fill('2026-12-12');
+    await expect(weekday).toHaveAttribute('aria-invalid', 'true');
+    await weekday.fill('2026-12-11');
+    await expect(page.getByText('Dia útil selecionado.', { exact: true })).toBeVisible();
+    await page.getByLabel('Dia para a lista').fill('2026-12-11');
+    await page.getByRole('button', { name: 'Adicionar dia' }).click();
+    await page.getByRole('button', { name: 'Remover 11 de dezembro de 2026' }).click();
+    await expect(page.getByLabel('Dia para a lista')).toBeFocused();
+    await page.getByLabel('Mês do calendário').selectOption('1');
+    await page.getByLabel('Ano do calendário').selectOption('2028');
+    const leap = page.getByRole('button', { name: '29 de fevereiro de 2028' });
+    await leap.press('Enter');
+    await expect(leap).toHaveAttribute('aria-pressed', 'true');
   }
 }
 
@@ -1548,6 +1653,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (extrasFamilies.includes(family)) await checkFieldExtras(consumer, family);
       if (selectionFamilies.includes(family)) await checkSelectionComponents(consumer, family);
       if (controlsFamilies.includes(family)) await checkNewControls(consumer, family);
       if (utilityFamilies.includes(family)) await checkUtilities(consumer, family);
@@ -1642,6 +1748,12 @@ try {
   for (const family of selectionFamilies) {
     await open(family.route);
     await checkSelectionComponents(page, family, audit);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of extrasFamilies) {
+    await open(family.route);
+    await checkFieldExtras(page, family, audit);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await audit();
   }
