@@ -2,6 +2,12 @@
 
 Atualização de 11 de dezembro de 2026.
 
+- O [lote de agrupamento, edição e exportação](../docs/design/agrupamento-edicao-exportacao.md) vinculou 3 exemplos e 27 variantes. A cobertura chegou a 58 de 132 rotas, 384 de 937 exemplos e 2.140 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos HTML offline. As verificações dirigidas cobriram foco, expansão, cancelamento, desfazer, subtotal em centavos, cópia, CSV, JSON e preparação da vista de impressão. O build estático confirmou os totais do painel, as três rotas novas e os downloads.
+- Próximo lote na ordem do manifesto. Linhas e áreas, Barras e colunas e Pizza e donut. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de tabelas e filtros
+
 - O [lote de tabelas e filtros](../docs/design/tabelas-e-filtros.md) vinculou 11 exemplos e 40 variantes. A cobertura chegou a 55 de 132 rotas, 381 de 937 exemplos e 2.113 de 3.681 variantes.
 - Passaram 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com axe em claro e escuro, teclado, RTL, oito larguras e exemplos HTML offline. Os fluxos dirigidos verificaram paginação e foco, ordenação numérica, busca sem acentos, composição e limpeza de filtros, totais e detalhes de projeto. O build estático confirmou os totais do painel, as três rotas e os downloads.
 - Próximo lote na ordem do manifesto. Agrupamento de linhas, Edição em tabela e Colunas e exportação. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

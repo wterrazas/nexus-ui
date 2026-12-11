@@ -80,3 +80,5 @@
 - Em 11 de dezembro, a continuidade entregou Etapas com ícones, Etapas verticais e Validação de formulário. Foram vinculados 10 exemplos e 42 variantes.
 
 - O lote de tabelas, tabela interativa básica e tabela com filtros avançados vinculou 11 exemplos e 40 variantes. A demonstração de solicitações e seu CSV continuam disponíveis na rota de filtros. [Contratos e evidências](../docs/design/tabelas-e-filtros.md)
+
+- O lote de agrupamento, edição e exportação vinculou 3 exemplos e 27 variantes. O painel passou a indicar 58 rotas com exemplos vinculados. [Contratos e evidências](../docs/design/agrupamento-edicao-exportacao.md)

@@ -252,3 +252,33 @@
 }
 .nexus-table-sort:hover { background: var(--subtle); }
 [data-table-pagination] [aria-disabled="true"] { opacity: .6; cursor: default; }
+
+.nexus-table-actions, .nexus-table-columns, .nexus-table-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  align-items: end;
+}
+.nexus-table-actions, .nexus-table-columns { margin-block-end: 1rem; }
+.nexus-table-actions .nexus-table-field { flex: 0 1 14rem; }
+.nexus-table-columns legend { float: none; font-size: 1rem; font-weight: 600; margin-block-end: .4rem; }
+.nexus-table-group { background: var(--subtle); }
+.nexus-table-editor { min-inline-size: 12rem; }
+.nexus-table-edit-value {
+  border: 0;
+  border-radius: .25rem;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  padding: .3rem;
+}
+.nexus-table-edit-value:hover { background: var(--subtle); }
+[data-table-undo][aria-disabled="true"] { opacity: .6; cursor: default; }
+.nexus-table-print { display: none; }
+@media print {
+  body.nexus-printing-table > :not(.nexus-table-print) { display: none !important; }
+  body.nexus-printing-table .nexus-table-print { display: block; color: #000; background: #fff; }
+  .nexus-table-print table { width: 100%; border-collapse: collapse; }
+  .nexus-table-print :is(td, th) { border: 1px solid #444; padding: .5rem; text-align: start; }
+}

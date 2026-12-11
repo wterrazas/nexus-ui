@@ -77,6 +77,10 @@ const basicTables = prototypeFamilies[0];
 const clientTables = componentFamilies['tabelas-interativas-basicas'];
 const filteredTables = componentFamilies['tabelas-filtros'];
 const tableFamilies = [basicTables, clientTables, filteredTables];
+const groupedTables = componentFamilies['tabelas-agrupamento'];
+const editableTables = componentFamilies['tabelas-edicao'];
+const exportingTables = componentFamilies['tabelas-extensoes'];
+const advancedTableFamilies = [groupedTables, editableTables, exportingTables];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1067,6 +1071,84 @@ async function checkTableExamples(page, family) {
   }
 }
 
+async function checkAdvancedTable(page, family) {
+  const scope = page.locator('[data-nexus-interactive-table]');
+  if (family === groupedTables) {
+    const group = scope.getByRole('button', { name: 'Portal Aurora (2)', exact: true });
+    await group.press('Enter');
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await expect(group).toBeFocused();
+    await expect(scope.getByText('Revisar tipografia', { exact: true })).toHaveCount(0);
+    await scope.getByRole('button', { name: 'Recolher todos' }).click();
+    await expect(scope.getByRole('rowheader')).toHaveCount(0);
+    await scope.getByRole('button', { name: 'Expandir todos' }).click();
+    await expect(scope.getByRole('rowheader')).toHaveCount(6);
+    await scope.getByLabel('Agrupar por').selectOption('2');
+    await expect(scope.getByRole('button', { name: 'João Alves (2)', exact: true })).toBeVisible();
+    await scope.getByLabel('Agrupar por').selectOption('3');
+    await expect(scope.getByRole('button', { name: 'Concluído (2)', exact: true })).toBeVisible();
+    await scope.getByRole('searchbox').fill('integracao');
+    await expect(scope.getByRole('rowheader')).toHaveText('Conferir integração');
+    await scope.getByRole('button', { name: 'Tarefa', exact: true }).click();
+    await expect(scope.getByRole('columnheader', { name: 'Tarefa', exact: true })).toHaveAttribute('aria-sort', 'ascending');
+    return;
+  }
+  if (family === editableTables) {
+    const row = scope.getByRole('row', { name: /Editar serviço de Pesquisa/ });
+    await row.getByRole('button', { name: /Editar quantidade/ }).press('Enter');
+    const quantity = scope.getByRole('spinbutton', { name: 'Quantidade do serviço' });
+    await expect(quantity).toBeFocused();
+    await quantity.fill('5');
+    await quantity.press('Escape');
+    await expect(row.getByRole('button', { name: /^2, Editar quantidade/ })).toBeFocused();
+    await row.getByRole('button', { name: /Editar quantidade/ }).click();
+    await quantity.fill('5');
+    await quantity.press('Enter');
+    await expect(row).toContainText('1.250,00');
+    await scope.getByRole('button', { name: 'Desfazer', exact: true }).click();
+    await expect(row).toContainText('500,00');
+    await scope.getByRole('button', { name: 'Adicionar serviço' }).click();
+    const name = scope.getByRole('textbox', { name: 'Nome do serviço' });
+    await expect(name).toBeFocused();
+    await name.fill('Oficina técnica');
+    await name.press('Enter');
+    await scope.getByRole('searchbox').fill('oficina tecnica');
+    await expect(scope.getByRole('rowheader')).toContainText('Oficina técnica');
+    await scope.getByRole('button', { name: 'Desfazer', exact: true }).click();
+    await scope.getByRole('button', { name: 'Desfazer', exact: true }).click();
+    await expect(scope.getByText('0 registros', { exact: true })).toBeVisible();
+    return;
+  }
+  const budget = scope.getByRole('checkbox', { name: 'Orçamento' });
+  await budget.uncheck();
+  await expect(scope.getByRole('columnheader', { name: 'Orçamento', exact: true })).toBeHidden();
+  await scope.getByRole('searchbox').fill('aurora');
+  for (const [kind, pattern] of [['CSV', /"Projeto Aurora"/], ['JSON', /"Projeto": "Projeto Aurora"/]]) {
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), scope.getByRole('button', { name: 'Exportar ' + kind }).click(),
+    ]);
+    assert.equal(download.suggestedFilename(), 'projetos-nexus.' + kind.toLowerCase());
+    const content = await readFile(await download.path(), 'utf8');
+    assert.match(content, pattern);
+    assert.doesNotMatch(content, /Orçamento|Alameda/);
+  }
+  await page.evaluate(() => {
+    window.print = () => {
+      document.documentElement.dataset.printSnapshot = document.querySelector('.nexus-table-print').textContent;
+    };
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async () => { throw new Error('Clipboard unavailable'); },
+    } });
+  });
+  await scope.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect(scope.getByRole('textbox', { name: 'Resultados para copiar' })).toHaveValue(/Projeto Aurora/);
+  await scope.getByRole('button', { name: 'Imprimir' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-print-snapshot', /Projeto Aurora/);
+  await expect(page.locator('html')).not.toHaveAttribute('data-print-snapshot', /Orçamento|Alameda/);
+  await budget.check();
+  await expect(scope.getByRole('columnheader', { name: 'Orçamento', exact: true })).toBeVisible();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -1952,6 +2034,7 @@ try {
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
+      if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
       if (tableFamilies.includes(family)) await checkTableExamples(consumer, family);
       if (stepFamilies.includes(family)) await checkFormSteps(consumer, family);
       if (layoutFamilies.includes(family)) await checkFormLayouts(consumer, family);
@@ -2082,6 +2165,13 @@ try {
     await open(family.route);
     await checkTableExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await audit();
+  }
+  for (const family of advancedTableFamilies) {
+    await open(family.route);
+    await checkAdvancedTable(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
   }
   await open('/andamento');

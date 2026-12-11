@@ -71,22 +71,23 @@ const owners = ['Lia Nunes', 'João Alves', 'Bia Torres'];
 const field = (label, control) => `<label class="nexus-table-field"><span>${label}</span>${control}</label>`;
 const select = (key, options) => `<select class="form-select" data-table-filter="${key}">${options.map(([value, label]) =>
   `<option value="${value}">${label}</option>`).join('')}</select>`;
-function interactive(title, headers, rows, { search = '', filters = '' } = {}) {
+function interactive(title, headers, rows, { search = '', filters = '', tools = '', paged = Boolean(search) } = {}) {
   return `<div data-nexus-interactive-table>
     ${search ? `<div class="nexus-table-controls">
       ${field(search, '<input type="search" class="form-control" data-table-search>')}
       ${filters}
-      ${field('Registros por página', '<select class="form-select" data-table-size><option>5</option><option>10</option><option>20</option></select>')}
+      ${paged ? field('Registros por página', '<select class="form-select" data-table-size><option>5</option><option>10</option><option>20</option></select>') : ''}
       ${filters ? '<button class="btn btn-outline-secondary" type="button" data-table-clear>Limpar filtros</button>' : ''}
     </div>` : ''}
+    ${tools}
     ${table(title, headers, rows, { sorted: true })}
     ${search ? `<div class="nexus-table-footer">
       <p role="status" data-table-count class="mb-0"></p>
-      <nav aria-label="Paginação de ${title}" data-table-pagination>
+      ${paged ? `<nav aria-label="Paginação de ${title}" data-table-pagination>
         <button class="btn btn-outline-secondary" type="button" data-table-move="-1">Anterior</button>
         <span data-table-pages></span>
         <button class="btn btn-outline-secondary" type="button" data-table-move="1">Próxima</button>
-      </nav>
+      </nav>` : ''}
     </div>` : ''}
   </div>`;
 }
@@ -116,9 +117,59 @@ const invoiceTable = example('AV-M144', 'G1/tabela', 'Tabela com filtros combin�
       field('Faixa de valor', select('4', [['', 'Todos os valores'], ['0:2000', 'Até R$ 2.000'], ['2000:5000', 'Acima de R$ 2.000 até R$ 5.000'], ['5000:Infinity', 'Acima de R$ 5.000']])),
   }));
 
+const action = (label, attributes) => `<button type="button" class="btn btn-outline-secondary" ${attributes}>${label}</button>`;
+const actions = content => `<div class="nexus-table-actions">${content}</div>`;
+const groupedTable = example('AV-M145', 'G1/agrupamento', 'Tabela com agrupamento alternável',
+  'Escolha como agrupar as tarefas e abra ou recolha os grupos para revisar os registros.',
+  'por-projeto por-responsavel por-estado expandir-todos-os-grupos recolher-todos-os-grupos alternar-grupo-individual pesquisa ordenacao',
+  interactive('Tarefas do estúdio', columns('Tarefa', 'Projeto', 'Responsável', 'Estado'), [
+    ['Revisar tipografia', 'Portal Aurora', 'Lia Nunes', state('Em análise', 'info')],
+    ['Validar navegação', 'Portal Aurora', 'João Alves', state('Concluído', 'success')],
+    ['Mapear métricas', 'Painel Horizonte', 'Lia Nunes', state('Rascunho', 'warning')],
+    ['Conferir integração', 'Painel Horizonte', 'Bia Torres', state('Em análise', 'info')],
+    ['Revisar indicadores', 'Relatório Maré', 'João Alves', state('Concluído', 'success')],
+    ['Publicar resumo', 'Relatório Maré', 'Bia Torres', state('Rascunho', 'warning')],
+  ], { search: 'Buscar tarefas', paged: false, tools: actions(
+    field('Agrupar por', '<select class="form-select" data-table-group><option value="1">Projeto</option><option value="2">Responsável</option><option value="3">Estado</option></select>') +
+    action('Expandir todos', 'data-table-expand') + action('Recolher todos', 'data-table-collapse')) }));
+
+const editable = (label, kind, value) => `<button type="button" class="nexus-table-edit-value" data-table-edit="${kind}" data-value="${value}">${label}</button>`;
+const priceRow = (name, quantity, cents) => [editable(name, 'name', name),
+  { value: quantity, label: editable(quantity, 'quantity', quantity) },
+  { value: cents, label: editable(money(cents / 100), 'price', cents) }, amount(quantity * cents / 100)];
+const editableTable = example('AV-M146', 'G1/tabela', 'Tabela de edição direta',
+  'Acione um valor para editar na célula. Salve com Enter ou cancele com Escape. O subtotal é recalculado ao salvar.',
+  'editar-celula edicao-cancelada adicionar-linha desfazer pesquisa tamanho-de-pagina ordenacao paginacao valores-derivados',
+  interactive('Preços dos serviços', [col('Serviço'), col('Quantidade', 'number'), col('Preço unitário', 'number'), col('Subtotal', 'number')], [
+    priceRow('Pesquisa', 2, 25000), priceRow('Design', 3, 18000), priceRow('Revisão', 1, 12000),
+    priceRow('Implantação', 2, 42000), priceRow('Treinamento', 1, 30000), priceRow('Suporte', 4, 9000),
+  ], { search: 'Buscar serviços', tools: actions(
+    action('Adicionar serviço', 'data-table-add') + action('Desfazer', 'data-table-undo aria-disabled="true"')) +
+    '<p class="mb-2" role="status" data-table-message></p>' }));
+
+const exportHeaders = [col('Projeto'), col('Responsável'), col('Estado'), col('Orçamento', 'number')];
+const exportingTable = example('AV-M147', 'G1/acoes', 'Exportação, cópia e controle de colunas',
+  'Copie, exporte ou imprima os resultados da busca usando as colunas visíveis.',
+  'copiar exportar-csv exportar-json imprimir mostrar-colunas ocultar-colunas busca ordenacao paginacao tamanho-de-pagina',
+  interactive('Projetos para exportação', exportHeaders, clients.map(([name], index) =>
+    [`Projeto ${name}`, owners[index % owners.length], state(...invoices[index % invoices.length]), amount(2200 + index * 1250)]),
+  { search: 'Buscar projetos', tools: actions(
+    action('Copiar', 'data-table-output="copy"') + action('Exportar CSV', 'data-table-output="csv"') +
+    action('Exportar JSON', 'data-table-output="json"') + action('Imprimir', 'data-table-output="print"')) +
+    `<fieldset class="nexus-table-columns"><legend>Colunas visíveis</legend>${exportHeaders.slice(1).map(({ label }, index) =>
+      `<label><input type="checkbox" class="form-check-input" data-table-column="${index + 1}" checked> ${label}</label>`).join('')}</fieldset>
+      <textarea class="form-control mb-2" data-table-copy-text aria-label="Resultados para copiar" rows="4" readonly hidden></textarea>
+      <p class="mb-2" role="status" data-table-message></p>` }));
+
 export const interactiveTableFamilies = [
   { id: 'tabelas-interativas-basicas', route: route + '/basicas', title: 'Tabela interativa básica',
     description: 'Explore busca, ordenação e paginação em tabelas de clientes e arquivos.', examples: [clientTable, fileTable] },
   { id: 'tabelas-filtros', route: route + '/filtros', title: 'Tabela com filtros avançados',
     description: 'Localize solicitações e experimente filtros combináveis numa tabela de faturas.', examples: [invoiceTable] },
+  { id: 'tabelas-agrupamento', route: route + '/agrupamento', title: 'Agrupamento de linhas',
+    description: 'Organize tarefas por projeto, responsável ou estado.', examples: [groupedTable] },
+  { id: 'tabelas-edicao', route: route + '/edicao', title: 'Edição em tabela',
+    description: 'Edite preços e quantidades, acrescente serviços e desfaça alterações.', examples: [editableTable] },
+  { id: 'tabelas-extensoes', route: route + '/extensoes', title: 'Colunas e exportação',
+    description: 'Controle as colunas visíveis e leve os resultados para outros formatos.', examples: [exportingTable] },
 ].map(family => ({ ...family, modules: ['widgets'], layout: 'prototype-grid', wrapper: 'nexus-widgets' }));

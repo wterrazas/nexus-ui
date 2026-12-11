@@ -251,6 +251,270 @@ function mountRatingPanel(scope, signal) {
   }
 }
 
+function tableGroupRows(rows, index, collapsed, doc) {
+  const groups = new Map();
+  for (const row of rows) {
+    const label = row.cells[index].textContent.trim();
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(row);
+  }
+  return [...groups].flatMap(([label, members]) => {
+    const expanded = !collapsed.has(label);
+    const row = doc.createElement('tr');
+    row.className = 'nexus-table-group';
+    const cell = row.insertCell();
+    cell.colSpan = members[0].cells.length;
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-outline-secondary';
+    button.dataset.tableGroupKey = label;
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = label + ' (' + members.length + ')';
+    cell.append(button);
+    return expanded ? [row, ...members] : [row];
+  });
+}
+
+function mountTableEditor(scope, rows, render, resetView, signal) {
+  const doc = scope.ownerDocument;
+  const body = scope.querySelector('tbody');
+  const message = scope.querySelector('[data-table-message]');
+  const add = scope.querySelector('[data-table-add]');
+  const undo = scope.querySelector('[data-table-undo]');
+  const history = [];
+  const template = rows[0].cloneNode(true);
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  let editing = null;
+  let nextService = 1;
+
+  function setValue(button, value) {
+    button.dataset.value = value;
+    const kind = button.dataset.tableEdit;
+    button.textContent = kind === 'price' ? money.format(Number(value) / 100) : value;
+    if (kind !== 'name') button.closest('td').dataset.sortValue = value;
+  }
+
+  function updateTotal(row) {
+    const values = [...row.querySelectorAll('[data-table-edit]')].map(button => button.dataset.value);
+    const cents = Number(values[1]) * Number(values[2]);
+    row.cells[3].dataset.sortValue = cents;
+    row.cells[3].textContent = money.format(cents / 100);
+    for (const [index, button] of [...row.querySelectorAll('[data-table-edit]')].entries()) {
+      const heading = scope.querySelector('thead tr').cells[index].querySelector('button').firstChild.textContent;
+      button.setAttribute('aria-label', button.textContent + ', Editar ' + heading.toLowerCase() + ' de ' + values[0]);
+    }
+  }
+
+  function close(restore = false) {
+    if (!editing) return;
+    const { button, form } = editing;
+    editing = null;
+    form.remove();
+    button.hidden = false;
+    if (restore) button.focus();
+  }
+
+  function remember(change) {
+    history.push(change);
+    undo.setAttribute('aria-disabled', 'false');
+  }
+
+  function start(button) {
+    if (editing?.button === button) return;
+    close();
+    const kind = button.dataset.tableEdit;
+    const old = button.dataset.value;
+    const row = button.closest('tr');
+    const form = doc.createElement('form');
+    form.className = 'nexus-table-editor';
+    const input = doc.createElement('input');
+    input.className = 'form-control';
+    input.required = true;
+    const labels = { name: 'Nome do serviço', quantity: 'Quantidade do serviço', price: 'Preço unitário do serviço' };
+    input.setAttribute('aria-label', labels[kind]);
+    if (kind === 'name') {
+      input.maxLength = 70;
+    } else {
+      input.type = 'number';
+      input.min = '0';
+      input.max = kind === 'quantity' ? '9999' : '999999';
+      input.step = kind === 'quantity' ? '1' : '0.01';
+    }
+    input.value = kind === 'price' ? Number(old) / 100 : old;
+    const save = doc.createElement('button');
+    save.className = 'btn btn-primary';
+    save.type = 'submit';
+    save.textContent = 'Salvar';
+    const cancel = doc.createElement('button');
+    cancel.className = 'btn btn-outline-secondary';
+    cancel.type = 'button';
+    cancel.textContent = 'Cancelar';
+    form.append(input, save, cancel);
+    button.after(form);
+    button.hidden = true;
+    editing = { button, form };
+    input.focus();
+    input.select();
+
+    function cancelEdit() {
+      close(true);
+      message.textContent = 'Edição cancelada.';
+    }
+    cancel.addEventListener('click', cancelEdit);
+    form.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancelEdit();
+    });
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = kind === 'price' ? String(Math.round(input.valueAsNumber * 100)) : input.value.trim();
+      if (!value) {
+        input.setCustomValidity('Informe o nome do serviço.');
+        input.reportValidity();
+        return;
+      }
+      if (value !== old) {
+        remember(() => {
+          setValue(button, old);
+          updateTotal(row);
+        });
+        setValue(button, value);
+        updateTotal(row);
+      }
+      close();
+      render();
+      (button.isConnected ? button : scope.querySelector('[data-table-search]')).focus();
+      message.textContent = 'Serviço salvo.';
+    });
+  }
+
+  for (const row of rows) updateTotal(row);
+  body.addEventListener('click', event => {
+    const button = event.target.closest('[data-table-edit]');
+    if (button) start(button);
+  }, { signal });
+  body.addEventListener('dblclick', event => {
+    const button = event.target.closest('td, th')?.querySelector('[data-table-edit]');
+    if (button) start(button);
+  }, { signal });
+  add.addEventListener('click', () => {
+    const row = template.cloneNode(true);
+    const [name, quantity, price] = row.querySelectorAll('[data-table-edit]');
+    setValue(name, 'Novo serviço ' + nextService++);
+    setValue(quantity, '1');
+    setValue(price, '0');
+    updateTotal(row);
+    rows.unshift(row);
+    remember(() => rows.splice(rows.indexOf(row), 1));
+    resetView();
+    start(name);
+    message.textContent = 'Serviço adicionado.';
+  }, { signal });
+  undo.addEventListener('click', () => {
+    const change = history.pop();
+    if (!change) return;
+    change();
+    undo.setAttribute('aria-disabled', String(history.length === 0));
+    render();
+    message.textContent = 'Alteração desfeita.';
+  }, { signal });
+  signal.addEventListener('abort', () => close(), { once: true });
+  return close;
+}
+
+function mountTableOutputs(scope, rows, getResults, signal) {
+  const doc = scope.ownerDocument;
+  const browser = doc.defaultView;
+  const table = scope.querySelector('table');
+  const columns = [...scope.querySelectorAll('[data-table-column]')];
+  const message = scope.querySelector('[data-table-message]');
+  function snapshot() {
+    const hidden = new Set(columns.filter(field => !field.checked).map(field => Number(field.dataset.tableColumn)));
+    const visible = (_, index) => !hidden.has(index);
+    const headings = [...table.tHead.rows[0].cells].filter(visible).map(cell => cell.querySelector('button').firstChild.textContent);
+    const results = getResults().map(row => [...row.cells].filter(visible).map(cell => cell.textContent.trim()));
+    return [headings, ...results];
+  }
+  for (const field of columns) field.addEventListener('change', () => {
+    const index = Number(field.dataset.tableColumn);
+    for (const row of [table.tHead.rows[0], ...rows]) row.cells[index].hidden = !field.checked;
+    const empty = table.querySelector('[data-table-empty]');
+    if (empty) empty.colSpan = 1 + columns.filter(field => field.checked).length;
+  }, { signal });
+
+  function exportFile(contents, type, extension) {
+    const url = browser.URL.createObjectURL(new Blob([contents], { type }));
+    const link = doc.createElement('a');
+    link.href = url;
+    link.download = 'projetos-nexus.' + extension;
+    link.click();
+    browser.setTimeout(() => browser.URL.revokeObjectURL(url), 1000);
+  }
+  function print(data) {
+    const section = doc.createElement('section');
+    section.className = 'nexus-table-print';
+    const heading = doc.createElement('h1');
+    heading.textContent = table.caption.textContent;
+    const copy = doc.createElement('table');
+    const header = copy.createTHead().insertRow();
+    for (const label of data[0]) {
+      const cell = doc.createElement('th');
+      cell.scope = 'col';
+      cell.textContent = label;
+      header.append(cell);
+    }
+    const body = copy.createTBody();
+    for (const line of data.slice(1)) {
+      const row = body.insertRow();
+      for (const value of line) row.insertCell().textContent = value;
+    }
+    section.append(heading, copy);
+    doc.body.append(section);
+    doc.body.classList.add('nexus-printing-table');
+    try {
+      browser.print();
+    } finally {
+      section.remove();
+      doc.body.classList.remove('nexus-printing-table');
+    }
+  }
+  for (const button of scope.querySelectorAll('[data-table-output]')) button.addEventListener('click', async () => {
+    const data = snapshot();
+    switch (button.dataset.tableOutput) {
+      case 'csv':
+        exportFile('\uFEFF' + data.map(row => row.map(value => '"' + value.replaceAll('"', '""') + '"').join(',')).join('\r\n'), 'text/csv;charset=utf-8', 'csv');
+        break;
+      case 'json':
+        exportFile(JSON.stringify(data.slice(1).map(row => Object.fromEntries(data[0].map((label, index) => [label, row[index]]))), null, 2), 'application/json', 'json');
+        break;
+      case 'print':
+        print(data);
+        break;
+      case 'copy': {
+        const text = data.map(row => row.join('\t')).join('\n');
+        const field = scope.querySelector('[data-table-copy-text]');
+        try {
+          await browser.navigator.clipboard.writeText(text);
+          if (signal.aborted) return;
+          field.hidden = true;
+          message.textContent = 'Resultados copiados.';
+        } catch {
+          if (signal.aborted) return;
+          field.hidden = false;
+          field.value = text;
+          field.focus();
+          field.select();
+          message.textContent = 'Use o comando de copiar para copiar o texto selecionado.';
+        }
+        break;
+      }
+    }
+  }, { signal });
+}
+
 function mountInteractiveTable(scope, signal) {
   const doc = scope.ownerDocument;
   const body = scope.querySelector('tbody');
@@ -265,7 +529,9 @@ function mountInteractiveTable(scope, signal) {
   const collator = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true });
   const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
   const cellValue = cell => cell.dataset.sortValue ?? cell.textContent.trim();
-  const entries = rows.map(row => ({ row, search: normalize([...row.cells].map(cell => cell.textContent).join(' ')) }));
+  const group = scope.querySelector('[data-table-group]');
+  const collapsed = new Set();
+  let closeEditor;
   let page = 0;
   let order = null;
   let direction = 1;
@@ -278,31 +544,43 @@ function mountInteractiveTable(scope, signal) {
     return Number(value) > min && Number(value) <= max;
   }
 
-  function render() {
+  function getResults() {
     const query = normalize(search?.value ?? '');
-    const results = entries.filter(({ row, search: text }) =>
-      text.includes(query) && filters.every(field => matchesFilter(row, field)));
+    const results = rows.filter(row => (!query || normalize([...row.cells].map(cell => cell.textContent).join(' ')).includes(query)) &&
+      filters.every(field => matchesFilter(row, field)));
     if (order) {
       const index = Number(order.dataset.sortColumn);
       const numeric = order.dataset.sortType === 'number';
-      results.sort(({ row: a }, { row: b }) => {
+      results.sort((a, b) => {
         const first = cellValue(a.cells[index]);
         const second = cellValue(b.cells[index]);
         return direction * (numeric ? Number(first) - Number(second) : collator.compare(first, second));
       });
     }
+    return results;
+  }
+
+  function render() {
+    closeEditor?.();
+    const results = getResults();
     const pageSize = Number(size?.value ?? Math.max(1, results.length));
     const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
     page = Math.max(0, Math.min(page, pageCount - 1));
     const start = page * pageSize;
-    body.replaceChildren(...results.slice(start, start + pageSize).map(({ row }) => row));
+    const groupFocus = doc.activeElement?.dataset.tableGroupKey;
+    const visible = group ? tableGroupRows(results, Number(group.value), collapsed, doc) : results.slice(start, start + pageSize);
+    body.replaceChildren(...visible);
+    if (groupFocus) [...body.querySelectorAll('[data-table-group-key]')].find(button => button.dataset.tableGroupKey === groupFocus)?.focus();
     if (!results.length) {
       const cell = body.insertRow().insertCell();
-      cell.colSpan = sorts.length;
+      cell.dataset.tableEmpty = '';
+      cell.colSpan = sorts.filter(sort => !sort.closest('th').hidden).length;
       cell.textContent = 'Nenhum registro corresponde aos filtros.';
     }
+    if (count) count.textContent = pagination && results.length
+      ? `${start + 1}–${Math.min(start + pageSize, results.length)} de ${results.length} registros`
+      : `${results.length} registros`;
     if (!pagination) return;
-    count.textContent = results.length ? `${start + 1}–${Math.min(start + pageSize, results.length)} de ${results.length} registros` : '0 registros';
     const restoreFocus = pages.contains(doc.activeElement);
     pages.replaceChildren();
     for (let index = 0; results.length && index < pageCount; index += 1) {
@@ -322,15 +600,17 @@ function mountInteractiveTable(scope, signal) {
   for (const button of sorts) button.addEventListener('click', () => {
     direction = button === order ? -direction : 1;
     order = button;
+    updateSort();
+    restart();
+  }, { signal });
+  function updateSort() {
     for (const sort of sorts) {
       const header = sort.closest('th');
       if (sort === order) header.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
       else header.removeAttribute('aria-sort');
       sort.querySelector('span').textContent = sort !== order ? '↕' : direction === 1 ? '↑' : '↓';
     }
-    page = 0;
-    render();
-  }, { signal });
+  }
   function restart() {
     page = 0;
     render();
@@ -348,6 +628,35 @@ function mountInteractiveTable(scope, signal) {
     page = button.dataset.tablePage === undefined ? page + Number(button.dataset.tableMove) : Number(button.dataset.tablePage);
     render();
   }, { signal });
+  if (group) {
+    group.addEventListener('change', () => {
+      collapsed.clear();
+      render();
+    }, { signal });
+    scope.querySelector('[data-table-expand]').addEventListener('click', () => {
+      collapsed.clear();
+      render();
+    }, { signal });
+    scope.querySelector('[data-table-collapse]').addEventListener('click', () => {
+      for (const row of rows) collapsed.add(row.cells[Number(group.value)].textContent.trim());
+      render();
+    }, { signal });
+    body.addEventListener('click', event => {
+      const button = event.target.closest('[data-table-group-key]');
+      if (!button) return;
+      const key = button.dataset.tableGroupKey;
+      if (collapsed.has(key)) collapsed.delete(key);
+      else collapsed.add(key);
+      render();
+    }, { signal });
+  }
+  if (scope.querySelector('[data-table-add]')) closeEditor = mountTableEditor(scope, rows, render, () => {
+    order = null;
+    search.value = '';
+    updateSort();
+    restart();
+  }, signal);
+  if (scope.querySelector('[data-table-output]')) mountTableOutputs(scope, rows, getResults, signal);
   render();
 }
 

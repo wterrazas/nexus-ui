@@ -101,3 +101,7 @@ O módulo `packages/sequences/` controla a tela cheia via diálogo nativo, a fil
 ## Tabelas e filtros
 
 `apps/design-proposal/table-examples.js` declara as amostras e `packages/widgets/` monta as tabelas interativas sobre o HTML semântico. O mesmo código funciona no catálogo e nos exemplos offline. A tabela de solicitações mantém o fluxo próprio de exportação CSV. [Contratos](../docs/design/tabelas-e-filtros.md)
+
+## Agrupamento, edição e exportação em tabelas
+
+`packages/widgets/` usa os mesmos registros da tabela para renderizar grupos, aplicar alterações locais e gerar cópias, arquivos e a vista de impressão. A edição usa valores inteiros em centavos para o subtotal. Os formatos de saída usam todas as linhas que atendem à busca, na ordenação ativa, e somente as colunas visíveis. [Contratos](../docs/design/agrupamento-edicao-exportacao.md)
