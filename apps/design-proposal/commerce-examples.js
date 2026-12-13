@@ -8,10 +8,10 @@ const wide = 'full';
 const list = entries => `<ul class="nexus-dashboard-records">${entries.map(entry => `<li>${entry}</li>`).join('')}</ul>`;
 const check = (label, attrs = '') => `<label><input class="form-check-input" type="checkbox" ${attrs}> ${label}</label>`;
 const field = (label, control) => `<label class="nexus-dashboard-field"><span>${label}</span>${control}</label>`;
-const input = (label, attrs = '') => field(label, `<input class="form-control" ${attrs}>`);
+export const input = (label, attrs = '') => field(label, `<input class="form-control" ${attrs}>`);
 const textarea = (label, attrs = '') => field(label, `<textarea class="form-control" rows="3" ${attrs}></textarea>`);
-const grid = (...fields) => `<div class="nexus-commerce-fields">${fields.join('')}</div>`;
-const choose = (label, values, attrs = '') => field(label, `<select class="form-select" ${attrs}>${values.map(value => `<option>${value}</option>`).join('')}</select>`);
+export const grid = (...fields) => `<div class="nexus-commerce-fields">${fields.join('')}</div>`;
+export const choose = (label, values, attrs = '') => field(label, `<select class="form-select" ${attrs}>${values.map(value => `<option>${value}</option>`).join('')}</select>`);
 const result = '<p class="nexus-dashboard-status mb-0" role="status" data-commerce-status></p>';
 const projectRows = [
   ['Horizonte', 'Marca', 'Briefing', '14/12'], ['Aurora', 'Digital', 'Execução', '16/12'],

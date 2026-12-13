@@ -20,6 +20,7 @@ export const proposalAssets = new Map([
   ['/map-examples.js', app + 'map-examples.js'],
   ['/dashboard-examples.js', app + 'dashboard-examples.js'],
   ['/commerce-examples.js', app + 'commerce-examples.js'],
+  ['/catalog-record-examples.js', app + 'catalog-record-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],

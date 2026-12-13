@@ -98,6 +98,10 @@ const indicatorDashboard = componentFamilies['painel-de-indicadores'];
 const categoriesPage = componentFamilies.categorias;
 const productPage = componentFamilies['novo-produto'];
 const commerceFamilies = [indicatorDashboard, categoriesPage, productPage];
+const productListPage = componentFamilies['lista-de-produtos'];
+const productGridPage = componentFamilies['grade-de-produtos'];
+const projectGridPage = componentFamilies['grade-de-projetos'];
+const recordFamilies = [productListPage, productGridPage, projectGridPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1406,6 +1410,56 @@ async function checkCommerceExamples(page, family) {
   await expect(preview.getByRole('status')).toHaveText('Publicação simulada para Bolsa Aurora.');
 }
 
+async function checkRecordExamples(page, family) {
+  const records = page.locator('[data-nexus-records]');
+  const count = records.getByRole('status');
+  const dialog = records.getByRole('dialog');
+  if (family === productListPage) {
+    await expect(count).toHaveText('Exibindo 1–4 de 9.');
+    await records.getByRole('button', { name: 'Página seguinte' }).press('Enter');
+    await expect(count).toHaveText('Exibindo 5–8 de 9.');
+    await records.getByLabel('Disponibilidade').selectOption('Estoque baixo');
+    await records.getByRole('combobox', { name: 'Situação dos produtos' }).selectOption('Ativos');
+    await records.getByLabel('Ordenar produtos').selectOption('Maior estoque');
+    await expect(records.getByRole('rowheader')).toHaveText(['Carteira Norte', 'Mochila Horizonte']);
+    await records.getByRole('checkbox', { name: 'SKU' }).uncheck();
+    await expect(records.getByRole('columnheader', { name: 'SKU' })).toHaveCount(0);
+    const menu = records.getByText('Ações de Carteira Norte', { exact: true });
+    await menu.press('Enter');
+    await records.getByRole('button', { name: 'Arquivar produto' }).press('Enter');
+    await expect(count).toContainText('Carteira Norte foi arquivado.');
+    await expect(records.getByRole('combobox', { name: 'Situação dos produtos' })).toBeFocused();
+    await expect(records.getByRole('rowheader')).toHaveText('Mochila Horizonte');
+    return;
+  }
+  if (family === productGridPage) {
+    await records.getByRole('button', { name: 'Carregar mais produtos' }).press('Enter');
+    await expect(count).toHaveText('Exibindo 1–8 de 9.');
+    await records.getByRole('searchbox').fill('nx-022');
+    await expect(records.getByRole('heading', { name: 'Caderno Maré' })).toBeVisible();
+    await records.getByText('Ações de Caderno Maré', { exact: true }).press('Enter');
+    const preview = records.getByRole('button', { name: 'Prévia rápida de Caderno Maré' });
+    await preview.press('Enter');
+    await expect(dialog.getByRole('heading', { name: 'Caderno Maré' })).toBeVisible();
+    await expect(dialog.getByText(/NX-022/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Fechar detalhes' }).press('Escape');
+    await expect(preview).toBeFocused();
+    return;
+  }
+  await records.getByRole('button', { name: 'Página seguinte' }).press('Enter');
+  await records.getByLabel('Exibição dos projetos').selectOption('Lista');
+  await expect(records.locator('.nexus-record-list-layout')).toBeVisible();
+  await expect(count).toHaveText('Exibindo 5–8 de 8.');
+  await records.getByLabel('Situação dos projetos').selectOption('Em revisão');
+  await records.getByLabel('Tipo de trabalho').selectOption('Embalagem');
+  await expect(count).toHaveText('Exibindo 1–1 de 1.');
+  await records.getByText('Ações de Farol', { exact: true }).press('Enter');
+  await records.getByRole('button', { name: 'Detalhes de Farol' }).press('Enter');
+  await expect(dialog.getByText(/Rui Lima · prazo 18\/12/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Fechar detalhes' }).press('Enter');
+  await expect(records.getByRole('button', { name: 'Detalhes de Farol' })).toBeFocused();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2292,6 +2346,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (recordFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkRecordExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (commerceFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkCommerceExamples(consumer, family);
@@ -2481,6 +2540,13 @@ try {
   for (const family of commerceFamilies) {
     await open(family.route);
     await checkCommerceExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of recordFamilies) {
+    await open(family.route);
+    await checkRecordExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

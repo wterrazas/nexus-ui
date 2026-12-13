@@ -1184,6 +1184,111 @@ function mountCommerce(root, signal) {
   if (product) mountProduct(root, product, signal);
 }
 
+function mountRecords(scope, signal) {
+  const items = [...scope.querySelectorAll('[data-record-item]')];
+  const container = items[0].parentElement;
+  const search = scope.querySelector('[data-record-search]');
+  const filters = [...scope.querySelectorAll('[data-record-filter]')];
+  const sort = scope.querySelector('[data-record-sort]');
+  const layout = scope.querySelector('[data-record-layout]');
+  const columns = [...scope.querySelectorAll('[data-record-column]')];
+  const steps = [...scope.querySelectorAll('[data-record-step]')];
+  const more = scope.querySelector('[data-record-more]');
+  const status = scope.querySelector('[data-record-message]');
+  const dialog = scope.querySelector('dialog');
+  const title = dialog.querySelector('[data-record-dialog-title]');
+  const detail = dialog.querySelector('[data-record-dialog-detail]');
+  const state = dialog.querySelector('[data-record-dialog-state]');
+  const pageSize = 4;
+  const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+  const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  let page = 0;
+  let visibleLimit = pageSize;
+  let opener;
+
+  function render(message = '') {
+    const query = normalize(search.value);
+    const matching = items.filter(item => normalize(item.dataset.find).includes(query) &&
+      filters.every(field => ['Todos', 'Todas'].includes(field.value) || item.dataset[field.dataset.recordFilter] === field.value));
+    if (sort) {
+      matching.sort((a, b) => {
+        if (sort.selectedIndex === 1) return Number(a.dataset.price) - Number(b.dataset.price);
+        if (sort.selectedIndex === 2) return Number(b.dataset.quantity) - Number(a.dataset.quantity);
+        return collator.compare(a.dataset.name, b.dataset.name);
+      });
+      if (matching.some((item, index) => container.children[index] !== item)) container.prepend(...matching);
+    }
+    const lastPage = Math.max(0, Math.ceil(matching.length / pageSize) - 1);
+    page = Math.max(0, Math.min(page, lastPage));
+    const start = more ? 0 : page * pageSize;
+    const end = Math.min(matching.length, more ? visibleLimit : start + pageSize);
+    const shown = new Set(matching.slice(start, end));
+    for (const item of items) item.hidden = !shown.has(item);
+    for (const button of steps) {
+      const next = page + Number(button.dataset.recordStep);
+      button.setAttribute('aria-disabled', String(next < 0 || next > lastPage));
+    }
+    if (more) more.setAttribute('aria-disabled', String(end === matching.length));
+    const count = matching.length ? 'Exibindo ' + (start + 1) + '–' + end + ' de ' + matching.length + '.'
+      : 'Nenhum resultado. Altere a busca ou os filtros.';
+    status.textContent = message ? message + ' ' + count : count;
+  }
+
+  function restart() {
+    page = 0;
+    visibleLimit = pageSize;
+    render();
+  }
+  search.addEventListener('input', restart, { signal });
+  for (const field of [...filters, ...(sort ? [sort] : [])]) field.addEventListener('change', restart, { signal });
+  layout?.addEventListener('change', () => {
+    container.classList.toggle('nexus-record-list-layout', layout.value === 'Lista');
+  }, { signal });
+  for (const field of columns) field.addEventListener('change', () => {
+    const column = Number(field.dataset.recordColumn);
+    const header = scope.querySelector('thead tr');
+    for (const row of [header, ...items]) row.cells[column].hidden = !field.checked;
+  }, { signal });
+  scope.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const step = button.dataset.recordStep;
+    if (step) {
+      page += Number(step);
+      render();
+    } else if (button === more) {
+      visibleLimit += pageSize;
+      render();
+    } else if (button.hasAttribute('data-record-open')) {
+      const item = button.closest('[data-record-item]');
+      opener = button;
+      title.textContent = item.dataset.name;
+      detail.textContent = item.dataset.detail;
+      state.textContent = 'Situação · ' + item.dataset.state;
+      dialog.showModal();
+    } else if (button.matches('[data-record-change], [data-record-follow]')) {
+      const item = button.closest('[data-record-item]');
+      const menu = button.closest('details');
+      const follow = button.hasAttribute('data-record-follow');
+      let message = 'Acompanhamento de ' + item.dataset.name + ' registrado nesta demonstração.';
+      if (!follow) {
+        const restoring = item.dataset.state === 'Arquivados';
+        item.dataset.state = restoring ? 'Rascunhos' : 'Arquivados';
+        const badge = item.querySelector('[data-record-state] > span');
+        badge.textContent = item.dataset.state;
+        badge.dataset.state = restoring ? 'warning' : 'secondary';
+        button.textContent = restoring ? 'Arquivar produto' : 'Restaurar rascunho';
+        message = item.dataset.name + (restoring ? ' voltou para rascunho.' : ' foi arquivado.');
+      }
+      menu.open = false;
+      render(message);
+      (item.hidden ? filters[0] : menu.querySelector('summary')).focus();
+    }
+  }, { signal });
+  dialog.addEventListener('close', () => opener?.focus(), { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -1193,6 +1298,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
   mountDashboard(root, signal);
   mountCommerce(root, signal);
+  for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);
   for (const form of root.querySelectorAll('[data-nexus-prototype-form]')) {

@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Lista de produtos, Grade de produtos e Grade de projetos](../docs/design/listas-grades-produtos-projetos.md) vinculou 17 exemplos e 55 variantes. A cobertura chegou a 74 de 132 rotas, 511 de 937 exemplos e 2.498 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram filtros, ocultação de colunas, paginação, carregamento adicional, prévia e retorno de foco, arquivamento e restauração e troca de apresentação do quadro. O build confirmou o painel, as três rotas e os downloads offline a 320 px.
+- Próximo lote entre os destinos ainda sem vínculos. Transações, Detalhe da transação e Vendedores. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de indicadores, categorias e novo produto
+
 - O [lote de Painel de indicadores, Categorias e Novo produto](../docs/design/indicadores-categorias-novo-produto.md) vinculou 30 exemplos e 87 variantes. A cobertura chegou a 71 de 132 rotas, 494 de 937 exemplos e 2.443 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram cronograma e margem, criação e edição de subcategorias com retorno de foco, mídia e texto alternativo, preservação das variantes e validação de prontidão. O build confirmou o painel, as três rotas e os downloads offline a 320 px.
 - Próximo lote entre os destinos ainda sem vínculos. Lista de produtos, Grade de produtos e Grade de projetos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

@@ -492,3 +492,35 @@
 .nexus-commerce-preview [data-product-preview-name] { font-size: 1.25rem; overflow-wrap: anywhere; }
 .nexus-commerce-preview [data-product-preview-description] { white-space: pre-wrap; overflow-wrap: anywhere; }
 .nexus-commerce-preview > div { min-inline-size: 0; }
+
+.nexus-record-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; align-items: start; }
+.nexus-record-grid.nexus-record-list-layout { grid-template-columns: minmax(0, 1fr); }
+.nexus-record-card { border: 1px solid var(--line); border-radius: .75rem; overflow: hidden; min-inline-size: 0; }
+.nexus-record-cover {
+  display: grid;
+  place-items: center;
+  min-block-size: 7rem;
+  background: linear-gradient(140deg, var(--subtle), var(--surface));
+  color: var(--text);
+}
+.nexus-record-cover span { border: 2px solid var(--bar-a); padding: .45rem .75rem; border-radius: .85rem; font-size: 1.4rem; font-weight: 650; }
+.nexus-record-cover[data-group="Papelaria"] span { border-color: var(--bar-b); }
+.nexus-record-cover[data-group="Vestuário"] span { border-color: var(--done-ink); }
+.nexus-record-card-body { padding: .8rem; }
+.nexus-record-card h3 { font-size: 1.1rem; margin-block-end: .45rem; overflow-wrap: anywhere; }
+.nexus-record-meta, .nexus-record-team small { color: var(--muted); }
+.nexus-record-price { font-size: 1.2rem; font-weight: 650; }
+.nexus-record-footer, .nexus-record-columns, .nexus-record-actions { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; }
+.nexus-record-footer { justify-content: space-between; margin-block-start: .8rem; }
+.nexus-record-footer nav { display: flex; flex-wrap: wrap; gap: .45rem; }
+.nexus-record-columns { margin-block-end: .75rem; }
+.nexus-record-columns legend { float: none; font-size: 1rem; font-weight: 600; }
+.nexus-record-actions { margin-block-start: .4rem; }
+.nexus-record-dialog { max-inline-size: min(28rem, calc(100% - 2rem)); padding: 1.2rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); color: var(--text); }
+.nexus-record-dialog::backdrop { background: #11151bbb; }
+.nexus-record-dialog h3 { font-size: 1.2rem; }
+.nexus-record-team { display: grid; gap: .7rem; list-style: none; margin: 0; padding: 0; }
+.nexus-record-team li { display: flex; align-items: center; gap: .55rem; }
+.nexus-record-team li > span { display: grid; place-items: center; inline-size: 2.15rem; aspect-ratio: 1; border-radius: 50%; background: var(--subtle); }
+.nexus-record-team small { display: block; }
+[data-nexus-records] :is(button[data-record-step], button[data-record-more])[aria-disabled="true"] { opacity: .65; }

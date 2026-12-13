@@ -125,3 +125,7 @@ Os exemplos reutilizam os gráficos, tabelas e mapas do catálogo. O módulo de 
 ## Indicadores, categorias e cadastro de produto
 
 O lote reutiliza as tabelas, os gráficos e os seletores dos painéis. O cadastro de produto associa controles de cartões separados a um formulário HTML e atualiza a prévia com texto seguro. Mídias têm URLs locais descartadas ao substituir arquivos ou desmontar a amostra. Os fluxos de edição usam dados locais à demonstração. [Contratos](../docs/design/indicadores-categorias-novo-produto.md)
+
+## Lista e grades de produtos e projetos
+
+O catálogo usa os mesmos dados iniciais nas duas apresentações de produtos. Um controlador de widgets aplica busca, filtros, ordenação, paginação e ações locais a linhas ou cartões. O quadro de projetos alterna o layout sem recriar os registros ou perder os filtros. [Contratos](../docs/design/listas-grades-produtos-projetos.md)
