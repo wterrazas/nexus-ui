@@ -110,3 +110,5 @@
 - O lote de Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário vinculou 26 exemplos e 88 variantes. [Contratos](../docs/design/seguranca-planos-notificacoes.md)
 
 - O lote de Conexões do usuário, Perfil e Equipes vinculou 25 exemplos e 59 variantes. [Contratos](../docs/design/conexoes-perfil-equipes.md)
+
+- O lote de Projetos do perfil, Conexões do perfil e Minha conta vinculou 35 exemplos e 77 variantes. [Contratos](../docs/design/projetos-conexoes-minha-conta.md)

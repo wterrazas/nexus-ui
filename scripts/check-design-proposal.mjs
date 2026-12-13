@@ -130,6 +130,10 @@ const connectionsPage = componentFamilies['conexoes-do-usuario'];
 const profilePage = componentFamilies.perfil;
 const teamsPage = componentFamilies.equipes;
 const communityFamilies = [connectionsPage, profilePage, teamsPage];
+const personalProjectsPage = componentFamilies['projetos-do-perfil'];
+const personalContactsPage = componentFamilies['conexoes-do-perfil'];
+const personalAccountPage = componentFamilies['minha-conta'];
+const personalProfileFamilies = [personalProjectsPage, personalContactsPage, personalAccountPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1713,6 +1717,77 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkPersonalProfile(page, family) {
+  const results = page.locator('[data-personal-status="results"]');
+  if (family === personalProjectsPage) {
+    const client = page.getByLabel('Cliente do projeto');
+    await client.selectOption('Horizonte');
+    await expect(results).toHaveText('2 resultados.');
+    await page.getByLabel('Estado do projeto').selectOption('Em revisão');
+    await expect(results).toHaveText('1 resultado.');
+    await expect(page.getByRole('heading', { name: 'Portal Horizonte' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Laboratório Horizonte' })).toBeHidden();
+    await page.getByLabel('Estado do projeto').selectOption('Todos');
+    await client.selectOption('Todos');
+    await page.getByLabel('Ordenar projetos').selectOption('Nome do projeto');
+    await expect(page.locator('[data-personal-card]').first()).toHaveAttribute('data-name', 'Caderno Estuário');
+    return;
+  }
+  if (family === personalContactsPage) {
+    await page.getByLabel('Buscar conexões').fill('entre');
+    await expect(results).toHaveText('1 resultado.');
+    await expect(page.getByRole('heading', { name: 'Bia Torres' })).toBeVisible();
+    await page.getByLabel('Grupo de conexões').selectOption('Clientes');
+    await expect(results).toHaveText('Nenhum resultado para esses filtros.');
+    await page.getByLabel('Buscar conexões').clear();
+    await page.getByLabel('Ordenar conexões').selectOption('Conectados recentemente');
+    await expect(page.locator('[data-personal-card]:visible').first()).toHaveAttribute('data-name', 'Davi Alves');
+    const follow = page.getByRole('button', { name: 'Seguir Davi Alves' });
+    await follow.press('Enter');
+    await expect(follow).toHaveAttribute('aria-pressed', 'true');
+    const suggestion = page.getByRole('button', { name: 'Conectar Lu Cardoso' });
+    await suggestion.press('Enter');
+    await expect(suggestion).toHaveAttribute('aria-pressed', 'true');
+    return;
+  }
+  const name = page.getByLabel('Nome público');
+  await name.fill('Lia do estúdio');
+  await expect(page.locator('[data-personal-name]')).toHaveText('Lia do estúdio');
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+YgnsAAAAASUVORK5CYII=', 'base64');
+  await page.getByLabel('Foto de perfil').setInputFiles({ name: 'amostra.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect(page.locator('[data-personal-preview-photo]')).toBeVisible();
+  await page.getByLabel('Telefone', { exact: true }).fill('+55 11 0000-0000');
+  await expect(page.locator('[data-personal-preview-phone]')).toBeHidden();
+  await page.getByLabel('Mostrar telefone').check();
+  await expect(page.locator('[data-personal-preview-phone]')).toHaveText('+55 11 0000-0000');
+  await page.getByLabel('Nova competência').fill('Prototipação');
+  await page.getByRole('button', { name: 'Adicionar competência' }).press('Enter');
+  await page.getByLabel('Marcar Prototipação como principal').check();
+  await expect(page.locator('[data-personal-progress-text]')).toContainText('2 competências principais');
+  await page.getByRole('button', { name: 'Salvar minha conta' }).press('Enter');
+  await expect(page.locator('[data-personal-status="form"]')).toHaveText('Conta salva nesta demonstração.');
+  await name.fill('Alteração descartada');
+  await page.getByRole('button', { name: 'Remover Prototipação' }).press('Enter');
+  await page.getByRole('button', { name: 'Descartar alterações' }).press('Enter');
+  await expect(name).toHaveValue('Lia do estúdio');
+  await expect(page.getByLabel('Marcar Prototipação como principal')).toBeChecked();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar dados fictícios' }).press('Enter');
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'minha-conta-ficticia.json');
+  const data = JSON.parse(await readFile(await file.path(), 'utf8'));
+  assert.equal(data.publicName, 'Lia do estúdio');
+  assert.ok(data.competencias.some(item => item.name === 'Prototipação' && item.primary));
+  const remove = page.getByRole('button', { name: 'Excluir conta de demonstração' });
+  await remove.press('Enter');
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+  await expect(remove).toBeFocused();
+  await remove.press('Enter');
+  await page.getByRole('button', { name: 'Confirmar exclusão' }).press('Enter');
+  await expect(name).toBeDisabled();
+  await expect(page.locator('[data-personal-status="delete"]')).toBeFocused();
+}
+
 async function checkCommunity(page, family) {
   if (family === connectionsPage) {
     await page.getByLabel('Buscar aplicativos').fill('rede');
@@ -2778,6 +2853,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (personalProfileFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkPersonalProfile(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (communityFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkCommunity(consumer, family);
@@ -3049,6 +3129,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of personalProfileFamilies) {
+    await open(family.route);
+    await checkPersonalProfile(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

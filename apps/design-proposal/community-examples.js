@@ -11,7 +11,7 @@ const action = (label, name, id = '', attributes = '') => btn(label, `data-commu
 const list = (items, columns = false) => `<ul class="nexus-app-items${columns ? ' nexus-app-grid' : ''}" role="list">${items.join('')}</ul>`;
 const member = `<div class="nexus-account-person"><span class="nexus-account-avatar" aria-hidden="true">LN</span>
   <div><strong>Lia Nunes</strong><p class="mb-0">Design de produto · Estúdio Maré</p></div></div>`;
-const follow = member + buttons(action('Seguir Lia Nunes', 'follow', '', 'aria-pressed="false"')) + status('follow');
+export const profileFollow = member + buttons(action('Seguir Lia Nunes', 'follow', '', 'aria-pressed="false"')) + status('follow');
 const filter = (label, categories) => grid(input('Buscar ' + label, 'type="search" data-community-search'),
   choose('Categoria de ' + label, categories, 'data-community-filter'));
 const catalogItem = (name, category, body) => `<li data-community-item data-category="${category}" data-find="${name} ${category}"><strong>${name}</strong><p>${category}</p>${body}</li>`;
@@ -70,7 +70,7 @@ const changes = [
 ];
 const history = rows => list(rows.map(([category, item]) => `<li><strong>${category}</strong><p class="mb-0">${item}</p></li>`));
 const profileExamples = [
-  profile('G1/perfil', 'Cabeçalho de perfil', 'Confira a identidade e siga a atividade do perfil fictício.', 'identidade seguir', follow),
+  profile('G1/perfil', 'Cabeçalho de perfil', 'Confira a identidade e siga a atividade do perfil fictício.', 'identidade seguir', profileFollow),
   profile('G2/sobre', 'Resumo de perfil', 'Copie o endereço demonstrativo ou o link do perfil.',
     'copiar-e-mail-ficticio copiar-link-do-perfil', '<p>Lia pesquisa e desenha fluxos para a equipe de Produto.</p>' +
       buttons(action('Copiar e-mail fictício', 'copy', 'lia@example.invalid'), action('Copiar link do perfil', 'copy', 'profile',
@@ -109,7 +109,7 @@ const teamList = [
 const join = ([id, name, , joined]) => buttons(action((joined ? 'Sair de ' : 'Participar de ') + name, 'join', id,
   `data-joined="${joined}" data-team-name="${name}"`));
 const teamExamples = [
-  teams('G1/perfil', 'Cabeçalho de perfil', 'Confira quem participa das equipes e siga o perfil fictício.', 'identidade seguir', follow),
+  teams('G1/perfil', 'Cabeçalho de perfil', 'Confira quem participa das equipes e siga o perfil fictício.', 'identidade seguir', profileFollow),
   teams('G2/lista', 'Lista de equipes do perfil', 'Busque equipes, filtre a categoria e experimente participar.',
     'entrar-em-equipe-ficticia todas equipes-internas equipes-de-clientes busca', `<div data-community-directory>
       ${filter('equipes', ['Todas', 'Equipes internas', 'Equipes de clientes'])}

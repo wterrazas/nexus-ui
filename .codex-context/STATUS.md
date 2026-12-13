@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Projetos do perfil, Conexões do perfil e Minha conta](../docs/design/projetos-conexoes-minha-conta.md) vinculou 35 exemplos e 77 variantes. A cobertura chegou a 98 de 132 rotas, 685 de 937 exemplos e 3.030 de 3.681 variantes.
+- Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. A rodada dirigida cobriu filtros combinados, ordenação, seguir contatos, prévia de mídia e visibilidade, competências principais, descartar, exportação JSON e confirmação de exclusão. Os HTMLs foram exercitados com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Segurança da conta, Cobrança e planos e Preferências de notificação. Seguem pendentes a abertura direta dos downloads por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de conexões do usuário, perfil e equipes
+
 - O [lote de Conexões do usuário, Perfil e Equipes](../docs/design/conexoes-perfil-equipes.md) vinculou 25 exemplos e 59 variantes. A cobertura chegou a 95 de 132 rotas, 650 de 937 exemplos e 2.953 de 3.681 variantes.
 - Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. Os fluxos dirigidos cobriram busca e categoria, confirmação e foco, criação e revogação de identificador fictício, cópia e filtro de atividade, mídia incorporada e sincronização da participação nas equipes em duas listas. Os HTMLs foram exercitados com a rede bloqueada.
 - Próximo lote entre os destinos ainda sem vínculos. Projetos do perfil, Conexões do perfil e Minha conta. Seguem pendentes a abertura direta dos downloads por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

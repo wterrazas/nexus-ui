@@ -2980,6 +2980,266 @@ function mountCommunityProfile(root, signal) {
   }, { signal });
 }
 
+function mountPersonalDirectory(root, signal) {
+  const directory = root.querySelector('[data-personal-directory]');
+  if (!directory) return;
+  const projects = directory.dataset.personalDirectory === 'projects';
+  const cards = [...root.querySelectorAll('[data-personal-card]')];
+  const anchor = root.querySelector('[data-personal-end]').closest('section');
+  const controls = [...directory.querySelectorAll('[data-personal-filter]')];
+  const sort = directory.querySelector('[data-personal-sort]');
+  const search = directory.querySelector('[data-personal-search]');
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
+  const comparisons = projects
+    ? [(a, b) => b.date.localeCompare(a.date), (a, b) => collator.compare(a.name, b.name)]
+    : [(a, b) => Number(b.common) - Number(a.common), (a, b) => Number(b.recent) - Number(a.recent)];
+
+  function render() {
+    const query = normalize(search?.value ?? '');
+    const ordered = [...cards].sort((a, b) => comparisons[sort.selectedIndex](a.dataset, b.dataset));
+    let visible = 0;
+    for (const card of ordered) {
+      const section = card.closest('section');
+      const matches = (!query || normalize(card.dataset.find).includes(query)) &&
+        controls.every(control => control.selectedIndex === 0 || card.dataset[control.dataset.personalFilter] === control.value);
+      section.hidden = !matches;
+      if (matches) visible++;
+      anchor.before(section);
+    }
+    directory.querySelector('[data-personal-status="results"]').textContent = visible
+      ? visible + (visible === 1 ? ' resultado.' : ' resultados.')
+      : 'Nenhum resultado para esses filtros.';
+  }
+  directory.addEventListener('input', render, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-personal-follow], [data-personal-suggest]');
+    if (!button) return;
+    const active = button.getAttribute('aria-pressed') === 'false';
+    button.setAttribute('aria-pressed', String(active));
+    const scope = button.closest('.nexus-widgets');
+    const status = scope.querySelector('[data-personal-status]');
+    if (button.hasAttribute('data-personal-follow')) {
+      status.textContent = (active ? 'Você está seguindo ' : 'Você deixou de seguir ') + button.dataset.personalFollow + '.';
+    } else {
+      status.textContent = (active ? 'Conexão fictícia criada com ' : 'Conexão fictícia removida com ') + button.dataset.personalSuggest + '.';
+    }
+  }, { signal });
+  render();
+}
+
+function mountPersonalAccount(root, signal) {
+  const form = root.querySelector('#personal-profile-form');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const browser = doc.defaultView;
+  const find = selector => root.querySelector(selector);
+  const formFields = [...form.elements].filter(field => field.name);
+  const field = name => form.elements.namedItem(name);
+  const announce = (region, message) => { find('[data-personal-status="' + region + '"]').textContent = message; };
+  const skills = find('[data-personal-skills]');
+  const skillForm = find('[data-personal-skill-form]');
+  const skillInput = skillForm.elements.namedItem('skill');
+  const photo = find('[data-personal-preview-photo]');
+  const cover = find('[data-personal-preview-cover]');
+  const initials = find('[data-personal-initials]');
+  const dialog = find('#personal-delete-title').closest('dialog');
+  const request = { photo: 0, cover: 0 };
+  let image = { photo: '', cover: '' };
+  let items = [{ name: 'Pesquisa com usuários', primary: true }, { name: 'Design de interação', primary: false }];
+  let deleted = false;
+  let opener;
+
+  function snapshot() {
+    return {
+      values: Object.fromEntries(formFields.map(control => [control.name, control.type === 'checkbox' ? control.checked : control.value])),
+      skills: items.map(item => ({ ...item })),
+      image: { ...image },
+    };
+  }
+  let saved = snapshot();
+
+  function renderImage(node, value) {
+    node.hidden = !value;
+    if (value) node.src = value;
+    else node.removeAttribute('src');
+  }
+  function renderPreview() {
+    const name = field('publicName').value.trim() || field('name').value.trim();
+    find('[data-personal-name]').textContent = deleted ? 'Conta fictícia excluída' : name || 'Sem nome';
+    find('[data-personal-role]').textContent = field('showRole').checked ? field('role').value.trim() : '';
+    const phone = find('[data-personal-preview-phone]');
+    phone.textContent = field('showPhone').checked ? field('phone').value.trim() : '';
+    phone.hidden = !phone.textContent;
+    initials.textContent = recordInitials(name, '—');
+    initials.hidden = Boolean(image.photo);
+    renderImage(photo, image.photo);
+    renderImage(cover, image.cover);
+    const steps = [name, field('email').value.trim(), field('about').value.trim(), image.photo, items.some(item => item.primary)];
+    const complete = 20 * steps.filter(Boolean).length;
+    find('[data-personal-progress]').value = complete;
+    find('[data-personal-progress-text]').textContent = complete + '% de completude · ' + items.filter(item => item.primary).length + ' competências principais';
+  }
+  function renderSkills() {
+    skills.replaceChildren(...items.map((item, index) => {
+      const row = doc.createElement('li');
+      const label = doc.createElement('label');
+      const check = doc.createElement('input');
+      check.type = 'checkbox';
+      check.className = 'form-check-input';
+      check.dataset.primarySkill = index;
+      check.checked = item.primary;
+      label.append(check, ' Marcar ' + item.name + ' como principal');
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary ms-2';
+      remove.dataset.removeSkill = index;
+      remove.textContent = 'Remover ' + item.name;
+      row.append(label, ' ', remove);
+      return row;
+    }));
+  }
+  function render() {
+    renderSkills();
+    renderPreview();
+  }
+  function dirty() {
+    announce('form', 'Alterações não salvas.');
+  }
+  function restore() {
+    request.photo++;
+    request.cover++;
+    for (const control of formFields) {
+      if (control.type === 'checkbox') control.checked = saved.values[control.name];
+      else control.value = saved.values[control.name];
+      control.setCustomValidity('');
+    }
+    items = saved.skills.map(item => ({ ...item }));
+    image = { ...saved.image };
+    for (const control of root.querySelectorAll('[data-personal-image]')) control.value = '';
+    announce('media', '');
+    announce('skills', '');
+    render();
+  }
+  async function loadMedia(control) {
+    const key = control.dataset.personalImage;
+    const version = ++request[key];
+    const [file] = control.files;
+    control.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+      announce('media', 'Escolha um PNG, JPEG ou WebP de até 2 MB.');
+      return;
+    }
+    try {
+      const reader = new browser.FileReader();
+      const value = await new Promise((resolve, reject) => {
+        reader.addEventListener('load', () => resolve(reader.result), { once: true });
+        reader.addEventListener('error', () => reject(reader.error), { once: true });
+        reader.readAsDataURL(file);
+      });
+      const preview = new browser.Image();
+      preview.src = value;
+      await preview.decode();
+      if (signal.aborted || version !== request[key]) return;
+      image[key] = value;
+      renderPreview();
+      announce('media', 'Prévia da ' + (key === 'photo' ? 'foto' : 'capa') + ' atualizada.');
+      dirty();
+    } catch {
+      if (!signal.aborted && version === request[key]) announce('media', 'O arquivo escolhido não pôde ser exibido.');
+    }
+  }
+
+  root.addEventListener('input', event => {
+    if (event.target.form !== form) return;
+    event.target.setCustomValidity('');
+    renderPreview();
+    dirty();
+  }, { signal });
+  root.addEventListener('change', event => {
+    const control = event.target;
+    if (control.hasAttribute('data-personal-image')) void loadMedia(control);
+    if (control.hasAttribute('data-primary-skill')) {
+      items[Number(control.dataset.primarySkill)].primary = control.checked;
+      renderPreview();
+      dirty();
+    }
+  }, { signal });
+  skillForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = skillInput.value.trim();
+    if (!name || items.some(item => item.name.localeCompare(name, 'pt-BR', { sensitivity: 'base' }) === 0)) {
+      announce('skills', name ? 'Esta competência já foi adicionada.' : 'Informe uma competência.');
+      skillInput.focus();
+      return;
+    }
+    items.push({ name, primary: false });
+    skillForm.reset();
+    render();
+    announce('skills', 'Competência adicionada.');
+    dirty();
+    skillInput.focus();
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!field('name').value.trim()) {
+      field('name').setCustomValidity('Informe o nome completo.');
+      field('name').reportValidity();
+      return;
+    }
+    saved = snapshot();
+    announce('form', 'Conta salva nesta demonstração.');
+  }, { signal });
+
+  const actions = {
+    discard() {
+      restore();
+      announce('form', 'Última versão salva restaurada.');
+    },
+    export() {
+      const profile = snapshot();
+      downloadWidgetFile(doc, 'minha-conta-ficticia.json', JSON.stringify({ ...profile.values, competencias: profile.skills }, null, 2), 'application/json');
+      announce('delete', 'Exportação fictícia gerada.');
+    },
+    delete(button) {
+      opener = button;
+      dialog.returnValue = '';
+      dialog.showModal();
+    },
+  };
+  root.addEventListener('click', event => {
+    const remove = event.target.closest('[data-remove-skill]');
+    if (remove) {
+      items.splice(Number(remove.dataset.removeSkill), 1);
+      render();
+      announce('skills', 'Competência removida.');
+      dirty();
+      skillInput.focus();
+    }
+    const button = event.target.closest('[data-personal-action]');
+    if (button) actions[button.dataset.personalAction](button);
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue !== 'confirm') {
+      opener?.focus();
+      return;
+    }
+    deleted = true;
+    saved = { values: Object.fromEntries(formFields.map(control => [control.name, control.type === 'checkbox' ? false : ''])), skills: [], image: { photo: '', cover: '' } };
+    restore();
+    for (const control of root.querySelectorAll('[form="personal-profile-form"], #personal-profile-form button, [data-personal-skill-form] input, [data-personal-skill-form] button, [data-personal-image], [data-personal-action]')) {
+      control.disabled = true;
+    }
+    announce('form', '');
+    announce('delete', 'Conta fictícia excluída.');
+    const message = find('[data-personal-status="delete"]');
+    message.tabIndex = -1;
+    message.focus();
+  }, { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -3002,6 +3262,8 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-community-directory]')) mountCommunityDirectory(scope, signal);
   mountCommunityConnections(root, signal);
   mountCommunityProfile(root, signal);
+  mountPersonalDirectory(root, signal);
+  mountPersonalAccount(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

@@ -153,3 +153,5 @@ Os cartões do cadastro compartilham um formulário HTML e um estado em memória
 As telas de configurações do usuário compartilham o controlador do módulo de widgets e usam controles HTML nativos. As ações de segurança, faturamento e notificações atualizam estado local. A mesma implementação roda no catálogo e nos downloads. [Contratos](../docs/design/seguranca-planos-notificacoes.md)
 
 O módulo de widgets mantém o estado das integrações e as ações de equipe em memória. Os controles de busca e categoria atualizam as listas pelo mesmo filtro. O histórico de integrações e a participação nas equipes refletem as ações da sessão. [Contratos](../docs/design/conexoes-perfil-equipes.md)
+
+As páginas de projetos e contatos do perfil reutilizam a estrutura de cartões para filtrar e ordenar a coleção. Minha conta mantém a edição, a prévia de mídia, os campos e as competências em memória e exporta os dados textuais em JSON. [Contratos](../docs/design/projetos-conexoes-minha-conta.md)
