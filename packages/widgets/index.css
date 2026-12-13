@@ -581,3 +581,12 @@
   .nexus-agenda-month { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
   .nexus-agenda-weekday, .nexus-agenda-filler { display: none; }
 }
+
+.nexus-account-person { display: flex; align-items: center; gap: .8rem; margin-block-end: .75rem; }
+.nexus-account-avatar { inline-size: 3rem; aspect-ratio: 1; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--subtle); font-weight: 700; overflow: hidden; }
+.nexus-account-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.nexus-account-person strong, .nexus-account-person p { overflow-wrap: anywhere; }
+.nexus-account-tags { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .55rem; }
+.nexus-account-tags li { border: 1px solid var(--line); border-radius: .6rem; padding: .35rem; overflow-wrap: anywhere; }
+[data-client-progress] { inline-size: 100%; accent-color: var(--bar-a); }
+[data-account-admin] [aria-disabled="true"] { opacity: .65; }

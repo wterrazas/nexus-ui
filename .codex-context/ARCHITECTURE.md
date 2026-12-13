@@ -145,3 +145,7 @@ Os widgets de aplicação compartilham estado entre os cartões da mesma rota. A
 ## Publicações, agenda e consulta de registros
 
 A agenda e o cronograma editorial usam datas UTC para manter a mesma sequência nos downloads. Os filtros da agenda alimentam calendário e próximos eventos. O controlador de registros reutiliza paginação, busca, filtros, seleção por página e restauração de foco. [Contratos](../docs/design/publicacoes-agenda-consulta.md)
+
+## Cadastro, lista e conta de usuário
+
+Os cartões do cadastro compartilham um formulário HTML e um estado em memória com contatos, etiquetas e o último instantâneo salvo. Os controles da conta atualizam a prévia e usam diálogo nativo para confirmar ações fictícias. O controlador de registros permite configurar o tamanho da página do diretório. [Contratos](../docs/design/cadastro-lista-conta.md)

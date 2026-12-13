@@ -1259,7 +1259,8 @@ function mountRecords(scope, signal) {
   const title = dialog.querySelector('[data-record-dialog-title]');
   const detail = dialog.querySelector('[data-record-dialog-detail]');
   const state = dialog.querySelector('[data-record-dialog-state]');
-  const pageSize = 4;
+  const pageSizeControl = scope.querySelector('[data-record-page-size]');
+  let pageSize = Number(pageSizeControl?.value ?? 4);
   const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
   const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
   let page = 0;
@@ -1317,6 +1318,10 @@ function mountRecords(scope, signal) {
     visibleLimit = pageSize;
     render();
   }
+  pageSizeControl?.addEventListener('change', () => {
+    pageSize = Number(pageSizeControl.value);
+    restart();
+  }, { signal });
   search.addEventListener('input', restart, { signal });
   reviewAll?.addEventListener('change', () => {
     for (const input of visibleReviewPicks()) input.checked = reviewAll.checked;
@@ -2219,6 +2224,280 @@ function mountAgenda(root, signal) {
   renderCalendar();
 }
 
+function recordInitials(name, fallback) {
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => Array.from(word)[0]).join('').toLocaleUpperCase('pt-BR') || fallback;
+}
+
+function mountClientRecord(root, signal) {
+  const form = root.querySelector('#nexus-client-record');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const controls = Array.from(form.elements).filter(element => element.name && element.type !== 'file');
+  const field = name => form.elements.namedItem(name);
+  const logoInput = field('logo');
+  const avatar = root.querySelector('[data-client-avatar]');
+  const progress = root.querySelector('[data-client-progress]');
+  const status = root.querySelector('[data-client-feedback]');
+  const tagsList = root.querySelector('[data-client-tags]');
+  const contactsList = root.querySelector('[data-client-contacts]');
+  const tagForm = root.querySelector('[data-client-tag-form]');
+  const contactForm = root.querySelector('[data-client-contact-form]');
+  const history = root.querySelector('[data-client-history]');
+  let tags = [];
+  let contacts = [];
+  let primary = null;
+  let nextId = 0;
+  let logo;
+  let imageUrl;
+  const snapshot = () => ({ values: controls.map(control => control.value), tags: [...tags],
+    contacts: [...contacts], primary, logo });
+  const initial = snapshot();
+  let saved = initial;
+
+  function avatarImage() {
+    if (imageUrl) doc.defaultView.URL.revokeObjectURL(imageUrl);
+    imageUrl = logo && doc.defaultView.URL.createObjectURL(logo);
+    if (!imageUrl) return;
+    const image = doc.createElement('img');
+    image.alt = '';
+    image.src = imageUrl;
+    avatar.replaceChildren(image);
+  }
+  function restore(state) {
+    controls.forEach((control, index) => { control.value = state.values[index]; });
+    tags = [...state.tags];
+    contacts = [...state.contacts];
+    primary = state.primary;
+    logo = state.logo;
+    logoInput.value = '';
+    avatarImage();
+    renderLists();
+    render();
+  }
+  function clientButton(text, label, action, id) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-outline-secondary';
+    button.textContent = text;
+    button.setAttribute('aria-label', label);
+    button.dataset.clientListAction = action;
+    button.dataset.clientId = id;
+    return button;
+  }
+  function renderLists() {
+    tagsList.replaceChildren(...tags.map((tag, index) => {
+      const item = doc.createElement('li');
+      item.textContent = tag + ' ';
+      item.append(clientButton('Remover', 'Remover etiqueta ' + tag, 'tag', index));
+      return item;
+    }));
+    contactsList.replaceChildren(...contacts.map(contact => {
+      const item = doc.createElement('li');
+      item.textContent = contact.name + ' · ' + contact.email + ' · ' + contact.role + (contact.id === primary ? ' · Principal' : '') + ' ';
+      if (contact.id !== primary) item.append(clientButton('Definir principal', 'Definir principal: ' + contact.name, 'primary', contact.id), ' ');
+      item.append(clientButton('Remover contato', 'Remover contato ' + contact.name, 'contact', contact.id));
+      return item;
+    }));
+  }
+  function render() {
+    const name = field('clientName').value.trim();
+    if (!imageUrl) avatar.textContent = recordInitials(name, 'CL');
+    root.querySelector('[data-client-preview-name]').textContent = name || 'Cliente sem nome';
+    root.querySelector('[data-client-preview-summary]').textContent = [
+      field('website').value, field('sector').value, field('state').value, field('owner').value,
+    ].filter(Boolean).join(' · ');
+    const completed = [name, field('website').value && field('website').validity.valid,
+      field('revenue').value && field('revenue').validity.valid, contacts.length, field('notes').value.trim()].filter(Boolean).length;
+    progress.value = completed * 20;
+    root.querySelector('[data-client-progress-label]').textContent = progress.value + '%';
+  }
+  function announce(message, log = false) {
+    status.textContent = message;
+    if (log) {
+      const entry = doc.createElement('li');
+      entry.textContent = message;
+      history.prepend(entry);
+    }
+  }
+  root.addEventListener('input', event => {
+    if (event.target.form === form) render();
+  }, { signal });
+  root.addEventListener('change', event => {
+    if (event.target.form === form) render();
+  }, { signal });
+  logoInput.addEventListener('change', () => {
+    const file = logoInput.files[0];
+    if (file && !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      logoInput.value = '';
+      announce('Selecione uma imagem PNG, JPEG ou WebP.');
+      return;
+    }
+    logo = file;
+    avatarImage();
+    render();
+  }, { signal });
+  tagForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const tag = tagForm.elements.tag.value.trim();
+    if (!tag || tags.some(value => value.toLowerCase() === tag.toLowerCase())) {
+      announce('Informe uma etiqueta diferente.');
+      return;
+    }
+    tags.push(tag);
+    tagForm.reset();
+    renderLists();
+    announce('Etiqueta adicionada.');
+  }, { signal });
+  contactForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = contactForm.elements;
+    const name = fields.contactName.value.trim();
+    const role = fields.role.value.trim();
+    if (!name || !role) {
+      announce('Informe nome e função do contato.');
+      return;
+    }
+    const id = ++nextId;
+    contacts.push({ id, name, role, email: fields.email.value });
+    primary ??= id;
+    contactForm.reset();
+    renderLists();
+    render();
+    announce('Contato adicionado.');
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const id = Number(button.dataset.clientId);
+    switch (button.dataset.clientListAction) {
+      case 'tag':
+        tags.splice(id, 1);
+        renderLists();
+        tagForm.elements.tag.focus();
+        announce('Etiqueta removida.');
+        return;
+      case 'primary':
+        primary = id;
+        renderLists();
+        contactForm.elements.contactName.focus();
+        announce('Contato principal atualizado.');
+        return;
+      case 'contact':
+        contacts = contacts.filter(contact => contact.id !== id);
+        if (primary === id) primary = contacts[0]?.id ?? null;
+        renderLists();
+        render();
+        contactForm.elements.contactName.focus();
+        announce('Contato removido da demonstração.');
+        return;
+    }
+    switch (button.dataset.clientAction) {
+      case 'draft':
+        saved = snapshot();
+        announce('Rascunho salvo nesta sessão.', true);
+        break;
+      case 'cancel':
+        restore(saved);
+        announce('Edição restaurada ao último estado salvo.');
+        break;
+      case 'delete':
+        saved = initial;
+        restore(initial);
+        announce('Exclusão fictícia registrada.', true);
+        break;
+    }
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!field('clientName').value.trim()) {
+      announce('Informe o nome do cliente.');
+      field('clientName').focus();
+      return;
+    }
+    saved = snapshot();
+    announce('Registro salvo nesta demonstração.', true);
+  }, { signal });
+  signal.addEventListener('abort', () => {
+    if (imageUrl) doc.defaultView.URL.revokeObjectURL(imageUrl);
+  }, { once: true });
+  render();
+}
+
+function mountAccountRecord(root, signal) {
+  const form = root.querySelector('#nexus-account-record');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const field = name => form.elements.namedItem(name);
+  const status = root.querySelector('[data-account-feedback]');
+  const admin = root.querySelector('[data-account-admin]');
+  const adminFeedback = admin.querySelector('[data-account-admin-status]');
+  const dialog = admin.querySelector('dialog');
+  const actionNames = { suspend: 'Suspender conta', transfer: 'Transferir conta para Operações', delete: 'Excluir conta fictícia' };
+  let state = 'Ativa';
+  let pending;
+  let trigger;
+
+  function render() {
+    const name = field('profileName').value.trim();
+    root.querySelector('[data-account-name]').textContent = name || 'Membro sem nome';
+    root.querySelector('[data-account-avatar]').textContent = recordInitials(name, 'ME');
+    root.querySelector('[data-account-summary]').textContent = [state, field('role').value, field('team').value, field('access').value].join(' · ');
+  }
+  for (const type of ['input', 'change']) root.addEventListener(type, event => {
+    if (event.target.form !== form) return;
+    status.textContent = 'Alterações não salvas.';
+    render();
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!field('profileName').value.trim()) {
+      status.textContent = 'Informe o nome do membro.';
+      field('profileName').focus();
+      return;
+    }
+    status.textContent = 'Conta salva nesta demonstração.';
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-account-action]');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const action = button.dataset.accountAction;
+    if (action === 'recover') {
+      root.querySelector('[data-account-action-status]').textContent = 'Recuperação simulada. Nenhuma mensagem foi enviada.';
+      return;
+    }
+    pending = action;
+    trigger = button;
+    dialog.returnValue = '';
+    dialog.querySelector('[data-account-dialog-title]').textContent =
+      action === 'suspend' && state === 'Suspensa' ? 'Reativar conta' : actionNames[action];
+    dialog.showModal();
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'confirm') {
+      if (pending === 'suspend') {
+        state = state === 'Suspensa' ? 'Ativa' : 'Suspensa';
+        trigger.textContent = state === 'Suspensa' ? 'Reativar conta' : 'Suspender conta';
+        adminFeedback.textContent = 'Conta ' + (state === 'Suspensa' ? 'suspensa' : 'reativada') + ' na demonstração.';
+      } else if (pending === 'transfer') {
+        field('team').value = 'Operações';
+        adminFeedback.textContent = 'Transferência fictícia para Operações registrada.';
+      } else if (pending === 'delete') {
+        state = 'Excluída';
+        for (const button of admin.querySelectorAll('[data-account-action]')) button.setAttribute('aria-disabled', 'true');
+        adminFeedback.textContent = 'Exclusão simulada.';
+      }
+      render();
+    }
+    trigger?.focus();
+  }, { signal });
+  if (doc.location.protocol === 'file:') {
+    const filename = doc.location.pathname.split('/').at(-1);
+    const prefix = filename.startsWith('nexus-') ? 'nexus-' : '';
+    root.querySelector('[data-account-return]').href = './' + prefix + 'lista-de-usuarios.html';
+  }
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -2235,6 +2514,8 @@ export function mountWidgets(root) {
   mountChatDemo(root, signal);
   mountEditorial(root, signal);
   mountAgenda(root, signal);
+  mountClientRecord(root, signal);
+  mountAccountRecord(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

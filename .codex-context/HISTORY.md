@@ -104,3 +104,5 @@
 - O lote de Gerenciador de arquivos, Ponto de venda e Conversas vinculou 7 exemplos e 62 variantes. [Contratos e evidências](../docs/design/arquivos-ponto-de-venda-conversas.md)
 
 - O lote de Publicações, Agenda e Consulta de registros vinculou 10 exemplos e 38 variantes. [Contratos e evidências](../docs/design/publicacoes-agenda-consulta.md)
+
+- O lote de Formulário de cadastro, Lista de usuários e Conta do usuário vinculou 21 exemplos e 63 variantes. [Contratos e evidências](../docs/design/cadastro-lista-conta.md)

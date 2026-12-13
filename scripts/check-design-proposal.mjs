@@ -118,6 +118,10 @@ const publicationsPage = componentFamilies.publicacoes;
 const agendaPage = componentFamilies.agenda;
 const registryPage = componentFamilies['consulta-de-registros'];
 const planningFamilies = [publicationsPage, agendaPage, registryPage];
+const registrationPage = componentFamilies['formulario-de-cadastro'];
+const membersPage = componentFamilies['lista-de-usuarios'];
+const accountPage = componentFamilies['conta-do-usuario'];
+const accountFamilies = [registrationPage, membersPage, accountPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1701,6 +1705,64 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkAccountExamples(page, family) {
+  if (family === registrationPage) {
+    await page.getByLabel('Nome do cliente').fill('Estúdio Aurora');
+    await expect(page.locator('[data-client-avatar]')).toHaveText('EA');
+    await page.getByLabel('Nova etiqueta').fill('Prioridade');
+    await page.getByRole('button', { name: 'Adicionar etiqueta' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Remover etiqueta Prioridade' })).toBeVisible();
+    await page.getByLabel('Nome do contato').fill('Lia Nunes');
+    await page.getByLabel('E-mail do contato').fill('lia@example.invalid');
+    await page.getByLabel('Função do contato').fill('Coordenação');
+    await page.getByRole('button', { name: 'Adicionar contato' }).press('Enter');
+    await expect(page.locator('[data-client-contacts]')).toContainText('Principal');
+    await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter');
+    await page.getByLabel('Nome do cliente').fill('Outro nome');
+    await page.getByRole('button', { name: 'Cancelar alterações' }).press('Enter');
+    await expect(page.getByLabel('Nome do cliente')).toHaveValue('Estúdio Aurora');
+    await expect(page.locator('[data-client-progress]')).toHaveAttribute('value', '40');
+    await page.getByRole('button', { name: 'Salvar registro' }).press('Enter');
+    await expect(page.locator('[data-client-feedback]')).toHaveText('Registro salvo nesta demonstração.');
+    return;
+  }
+  if (family === membersPage) {
+    const records = page.locator('[data-nexus-records]');
+    await records.getByLabel('Membros por página').selectOption('8');
+    await expect(records.getByRole('rowheader')).toHaveCount(8);
+    await records.getByLabel('Densidade dos membros').selectOption('Compacta');
+    await expect(records.getByRole('table')).toHaveClass(/nexus-record-compact/);
+    await records.getByLabel('Equipe do membro').selectOption('Produto');
+    await records.getByLabel('Estado do membro').selectOption('Convidados');
+    await expect(records.getByRole('rowheader')).toHaveText('Bia Torres');
+    await records.getByText('Ações de Bia Torres', { exact: true }).press('Enter');
+    await records.getByRole('button', { name: 'Detalhes de Bia Torres' }).press('Enter');
+    await expect(records.getByRole('dialog')).toContainText('Produto · Leitora');
+    await page.keyboard.press('Escape');
+    await expect(records.getByRole('button', { name: 'Detalhes de Bia Torres' })).toBeFocused();
+    return;
+  }
+  await page.getByLabel('Nome do membro').fill('Mara Costa');
+  await page.getByLabel('Papel da conta').selectOption('Editor');
+  await expect(page.locator('[data-account-summary]')).toContainText('Editor');
+  await page.getByRole('button', { name: 'Salvar conta', exact: true }).press('Enter');
+  await expect(page.locator('[data-account-feedback]')).toHaveText('Conta salva nesta demonstração.');
+  const returnLink = page.getByRole('link', { name: 'Voltar à lista de usuários' });
+  if (page.url().startsWith('file:') && page.url().endsWith('/nexus-conta-do-usuario.html')) {
+    await expect(returnLink).toHaveAttribute('href', './nexus-lista-de-usuarios.html');
+  }
+  const suspend = page.getByRole('button', { name: 'Suspender conta' });
+  await suspend.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Confirmar ação administrativa' });
+  await dialog.getByRole('button', { name: 'Cancelar' }).press('Enter');
+  await expect(suspend).toBeFocused();
+  await expect(page.locator('[data-account-summary]')).toContainText('Ativa');
+  await suspend.press('Enter');
+  await dialog.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+  await expect(page.locator('[data-account-summary]')).toContainText('Suspensa');
+  await expect(page.getByRole('button', { name: 'Reativar conta' })).toBeFocused();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2587,6 +2649,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (accountFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkAccountExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (planningFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkPlanningExamples(consumer, family);
@@ -2836,6 +2903,13 @@ try {
   for (const family of planningFamilies) {
     await open(family.route);
     await checkPlanningExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of accountFamilies) {
+    await open(family.route);
+    await checkAccountExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Formulário de cadastro, Lista de usuários e Conta do usuário](../docs/design/cadastro-lista-conta.md) vinculou 21 exemplos e 63 variantes. A cobertura chegou a 89 de 132 rotas, 599 de 937 exemplos e 2.806 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e 89 exemplos offline. A validação dirigida cobriu contatos e rascunho do cadastro, filtros do diretório, confirmação de ações na conta e navegação entre os HTMLs baixados. O build verificou as três rotas e o painel.
+- Próximo lote entre os destinos ainda sem vínculos. Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de publicações, agenda e consulta
+
 - O [lote de Publicações, Agenda e Consulta de registros](../docs/design/publicacoes-agenda-consulta.md) vinculou 10 exemplos e 38 variantes. A cobertura chegou a 86 de 132 rotas, 578 de 937 exemplos e 2.743 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram cronograma e revisão editorial, filtros da agenda, navegação por período, detalhe com retorno de foco, densidade, filtros e seleção entre páginas. O build confirmou o painel, as três rotas e os downloads a 320 px.
 - Próximo lote entre os destinos ainda sem vínculos. Formulário de cadastro, Lista de usuários e Conta do usuário. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
