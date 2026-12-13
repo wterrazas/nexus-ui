@@ -108,3 +108,5 @@
 - O lote de Formulário de cadastro, Lista de usuários e Conta do usuário vinculou 21 exemplos e 63 variantes. [Contratos e evidências](../docs/design/cadastro-lista-conta.md)
 
 - O lote de Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário vinculou 26 exemplos e 88 variantes. [Contratos](../docs/design/seguranca-planos-notificacoes.md)
+
+- O lote de Conexões do usuário, Perfil e Equipes vinculou 25 exemplos e 59 variantes. [Contratos](../docs/design/conexoes-perfil-equipes.md)

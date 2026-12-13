@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Conexões do usuário, Perfil e Equipes](../docs/design/conexoes-perfil-equipes.md) vinculou 25 exemplos e 59 variantes. A cobertura chegou a 95 de 132 rotas, 650 de 937 exemplos e 2.953 de 3.681 variantes.
+- Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. Os fluxos dirigidos cobriram busca e categoria, confirmação e foco, criação e revogação de identificador fictício, cópia e filtro de atividade, mídia incorporada e sincronização da participação nas equipes em duas listas. Os HTMLs foram exercitados com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Projetos do perfil, Conexões do perfil e Minha conta. Seguem pendentes a abertura direta dos downloads por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de segurança, cobrança e notificações
+
 - O [lote de Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário](../docs/design/seguranca-planos-notificacoes.md) vinculou 26 exemplos e 88 variantes. A cobertura chegou a 92 de 132 rotas, 625 de 937 exemplos e 2.894 de 3.681 variantes.
 - Passaram os 25 testes automatizados e a checagem dos 132 caminhos no Chromium. O build estático confirmou o painel, as três rotas e 12 combinações de downloads. A suíte de design chegou à etapa offline e o Chromium gerenciado bloqueou a primeira abertura por `file:` (alertas). A rodada dirigida exercitou os novos fluxos no portal e nos HTMLs autônomos servidos por interceptação, com a rede bloqueada para os downloads.
 - Próximo lote entre os destinos ainda sem vínculos. Conexões do usuário, Perfil e Equipes. Seguem pendentes a abertura direta por `file:` neste ambiente, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

@@ -126,6 +126,10 @@ const securityPage = componentFamilies['seguranca-do-usuario'];
 const billingPage = componentFamilies['cobranca-e-planos-do-usuario'];
 const notificationPage = componentFamilies['notificacoes-do-usuario'];
 const userSettingsFamilies = [securityPage, billingPage, notificationPage];
+const connectionsPage = componentFamilies['conexoes-do-usuario'];
+const profilePage = componentFamilies.perfil;
+const teamsPage = componentFamilies.equipes;
+const communityFamilies = [connectionsPage, profilePage, teamsPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1709,6 +1713,70 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkCommunity(page, family) {
+  if (family === connectionsPage) {
+    await page.getByLabel('Buscar aplicativos').fill('rede');
+    await page.getByLabel('Categoria de aplicativos').selectOption('Social');
+    const connect = page.getByRole('button', { name: 'Conectar Rede Farol' });
+    await connect.press('Enter');
+    await expect(page.locator('[data-community-summary]')).toContainText('5 aplicativos conectados');
+    const options = page.getByText('Opções de Rede Farol', { exact: true });
+    await options.press('Enter');
+    await page.getByRole('button', { name: 'Pausar Rede Farol' }).press('Enter');
+    await expect(options).toBeFocused();
+    await expect(page.locator('[data-integration="social"] [data-integration-state]')).toHaveText('Pausado');
+    await options.press('Enter');
+    const disconnect = page.getByRole('button', { name: 'Desconectar Rede Farol' });
+    await disconnect.press('Enter');
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await expect(disconnect).toBeFocused();
+    await disconnect.press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(page.locator('[data-community-summary]')).toContainText('4 aplicativos conectados');
+    await expect(connect).toHaveAttribute('aria-disabled', 'false');
+    const create = page.getByRole('button', { name: 'Criar chave de exemplo' });
+    await create.press('Enter');
+    await expect(page.locator('[data-demo-key]')).toHaveText('EXEMPLO-01');
+    await page.getByRole('button', { name: 'Revogar chave de exemplo' }).press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(create).toBeFocused();
+    await expect(page.locator('[data-demo-key]')).toBeHidden();
+    await page.getByRole('button', { name: 'Salvar integrações' }).press('Enter');
+    await expect(page.locator('[data-community-status="save"]')).toHaveText('Integrações salvas nesta demonstração.');
+    return;
+  }
+
+  const follow = page.getByRole('button', { name: 'Seguir Lia Nunes' });
+  await follow.press('Enter');
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
+  await follow.press('Enter');
+  await expect(follow).toHaveAttribute('aria-pressed', 'false');
+  if (family === profilePage) {
+    await page.getByRole('button', { name: 'Copiar e-mail fictício' }).press('Enter');
+    await expect(page.locator('[data-community-status="copy"]')).toHaveText(/Texto (copiado|selecionado)/);
+    const copyField = page.getByRole('textbox', { name: 'Texto para copiar' });
+    if (await copyField.isVisible()) await expect(copyField).toHaveValue('lia@example.invalid');
+    const activitySelect = page.getByLabel('Tipo de atividade do perfil');
+    await activitySelect.selectOption({ label: 'Comentários' });
+    const activity = page.locator('[data-dashboard-views]').filter({ has: activitySelect });
+    const visiblePanel = activity.locator('[data-dashboard-panel]:visible');
+    await expect(visiblePanel).toContainText('Comentou a revisão do projeto Horizonte.');
+    await expect(visiblePanel).not.toContainText('Aprovou o mapa de navegação do projeto Aurora.');
+    await page.getByLabel('Trabalho do portfólio').selectOption({ label: 'Horizonte' });
+    await expect(page.getByText('Mapa de jornada de atendimento', { exact: true })).toBeVisible();
+  } else {
+    const directory = page.locator('[data-community-directory]');
+    await page.getByLabel('Buscar equipes').fill('estuario');
+    await page.getByLabel('Categoria de equipes').selectOption('Equipes internas');
+    await expect(directory.locator('[data-community-status="results"]')).toHaveText('1 resultado.');
+    await directory.getByRole('button', { name: 'Participar de Operações Estuário' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Sair de Operações Estuário' })).toHaveCount(2);
+    await page.locator('[data-community-status="suggestions"]').locator('..')
+      .getByRole('button', { name: 'Sair de Operações Estuário' }).press('Enter');
+    await expect(directory.getByRole('button', { name: 'Participar de Operações Estuário' })).toBeVisible();
+  }
+}
+
 async function checkUserSettings(page, family) {
   const confirm = page.getByRole('button', { name: 'Confirmar ação' });
   if (family === securityPage) {
@@ -2710,6 +2778,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (communityFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkCommunity(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (userSettingsFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkUserSettings(consumer, family);
@@ -2976,6 +3049,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of communityFamilies) {
+    await open(family.route);
+    await checkCommunity(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

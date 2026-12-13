@@ -151,3 +151,5 @@ A agenda e o cronograma editorial usam datas UTC para manter a mesma sequência 
 Os cartões do cadastro compartilham um formulário HTML e um estado em memória com contatos, etiquetas e o último instantâneo salvo. Os controles da conta atualizam a prévia e usam diálogo nativo para confirmar ações fictícias. O controlador de registros permite configurar o tamanho da página do diretório. [Contratos](../docs/design/cadastro-lista-conta.md)
 
 As telas de configurações do usuário compartilham o controlador do módulo de widgets e usam controles HTML nativos. As ações de segurança, faturamento e notificações atualizam estado local. A mesma implementação roda no catálogo e nos downloads. [Contratos](../docs/design/seguranca-planos-notificacoes.md)
+
+O módulo de widgets mantém o estado das integrações e as ações de equipe em memória. Os controles de busca e categoria atualizam as listas pelo mesmo filtro. O histórico de integrações e a participação nas equipes refletem as ações da sessão. [Contratos](../docs/design/conexoes-perfil-equipes.md)

@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Próximo lote.** Avançar para Conexões do usuário, Perfil e Equipes (AV-M036, AV-M037 e AV-M038). Noventa e duas rotas têm exemplos e variantes vinculados, incluindo Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
+1. **Próximo lote.** Avançar para Projetos do perfil, Conexões do perfil e Minha conta (AV-M039, AV-M040 e AV-M042). Noventa e cinco rotas têm exemplos e variantes vinculados, incluindo Conexões do usuário, Perfil e Equipes. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Comparar a implementação com o padrão obrigatório do protótipo Nexus UI. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.

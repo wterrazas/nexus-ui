@@ -2767,6 +2767,219 @@ function mountUserSettings(root, signal) {
   settings.render();
 }
 
+function mountCommunityDirectory(scope, signal) {
+  const search = scope.querySelector('[data-community-search]');
+  const filter = scope.querySelector('[data-community-filter]');
+  const items = [...scope.querySelectorAll('[data-community-item]')];
+  const status = scope.querySelector('[data-community-status="results"]');
+  const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+  function render() {
+    const query = normalize(search.value);
+    const all = filter.selectedIndex === 0;
+    let count = 0;
+    for (const item of items) {
+      item.hidden = !(normalize(item.dataset.find).includes(query) && (all || filter.value === item.dataset.category));
+      if (!item.hidden) count++;
+    }
+    status.textContent = count ? count + (count === 1 ? ' resultado.' : ' resultados.') : 'Nenhum resultado para esta busca.';
+  }
+  search.addEventListener('input', render, { signal });
+  filter.addEventListener('change', render, { signal });
+  render();
+}
+
+function communityAnnounce(root, name, message, focus = false) {
+  const status = root.querySelector('[data-community-status="' + name + '"]');
+  status.textContent = message;
+  if (focus) {
+    status.tabIndex = -1;
+    status.focus();
+  }
+}
+
+function mountCommunityConnections(root, signal) {
+  const summary = root.querySelector('[data-community-summary]');
+  if (!summary) return;
+  const doc = root.ownerDocument;
+  const integrations = new Map([...root.querySelectorAll('[data-integration]')].map(row => [row.dataset.integration, row]));
+  const catalog = [...root.querySelectorAll('[data-community-action="connect-app"]')];
+  const dialog = root.querySelector('#community-confirm-title').closest('dialog');
+  const history = root.querySelector('[data-community-history]');
+  const key = root.querySelector('#community-key');
+  const identity = root.querySelector('[data-identity-state]');
+  const announce = (...args) => communityAnnounce(root, ...args);
+  let keyNumber = 0;
+  let opener;
+  let identityConnected = true;
+
+  function record(message) {
+    const item = doc.createElement('li');
+    item.textContent = message;
+    history.prepend(item);
+    if (history.children.length > 6) history.lastElementChild.remove();
+    announce('save', 'Alterações nesta demonstração.');
+  }
+
+  function render() {
+    let connected = 0;
+    let pending = 0;
+    for (const row of integrations.values()) {
+      const { state, name } = row.dataset;
+      row.hidden = state === 'Disponível';
+      if (!row.hidden) connected++;
+      if (state === 'Reconexão pendente') pending++;
+      row.querySelector('[data-integration-state]').textContent = state;
+      const pause = row.querySelector('[data-community-action="pause-app"]');
+      pause.textContent = (state === 'Pausado' ? 'Ativar ' : 'Pausar ') + name;
+      pause.disabled = state === 'Reconexão pendente';
+      row.querySelector('[data-community-action="reconnect"]').hidden = state !== 'Reconexão pendente';
+    }
+    for (const button of catalog) {
+      const { state, name } = integrations.get(button.dataset.id).dataset;
+      button.textContent = state === 'Disponível' ? 'Conectar ' + name : name + ' conectado';
+      button.setAttribute('aria-disabled', String(state !== 'Disponível'));
+    }
+    summary.textContent = connected + (connected === 1 ? ' aplicativo conectado' : ' aplicativos conectados') +
+      ' · ' + pending + (pending === 1 ? ' reconexão pendente.' : ' reconexões pendentes.');
+  }
+
+  function updateApp(button, state, message, region, focus = false) {
+    const row = integrations.get(button.dataset.id);
+    row.dataset.state = state;
+    record(message);
+    render();
+    const menu = button.closest('details');
+    if (menu) {
+      menu.open = false;
+      if (!row.hidden) menu.querySelector('summary').focus();
+    }
+    announce(region, message, focus);
+  }
+
+  const actions = {
+    identity(button) {
+      identityConnected = !identityConnected;
+      identity.textContent = identityConnected ? 'Conectada' : 'Desconectada';
+      button.textContent = (identityConnected ? 'Desconectar' : 'Conectar') + ' conta do estúdio';
+      const message = 'Conta do estúdio ' + identity.textContent.toLowerCase() + ' na demonstração.';
+      record(message);
+      announce('identity', message);
+    },
+    'pause-app'(button) {
+      const { name, state } = integrations.get(button.dataset.id).dataset;
+      const next = state === 'Pausado' ? 'Ativo' : 'Pausado';
+      updateApp(button, next, name + (next === 'Ativo' ? ' ativado.' : ' pausado.'), 'apps');
+    },
+    reconnect(button) {
+      const { name } = integrations.get(button.dataset.id).dataset;
+      updateApp(button, 'Ativo', name + ' reconectado.', 'apps');
+    },
+    'connect-app'(button) {
+      const { name } = integrations.get(button.dataset.id).dataset;
+      updateApp(button, 'Ativo', name + ' conectado na demonstração.', 'catalog');
+    },
+    'create-key'() {
+      key.querySelector('[data-demo-key]').textContent = 'EXEMPLO-' + String(++keyNumber).padStart(2, '0');
+      key.hidden = false;
+      root.querySelector('[data-community-action="create-key"]').setAttribute('aria-disabled', 'true');
+      record('Identificador de exemplo criado.');
+      announce('key', 'Identificador de exemplo criado.');
+    },
+    save() { announce('save', 'Integrações salvas nesta demonstração.'); },
+  };
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-community-action]');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const action = button.dataset.communityAction;
+    if (action === 'disconnect-app' || action === 'revoke-key') {
+      opener = button;
+      dialog.returnValue = '';
+      dialog.querySelector('h3').textContent = action === 'revoke-key' ? 'Revogar o identificador de exemplo?' :
+        'Desconectar ' + integrations.get(button.dataset.id).dataset.name + '?';
+      dialog.showModal();
+      return;
+    }
+    actions[action]?.(button);
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    const button = opener;
+    opener = undefined;
+    if (dialog.returnValue !== 'confirm') {
+      button?.focus();
+      return;
+    }
+    if (button.dataset.communityAction === 'disconnect-app') {
+      const name = integrations.get(button.dataset.id).dataset.name;
+      updateApp(button, 'Disponível', name + ' desconectado.', 'apps', true);
+    } else {
+      key.hidden = true;
+      const create = root.querySelector('[data-community-action="create-key"]');
+      create.removeAttribute('aria-disabled');
+      create.focus();
+      record('Identificador de exemplo revogado.');
+      announce('key', 'Identificador de exemplo revogado.');
+    }
+  }, { signal });
+  linkToMemberList(root);
+  render();
+}
+
+function mountCommunityProfile(root, signal) {
+  const follow = root.querySelector('[data-community-action="follow"]');
+  if (!follow) return;
+  const doc = root.ownerDocument;
+  follow.addEventListener('click', () => {
+    const following = follow.getAttribute('aria-pressed') === 'false';
+    follow.setAttribute('aria-pressed', String(following));
+    communityAnnounce(root, 'follow', following ? 'Você está seguindo Lia Nunes.' : 'Você deixou de seguir Lia Nunes.');
+  }, { signal });
+
+  const fallback = root.querySelector('[data-community-copy]');
+  if (fallback) {
+    let request = 0;
+    for (const button of root.querySelectorAll('[data-community-action="copy"]')) button.addEventListener('click', async () => {
+      const current = ++request;
+      const value = button.dataset.id === 'profile' ? button.dataset.profileUrl : button.dataset.id;
+      const show = (copied) => {
+        if (signal.aborted || current !== request) return;
+        fallback.hidden = copied;
+        if (!copied) {
+          const input = fallback.querySelector('input');
+          input.value = value;
+          input.focus();
+          input.select();
+        }
+        communityAnnounce(root, 'copy', copied ? 'Texto copiado.' : 'Texto selecionado para cópia manual.');
+      };
+      try {
+        await doc.defaultView.navigator.clipboard.writeText(value);
+        show(true);
+      } catch {
+        show(false);
+      }
+    }, { signal });
+  }
+
+  const membership = new Map();
+  for (const button of root.querySelectorAll('[data-community-action="join"]')) {
+    const key = button.dataset.id;
+    if (!membership.has(key)) membership.set(key, []);
+    membership.get(key).push(button);
+  }
+  for (const group of membership.values()) for (const button of group) button.addEventListener('click', () => {
+    const joined = button.dataset.joined === 'false';
+    const name = button.dataset.teamName;
+    for (const control of group) {
+      control.dataset.joined = String(joined);
+      control.textContent = (joined ? 'Sair de ' : 'Participar de ') + name;
+    }
+    const scope = button.closest('.nexus-widgets');
+    communityAnnounce(scope, scope.querySelector('[data-community-directory]') ? 'teams' : 'suggestions',
+      joined ? 'Você entrou em ' + name + ' na demonstração.' : 'Você saiu de ' + name + ' na demonstração.');
+  }, { signal });
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -2786,6 +2999,9 @@ export function mountWidgets(root) {
   mountClientRecord(root, signal);
   mountAccountRecord(root, signal);
   mountUserSettings(root, signal);
+  for (const scope of root.querySelectorAll('[data-community-directory]')) mountCommunityDirectory(scope, signal);
+  mountCommunityConnections(root, signal);
+  mountCommunityProfile(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
