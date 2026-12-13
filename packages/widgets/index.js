@@ -897,6 +897,293 @@ function mountDashboard(root, signal) {
   }, { signal });
 }
 
+function mountCommerceTable(scope, signal) {
+  const body = scope.querySelector('tbody');
+  const rows = [...(body?.rows ?? [])];
+  const search = scope.querySelector('[data-commerce-search]');
+  const order = scope.querySelector('[data-commerce-order]');
+  const filters = [...scope.querySelectorAll('[data-commerce-filter]')];
+  const status = scope.querySelector('[data-commerce-status]');
+  const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+  const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  const picks = () => [...scope.querySelectorAll('[data-commerce-pick]:checked')].filter(check => !check.closest('[hidden]'));
+  function render() {
+    const query = normalize(search?.value ?? '');
+    for (const row of rows) {
+      row.hidden = !normalize(row.cells[0].textContent).includes(query) || filters.some(control =>
+        !['Todos', 'Todas'].includes(control.value) && control.value !== row.dataset[control.dataset.commerceFilter]);
+    }
+    if (order) {
+      const key = 'data-order-' + order.selectedIndex;
+      body.append(...[...rows].sort((a, b) => {
+        const first = a.getAttribute(key);
+        const last = b.getAttribute(key);
+        return Number.isFinite(Number(first)) && Number.isFinite(Number(last))
+          ? Number(first) - Number(last) : collator.compare(first, last);
+      }));
+    }
+    status.textContent = rows.filter(row => !row.hidden).length + ' registros visíveis.';
+  }
+  search?.addEventListener('input', render, { signal });
+  scope.addEventListener('change', event => {
+    if (event.target.matches('[data-commerce-pick]')) status.textContent = picks().length + ' selecionados.';
+    else render();
+  }, { signal });
+  scope.addEventListener('click', event => {
+    const button = event.target.closest('[data-commerce-forward]');
+    if (!button) return;
+    const name = button.dataset.commerceForward;
+    const count = picks().length;
+    status.textContent = name ? 'Pendência de ' + name + ' encaminhada.'
+      : count ? count + ' pendências encaminhadas.' : 'Selecione pelo menos uma categoria.';
+  }, { signal });
+  if (rows.length) render();
+}
+
+function mountCommerceTree(scope, signal) {
+  const groups = [...scope.querySelectorAll('[data-tree-group]')];
+  const all = scope.querySelector('[data-tree-all]');
+  const form = scope.querySelector('form');
+  const name = form.elements.namedItem('name');
+  const group = form.elements.namedItem('group');
+  const cancel = form.querySelector('[data-tree-cancel]');
+  const save = form.querySelector('[type="submit"]');
+  const status = scope.querySelector('[data-commerce-status]');
+  const template = groups[0].querySelector('li').cloneNode(true);
+  const checks = () => [...scope.querySelectorAll('[data-tree-pick]')];
+  let editing;
+  function syncSelection() {
+    const available = checks();
+    const total = available.filter(check => check.checked).length;
+    all.checked = total === available.length;
+    all.indeterminate = total > 0 && total < available.length;
+  }
+  function resetEdit() {
+    editing = null;
+    form.reset();
+    save.textContent = 'Adicionar subcategoria';
+    cancel.hidden = true;
+  }
+  scope.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.matches('[data-tree-open], [data-tree-close]')) {
+      for (const item of groups) item.open = button.hasAttribute('data-tree-open');
+    } else if (button.hasAttribute('data-tree-edit')) {
+      editing = button.closest('li');
+      name.value = editing.querySelector('label span').textContent;
+      group.selectedIndex = groups.indexOf(editing.closest('details'));
+      save.textContent = 'Salvar subcategoria';
+      cancel.hidden = false;
+      name.focus();
+    } else if (button === cancel) {
+      const previous = editing?.querySelector('[data-tree-edit]');
+      resetEdit();
+      previous?.focus();
+    }
+  }, { signal });
+  scope.addEventListener('change', event => {
+    if (event.target === all) for (const check of checks()) check.checked = all.checked;
+    if (event.target === all || event.target.hasAttribute('data-tree-pick')) syncSelection();
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const trimmed = name.value.trim();
+    if (!trimmed) {
+      status.textContent = 'Informe o nome da subcategoria.';
+      name.focus();
+      return;
+    }
+    const item = editing ?? template.cloneNode(true);
+    if (!editing) item.querySelector('[data-tree-pick]').checked = false;
+    item.querySelector('label span').textContent = trimmed;
+    const edit = item.querySelector('[data-tree-edit]');
+    edit.setAttribute('aria-label', 'Editar ' + trimmed);
+    const parent = groups[group.selectedIndex];
+    parent.querySelector('ul').append(item);
+    parent.open = true;
+    status.textContent = editing ? 'Subcategoria atualizada.' : 'Subcategoria adicionada.';
+    resetEdit();
+    syncSelection();
+    edit.focus();
+  }, { signal });
+}
+
+function mountProduct(root, form, signal) {
+  const doc = root.ownerDocument;
+  const browser = doc.defaultView;
+  const named = key => form.elements.namedItem(key);
+  const description = named('description');
+  const media = root.querySelector('[data-product-media]');
+  const gallery = media.querySelector('[data-product-gallery]');
+  const variantScope = root.querySelector('[data-product-variants]');
+  const previewImage = root.querySelector('[data-product-preview-image]');
+  const urls = new Map();
+  const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const status = form.querySelector('[data-commerce-status]');
+  const headline = root.querySelector('[data-product-preview-name]');
+  const info = root.querySelector('[data-product-preview-info]');
+  const copy = root.querySelector('[data-product-preview-description]');
+
+  function render() {
+    headline.textContent = named('name').value.trim() || 'Produto sem nome';
+    const price = named('price').valueAsNumber;
+    info.textContent = [named('state').value, named('category').value, ...(Number.isNaN(price) ? [] : [currency.format(price)])].join(' · ');
+    copy.replaceChildren(...description.value.split(/(\*\*[^*]+\*\*)/).map(part => {
+      if (!part.startsWith('**') || !part.endsWith('**') || part.length <= 4) return doc.createTextNode(part);
+      const bold = doc.createElement('strong');
+      bold.textContent = part.slice(2, -2);
+      return bold;
+    }));
+    const main = gallery.querySelector('.nexus-commerce-media');
+    const alt = main.querySelector('[data-product-alt]').value.trim();
+    const src = urls.get(main);
+    previewImage.hidden = !src;
+    const old = previewImage.querySelector('img');
+    if (src && old?.getAttribute('src') !== src) {
+      const image = doc.createElement('img');
+      image.src = src;
+      previewImage.replaceChildren(image);
+    } else if (!src) previewImage.replaceChildren();
+    if (src) previewImage.querySelector('img').alt = alt;
+    const requirements = [
+      ['name', 'Nome e slug', named('name').value.trim() && named('slug').validity.valid],
+      ['price', 'Preço', named('price').validity.valid],
+      ['sku', 'SKU', named('sku').value.trim()],
+      ['media', 'Imagem principal com texto alternativo', src && alt],
+    ];
+    for (const [key, label, valid] of requirements) {
+      const item = root.querySelector('[data-product-ready="' + key + '"]');
+      const text = label + (valid ? ' · pronto' : ' · pendente');
+      if (item.textContent !== text) item.textContent = text;
+    }
+    return requirements.every(([, , valid]) => valid);
+  }
+
+  function generate() {
+    const existing = new Map([...variantScope.querySelectorAll('tbody tr')].map(row =>
+      [row.cells[0].textContent, [...row.querySelectorAll('input')].map(input => input.value)]));
+    const distinct = key => [...new Set(variantScope.querySelector('[data-product-' + key + ']').value.split(',').map(value => value.trim()).filter(Boolean))];
+    const sizes = distinct('sizes');
+    const colors = distinct('colors');
+    const message = variantScope.querySelector('[data-commerce-status]');
+    if (!sizes.length || !colors.length || sizes.length * colors.length > 36) {
+      message.textContent = 'Informe tamanhos e cores para gerar até 36 combinações.';
+      return;
+    }
+    const body = variantScope.querySelector('tbody');
+    body.replaceChildren();
+    for (const size of sizes) for (const color of colors) {
+      const label = size + ' · ' + color;
+      const row = body.insertRow();
+      const heading = doc.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading);
+      for (const [index, [name, step]] of [['Preço', '.01'], ['Estoque', '1']].entries()) {
+        const input = doc.createElement('input');
+        input.className = 'form-control';
+        input.type = 'number';
+        input.min = '0';
+        input.max = '999999';
+        input.step = step;
+        input.setAttribute('form', form.id);
+        input.setAttribute('aria-label', name + ' de ' + label);
+        input.value = existing.get(label)?.[index] ?? '';
+        row.insertCell().append(input);
+      }
+    }
+    message.textContent = body.rows.length + ' combinações geradas.';
+  }
+
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-product-add')) {
+      const tile = media.querySelector('template').content.cloneNode(true);
+      const index = gallery.children.length - 2;
+      tile.querySelector('strong').textContent = 'Imagem adicional ' + index;
+      for (const label of tile.querySelectorAll('label span')) label.textContent += ' ' + index;
+      gallery.append(tile);
+      gallery.lastElementChild.querySelector('[data-product-file]').focus();
+    } else if (button.hasAttribute('data-product-generate')) generate();
+    else if (button.hasAttribute('data-product-step')) {
+      const stock = named('stock');
+      if (button.dataset.productStep === '1') stock.stepUp();
+      else stock.stepDown();
+    } else if (button.hasAttribute('data-product-bold')) {
+      const start = description.selectionStart;
+      const end = description.selectionEnd;
+      if (start !== end) description.setRangeText('**' + description.value.slice(start, end) + '**', start, end, 'select');
+      description.focus();
+      render();
+    } else if (button.hasAttribute('data-product-suggest')) {
+      named('meta').value = [named('name').value.trim(), named('brand').value.trim(), description.value.replaceAll('**', '').trim()].filter(Boolean).join(' · ').slice(0, 160);
+      named('meta').focus();
+    }
+  }, { signal });
+  root.addEventListener('input', event => {
+    if (event.target.hasAttribute('data-product-alt')) {
+      const image = event.target.closest('.nexus-commerce-media').querySelector('img');
+      if (image) image.alt = event.target.value.trim();
+    }
+    render();
+  }, { signal });
+  media.addEventListener('change', event => {
+    if (!event.target.hasAttribute('data-product-file')) return;
+    const tile = event.target.closest('.nexus-commerce-media');
+    const slot = tile.querySelector('[data-product-image]');
+    const file = event.target.files[0];
+    if (urls.has(tile)) browser.URL.revokeObjectURL(urls.get(tile));
+    urls.delete(tile);
+    slot.replaceChildren();
+    const message = media.querySelector('[data-commerce-status]');
+    if (file && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      const image = doc.createElement('img');
+      const url = browser.URL.createObjectURL(file);
+      urls.set(tile, url);
+      image.src = url;
+      image.alt = tile.querySelector('[data-product-alt]').value.trim();
+      slot.append(image);
+      message.textContent = 'Imagem adicionada à prévia.';
+    } else {
+      const placeholder = doc.createElement('span');
+      placeholder.textContent = '◇';
+      placeholder.setAttribute('aria-hidden', 'true');
+      slot.append(placeholder);
+      message.textContent = file ? 'Selecione uma imagem PNG, JPEG ou WebP.' : 'Imagem removida.';
+      if (file) event.target.value = '';
+    }
+    render();
+  }, { signal });
+  root.addEventListener('change', render, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    status.textContent = render() ? 'Publicação simulada para ' + named('name').value.trim() + '.'
+      : 'Confira as condições pendentes antes de simular a publicação.';
+  }, { signal });
+  signal.addEventListener('abort', () => {
+    for (const url of urls.values()) browser.URL.revokeObjectURL(url);
+  }, { once: true });
+  render();
+}
+
+function mountCommerce(root, signal) {
+  for (const scope of root.querySelectorAll('[data-commerce-table]')) mountCommerceTable(scope, signal);
+  for (const scope of root.querySelectorAll('[data-commerce-tree]')) mountCommerceTree(scope, signal);
+  for (const form of root.querySelectorAll('[data-category-form]')) form.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = form.elements.namedItem('name').value.trim();
+    const image = form.elements.namedItem('image').files[0];
+    const status = form.querySelector('[data-commerce-status]');
+    if (!name) status.textContent = 'Informe o nome da categoria.';
+    else if (image && !['image/png', 'image/jpeg', 'image/webp'].includes(image.type)) status.textContent = 'Selecione uma imagem PNG, JPEG ou WebP.';
+    else status.textContent = 'Configuração de ' + name + ' salva nesta demonstração.' + (image ? ' Imagem selecionada: ' + image.name + '.' : '');
+  }, { signal });
+  const product = root.querySelector('#nexus-product');
+  if (product) mountProduct(root, product, signal);
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -905,6 +1192,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-scroll]')) mountScrollPanel(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
   mountDashboard(root, signal);
+  mountCommerce(root, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);
   for (const form of root.querySelectorAll('[data-nexus-prototype-form]')) {

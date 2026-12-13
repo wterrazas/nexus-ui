@@ -121,3 +121,7 @@ O módulo de widgets recebe marcadores como botões HTML e mantém seleção e f
 ## Painéis de Visão geral, operação e projetos
 
 Os exemplos reutilizam os gráficos, tabelas e mapas do catálogo. O módulo de widgets controla painéis por período, filtros de tabela, seleção, notas e ações locais. A Visão geral preserva a demonstração existente e acrescenta exemplos com âncoras de inventário. O download HTML inclui o lote de exemplos e os convites de calendário são gerados no navegador. [Contratos](../docs/design/paineis-visao-operacao-projetos.md)
+
+## Indicadores, categorias e cadastro de produto
+
+O lote reutiliza as tabelas, os gráficos e os seletores dos painéis. O cadastro de produto associa controles de cartões separados a um formulário HTML e atualiza a prévia com texto seguro. Mídias têm URLs locais descartadas ao substituir arquivos ou desmontar a amostra. Os fluxos de edição usam dados locais à demonstração. [Contratos](../docs/design/indicadores-categorias-novo-produto.md)

@@ -94,6 +94,10 @@ const overviewDashboard = componentFamilies['visao-geral'];
 const operationsDashboard = componentFamilies['painel-operacional'];
 const projectsDashboard = componentFamilies['painel-de-projetos'];
 const dashboardFamilies = [overviewDashboard, operationsDashboard, projectsDashboard];
+const indicatorDashboard = componentFamilies['painel-de-indicadores'];
+const categoriesPage = componentFamilies.categorias;
+const productPage = componentFamilies['novo-produto'];
+const commerceFamilies = [indicatorDashboard, categoriesPage, productPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1343,6 +1347,65 @@ async function checkDashboardExamples(page, family) {
   assert.match(await readFile(await download.path(), 'utf8'), /DTSTART:20261211T140000Z/);
 }
 
+async function checkCommerceExamples(page, family) {
+  const section = name => page.getByRole('heading', { name, exact: true }).locator('..');
+  if (family === indicatorDashboard) {
+    const schedule = section('Cronograma de projetos por área');
+    await schedule.getByLabel('Área do projeto').selectOption('Digital');
+    await expect(schedule.getByRole('rowheader')).toHaveText(['Aurora', 'Alameda']);
+    const margin = section('Rentabilidade por projeto');
+    await margin.getByLabel('Escopo da rentabilidade').selectOption('Somente estouros');
+    await margin.getByLabel('Ordenar rentabilidade').selectOption('Maior estouro');
+    await expect(margin.getByRole('rowheader')).toHaveText(['Aurora', 'Horizonte']);
+    const capacity = section('Capacidade da equipe');
+    await capacity.getByLabel('Distribuição da capacidade').selectOption({ label: 'Rebalancear' });
+    await expect(capacity.locator('[data-dashboard-panel="1"]')).toBeVisible();
+    return;
+  }
+  if (family === categoriesPage) {
+    const tree = section('Taxonomia de produtos');
+    await tree.getByRole('button', { name: 'Expandir grupos' }).press('Enter');
+    await tree.getByRole('checkbox', { name: 'Selecionar todas as subcategorias' }).check();
+    await expect(tree.getByRole('checkbox', { name: 'Acessórios' })).toBeChecked();
+    const name = tree.getByLabel('Nome da subcategoria');
+    await name.fill('Acessórios de viagem');
+    await tree.getByRole('button', { name: 'Adicionar subcategoria' }).press('Enter');
+    const edit = tree.getByRole('button', { name: 'Editar Acessórios de viagem' });
+    await expect(edit).toBeFocused();
+    await edit.press('Enter');
+    await name.fill('Acessórios urbanos');
+    await tree.getByRole('button', { name: 'Salvar subcategoria' }).press('Enter');
+    await expect(tree.getByRole('button', { name: 'Editar Acessórios urbanos' })).toBeFocused();
+    const directory = section('Diretório de categorias');
+    await directory.getByLabel('Publicação das categorias').selectOption('Ocultas');
+    await directory.getByLabel('Buscar categoria').fill('kits');
+    await expect(directory.getByRole('rowheader')).toHaveText('Kits sazonais');
+    return;
+  }
+  await page.getByLabel('Nome do produto').fill('Bolsa Aurora');
+  await page.getByLabel('Slug do produto').fill('bolsa-aurora');
+  await page.getByLabel('Preço de venda (R$)').fill('149.90');
+  await page.getByLabel('SKU', { exact: true }).fill('NX-042');
+  const preview = section('Prévia do produto');
+  await preview.getByRole('button', { name: 'Simular publicação' }).press('Enter');
+  await expect(preview.getByRole('status')).toContainText('condições pendentes');
+  await page.getByLabel('Texto alternativo · Principal').fill('Bolsa azul de frente');
+  await page.getByLabel('Imagem · Principal').setInputFiles({
+    name: 'amostra.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1ZkAAAAASUVORK5CYII=', 'base64'),
+  });
+  await expect(preview.getByRole('img', { name: 'Bolsa azul de frente' })).toBeVisible();
+  await page.getByRole('button', { name: 'Gerar combinações' }).press('Enter');
+  const variant = page.getByRole('spinbutton', { name: 'Estoque de P · Azul' });
+  await variant.fill('12');
+  await page.getByRole('button', { name: 'Gerar combinações' }).press('Enter');
+  await expect(variant).toHaveValue('12');
+  await page.getByRole('button', { name: 'Aumentar estoque' }).press('Enter');
+  await expect(page.getByLabel('Quantidade em estoque')).toHaveValue('1');
+  await preview.getByRole('button', { name: 'Simular publicação' }).press('Enter');
+  await expect(preview.getByRole('status')).toHaveText('Publicação simulada para Bolsa Aurora.');
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2229,6 +2292,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (commerceFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkCommerceExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (dashboardFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkDashboardExamples(consumer, family);
@@ -2406,6 +2474,13 @@ try {
   for (const family of dashboardFamilies) {
     await open(family.route);
     await checkDashboardExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of commerceFamilies) {
+    await open(family.route);
+    await checkCommerceExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

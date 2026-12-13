@@ -90,3 +90,7 @@
 - O lote de mapas interativos vinculou 3 exemplos e 7 variantes. A seleção e os filtros usam botões nativos e mapas esquemáticos locais. A próxima rodada retoma os primeiros destinos com exemplos ainda sem vínculo. [Contratos e evidências](../docs/design/mapas-interativos.md)
 
 - O lote de Visão geral, Painel operacional e Painel de projetos vinculou 37 exemplos e 109 variantes. A demonstração original da Visão geral permanece na rota. [Contratos e evidências](../docs/design/paineis-visao-operacao-projetos.md)
+
+## 13 de dezembro de 2026
+
+- O lote de Painel de indicadores, Categorias e Novo produto vinculou 30 exemplos e 87 variantes. [Contratos e evidências](../docs/design/indicadores-categorias-novo-produto.md)

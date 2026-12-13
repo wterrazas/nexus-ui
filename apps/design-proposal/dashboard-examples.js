@@ -9,17 +9,17 @@ const operations = (...args) => {
 };
 const projects = (...args) => example('AV-M006', ...args);
 const wide = 'full';
-const money = value => 'R$ ' + format(value);
-const btn = (name, attributes, style = 'outline-secondary') => `<button type="button" class="btn btn-${style}" ${attributes}>${name}</button>`;
-const buttons = (...children) => `<div class="nexus-dashboard-actions">${children.join('')}</div>`;
-const status = '<p class="nexus-dashboard-status mb-0" role="status" data-dashboard-status></p>';
-const action = (name, message, attributes = '') => btn(name, `data-dashboard-action="${message}" ${attributes}`);
+export const money = value => 'R$ ' + format(value);
+export const btn = (name, attributes, style = 'outline-secondary') => `<button type="button" class="btn btn-${style}" ${attributes}>${name}</button>`;
+export const buttons = (...children) => `<div class="nexus-dashboard-actions">${children.join('')}</div>`;
+export const status = '<p class="nexus-dashboard-status mb-0" role="status" data-dashboard-status></p>';
+export const action = (name, message, attributes = '') => btn(name, `data-dashboard-action="${message}" ${attributes}`);
 const chip = (label, tone = 'info') => `<span class="nexus-prototype-state" data-state="${tone}">${label}</span>`;
-const metric = (value, label, detail = '') => `<div class="nexus-dashboard-metric"><strong>${value}</strong><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</div>`;
-const progress = (label, value, total = 100) => `<div class="nexus-dashboard-progress"><label>${label} <progress value="${value}" max="${total}"></progress></label></div>`;
+export const metric = (value, label, detail = '') => `<div class="nexus-dashboard-metric"><strong>${value}</strong><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</div>`;
+export const progress = (label, value, total = 100) => `<div class="nexus-dashboard-progress"><label>${label} <progress value="${value}" max="${total}"></progress></label></div>`;
 const options = values => values.map((label, index) => `<option value="${index}">${label}</option>`).join('');
-const select = (label, values, attributes) => `<label class="nexus-dashboard-field"><span>${label}</span><select class="form-select" ${attributes}>${options(values)}</select></label>`;
-const sections = (views, label) => `<div data-dashboard-views>
+export const select = (label, values, attributes) => `<label class="nexus-dashboard-field"><span>${label}</span><select class="form-select" ${attributes}>${options(values)}</select></label>`;
+export const sections = (views, label) => `<div data-dashboard-views>
   ${select(label, views.map(([name]) => name), 'data-dashboard-view')}
   ${views.map(([, html], index) => `<div data-dashboard-panel="${index}"${index ? ' hidden' : ''}>${html}</div>`).join('')}
 </div>`;
@@ -29,7 +29,7 @@ const pager = (label, previous, next, views, dismiss = false, initial = 0) => `<
   <p role="status" data-dashboard-label class="nexus-dashboard-status">${views[initial][0]}</p>
   ${views.map(([name, html], index) => `<div data-dashboard-panel="${index}" data-dashboard-name="${name}"${index === initial ? '' : ' hidden'}>${html}</div>`).join('')}
 </div>`;
-function table(title, headings, rows) {
+export function table(title, headings, rows) {
   return `<div class="nexus-prototype-overflow" role="region" aria-label="Dados de ${title}" tabindex="0">
     <table class="table nexus-prototype-table"><caption class="visually-hidden">${title}</caption>
       <thead><tr>${headings.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead>
