@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário](../docs/design/seguranca-planos-notificacoes.md) vinculou 26 exemplos e 88 variantes. A cobertura chegou a 92 de 132 rotas, 625 de 937 exemplos e 2.894 de 3.681 variantes.
+- Passaram os 25 testes automatizados e a checagem dos 132 caminhos no Chromium. O build estático confirmou o painel, as três rotas e 12 combinações de downloads. A suíte de design chegou à etapa offline e o Chromium gerenciado bloqueou a primeira abertura por `file:` (alertas). A rodada dirigida exercitou os novos fluxos no portal e nos HTMLs autônomos servidos por interceptação, com a rede bloqueada para os downloads.
+- Próximo lote entre os destinos ainda sem vínculos. Conexões do usuário, Perfil e Equipes. Seguem pendentes a abertura direta por `file:` neste ambiente, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de cadastro, lista de usuários e conta
+
 - O [lote de Formulário de cadastro, Lista de usuários e Conta do usuário](../docs/design/cadastro-lista-conta.md) vinculou 21 exemplos e 63 variantes. A cobertura chegou a 89 de 132 rotas, 599 de 937 exemplos e 2.806 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e 89 exemplos offline. A validação dirigida cobriu contatos e rascunho do cadastro, filtros do diretório, confirmação de ações na conta e navegação entre os HTMLs baixados. O build verificou as três rotas e o painel.
 - Próximo lote entre os destinos ainda sem vínculos. Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

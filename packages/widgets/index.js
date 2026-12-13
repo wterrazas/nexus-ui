@@ -2426,7 +2426,6 @@ function mountClientRecord(root, signal) {
 function mountAccountRecord(root, signal) {
   const form = root.querySelector('#nexus-account-record');
   if (!form) return;
-  const doc = root.ownerDocument;
   const field = name => form.elements.namedItem(name);
   const status = root.querySelector('[data-account-feedback]');
   const admin = root.querySelector('[data-account-admin]');
@@ -2490,12 +2489,282 @@ function mountAccountRecord(root, signal) {
     }
     trigger?.focus();
   }, { signal });
+  linkToMemberList(root);
+  render();
+}
+
+function linkToMemberList(root) {
+  const doc = root.ownerDocument;
   if (doc.location.protocol === 'file:') {
     const filename = doc.location.pathname.split('/').at(-1);
     const prefix = filename.startsWith('nexus-') ? 'nexus-' : '';
     root.querySelector('[data-account-return]').href = './' + prefix + 'lista-de-usuarios.html';
   }
-  render();
+}
+
+function userSettingsControls(root) {
+  const find = selector => root.querySelector(selector);
+  const all = selector => [...root.querySelectorAll(selector)];
+  const field = name => find('[data-user-setting="' + name + '"]');
+  const status = name => find('[data-user-status="' + name + '"]');
+  const announce = (name, message, focus = false) => {
+    const target = status(name);
+    target.textContent = message;
+    if (focus) {
+      target.tabIndex = -1;
+      target.focus();
+    }
+  };
+  return { find, all, field, announce };
+}
+
+function removeDemoItems(items, announce, status, message) {
+  for (const item of items) item.hidden = true;
+  announce(status, message, true);
+}
+
+function securitySettings({ find, all, field, announce }) {
+  const sessions = () => all('[data-user-item="session"]:not([hidden])');
+  function render() {
+    const factors = field('factors').value === 'Exigir';
+    const password = field('password').checked;
+    const network = field('network').checked;
+    find('[data-security-score]').textContent = (60 + 20 * factors + 10 * password + 10 * network) + ' / 100';
+    const pending = [
+      factors ? '' : 'exigir dois fatores',
+      password ? '' : 'exigir troca de senha',
+      network ? '' : 'restringir à rede do estúdio',
+    ].filter(Boolean);
+    find('[data-security-advice]').textContent = pending.length ? 'Itens de atenção: ' + pending.join(', ') + '.' : 'Todas as regras do exemplo estão ativas.';
+    find('[data-security-summary]').textContent = sessions().length + ' sessões ativas · ' + field('duration').value +
+      ' de duração máxima · ' + (factors ? 'dois fatores exigidos' : 'dois fatores solicitados');
+    find('[data-user-action="sessions"]').disabled = sessions().length === 0;
+  }
+  return {
+    render,
+    actions: {
+      recover: () => announce('password', 'Recuperação registrada na demonstração.'),
+      generate: () => announce('factors', 'Código fictício: DEMO-0042.'),
+      'reset-factor': () => {
+        field('factors').value = 'Solicitar';
+        announce('factors', 'Segundo fator redefinido no exemplo.');
+      },
+      session: button => removeDemoItems([button.closest('li')], announce, 'sessions', 'Sessão fictícia encerrada.'),
+      sessions: () => removeDemoItems(sessions(), announce, 'sessions', 'Todas as sessões fictícias foram encerradas.'),
+    },
+  };
+}
+
+function billingSettings({ find, all, field, announce }, doc) {
+  const plans = all('[data-plan]');
+  const plan = () => plans.find(button => button.dataset.plan === terms.plan);
+  const initial = { plan: 'Estúdio', seats: 12, cycle: 'Mensal', seatType: 'Vaga paga' };
+  let terms = { ...initial };
+  let saved = { ...initial };
+  const payment = field('payment');
+  const methods = [...payment.options].map(option => option.value);
+  let enabledMethods = methods.slice(0, 2);
+  let primary = methods[0];
+  const invoices = all('[data-invoice]');
+  const pending = row => row.querySelector('[data-invoice-state]').textContent === 'Pendente';
+  const used = () => terms.seatType === 'Vaga paga' ? 8 : 7;
+  const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  function render() {
+    const limit = Number(plan().dataset.limit);
+    find('[data-billing-seats]').textContent = terms.plan + ' · ' + used() + ' de ' + terms.seats + ' vagas ocupadas · limite de ' + limit;
+    find('[data-value="-1"]').disabled = terms.seats <= used();
+    find('[data-value="1"]').disabled = terms.seats >= limit;
+    find('[data-user-action="clear-seats"]').disabled = terms.seats === used();
+    for (const button of plans) {
+      const selected = button === plan();
+      button.setAttribute('aria-pressed', String(selected));
+      button.textContent = selected ? button.dataset.plan + ' · plano atual' : 'Selecionar ' + button.dataset.plan;
+    }
+    for (const price of all('[data-plan-price]')) price.textContent = terms.cycle === 'Anual' ? price.dataset.annual : price.dataset.monthly;
+    for (const row of invoices) row.hidden = field('invoice-filter').value === 'Não pagas' && !pending(row);
+    const paid = invoices.filter(row => !pending(row)).reduce((sum, row) => sum + Number(row.dataset.amount.replace(',', '.')), 0);
+    find('[data-billing-spend]').textContent = 'Total pago na demonstração: ' + currency.format(paid);
+    find('[data-billing-payment]').textContent = primary ? 'Principal: ' + primary : 'Cadastre um meio de teste.';
+    find('[data-user-action="add-payment"]').disabled = enabledMethods.length === methods.length;
+    for (const name of ['primary-payment', 'remove-payment']) find('[data-user-action="' + name + '"]').disabled = !payment.value;
+  }
+  function refreshPayment(selected) {
+    payment.replaceChildren(...enabledMethods.map(name => {
+      const option = doc.createElement('option');
+      option.textContent = name;
+      return option;
+    }));
+    payment.value = enabledMethods.includes(selected) ? selected : enabledMethods[0] ?? '';
+  }
+  refreshPayment(primary);
+  return {
+    render,
+    change(name) {
+      if (name === 'cycle') terms.cycle = field(name).value;
+      if (name === 'seat-type') {
+        terms.seatType = field(name).value;
+        terms.seats = Math.max(terms.seats, used());
+      }
+    },
+    save() { saved = { ...terms }; },
+    actions: {
+      seat: button => { terms.seats += Number(button.dataset.value); },
+      'clear-seats': () => { terms.seats = used(); },
+      'cancel-plan': () => {
+        terms = { ...saved };
+        field('cycle').value = terms.cycle;
+        field('seat-type').value = terms.seatType;
+        announce('plan', 'Última configuração salva restaurada.');
+      },
+      plan: button => {
+        terms.plan = button.dataset.plan;
+        terms.seats = Number(button.dataset.limit);
+        announce('plan', 'Plano ' + terms.plan + ' selecionado no exemplo.');
+      },
+      'add-payment': () => {
+        const method = methods.find(name => !enabledMethods.includes(name));
+        enabledMethods.push(method);
+        refreshPayment(method);
+        announce('payment', 'Meio de pagamento fictício adicionado.', enabledMethods.length === methods.length);
+      },
+      'primary-payment': () => {
+        primary = payment.value;
+        announce('payment', 'Meio principal atualizado.');
+      },
+      'remove-payment': () => {
+        const selected = payment.value;
+        enabledMethods = enabledMethods.filter(name => name !== selected);
+        if (primary === selected) primary = enabledMethods[0];
+        refreshPayment(primary);
+        announce('payment', 'Meio de pagamento removido.', enabledMethods.length === 0);
+      },
+      invoice: button => {
+        const row = button.closest('tr');
+        row.querySelector('[data-invoice-state]').textContent = 'Paga';
+        button.hidden = true;
+        announce('invoices', 'Pagamento fictício de ' + row.dataset.invoice + ' registrado.', true);
+      },
+      'export-invoices': () => {
+        const rows = invoices.map(row => [row.dataset.invoice, row.dataset.amount, row.querySelector('[data-invoice-state]').textContent].join(';'));
+        downloadWidgetFile(doc, 'faturas-ficticias.csv', '\uFEFFFatura;Valor;Estado\r\n' + rows.join('\r\n'), 'text/csv;charset=utf-8');
+      },
+    },
+  };
+}
+
+function notificationSettings({ find, all, field, announce }) {
+  const topics = all('[data-notification-topic]');
+  const labels = topics.map(node => node.textContent);
+  const presets = {
+    Tudo: [0, 0, 0, 0],
+    Recomendado: [0, 1, 0, 1],
+    Focado: [1, 1, 1, 2],
+    Mínimo: [1, 2, 2, 2],
+  };
+  function applyPreset() {
+    presets[field('preset').value]?.forEach((level, index) => {
+      field('topic-' + index).selectedIndex = level;
+    });
+  }
+  applyPreset();
+  return {
+    change(name) {
+      if (name === 'preset') applyPreset();
+      if (name.startsWith('topic-')) field('preset').value = 'Personalizado';
+    },
+    render() {
+      const pause = field('pause').value;
+      const digest = field('digest').value;
+      field('digest-time').disabled = digest === 'Desligado';
+      const quiet = [field('quiet-start').value, field('quiet-end').value];
+      const summary = [
+        pause === 'Sem pausa' ? pause : 'Pausa: ' + pause.toLowerCase(),
+        digest === 'Desligado' ? 'Resumo desligado' : 'Resumo ' + digest.toLowerCase() + ' às ' + field('digest-time').value,
+        quiet.every(Boolean) ? 'Silêncio das ' + quiet.join(' às ') : 'Sem horário de silêncio',
+        field('weekend').checked ? 'Fim de semana em silêncio' : '',
+        field('important').checked ? 'Mantém alertas importantes' : '',
+        'Navegador: ' + field('browser-volume').value.toLowerCase(),
+        'Celular: ' + field('mobile-volume').value.toLowerCase(),
+      ].filter(Boolean);
+      find('[data-notification-summary]').textContent = summary.join(' · ');
+      topics.forEach((node, index) => {
+        const level = field('topic-' + index).value;
+        node.textContent = labels[index] + ' · ' + (pause === 'Sem pausa' ? level : 'Em pausa');
+      });
+      find('[data-user-action="test-notification"]').disabled = all('[data-user-item="device"]:not([hidden])').length === 0;
+    },
+    actions: {
+      device: button => removeDemoItems([button.closest('li')], announce, 'devices', 'Dispositivo fictício removido.'),
+      'test-notification': () => announce('devices', 'Prévia local: revisão do projeto Horizonte às 14h.'),
+    },
+  };
+}
+
+function mountUserSettings(root, signal) {
+  const form = root.querySelector('[data-user-settings]');
+  if (!form) return;
+  const kind = form.dataset.userSettings;
+  const controls = userSettingsControls(root);
+  const { find, all, announce } = controls;
+  const doc = root.ownerDocument;
+  const settings = {
+    security: securitySettings,
+    billing: billingSettings,
+    notifications: notificationSettings,
+  }[kind](controls, doc);
+  const dialog = find('#nexus-user-confirm').closest('dialog');
+  const confirmations = {
+    session: 'Encerrar esta sessão?',
+    sessions: 'Encerrar todas as sessões?',
+    'reset-factor': 'Redefinir o segundo fator?',
+    invoice: 'Registrar pagamento fictício?',
+    device: 'Remover este dispositivo?',
+  };
+  let trigger;
+  function dispatch(button) {
+    settings.actions[button.dataset.userAction](button);
+    settings.render();
+    if (!['recover', 'generate', 'export-invoices', 'test-notification'].includes(button.dataset.userAction)) {
+      announce('save', 'Alterações nesta demonstração.');
+    }
+  }
+  root.addEventListener('input', event => {
+    const name = event.target.dataset.userSetting;
+    if (!name) return;
+    settings.change?.(name);
+    settings.render();
+    if (name !== 'invoice-filter') announce('save', 'Alterações nesta demonstração.');
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-user-action]');
+    if (!button) return;
+    const title = confirmations[button.dataset.userAction];
+    if (title) {
+      trigger = button;
+      dialog.returnValue = '';
+      find('#nexus-user-confirm').textContent = title;
+      dialog.showModal();
+    } else {
+      dispatch(button);
+    }
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    trigger?.focus();
+    if (dialog.returnValue === 'confirm' && trigger) dispatch(trigger);
+    trigger = undefined;
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const invalid = all('[data-user-setting]').find(field => !field.validity.valid);
+    if (invalid) {
+      invalid.reportValidity();
+      return;
+    }
+    settings.save?.();
+    announce('save', 'Configuração salva nesta demonstração.');
+  }, { signal });
+  linkToMemberList(root);
+  settings.render();
 }
 
 export function mountWidgets(root) {
@@ -2516,6 +2785,7 @@ export function mountWidgets(root) {
   mountAgenda(root, signal);
   mountClientRecord(root, signal);
   mountAccountRecord(root, signal);
+  mountUserSettings(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

@@ -122,6 +122,10 @@ const registrationPage = componentFamilies['formulario-de-cadastro'];
 const membersPage = componentFamilies['lista-de-usuarios'];
 const accountPage = componentFamilies['conta-do-usuario'];
 const accountFamilies = [registrationPage, membersPage, accountPage];
+const securityPage = componentFamilies['seguranca-do-usuario'];
+const billingPage = componentFamilies['cobranca-e-planos-do-usuario'];
+const notificationPage = componentFamilies['notificacoes-do-usuario'];
+const userSettingsFamilies = [securityPage, billingPage, notificationPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1705,6 +1709,63 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkUserSettings(page, family) {
+  const confirm = page.getByRole('button', { name: 'Confirmar ação' });
+  if (family === securityPage) {
+    await page.getByLabel('Política de dois fatores').selectOption('Exigir');
+    await page.getByLabel('Restringir à rede do estúdio').check();
+    await expect(page.locator('[data-security-score]')).toHaveText('90 / 100');
+    await page.getByLabel('Filtro de entradas').selectOption({ label: 'Falhas' });
+    await expect(page.getByRole('rowheader', { name: '12/12 · 17:40' })).toBeVisible();
+    await expect(page.getByRole('rowheader', { name: '13/12 · 09:15' })).toBeHidden();
+    const end = page.getByRole('button', { name: 'Encerrar sessão de Notebook do estúdio' });
+    await end.press('Enter');
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await expect(end).toBeFocused();
+    await end.press('Enter');
+    await confirm.press('Enter');
+    await expect(end).toBeHidden();
+    await expect(page.locator('[data-user-status="sessions"]')).toBeFocused();
+  } else if (family === billingPage) {
+    await page.getByLabel('Ciclo de cobrança').selectOption('Anual');
+    await expect(page.getByText('R$ 1.490', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Selecionar Essencial' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Aumentar vagas' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Cancelar simulação' }).press('Enter');
+    await expect(page.getByLabel('Ciclo de cobrança')).toHaveValue('Mensal');
+    await page.getByRole('button', { name: 'Adicionar meio de teste' }).press('Enter');
+    await page.getByRole('button', { name: 'Definir como principal' }).press('Enter');
+    await expect(page.getByText('Principal: Carteira de teste')).toBeVisible();
+    await page.getByLabel('Filtro de faturas').selectOption('Não pagas');
+    await page.getByRole('button', { name: 'Simular pagamento de NX-222' }).press('Enter');
+    await confirm.press('Enter');
+    await expect(page.getByRole('rowheader', { name: 'NX-222' })).toBeHidden();
+    await expect(page.locator('[data-billing-spend]')).toContainText('298,00');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Baixar faturas fictícias' }).press('Enter');
+    const file = await download;
+    assert.equal(file.suggestedFilename(), 'faturas-ficticias.csv');
+    assert.match(await readFile(await file.path(), 'utf8'), /NX-222;149,00;Paga/);
+  } else {
+    await page.getByLabel('Perfil de notificações').selectOption('Focado');
+    await expect(page.getByLabel('Avisos de Publicações')).toHaveValue('Desativado');
+    await page.getByLabel('Avisos de Publicações').selectOption('Tudo');
+    await expect(page.getByLabel('Perfil de notificações')).toHaveValue('Personalizado');
+    await expect(page.getByText('Publicações · Tudo')).toBeVisible();
+    await page.getByLabel('Pausar notificações').selectOption('Uma hora');
+    await expect(page.getByText('Publicações · Em pausa')).toBeVisible();
+    const device = page.getByRole('button', { name: 'Remover Celular de trabalho' });
+    await device.press('Enter');
+    await confirm.press('Enter');
+    await expect(device).toBeHidden();
+  }
+  await page.getByRole('button', { name: /^Salvar (segurança|faturamento|notificações)$/ }).press('Enter');
+  await expect(page.locator('[data-user-status="save"]')).toHaveText('Configuração salva nesta demonstração.');
+  const returnLink = page.getByRole('link', { name: 'Voltar à lista de usuários' });
+  await expect(returnLink).toHaveAttribute('href', page.url().startsWith('file:')
+    ? /^\.\/(nexus-)?lista-de-usuarios\.html$/ : '/catalogo/paginas/usuarios/lista');
+}
+
 async function checkAccountExamples(page, family) {
   if (family === registrationPage) {
     await page.getByLabel('Nome do cliente').fill('Estúdio Aurora');
@@ -2649,6 +2710,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (userSettingsFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkUserSettings(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (accountFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkAccountExamples(consumer, family);
@@ -2910,6 +2976,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of userSettingsFamilies) {
+    await open(family.route);
+    await checkUserSettings(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

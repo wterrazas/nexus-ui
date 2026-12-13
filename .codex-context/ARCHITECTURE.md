@@ -149,3 +149,5 @@ A agenda e o cronograma editorial usam datas UTC para manter a mesma sequência 
 ## Cadastro, lista e conta de usuário
 
 Os cartões do cadastro compartilham um formulário HTML e um estado em memória com contatos, etiquetas e o último instantâneo salvo. Os controles da conta atualizam a prévia e usam diálogo nativo para confirmar ações fictícias. O controlador de registros permite configurar o tamanho da página do diretório. [Contratos](../docs/design/cadastro-lista-conta.md)
+
+As telas de configurações do usuário compartilham o controlador do módulo de widgets e usam controles HTML nativos. As ações de segurança, faturamento e notificações atualizam estado local. A mesma implementação roda no catálogo e nos downloads. [Contratos](../docs/design/seguranca-planos-notificacoes.md)

@@ -106,3 +106,5 @@
 - O lote de Publicações, Agenda e Consulta de registros vinculou 10 exemplos e 38 variantes. [Contratos e evidências](../docs/design/publicacoes-agenda-consulta.md)
 
 - O lote de Formulário de cadastro, Lista de usuários e Conta do usuário vinculou 21 exemplos e 63 variantes. [Contratos e evidências](../docs/design/cadastro-lista-conta.md)
+
+- O lote de Segurança do usuário, Cobrança e planos do usuário e Notificações do usuário vinculou 26 exemplos e 88 variantes. [Contratos](../docs/design/seguranca-planos-notificacoes.md)
