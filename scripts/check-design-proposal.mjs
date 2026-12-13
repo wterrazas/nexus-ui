@@ -114,6 +114,10 @@ const filePage = componentFamilies.arquivos;
 const posPage = componentFamilies.vendas;
 const chatPage = componentFamilies.conversas;
 const applicationFamilies = [filePage, posPage, chatPage];
+const publicationsPage = componentFamilies.publicacoes;
+const agendaPage = componentFamilies.agenda;
+const registryPage = componentFamilies['consulta-de-registros'];
+const planningFamilies = [publicationsPage, agendaPage, registryPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1648,6 +1652,55 @@ async function checkApplicationExamples(page, family) {
   await expect(chat.getByRole('heading', { name: 'Planejamento' })).toBeFocused();
 }
 
+async function checkPlanningExamples(page, family) {
+  if (family === publicationsPage) {
+    const editorial = page.locator('[data-editorial]');
+    await editorial.getByLabel('Canal editorial').selectOption('Blog');
+    await expect(editorial.getByRole('status')).toContainText('1 publicação');
+    await expect(editorial.getByText('Guia de lançamento', { exact: true })).toBeVisible();
+    await editorial.getByRole('button', { name: 'Próxima semana' }).press('Enter');
+    await expect(editorial.getByText('Tendências de janeiro', { exact: true })).toBeVisible();
+    await editorial.getByLabel('Estado editorial').selectOption('Publicadas');
+    await expect(editorial.getByText('Resumo de novembro', { exact: true })).toBeVisible();
+    const review = page.locator('[data-editorial-review]');
+    await review.getByRole('button', { name: 'Aprovar Guia de marca' }).press('Enter');
+    await expect(review.getByRole('status')).toHaveText('Guia de marca · Aprovada.');
+    return;
+  }
+  if (family === agendaPage) {
+    const calendar = page.locator('[data-agenda-calendar]');
+    await page.getByLabel('Pessoa da agenda').selectOption('Lia');
+    await calendar.getByLabel('Modo da agenda').selectOption('Semana');
+    await expect(calendar.getByRole('button', { name: /Reunião Aurora/ })).toBeVisible();
+    await calendar.getByRole('button', { name: 'Próximo período' }).press('Enter');
+    const event = calendar.getByRole('button', { name: /Planejamento da equipe/ });
+    await event.press('Enter');
+    const dialog = calendar.getByRole('dialog');
+    await expect(dialog.getByRole('heading', { name: 'Planejamento da equipe' })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Fechar evento' }).press('Enter');
+    await expect(event).toBeFocused();
+    await calendar.getByRole('button', { name: 'Hoje', exact: true }).press('Enter');
+    await calendar.getByLabel('Modo da agenda').selectOption('Dia');
+    await expect(calendar.getByRole('button', { name: /Reunião Aurora/ })).toBeVisible();
+    return;
+  }
+  const records = page.locator('[data-nexus-records]');
+  await records.getByRole('button', { name: 'Página seguinte' }).press('Enter');
+  await expect(records.getByRole('status')).toHaveText('Exibindo 5–7 de 7.');
+  await records.getByLabel('Densidade da tabela').selectOption('Compacta');
+  await expect(records.getByRole('table')).toHaveClass(/nexus-record-compact/);
+  await records.getByLabel('Responsável do registro').selectOption('Lia');
+  await records.getByLabel('Estado do registro').selectOption('Ativos');
+  await expect(records.getByRole('rowheader')).toHaveText(['Aurora Studio', 'Canto Verde']);
+  await records.getByRole('checkbox', { name: 'Selecionar registros nesta página' }).check();
+  await expect(records.getByRole('checkbox', { name: 'Selecionar Aurora Studio' })).toBeChecked();
+  await records.getByText('Ações de Aurora Studio', { exact: true }).press('Enter');
+  await records.getByRole('button', { name: 'Detalhes de Aurora Studio' }).press('Enter');
+  await expect(records.getByRole('dialog')).toContainText('Lia · Varejo');
+  await page.keyboard.press('Escape');
+  await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2534,6 +2587,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (planningFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkPlanningExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (applicationFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkApplicationExamples(consumer, family);
@@ -2771,6 +2829,13 @@ try {
   for (const family of applicationFamilies) {
     await open(family.route);
     await checkApplicationExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of planningFamilies) {
+    await open(family.route);
+    await checkPlanningExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

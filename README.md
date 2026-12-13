@@ -2,7 +2,7 @@
 
 Design System corporativo para sistemas internos em português do Brasil. O núcleo será consumível em HTML, CSS e JavaScript com Bootstrap, também em aplicações que adotem um framework. O portal usará os mesmos artefatos distribuídos aos sistemas consumidores.
 
-A contagem do benchmark está concluída. A direção visual foi aprovada para avançar e o catálogo já inclui 83 rotas de componentes com exemplos vinculados. O lote mais recente cobre [Gerenciador de arquivos, Ponto de venda e Conversas](docs/design/arquivos-ponto-de-venda-conversas.md). O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
+A contagem do benchmark está concluída. A direção visual foi aprovada para avançar e o catálogo já inclui 86 rotas de componentes com exemplos vinculados. O lote mais recente cobre [Publicações, Agenda e Consulta de registros](docs/design/publicacoes-agenda-consulta.md). O [estado da entrega](.codex-context/STATUS.md), o [briefing de trabalho](docs/project-brief.md) e o [relatório de benchmark](docs/benchmark/report.md) registram o que foi observado, os critérios de aceite e as pendências.
 
 ## Requisitos e especificação
 

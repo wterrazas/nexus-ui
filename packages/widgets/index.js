@@ -1252,7 +1252,8 @@ function mountRecords(scope, signal) {
   const columns = [...scope.querySelectorAll('[data-record-column]')];
   const steps = [...scope.querySelectorAll('[data-record-step]')];
   const more = scope.querySelector('[data-record-more]');
-  const reviewAll = scope.querySelector('[data-review-all]');
+  const reviewAll = scope.querySelector('[data-review-all], [data-record-select-page]');
+  const density = scope.querySelector('[data-record-density]');
   const status = scope.querySelector('[data-record-message]');
   const dialog = scope.querySelector('dialog');
   const title = dialog.querySelector('[data-record-dialog-title]');
@@ -1302,7 +1303,7 @@ function mountRecords(scope, signal) {
   }
 
   function visibleReviewPicks() {
-    return items.filter(item => !item.hidden).map(item => item.querySelector('[data-review-pick]'));
+    return items.filter(item => !item.hidden).map(item => item.querySelector('[data-review-pick], [data-record-pick]'));
   }
   function syncReviewSelection() {
     const visible = visibleReviewPicks();
@@ -1322,9 +1323,12 @@ function mountRecords(scope, signal) {
     syncReviewSelection();
   }, { signal });
   if (reviewAll) scope.addEventListener('change', event => {
-    if (event.target.matches('[data-review-pick]')) syncReviewSelection();
+    if (event.target.matches('[data-review-pick], [data-record-pick]')) syncReviewSelection();
   }, { signal });
   for (const field of [...filters, ...(sort ? [sort] : [])]) field.addEventListener('change', restart, { signal });
+  density?.addEventListener('change', () => {
+    container.closest('table').classList.toggle('nexus-record-compact', density.value === 'Compacta');
+  }, { signal });
   layout?.addEventListener('change', () => {
     container.classList.toggle('nexus-record-list-layout', layout.value === 'Lista');
   }, { signal });
@@ -2029,6 +2033,192 @@ function mountChatDemo(root, signal) {
   renderList();
 }
 
+const planningDay = 86400000;
+const planningToday = Date.UTC(2026, 11, 13);
+const planningDate = value => new Date(value).toISOString().slice(0, 10);
+const planningFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' });
+const planningMonth = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+function planningWeek(value) {
+  const weekday = new Date(value).getUTCDay();
+  return value - ((weekday + 6) % 7) * planningDay;
+}
+
+function mountEditorial(root, signal) {
+  const scope = root.querySelector('[data-editorial]');
+  if (!scope) return;
+  const state = scope.querySelector('[data-editorial-state]');
+  const channel = scope.querySelector('[data-editorial-channel]');
+  const items = [...scope.querySelectorAll('[data-editorial-item]')];
+  const steps = [...scope.querySelectorAll('[data-editorial-step]')];
+  const period = scope.querySelector('[data-editorial-period]');
+  const start = planningWeek(planningToday);
+  let offset = 1;
+
+  function render() {
+    const from = start + offset * 7 * planningDay;
+    const to = from + 6 * planningDay;
+    let count = 0;
+    for (const item of items) {
+      item.hidden = item.dataset.state !== state.value ||
+        (channel.value !== 'Todos' && channel.value !== item.dataset.channel) ||
+        item.dataset.date < planningDate(from) || item.dataset.date > planningDate(to);
+      count += Number(!item.hidden);
+    }
+    for (const button of steps) {
+      const next = offset + Number(button.dataset.editorialStep);
+      button.setAttribute('aria-disabled', String(next < -1 || next > 3));
+    }
+    period.textContent = planningFormat.format(from) + ' a ' + planningFormat.format(to) + ' · ' + count + (count === 1 ? ' publicação' : ' publicações');
+    scope.querySelector('[data-editorial-empty]').hidden = count !== 0;
+  }
+  state.addEventListener('change', () => {
+    offset = state.value === 'Publicadas' ? 0 : 1;
+    render();
+  }, { signal });
+  channel.addEventListener('change', render, { signal });
+  for (const button of steps) button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    offset += Number(button.dataset.editorialStep);
+    render();
+  }, { signal });
+  const review = root.querySelector('[data-editorial-review]');
+  review.addEventListener('click', event => {
+    const button = event.target.closest('[data-editorial-review-action]');
+    if (!button) return;
+    const row = button.closest('tr');
+    row.querySelector('[data-editorial-decision]').textContent = button.dataset.editorialReviewAction;
+    review.querySelector('[data-editorial-review-status]').textContent =
+      row.cells[0].textContent + ' · ' + button.dataset.editorialReviewAction + '.';
+  }, { signal });
+  render();
+}
+
+function mountAgenda(root, signal) {
+  const scope = root.querySelector('[data-agenda-calendar]');
+  if (!scope) return;
+  const doc = root.ownerDocument;
+  const filters = root.querySelector('[data-agenda-filters]');
+  const category = filters.querySelector('[data-agenda-category]');
+  const person = filters.querySelector('[data-agenda-person]');
+  const upcoming = filters.querySelector('[data-agenda-upcoming]');
+  const mode = scope.querySelector('[data-agenda-mode]');
+  const period = scope.querySelector('[data-agenda-period]');
+  const grid = scope.querySelector('[data-agenda-grid]');
+  const dialog = scope.querySelector('dialog');
+  const events = [...scope.querySelector('template').content.children].map(node => node.dataset);
+  const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  let reading = planningToday;
+  let trigger;
+
+  const matching = () => events.filter(event => (category.value === 'Todas' || event.category === category.value) &&
+    (person.value === 'Todas' || event.person === person.value));
+  function eventButton(event) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-outline-secondary';
+    button.dataset.agendaEvent = events.indexOf(event);
+    button.textContent = event.time + ' · ' + event.title;
+    return button;
+  }
+  function range() {
+    const date = new Date(reading);
+    const year = date.getUTCFullYear();
+    const month = date.getUTCMonth();
+    if (mode.value === 'Mês') return [Date.UTC(year, month, 1), Date.UTC(year, month + 1, 1)];
+    if (mode.value === 'Semana') return [planningWeek(reading), planningWeek(reading) + 7 * planningDay];
+    return [reading, reading + (mode.value === 'Lista' ? 30 : 1) * planningDay];
+  }
+  function renderUpcoming() {
+    const events = matching().filter(event => event.date >= planningDate(planningToday));
+    upcoming.replaceChildren(...events.map(event => {
+      const row = doc.createElement('li');
+      row.append(planningFormat.format(Date.parse(event.date)) + ' · ', eventButton(event));
+      return row;
+    }));
+    if (!events.length) {
+      const row = doc.createElement('li');
+      row.textContent = 'Nenhum próximo evento.';
+      upcoming.append(row);
+    }
+  }
+  function renderCalendar() {
+    const [from, until] = range();
+    const selectedEvents = matching().filter(event => event.date >= planningDate(from) && event.date < planningDate(until));
+    period.textContent = (mode.value === 'Mês' ? planningMonth.format(from) :
+      mode.value === 'Dia' ? planningFormat.format(from) : planningFormat.format(from) + ' a ' + planningFormat.format(until - planningDay))
+      + ' · ' + selectedEvents.length + ' eventos';
+    grid.replaceChildren();
+    grid.classList.toggle('nexus-agenda-month', mode.value === 'Mês');
+    if (mode.value === 'Mês') {
+      for (const name of weekdays) {
+        const label = doc.createElement('span');
+        label.className = 'nexus-agenda-weekday';
+        label.textContent = name;
+        grid.append(label);
+      }
+      for (let day = planningWeek(from); day < from; day += planningDay) {
+        const filler = doc.createElement('span');
+        filler.className = 'nexus-agenda-filler';
+        filler.setAttribute('aria-hidden', 'true');
+        grid.append(filler);
+      }
+    }
+    const days = mode.value === 'Lista'
+      ? [...new Set(selectedEvents.map(event => Date.parse(event.date)))]
+      : Array.from({ length: (until - from) / planningDay }, (_, index) => from + index * planningDay);
+    for (const day of days) {
+      const cell = doc.createElement('div');
+      cell.className = 'nexus-agenda-day';
+      const sameDay = selectedEvents.filter(event => event.date === planningDate(day));
+      if (sameDay.length) cell.dataset.hasEvents = '';
+      const label = doc.createElement('time');
+      label.dateTime = planningDate(day);
+      label.textContent = mode.value === 'Mês' ? String(new Date(day).getUTCDate()) : planningFormat.format(day);
+      if (day === planningToday) label.setAttribute('aria-current', 'date');
+      cell.append(label, ...sameDay.map(eventButton));
+      grid.append(cell);
+    }
+    if (!selectedEvents.length && mode.value !== 'Mês') {
+      const empty = doc.createElement('p');
+      empty.textContent = 'Nenhum evento neste período.';
+      grid.append(empty);
+    }
+  }
+
+  for (const control of [category, person]) control.addEventListener('change', () => {
+    renderUpcoming();
+    renderCalendar();
+  }, { signal });
+  mode.addEventListener('change', renderCalendar, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-agenda-event')) {
+      const selected = events[Number(button.dataset.agendaEvent)];
+      trigger = button;
+      dialog.querySelector('[data-agenda-title]').textContent = selected.title;
+      dialog.querySelector('[data-agenda-detail]').textContent = selected.person + ' · ' +
+        planningFormat.format(Date.parse(selected.date)) + ' · ' + selected.time + ' · ' + selected.detail;
+      dialog.showModal();
+    } else if (button.hasAttribute('data-agenda-step')) {
+      const step = Number(button.dataset.agendaStep);
+      if (mode.value === 'Mês') {
+        const date = new Date(reading);
+        reading = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + step, 1);
+      } else {
+        reading += step * planningDay * (mode.value === 'Semana' ? 7 : mode.value === 'Lista' ? 30 : 1);
+      }
+      renderCalendar();
+    } else if (button.hasAttribute('data-agenda-today')) {
+      reading = planningToday;
+      renderCalendar();
+    }
+  }, { signal });
+  dialog.addEventListener('close', () => trigger?.focus(), { signal });
+  renderUpcoming();
+  renderCalendar();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -2043,6 +2233,8 @@ export function mountWidgets(root) {
   mountFileDemo(root, signal);
   mountPosDemo(root, signal);
   mountChatDemo(root, signal);
+  mountEditorial(root, signal);
+  mountAgenda(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

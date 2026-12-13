@@ -555,3 +555,29 @@
 [data-file-details] h3, [data-file-details] h4, [data-chat-content] h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
 [data-file-link][hidden] { display: none; }
 [data-chat-messages] blockquote { border-inline-start: 2px solid var(--bar-a); padding-inline-start: .75rem; color: var(--muted); }
+
+.nexus-agenda-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: .35rem;
+}
+.nexus-agenda-day {
+  display: grid;
+  align-content: start;
+  gap: .35rem;
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  padding: .4rem;
+}
+[data-agenda-grid]:not(.nexus-agenda-month) .nexus-agenda-day + .nexus-agenda-day { margin-block-start: .35rem; }
+.nexus-agenda-day time { font-weight: 600; }
+.nexus-agenda-day time[aria-current] { color: var(--bar-a); }
+.nexus-agenda-day button { font-size: .85rem; text-align: start; overflow-wrap: anywhere; }
+.nexus-agenda-day[data-has-events] { background: var(--subtle); }
+.nexus-agenda-weekday { color: var(--muted); padding: .25rem; }
+.nexus-widgets .nexus-record-compact :is(th, td) { padding-block: .34rem; }
+@media (max-width: 45rem) {
+  .nexus-agenda-month { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+  .nexus-agenda-weekday, .nexus-agenda-filler { display: none; }
+}

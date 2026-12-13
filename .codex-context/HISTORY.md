@@ -102,3 +102,5 @@
 - O lote de Detalhe do vendedor, Avaliações e Correio vinculou 28 exemplos e 82 variantes. [Contratos e evidências](../docs/design/detalhe-vendedor-avaliacoes-correio.md)
 
 - O lote de Gerenciador de arquivos, Ponto de venda e Conversas vinculou 7 exemplos e 62 variantes. [Contratos e evidências](../docs/design/arquivos-ponto-de-venda-conversas.md)
+
+- O lote de Publicações, Agenda e Consulta de registros vinculou 10 exemplos e 38 variantes. [Contratos e evidências](../docs/design/publicacoes-agenda-consulta.md)

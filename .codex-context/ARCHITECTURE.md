@@ -141,3 +141,7 @@ O controlador de registros combina filtros de situação e nota e mantém a sele
 ## Gerenciador de arquivos, ponto de venda e conversas
 
 Os widgets de aplicação compartilham estado entre os cartões da mesma rota. Arquivos, versões e anexos ficam na sessão. O carrinho usa centavos inteiros para calcular quantidade, desconto e total. As vendas em espera preservam os dados do atendimento, e as conversas mantêm seus próprios anexos e respostas. [Contratos](../docs/design/arquivos-ponto-de-venda-conversas.md)
+
+## Publicações, agenda e consulta de registros
+
+A agenda e o cronograma editorial usam datas UTC para manter a mesma sequência nos downloads. Os filtros da agenda alimentam calendário e próximos eventos. O controlador de registros reutiliza paginação, busca, filtros, seleção por página e restauração de foco. [Contratos](../docs/design/publicacoes-agenda-consulta.md)
