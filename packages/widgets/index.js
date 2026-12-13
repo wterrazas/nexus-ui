@@ -1252,6 +1252,7 @@ function mountRecords(scope, signal) {
   const columns = [...scope.querySelectorAll('[data-record-column]')];
   const steps = [...scope.querySelectorAll('[data-record-step]')];
   const more = scope.querySelector('[data-record-more]');
+  const reviewAll = scope.querySelector('[data-review-all]');
   const status = scope.querySelector('[data-record-message]');
   const dialog = scope.querySelector('dialog');
   const title = dialog.querySelector('[data-record-dialog-title]');
@@ -1268,7 +1269,7 @@ function mountRecords(scope, signal) {
   function render(message = '') {
     const query = normalize(search.value);
     matching = items.filter(item => normalize(item.dataset.find).includes(query) &&
-      filters.every(field => ['Todos', 'Todas'].includes(field.value) || item.dataset[field.dataset.recordFilter] === field.value));
+      filters.every(field => ['Todos', 'Todas'].includes(field.value) || item.dataset[field.dataset.recordFilter]?.split('|').includes(field.value)));
     if (sort) {
       matching.sort((a, b) => {
         const sortKey = 'data-sort-' + sort.selectedIndex;
@@ -1297,6 +1298,17 @@ function mountRecords(scope, signal) {
     const count = matching.length ? 'Exibindo ' + (start + 1) + '–' + end + ' de ' + matching.length + '.'
       : 'Nenhum resultado. Altere a busca ou os filtros.';
     status.textContent = message ? message + ' ' + count : count;
+    if (reviewAll) syncReviewSelection();
+  }
+
+  function visibleReviewPicks() {
+    return items.filter(item => !item.hidden).map(item => item.querySelector('[data-review-pick]'));
+  }
+  function syncReviewSelection() {
+    const visible = visibleReviewPicks();
+    const checked = visible.filter(input => input.checked).length;
+    reviewAll.checked = visible.length > 0 && visible.length === checked;
+    reviewAll.indeterminate = checked > 0 && checked < visible.length;
   }
 
   function restart() {
@@ -1305,6 +1317,13 @@ function mountRecords(scope, signal) {
     render();
   }
   search.addEventListener('input', restart, { signal });
+  reviewAll?.addEventListener('change', () => {
+    for (const input of visibleReviewPicks()) input.checked = reviewAll.checked;
+    syncReviewSelection();
+  }, { signal });
+  if (reviewAll) scope.addEventListener('change', event => {
+    if (event.target.matches('[data-review-pick]')) syncReviewSelection();
+  }, { signal });
   for (const field of [...filters, ...(sort ? [sort] : [])]) field.addEventListener('change', restart, { signal });
   layout?.addEventListener('change', () => {
     container.classList.toggle('nexus-record-list-layout', layout.value === 'Lista');
@@ -1324,6 +1343,18 @@ function mountRecords(scope, signal) {
     } else if (button === more) {
       visibleLimit += pageSize;
       render();
+    } else if (button.matches('[data-seller-hide], [data-seller-restock]')) {
+      const item = button.closest('[data-record-item]');
+      const hide = button.hasAttribute('data-seller-hide');
+      if (hide) item.dataset.state = 'Ocultos';
+      else {
+        item.dataset.stockQty = String(Number(item.dataset.stockQty) + 10);
+        item.querySelector('[data-seller-stock]').textContent = item.dataset.stockQty;
+        item.dataset.state = item.dataset.state.replace('|Estoque baixo', '');
+      }
+      item.querySelector('[data-seller-product-state]').textContent = item.dataset.state.replace('|', ' · ');
+      render(hide ? item.dataset.name + ' foi ocultado.' : 'Estoque de ' + item.dataset.name + ' reposto.');
+      if (item.hidden) filters[0].focus();
     } else if (button.hasAttribute('data-record-export')) {
       const header = scope.querySelector('thead tr');
       const lines = [header, ...matching].map(row => [...row.cells].slice(0, -1).map(cell =>
@@ -1359,6 +1390,192 @@ function mountRecords(scope, signal) {
   render();
 }
 
+function mountSellerReview(root, signal) {
+  for (const scope of root.querySelectorAll('[data-seller-local]')) {
+    const status = scope.querySelector('[data-seller-status]');
+    scope.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-seller-suspend')) {
+        const state = scope.querySelector('[data-seller-store-state]');
+        const restoring = state.textContent === 'Suspensa';
+        state.textContent = restoring ? 'Ativa' : 'Suspensa';
+        button.textContent = restoring ? 'Simular suspensão' : 'Restaurar loja';
+        status.textContent = restoring ? 'Loja reativada nesta demonstração.' : 'Suspensão simulada.';
+      } else if (button.hasAttribute('data-review-moderate')) {
+        const row = button.closest('tr');
+        row.querySelector('[data-review-decision]').textContent = button.dataset.reviewModerate;
+        status.textContent = row.cells[0].textContent + ' · ' + button.dataset.reviewModerate + '.';
+      } else if (button.dataset.sellerAction) status.textContent = button.dataset.sellerAction;
+    }, { signal });
+    const form = scope.querySelector('[data-seller-message]');
+    form?.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!form.elements.message.value.trim()) return;
+      status.textContent = form.dataset.sellerMessage;
+      form.reset();
+    }, { signal });
+  }
+  for (const scope of root.querySelectorAll('[data-seller-activity]')) {
+    const filter = scope.querySelector('[data-seller-activity-filter]');
+    const list = scope.querySelector('ul');
+    const form = scope.querySelector('form');
+    function render() {
+      for (const item of list.children) item.hidden = filter.value !== 'Tudo' && item.dataset.activity !== filter.value;
+    }
+    filter.addEventListener('change', render, { signal });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = form.elements.message.value.trim();
+      if (!value) return;
+      const item = scope.ownerDocument.createElement('li');
+      item.dataset.activity = 'Notas';
+      item.textContent = value;
+      list.prepend(item);
+      filter.value = 'Notas';
+      form.reset();
+      render();
+      scope.querySelector('[data-seller-status]').textContent = 'Nota interna adicionada.';
+    }, { signal });
+  }
+  const stars = [...root.querySelectorAll('[data-review-rating]')];
+  if (stars.length) {
+    const rating = root.querySelector('[data-record-filter="rating"]');
+    rating.addEventListener('change', () => {
+      for (const button of stars) button.setAttribute('aria-pressed', String(button.dataset.reviewRating === rating.value));
+    }, { signal });
+    for (const button of stars) button.addEventListener('click', () => {
+      rating.value = rating.value === button.dataset.reviewRating ? 'Todas' : button.dataset.reviewRating;
+      rating.dispatchEvent(new Event('change'));
+    }, { signal });
+  }
+}
+
+function mountMail(root, signal) {
+  const list = root.querySelector('[data-mail-list-scope]');
+  if (!list) return;
+  const doc = root.ownerDocument;
+  const reader = root.querySelector('[data-mail-reader]');
+  const content = reader.querySelector('[data-mail-content]');
+  const feedback = reader.querySelector('[data-mail-feedback]');
+  const title = reader.querySelector('[data-mail-title]');
+  const attachments = reader.querySelector('[data-mail-download]');
+  const form = reader.querySelector('form');
+  const mode = form.elements.mode;
+  const recipient = form.elements.recipient;
+  const search = list.querySelector('[data-mail-search]');
+  const filter = list.querySelector('[data-mail-filter]');
+  const folders = [...root.querySelectorAll('[data-mail-folder]')];
+  const items = [...list.querySelectorAll('[data-mail-item]')];
+  const steps = [...reader.querySelectorAll('[data-mail-step]')];
+  const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  let folder = 'Entrada';
+  let current = null;
+
+  function visibleItems() {
+    const query = normalize(search.value);
+    return items.filter(({ dataset: item }) => {
+      const inFolder = folder === 'Favoritas' ? item.mailStar === 'true' && item.mailLocation !== 'Lixeira' && item.mailLocation !== 'Spam'
+        : item.mailLocation === folder || (item.mailTag === folder && !['Lixeira', 'Spam'].includes(item.mailLocation));
+      return inFolder && normalize(item.mailSubject + ' ' + item.mailName).includes(query) &&
+        (filter.value === 'Todas' || (filter.value === 'Não lidas' ? item.mailUnread === 'true' : Boolean(item.mailFile)));
+    });
+  }
+  function render() {
+    const visible = visibleItems();
+    for (const button of folders) button.setAttribute('aria-pressed', String(button.dataset.mailFolder === folder));
+    for (const item of items) {
+      item.hidden = !visible.includes(item);
+      item.querySelector('[data-mail-open]').setAttribute('aria-pressed', String(current === item));
+      item.querySelector('[data-mail-read-label]').textContent = item.dataset.mailUnread === 'true' ? ' · Não lida' : ' · Lida';
+      item.querySelector('[data-mail-star]').setAttribute('aria-pressed', String(item.dataset.mailStar === 'true'));
+    }
+    list.querySelector('[data-mail-count]').textContent = folder + ' · ' + visible.length + (visible.length === 1 ? ' conversa' : ' conversas');
+    content.hidden = !current;
+    reader.querySelector('[data-mail-empty]').hidden = Boolean(current);
+    if (!current) return;
+    const item = current.dataset;
+    title.textContent = item.mailSubject;
+    reader.querySelector('[data-mail-sender]').textContent = item.mailName + (item.mailUnread === 'true' ? ' · Não lida' : ' · Lida');
+    reader.querySelector('[data-mail-message]').textContent = item.mailBody;
+    attachments.hidden = !item.mailFile;
+    if (item.mailFile) attachments.textContent = 'Baixar ' + item.mailFile;
+    const index = visible.indexOf(current);
+    for (const button of steps) {
+      const next = index + Number(button.dataset.mailStep);
+      button.setAttribute('aria-disabled', String(index < 0 || next < 0 || next >= visible.length));
+    }
+  }
+  function show(item) {
+    if (current !== item) {
+      form.reset();
+      updateMode();
+    }
+    current = item;
+    current.dataset.mailUnread = 'false';
+    feedback.textContent = '';
+    render();
+    title.focus();
+  }
+  function updateMode() {
+    const forwarding = mode.value === 'Encaminhar';
+    recipient.closest('label').hidden = !forwarding;
+    recipient.required = forwarding;
+    recipient.disabled = !forwarding;
+  }
+  for (const button of folders) button.addEventListener('click', () => {
+    folder = button.dataset.mailFolder;
+    current = null;
+    search.value = '';
+    filter.value = 'Todas';
+    feedback.textContent = '';
+    render();
+  }, { signal });
+  search.addEventListener('input', render, { signal });
+  filter.addEventListener('change', render, { signal });
+  mode.addEventListener('change', updateMode, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!current || !form.elements.message.value.trim()) return;
+    feedback.textContent = 'Envio simulado · ' + mode.value + ' · “' + current.dataset.mailSubject + '”.';
+    form.reset();
+    updateMode();
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    const item = button.closest('[data-mail-item]');
+    if (button.hasAttribute('data-mail-open')) show(item);
+    else if (button.hasAttribute('data-mail-star')) {
+      item.dataset.mailStar = String(item.dataset.mailStar !== 'true');
+      render();
+      if (item.hidden) search.focus();
+    } else if (button.hasAttribute('data-mail-move')) {
+      const target = item ?? current;
+      if (!target) return;
+      target.dataset.mailLocation = button.dataset.mailMove;
+      if (target === current) current = null;
+      const menu = button.closest('details');
+      if (menu) menu.open = false;
+      feedback.textContent = 'Conversa movida para ' + target.dataset.mailLocation + '.';
+      render();
+      (item && !item.hidden ? menu.querySelector('summary') : search).focus();
+    } else if (button.hasAttribute('data-mail-step') && current) {
+      const visible = visibleItems();
+      const next = visible[visible.indexOf(current) + Number(button.dataset.mailStep)];
+      if (next) show(next);
+    } else if (button.hasAttribute('data-mail-unread-action') && current) {
+      current.dataset.mailUnread = 'true';
+      feedback.textContent = 'Conversa marcada como não lida.';
+      render();
+    } else if (button === attachments && current?.dataset.mailFile) {
+      downloadWidgetFile(doc, current.dataset.mailFile, 'Anexo fictício · ' + current.dataset.mailSubject + '\n' + current.dataset.mailBody, 'text/plain;charset=utf-8');
+    }
+  }, { signal });
+  updateMode();
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -1368,6 +1585,8 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
   mountDashboard(root, signal);
   mountCommerce(root, signal);
+  mountSellerReview(root, signal);
+  mountMail(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

@@ -106,6 +106,10 @@ const transactionsPage = componentFamilies.transacoes;
 const transactionDetailPage = componentFamilies['detalhe-da-transacao'];
 const sellersPage = componentFamilies.vendedores;
 const transactionFamilies = [transactionsPage, transactionDetailPage, sellersPage];
+const sellerDetailPage = componentFamilies['detalhe-do-vendedor'];
+const reviewsPage = componentFamilies.avaliacoes;
+const mailPage = componentFamilies.correio;
+const sellerMailFamilies = [sellerDetailPage, reviewsPage, mailPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1520,6 +1524,62 @@ async function checkTransactionExamples(page, family) {
   await expect(records.getByRole('rowheader')).toHaveText(['Casa Maré', 'Vértice Lab']);
 }
 
+async function checkSellerMailExamples(page, family) {
+  const section = name => page.getByRole('heading', { name, exact: true }).locator('..');
+  if (family === sellerDetailPage) {
+    const profile = section('Perfil da loja');
+    await profile.getByRole('button', { name: 'Simular suspensão' }).press('Enter');
+    await expect(profile.getByRole('status')).toHaveText('Suspensão simulada.');
+    await profile.getByRole('button', { name: 'Restaurar loja' }).press('Enter');
+    await expect(profile.getByRole('status')).toHaveText('Loja reativada nesta demonstração.');
+    const products = section('Produtos da loja');
+    await products.getByLabel('Estado dos produtos da loja').selectOption('Estoque baixo');
+    await expect(products.getByRole('rowheader')).toHaveText('Caderno Maré');
+    await products.getByRole('button', { name: 'Repor Caderno Maré' }).press('Enter');
+    await expect(products.getByRole('status')).toContainText('Nenhum resultado');
+    const activity = section('Atividade e notas internas');
+    await activity.getByLabel('Nova nota').fill('Conferir a previsão.');
+    await activity.getByRole('button', { name: 'Adicionar nota' }).press('Enter');
+    await expect(activity.getByText('Conferir a previsão.', { exact: true })).toBeVisible();
+    await expect(activity.getByLabel('Tipo de atividade')).toHaveValue('Notas');
+    return;
+  }
+  if (family === reviewsPage) {
+    await page.getByRole('button', { name: '5 estrelas · 64' }).press('Enter');
+    const reviews = section('Lista de avaliações');
+    await expect(reviews.getByRole('rowheader')).toHaveText(['R-44', 'R-39']);
+    await reviews.getByRole('checkbox', { name: 'Selecionar nesta página' }).check();
+    await expect(reviews.getByRole('checkbox', { name: 'Selecionar R-44' })).toBeChecked();
+    await reviews.getByLabel('Estado das avaliações').selectOption('Com fotos');
+    await expect(reviews.getByRole('rowheader')).toHaveText('R-44');
+    const queue = section('Fila fictícia de moderação');
+    await queue.getByRole('button', { name: 'Remover R-42' }).press('Enter');
+    await expect(queue.getByRole('status')).toHaveText('R-42 · Removida.');
+    return;
+  }
+  const list = section('Lista de conversas');
+  const reader = section('Leitura e composição de conversa');
+  const folders = page.getByRole('navigation', { name: 'Pastas do correio' });
+  const subject = 'Revisão do projeto Aurora';
+  await list.getByRole('button', { name: 'Favoritar ' + subject }).press('Enter');
+  await folders.getByRole('button', { name: 'Favoritas' }).press('Enter');
+  await expect(list.getByRole('status')).toHaveText('Favoritas · 1 conversa');
+  await list.getByRole('button', { name: subject, exact: true }).press('Enter');
+  await expect(reader.getByRole('heading', { name: subject })).toBeFocused();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), reader.getByRole('button', { name: 'Baixar proposta-aurora.txt' }).press('Enter'),
+  ]);
+  assert.match(await readFile(await download.path(), 'utf8'), /Revisão do projeto Aurora/);
+  await reader.getByLabel('Modo da mensagem').selectOption('Encaminhar');
+  await reader.getByLabel('Destinatário fictício').fill('teste@example.invalid');
+  await reader.getByLabel('Mensagem', { exact: true }).fill('Ver proposta.');
+  await reader.getByRole('button', { name: 'Simular envio' }).press('Enter');
+  await expect(reader.getByRole('status')).toContainText('Envio simulado · Encaminhar');
+  await reader.getByRole('button', { name: 'Arquivar conversa' }).press('Enter');
+  await folders.getByRole('button', { name: 'Arquivo' }).press('Enter');
+  await expect(list.getByRole('button', { name: subject, exact: true })).toBeVisible();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2406,6 +2466,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (sellerMailFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkSellerMailExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (transactionFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkTransactionExamples(consumer, family);
@@ -2619,6 +2684,13 @@ try {
   for (const family of transactionFamilies) {
     await open(family.route);
     await checkTransactionExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of sellerMailFamilies) {
+    await open(family.route);
+    await checkSellerMailExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

@@ -98,3 +98,5 @@
 - O lote de Lista de produtos, Grade de produtos e Grade de projetos vinculou 17 exemplos e 55 variantes. [Contratos e evidências](../docs/design/listas-grades-produtos-projetos.md)
 
 - O lote de Transações, Detalhe da transação e Vendedores vinculou 22 exemplos e 63 variantes. [Contratos e evidências](../docs/design/transacoes-detalhe-vendedores.md)
+
+- O lote de Detalhe do vendedor, Avaliações e Correio vinculou 28 exemplos e 82 variantes. [Contratos e evidências](../docs/design/detalhe-vendedor-avaliacoes-correio.md)

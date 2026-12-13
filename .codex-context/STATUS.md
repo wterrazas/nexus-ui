@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Detalhe do vendedor, Avaliações e Correio](../docs/design/detalhe-vendedor-avaliacoes-correio.md) vinculou 28 exemplos e 82 variantes. A cobertura chegou a 80 de 132 rotas, 561 de 937 exemplos e 2.643 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram estoque, notas, filtros e seleção de avaliações, moderação, favoritos, navegação, leitura, adiamento, lixeira, anexo e envio simulado. O build confirmou o painel, as três rotas e os downloads a 320 px.
+- Próximo lote entre os destinos ainda sem vínculos. Gerenciador de arquivos, Ponto de venda e Conversas. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de transações e vendedores
+
 - O [lote de Transações, Detalhe da transação e Vendedores](../docs/design/transacoes-detalhe-vendedores.md) vinculou 22 exemplos e 63 variantes. A cobertura chegou a 77 de 132 rotas, 533 de 937 exemplos e 2.561 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram CSV filtrado e entre páginas, fatura HTML, cancelamento e confirmação de reembolso, cópia manual, filtros do histórico e decisões de inscrição. O build confirmou o painel, as três rotas e os downloads offline a 320 px.
 - Próximo lote entre os destinos ainda sem vínculos. Detalhe do vendedor, Avaliações e Correio. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

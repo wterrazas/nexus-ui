@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Próximo lote.** Avançar para Detalhe do vendedor, Avaliações e Correio (AV-M017, AV-M018 e AV-M020). Setenta e sete rotas têm exemplos e variantes vinculados, incluindo Transações, Detalhe da transação e Vendedores. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
+1. **Próximo lote.** Avançar para Gerenciador de arquivos, Ponto de venda e Conversas (AV-M021, AV-M022 e AV-M023). Oitenta rotas têm exemplos e variantes vinculados, incluindo Detalhe do vendedor, Avaliações e Correio. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Comparar a implementação com o padrão obrigatório do protótipo Nexus UI. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.

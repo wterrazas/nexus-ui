@@ -533,3 +533,16 @@
 .nexus-sale-stars { letter-spacing: .12em; color: var(--bar-a); }
 [data-sale-copy-fallback][hidden] { display: none; }
 [data-sale-refund][aria-disabled="true"] { opacity: .65; }
+
+.nexus-mail-folders { display: flex; flex-wrap: wrap; gap: .55rem; }
+.nexus-mail-folders [aria-pressed="true"], .nexus-widgets [data-review-rating][aria-pressed="true"],
+.nexus-mail-conversations [aria-pressed="true"] { border-color: var(--bar-a); background: var(--subtle); }
+.nexus-mail-conversations { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 0; }
+.nexus-mail-conversations li { border: 1px solid var(--line); border-radius: .6rem; padding: .65rem; }
+.nexus-mail-conversations li > span { display: inline-block; margin-inline: .35rem; color: var(--muted); }
+.nexus-mail-conversations li[data-mail-unread="true"] [data-mail-open] { font-weight: 750; }
+.nexus-mail-conversations details { margin-block-start: .4rem; }
+[data-mail-compose] { display: grid; justify-items: start; gap: .55rem; }
+[data-mail-compose] label { inline-size: min(100%, 35rem); }
+[data-mail-compose] label[hidden] { display: none; }
+[data-mail-content] h3 { font-size: 1.15rem; }

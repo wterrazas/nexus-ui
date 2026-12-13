@@ -133,3 +133,7 @@ O catálogo usa os mesmos dados iniciais nas duas apresentações de produtos. U
 ## Transações, detalhe e vendedores
 
 As tabelas fiscais demonstrativas usam o controlador de registros para filtrar, ordenar, paginar e abrir detalhes. A exportação produz CSV dos registros que correspondem aos filtros, e o arquivo de fatura é criado localmente. O estado de reembolso exige confirmação e as decisões de inscrições são mantidas na memória da demonstração. [Contratos](../docs/design/transacoes-detalhe-vendedores.md)
+
+## Detalhe do vendedor, avaliações e correio
+
+O controlador de registros combina filtros de situação e nota e mantém a seleção de avaliações ao trocar de página. As três áreas do Correio compartilham um estado local de pasta, leitura e conversa ativa. Os anexos são gerados no navegador e os formulários de resposta operam com dados fictícios. [Contratos](../docs/design/detalhe-vendedor-avaliacoes-correio.md)
