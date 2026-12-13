@@ -134,6 +134,10 @@ const personalProjectsPage = componentFamilies['projetos-do-perfil'];
 const personalContactsPage = componentFamilies['conexoes-do-perfil'];
 const personalAccountPage = componentFamilies['minha-conta'];
 const personalProfileFamilies = [personalProjectsPage, personalContactsPage, personalAccountPage];
+const ownSecurityPage = componentFamilies['seguranca-da-conta'];
+const ownBillingPage = componentFamilies['cobranca-e-planos'];
+const ownNotificationsPage = componentFamilies['preferencias-de-notificacao'];
+const personalSettingsFamilies = [ownSecurityPage, ownBillingPage, ownNotificationsPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1717,6 +1721,86 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkPersonalSettings(page, family) {
+  const status = name => page.locator('[data-user-status="' + name + '"]');
+  if (family === ownSecurityPage) {
+    const current = page.getByLabel('Senha atual de teste');
+    await current.fill('demo-atual');
+    await page.getByLabel('Nova senha de teste').fill('demo-nova-123');
+    const repeat = page.getByLabel('Repetir senha de teste');
+    await repeat.fill('demo-outra-123');
+    await page.getByRole('button', { name: 'Exibir senhas de teste' }).press('Enter');
+    await expect(current).toHaveAttribute('type', 'text');
+    const update = page.getByRole('button', { name: 'Atualizar senha fictícia' });
+    await update.press('Enter');
+    await expect(repeat).toBeFocused();
+    await repeat.fill('demo-nova-123');
+    await update.press('Enter');
+    await expect(status('password')).toHaveText('Alteração fictícia de senha concluída.');
+    await expect(current).toHaveValue('');
+    await page.getByRole('button', { name: 'Usar segundo fator' }).press('Enter');
+    await expect(page.locator('[data-personal-risk]')).toHaveText('Nenhum item de atenção na demonstração.');
+    await page.getByRole('button', { name: 'Adicionar chave fictícia' }).press('Enter');
+    await page.getByText('Opções de Chave de exemplo 2', { exact: true }).press('Enter');
+    await page.getByRole('button', { name: 'Remover Chave de exemplo 2' }).press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(status('keys')).toBeFocused();
+    await page.getByRole('button', { name: 'Sinalizar Navegador do coworking' }).press('Enter');
+    await expect(page.locator('[data-personal-risk]')).toHaveText(/1 sessão sinalizada/);
+    const closeOthers = page.getByRole('button', { name: 'Encerrar outras sessões' });
+    await closeOthers.press('Enter');
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await expect(closeOthers).toBeFocused();
+    await closeOthers.press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(status('sessions')).toHaveText(/A sessão atual foi mantida/);
+    return;
+  }
+  if (family === ownBillingPage) {
+    await page.getByRole('button', { name: 'Alternar para anual' }).press('Enter');
+    await expect(page.getByLabel('Ciclo de cobrança')).toHaveValue('Anual');
+    await expect(page.getByRole('button', { name: 'Selecionar Individual' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Reduzir vagas' }).press('Enter');
+    await expect(page.locator('[data-billing-seats]')).toContainText('3 de 4 vagas');
+    await page.getByLabel('Filtro de faturas').selectOption('Pagas');
+    await expect(page.getByRole('rowheader', { name: 'NX-302' })).toBeHidden();
+    await page.getByLabel('Filtro de faturas').selectOption('Não pagas');
+    await page.getByRole('button', { name: 'Simular pagamento de NX-302' }).press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(page.locator('[data-billing-budget]')).toHaveText('Total acima do orçamento.');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Baixar faturas em CSV' }).press('Enter');
+    const file = await download;
+    assert.match(await readFile(await file.path(), 'utf8'), /NX-302;119,00;Paga/);
+    await page.getByRole('button', { name: 'Cancelar assinatura fictícia' }).press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(page.locator('[data-billing-cycle]')).toContainText('assinatura cancelada');
+    return;
+  }
+  const preview = page.locator('[data-focus-preview]');
+  await page.getByLabel('Perfil de eventos').selectOption('Menções e mensagens');
+  await expect(preview).toContainText('Bia mencionou você');
+  await expect(preview).not.toContainText('Prazo de aprovação');
+  await page.getByRole('button', { name: 'Enviar notificação de teste' }).press('Enter');
+  await expect(status('test')).toHaveText(/Aplicativo, E-mail/);
+  await page.getByLabel('Conversa ou projeto').selectOption('Chat de produto');
+  await page.getByLabel('Duração do silêncio').selectOption('Uma semana');
+  await page.getByRole('button', { name: 'Silenciar item' }).press('Enter');
+  await expect(preview).toHaveText('Nenhuma notificação para as regras atuais.');
+  await page.getByLabel('Buscar itens silenciados').fill('chat');
+  await page.getByRole('button', { name: 'Remover silêncio de Chat de produto' }).press('Enter');
+  await expect(preview).toContainText('Bia mencionou você');
+  await page.getByRole('button', { name: 'Salvar preferências de notificação' }).press('Enter');
+  await page.getByLabel('Pausar notificações').selectOption('Uma hora');
+  await expect(preview).toHaveText('Nenhuma notificação para as regras atuais.');
+  await page.getByRole('button', { name: 'Descartar preferências' }).press('Enter');
+  await expect(page.getByLabel('Pausar notificações')).toHaveValue('Sem pausa');
+  await expect(page.getByLabel('Perfil de eventos')).toHaveValue('Menções e mensagens');
+  await expect(status('save')).toHaveText('Últimas preferências salvas restauradas.');
+  await page.getByRole('button', { name: 'Reproduzir amostra' }).press('Enter');
+  await expect(status('sound')).toHaveText('A configuração atual está sem som.');
+}
+
 async function checkPersonalProfile(page, family) {
   const results = page.locator('[data-personal-status="results"]');
   if (family === personalProjectsPage) {
@@ -2853,6 +2937,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (personalSettingsFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkPersonalSettings(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (personalProfileFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkPersonalProfile(consumer, family);
@@ -3129,6 +3218,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of personalSettingsFamilies) {
+    await open(family.route);
+    await checkPersonalSettings(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

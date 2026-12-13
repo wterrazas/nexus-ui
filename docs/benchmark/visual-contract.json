@@ -283,6 +283,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-13",
+      "scope": ["Segurança da conta", "Cobrança e planos", "Preferências de notificação", "Andamento do projeto"],
+      "comparison": "O lote usa a moldura, os cartões, a tipografia, os formulários e os diálogos do catálogo Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

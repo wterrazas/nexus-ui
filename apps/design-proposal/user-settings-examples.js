@@ -6,12 +6,12 @@ const security = (...args) => example('AV-M033', ...args);
 const billing = (...args) => example('AV-M034', ...args);
 const notifications = (...args) => example('AV-M035', ...args);
 const base = '/catalogo/paginas/usuarios';
-const status = name => `<p class="nexus-dashboard-status mb-0" role="status" data-user-status="${name}"></p>`;
-const action = (label, name, value = '') => btn(label, `data-user-action="${name}" data-value="${value}"`);
-const setting = (label, values, name) => choose(label, values, `data-user-setting="${name}"`);
-const toggle = (label, name, checked = false) => `<label><input class="form-check-input" type="checkbox" data-user-setting="${name}"${checked ? ' checked' : ''}> ${label}</label>`;
-const field = (label, name, attributes) => input(label, `data-user-setting="${name}" ${attributes}`);
-const list = items => `<ul class="nexus-app-items" role="list">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+export const status = name => `<p class="nexus-dashboard-status mb-0" role="status" data-user-status="${name}"></p>`;
+export const action = (label, name, value = '') => btn(label, `data-user-action="${name}" data-value="${value}"`);
+export const setting = (label, values, name) => choose(label, values, `data-user-setting="${name}"`);
+export const toggle = (label, name, checked = false) => `<label><input class="form-check-input" type="checkbox" data-user-setting="${name}"${checked ? ' checked' : ''}> ${label}</label>`;
+export const field = (label, name, attributes) => input(label, `data-user-setting="${name}" ${attributes}`);
+export const list = items => `<ul class="nexus-app-items" role="list">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
 const identity = `<div class="nexus-account-person"><span class="nexus-account-avatar" aria-hidden="true">LN</span>
   <div><strong>Lia Nunes</strong><p class="mb-0">Ativa · Administradora · Produto</p></div></div>
   ${grid(metric('12', 'Atividades recentes'), metric('2', 'Vínculos de equipe'))}`;
@@ -19,7 +19,7 @@ const footer = (kind, label) => `<div class="nexus-record-actions">
   <a class="btn btn-outline-secondary" href="${base}/lista" data-account-return>Voltar à lista de usuários</a>
   <button class="btn btn-primary" type="submit" form="nexus-user-${kind}">${label}</button></div>${status('save')}
   <form id="nexus-user-${kind}" data-user-settings="${kind}"></form>`;
-const confirm = `<dialog class="nexus-record-dialog" aria-labelledby="nexus-user-confirm"><h3 id="nexus-user-confirm"></h3>
+export const confirm = `<dialog class="nexus-record-dialog" aria-labelledby="nexus-user-confirm"><h3 id="nexus-user-confirm"></h3>
   <p>A ação vale para os dados fictícios desta página.</p>
   <form method="dialog" class="nexus-record-actions"><button class="btn btn-outline-secondary" value="cancel" autofocus>Cancelar</button>
   <button class="btn btn-primary" value="confirm">Confirmar ação</button></form></dialog>`;

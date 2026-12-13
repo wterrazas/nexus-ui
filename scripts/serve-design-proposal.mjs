@@ -29,6 +29,7 @@ export const proposalAssets = new Map([
   ['/user-settings-examples.js', app + 'user-settings-examples.js'],
   ['/community-examples.js', app + 'community-examples.js'],
   ['/personal-profile-examples.js', app + 'personal-profile-examples.js'],
+  ['/personal-settings-examples.js', app + 'personal-settings-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],

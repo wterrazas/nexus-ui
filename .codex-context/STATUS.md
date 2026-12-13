@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Segurança da conta, Cobrança e planos e Preferências de notificação](../docs/design/seguranca-cobranca-preferencias-da-conta.md) vinculou 26 exemplos e 84 variantes. A cobertura é de 101 de 132 rotas (76,5%), 711 de 937 exemplos (75,9%) e 3.114 de 3.681 variantes (84,6%).
+- Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. A rodada dirigida cobriu a confirmação de senha fictícia, a remoção de chave e sessão com retorno de foco, a comparação de planos, o CSV, o orçamento e o descarte de preferências. Os HTMLs foram testados com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Conexões da conta, Editar perfil e Alterar senha. Seguem pendentes a abertura direta dos downloads por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de projetos do perfil, conexões do perfil e minha conta
+
 - O [lote de Projetos do perfil, Conexões do perfil e Minha conta](../docs/design/projetos-conexoes-minha-conta.md) vinculou 35 exemplos e 77 variantes. A cobertura chegou a 98 de 132 rotas, 685 de 937 exemplos e 3.030 de 3.681 variantes.
 - Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. A rodada dirigida cobriu filtros combinados, ordenação, seguir contatos, prévia de mídia e visibilidade, competências principais, descartar, exportação JSON e confirmação de exclusão. Os HTMLs foram exercitados com a rede bloqueada.
 - Próximo lote entre os destinos ainda sem vínculos. Segurança da conta, Cobrança e planos e Preferências de notificação. Seguem pendentes a abertura direta dos downloads por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

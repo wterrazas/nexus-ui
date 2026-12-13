@@ -2558,7 +2558,10 @@ function securitySettings({ find, all, field, announce }) {
 function billingSettings({ find, all, field, announce }, doc) {
   const plans = all('[data-plan]');
   const plan = () => plans.find(button => button.dataset.plan === terms.plan);
-  const initial = { plan: 'Estúdio', seats: 12, cycle: 'Mensal', seatType: 'Vaga paga' };
+  const seats = find('[data-billing-seats]');
+  const personalMembers = Number(seats.dataset.members);
+  const personal = Boolean(personalMembers);
+  const initial = { plan: 'Estúdio', seats: personal ? 5 : 12, cycle: 'Mensal', seatType: 'Vaga paga' };
   let terms = { ...initial };
   let saved = { ...initial };
   const payment = field('payment');
@@ -2567,23 +2570,40 @@ function billingSettings({ find, all, field, announce }, doc) {
   let primary = methods[0];
   const invoices = all('[data-invoice]');
   const pending = row => row.querySelector('[data-invoice-state]').textContent === 'Pendente';
-  const used = () => terms.seatType === 'Vaga paga' ? 8 : 7;
+  const used = () => personalMembers || (terms.seatType === 'Vaga paga' ? 8 : 7);
+  let cancelled = false;
   const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   function render() {
     const limit = Number(plan().dataset.limit);
-    find('[data-billing-seats]').textContent = terms.plan + ' · ' + used() + ' de ' + terms.seats + ' vagas ocupadas · limite de ' + limit;
+    seats.textContent = terms.plan + ' · ' + used() + ' de ' + terms.seats + ' vagas ocupadas · limite de ' + limit;
     find('[data-value="-1"]').disabled = terms.seats <= used();
     find('[data-value="1"]').disabled = terms.seats >= limit;
-    find('[data-user-action="clear-seats"]').disabled = terms.seats === used();
+    const clear = find('[data-user-action="clear-seats"]');
+    if (clear) clear.disabled = terms.seats === used();
+    if (personal) {
+      const toggle = find('[data-user-action="toggle-cycle"]');
+      toggle.textContent = 'Alternar para ' + (terms.cycle === 'Mensal' ? 'anual' : 'mensal');
+      toggle.disabled = cancelled;
+      field('cycle').disabled = cancelled;
+      find('[data-user-action="cancel-subscription"]').disabled = cancelled;
+      find('[data-billing-cycle]').textContent = terms.plan + ' · ' + terms.cycle + ' · assinatura ' + (cancelled ? 'cancelada' : 'ativa');
+    }
     for (const button of plans) {
       const selected = button === plan();
+      button.disabled = Number(button.dataset.limit) < used();
       button.setAttribute('aria-pressed', String(selected));
       button.textContent = selected ? button.dataset.plan + ' · plano atual' : 'Selecionar ' + button.dataset.plan;
     }
     for (const price of all('[data-plan-price]')) price.textContent = terms.cycle === 'Anual' ? price.dataset.annual : price.dataset.monthly;
-    for (const row of invoices) row.hidden = field('invoice-filter').value === 'Não pagas' && !pending(row);
+    const filter = field('invoice-filter').value;
+    for (const row of invoices) row.hidden = (filter === 'Não pagas' && !pending(row)) || (filter === 'Pagas' && pending(row));
     const paid = invoices.filter(row => !pending(row)).reduce((sum, row) => sum + Number(row.dataset.amount.replace(',', '.')), 0);
     find('[data-billing-spend]').textContent = 'Total pago na demonstração: ' + currency.format(paid);
+    if (personal) {
+      const budget = field('budget');
+      find('[data-billing-budget]').textContent = !budget.value || !budget.validity.valid ? 'Informe um limite válido.' :
+        (paid > budget.valueAsNumber ? 'Total acima do orçamento.' : 'Total dentro do orçamento.');
+    }
     find('[data-billing-payment]').textContent = primary ? 'Principal: ' + primary : 'Cadastre um meio de teste.';
     find('[data-user-action="add-payment"]').disabled = enabledMethods.length === methods.length;
     for (const name of ['primary-payment', 'remove-payment']) find('[data-user-action="' + name + '"]').disabled = !payment.value;
@@ -2599,6 +2619,7 @@ function billingSettings({ find, all, field, announce }, doc) {
   refreshPayment(primary);
   return {
     render,
+    confirmations: personal ? { 'cancel-subscription': 'Cancelar a assinatura fictícia?' } : {},
     change(name) {
       if (name === 'cycle') terms.cycle = field(name).value;
       if (name === 'seat-type') {
@@ -2608,6 +2629,16 @@ function billingSettings({ find, all, field, announce }, doc) {
     },
     save() { saved = { ...terms }; },
     actions: {
+      'toggle-cycle': () => {
+        terms.cycle = terms.cycle === 'Mensal' ? 'Anual' : 'Mensal';
+        field('cycle').value = terms.cycle;
+        announce('plan', 'Ciclo alterado para ' + terms.cycle.toLowerCase() + ' na demonstração.');
+      },
+      'billing-support': () => announce('subscription', 'Contato fictício com suporte registrado.'),
+      'cancel-subscription': () => {
+        cancelled = true;
+        announce('subscription', 'Assinatura fictícia cancelada.', true);
+      },
       seat: button => { terms.seats += Number(button.dataset.value); },
       'clear-seats': () => { terms.seats = used(); },
       'cancel-plan': () => {
@@ -2617,6 +2648,7 @@ function billingSettings({ find, all, field, announce }, doc) {
         announce('plan', 'Última configuração salva restaurada.');
       },
       plan: button => {
+        cancelled = false;
         terms.plan = button.dataset.plan;
         terms.seats = Number(button.dataset.limit);
         announce('plan', 'Plano ' + terms.plan + ' selecionado no exemplo.');
@@ -2700,6 +2732,282 @@ function notificationSettings({ find, all, field, announce }) {
   };
 }
 
+function personalSecuritySettings({ find, all, field, announce }, doc, signal) {
+  const passwordForm = find('[data-demo-password]');
+  const showPassword = find('[data-user-action="show-password"]');
+  const factors = find('[data-user-action="personal-factor"]');
+  const keys = new Map([[1, 'Chave de exemplo 1']]);
+  const flagged = new Set();
+  const recovery = new Set(['E-mail de reserva']);
+  const sessions = () => all('[data-other-session]').map(item => item.closest('li')).filter(item => !item.hidden);
+  let mainRecovery = 'E-mail de reserva';
+  let keyIndex = 1;
+
+  function renderKeys() {
+    find('[data-passkey-list]').replaceChildren(...[...keys].map(([id, name]) => {
+      const item = doc.createElement('li');
+      const options = doc.createElement('details');
+      options.className = 'nexus-dashboard-menu';
+      const summary = doc.createElement('summary');
+      summary.textContent = 'Opções de ' + name;
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary';
+      remove.dataset.userAction = 'remove-passkey';
+      remove.dataset.value = id;
+      remove.textContent = 'Remover ' + name;
+      options.append(summary, remove);
+      item.append(options);
+      return item;
+    }));
+  }
+
+  function render() {
+    find('[data-recovery-summary]').textContent = 'Principal: ' + mainRecovery + ' · ' +
+      [...recovery].filter(method => method !== mainRecovery).join(', ').replace(/^$/, 'Sem reserva adicional');
+    const active = factors.getAttribute('aria-pressed') === 'true';
+    const risk = [
+      flagged.size ? flagged.size + (flagged.size === 1 ? ' sessão sinalizada' : ' sessões sinalizadas') : '',
+      active ? '' : 'segundo fator desativado',
+      keys.size ? '' : 'sem chave de exemplo',
+    ].filter(Boolean);
+    find('[data-personal-risk]').textContent = risk.length ? 'Atenção: ' + risk.join(' · ') + '.' : 'Nenhum item de atenção na demonstração.';
+    find('[data-user-action="personal-sessions"]').disabled = !sessions().length;
+  }
+
+  function updatePasswordFields() {
+    const shown = showPassword.getAttribute('aria-pressed') === 'true';
+    for (const field of passwordForm.querySelectorAll('input')) field.type = shown ? 'text' : 'password';
+  }
+  showPassword.setAttribute('aria-pressed', 'false');
+  passwordForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const { current, next, repeat } = passwordForm.elements;
+    if (current.value !== 'demo-atual') {
+      announce('password', 'Use demo-atual como senha atual de teste.');
+      current.focus();
+    } else if (next.value.length < 8 || next.value === current.value) {
+      announce('password', 'Informe uma nova senha fictícia diferente, com pelo menos oito caracteres.');
+      next.focus();
+    } else if (repeat.value !== next.value) {
+      announce('password', 'As duas novas senhas precisam ser iguais.');
+      repeat.focus();
+    } else {
+      passwordForm.reset();
+      showPassword.setAttribute('aria-pressed', 'false');
+      updatePasswordFields();
+      announce('password', 'Alteração fictícia de senha concluída.');
+    }
+  }, { signal });
+  renderKeys();
+  return {
+    render,
+    confirmations: {
+      'remove-passkey': 'Remover esta chave fictícia?',
+      'personal-session': 'Encerrar esta sessão fictícia?',
+      'personal-sessions': 'Encerrar as outras sessões?',
+    },
+    actions: {
+      'show-password': () => {
+        showPassword.setAttribute('aria-pressed', String(showPassword.getAttribute('aria-pressed') === 'false'));
+        updatePasswordFields();
+      },
+      'personal-factor': () => {
+        const active = factors.getAttribute('aria-pressed') === 'false';
+        factors.setAttribute('aria-pressed', String(active));
+        announce('factor', active ? 'Segundo fator configurado na demonstração.' : 'Segundo fator desativado no exemplo.');
+      },
+      'add-passkey': () => {
+        keys.set(++keyIndex, 'Chave de exemplo ' + keyIndex);
+        renderKeys();
+        announce('keys', 'Chave fictícia adicionada.');
+      },
+      'remove-passkey': button => {
+        keys.delete(Number(button.dataset.value));
+        renderKeys();
+        announce('keys', 'Chave fictícia removida.', true);
+      },
+      'set-recovery': () => {
+        mainRecovery = field('recovery').value;
+        recovery.add(mainRecovery);
+        announce('recovery', 'Método fictício principal atualizado.');
+      },
+      'add-recovery': () => {
+        const method = field('recovery').value;
+        if (recovery.has(method)) {
+          announce('recovery', 'Esse método já está cadastrado.');
+          return;
+        }
+        recovery.add(method);
+        announce('recovery', 'Método de reserva adicionado.');
+      },
+      'personal-session': button => removeDemoItems([button.closest('li')], announce, 'sessions', 'Sessão fictícia encerrada.'),
+      'personal-sessions': () => removeDemoItems(sessions(), announce, 'sessions', 'Outras sessões encerradas. A sessão atual foi mantida.'),
+      'flag-session': button => {
+        flagged.add(button.dataset.value);
+        button.disabled = true;
+        announce('sessions', button.dataset.value + ' sinalizado para revisão.', true);
+      },
+    },
+  };
+}
+
+function personalNotificationSettings({ find, all, field, announce }, doc, signal) {
+  const channels = ['Aplicativo', 'E-mail', 'Push', 'Desktop'];
+  const profiles = {
+    Tudo: ['critical', 'mentions', 'updates'],
+    Recomendado: ['critical', 'mentions', 'updates'],
+    'Menções e mensagens': ['mentions'],
+    Mínimo: ['critical'],
+  };
+  const messages = [
+    ['critical', 'Equipe Aurora', 'Prazo de aprovação termina às 15h.'],
+    ['mentions', 'Chat de produto', 'Bia mencionou você na conversa do projeto.'],
+    ['updates', 'Projeto Horizonte', 'O resumo semanal foi publicado.'],
+  ];
+  const storedFields = all('[data-user-setting]').filter(control => control.dataset.userSetting !== 'mute-search');
+  const mutes = new Map([['Projeto Horizonte', 'Um dia']]);
+  const mutedList = find('[data-focus-mutes]');
+  const preview = find('[data-focus-preview]');
+  const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  let context;
+  let oscillator;
+
+  function snapshot() {
+    return {
+      fields: storedFields.map(control => control.type === 'checkbox' ? control.checked : control.value),
+      mutes: new Map(mutes),
+    };
+  }
+  let saved = snapshot();
+
+  function allowedChannels(event) {
+    if (!profiles[field('event-profile').value].includes(event)) return [];
+    return channels.filter((_, index) => {
+      if (!field('channel-' + index).checked) return false;
+      const rule = field('channel-rule-' + index).value;
+      if (rule === 'Nenhum') return false;
+      if (rule === 'Somente importantes') return event === 'critical';
+      return field('event-profile').value !== 'Recomendado' || event !== 'updates' || index < 2;
+    });
+  }
+  function renderMutes() {
+    const query = normalize(field('mute-search').value);
+    mutedList.replaceChildren(...[...mutes].filter(([name]) => normalize(name).includes(query)).map(([name, duration]) => {
+      const item = doc.createElement('li');
+      const title = doc.createElement('p');
+      title.textContent = name + ' · ' + duration;
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-outline-secondary';
+      button.dataset.userAction = 'unmute';
+      button.dataset.value = name;
+      button.textContent = 'Remover silêncio de ' + name;
+      item.append(title, button);
+      return item;
+    }));
+  }
+  function render() {
+    const pause = field('pause').value;
+    const digest = field('digest').value;
+    const days = [field('focus-weekdays').checked ? 'dias úteis' : '', field('focus-weekend').checked ? 'fim de semana' : ''].filter(Boolean);
+    field('digest-time').disabled = digest === 'Desligado';
+    find('[data-focus-summary]').textContent = [
+      pause === 'Sem pausa' ? pause : 'Pausa: ' + pause.toLowerCase(),
+      digest === 'Desligado' ? 'Resumo desligado' : 'Resumo ' + digest.toLowerCase() + ' às ' + field('digest-time').value,
+      days.length ? 'Foco em ' + days.join(' e ') + ', das ' + field('focus-start').value + ' às ' + field('focus-end').value : 'Agenda de foco desligada',
+      field('focus-clients').checked ? 'Menções de clientes permitidas durante o foco' : 'Menções de clientes seguem o horário de foco',
+    ].join(' · ');
+    const items = [];
+    if (pause === 'Sem pausa') for (const [kind, target, message] of messages) {
+      if (mutes.has(target)) continue;
+      const enabled = allowedChannels(kind);
+      if (!enabled.length) continue;
+      const item = doc.createElement('li');
+      item.textContent = (field('badges').checked ? 'Novo · ' : '') + message + ' · ' + enabled.join(', ');
+      items.push(item);
+    }
+    preview.replaceChildren(...items);
+    if (!items.length) {
+      const empty = doc.createElement('li');
+      empty.textContent = 'Nenhuma notificação para as regras atuais.';
+      preview.append(empty);
+    }
+    renderMutes();
+  }
+
+  async function playSample() {
+    const sound = field('sound').value;
+    if (sound === 'Sem som') {
+      announce('sound', 'A configuração atual está sem som.');
+      return;
+    }
+    const samples = { Toque: [620, .24, 'sine'], Estalo: [950, .09, 'triangle'], 'Batida suave': [235, .3, 'sine'] };
+    try {
+      context ??= new doc.defaultView.AudioContext();
+      await context.resume();
+      if (signal.aborted) return;
+      oscillator?.stop();
+      const [frequency, duration, type] = samples[sound];
+      const tone = context.createOscillator();
+      const volume = context.createGain();
+      const now = context.currentTime;
+      tone.type = type;
+      tone.frequency.value = frequency;
+      volume.gain.setValueAtTime(.12, now);
+      volume.gain.exponentialRampToValueAtTime(.001, now + duration);
+      tone.connect(volume).connect(context.destination);
+      tone.addEventListener('ended', () => {
+        tone.disconnect();
+        volume.disconnect();
+        if (oscillator === tone) oscillator = undefined;
+      }, { once: true });
+      tone.start(now);
+      tone.stop(now + duration);
+      oscillator = tone;
+      announce('sound', 'Amostra reproduzida: ' + sound + '.');
+    } catch {
+      if (!signal.aborted) announce('sound', 'Reprodução de amostra indisponível neste navegador.');
+    }
+  }
+  signal.addEventListener('abort', () => {
+    if (context && context.state !== 'closed') void context.close().catch(() => {});
+  }, { once: true });
+
+  return {
+    render,
+    save() { saved = snapshot(); },
+    actions: {
+      'personal-test': () => {
+        const active = channels.filter((_, index) => field('channel-' + index).checked);
+        announce('test', active.length ? 'Teste fictício preparado para ' + active.join(', ') + '.' : 'Ative um canal para simular o envio.');
+      },
+      mute: () => {
+        const name = field('mute-target').value;
+        mutes.set(name, field('mute-duration').value);
+        field('mute-search').value = '';
+        announce('mutes', name + ' silenciado na demonstração.');
+      },
+      unmute: button => {
+        mutes.delete(button.dataset.value);
+        announce('mutes', 'Silêncio removido de ' + button.dataset.value + '.', true);
+      },
+      'play-sound': () => { void playSample(); },
+      'discard-notifications': () => {
+        storedFields.forEach((control, index) => {
+          if (control.type === 'checkbox') control.checked = saved.fields[index];
+          else control.value = saved.fields[index];
+        });
+        mutes.clear();
+        for (const [name, duration] of saved.mutes) mutes.set(name, duration);
+        field('mute-search').value = '';
+        announce('mutes', '');
+        announce('save', 'Últimas preferências salvas restauradas.');
+      },
+    },
+  };
+}
+
 function mountUserSettings(root, signal) {
   const form = root.querySelector('[data-user-settings]');
   if (!form) return;
@@ -2711,20 +3019,26 @@ function mountUserSettings(root, signal) {
     security: securitySettings,
     billing: billingSettings,
     notifications: notificationSettings,
-  }[kind](controls, doc);
-  const dialog = find('#nexus-user-confirm').closest('dialog');
+    'personal-security': personalSecuritySettings,
+    'personal-billing': billingSettings,
+    'personal-notifications': personalNotificationSettings,
+  }[kind](controls, doc, signal);
+  const dialog = find('#nexus-user-confirm')?.closest('dialog');
   const confirmations = {
     session: 'Encerrar esta sessão?',
     sessions: 'Encerrar todas as sessões?',
     'reset-factor': 'Redefinir o segundo fator?',
     invoice: 'Registrar pagamento fictício?',
     device: 'Remover este dispositivo?',
+    ...settings.confirmations,
   };
+  const feedbackOnly = new Set(['recover', 'generate', 'export-invoices', 'test-notification', 'show-password',
+    'billing-support', 'personal-test', 'play-sound', 'discard-notifications']);
   let trigger;
   function dispatch(button) {
     settings.actions[button.dataset.userAction](button);
     settings.render();
-    if (!['recover', 'generate', 'export-invoices', 'test-notification'].includes(button.dataset.userAction)) {
+    if (!feedbackOnly.has(button.dataset.userAction)) {
       announce('save', 'Alterações nesta demonstração.');
     }
   }
@@ -2733,7 +3047,7 @@ function mountUserSettings(root, signal) {
     if (!name) return;
     settings.change?.(name);
     settings.render();
-    if (name !== 'invoice-filter') announce('save', 'Alterações nesta demonstração.');
+    if (!['invoice-filter', 'mute-search'].includes(name)) announce('save', 'Alterações nesta demonstração.');
   }, { signal });
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-user-action]');
@@ -2748,7 +3062,7 @@ function mountUserSettings(root, signal) {
       dispatch(button);
     }
   }, { signal });
-  dialog.addEventListener('close', () => {
+  dialog?.addEventListener('close', () => {
     trigger?.focus();
     if (dialog.returnValue === 'confirm' && trigger) dispatch(trigger);
     trigger = undefined;
@@ -2763,7 +3077,7 @@ function mountUserSettings(root, signal) {
     settings.save?.();
     announce('save', 'Configuração salva nesta demonstração.');
   }, { signal });
-  linkToMemberList(root);
+  if (find('[data-account-return]')) linkToMemberList(root);
   settings.render();
 }
 

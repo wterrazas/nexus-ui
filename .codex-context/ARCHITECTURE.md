@@ -155,3 +155,5 @@ As telas de configurações do usuário compartilham o controlador do módulo de
 O módulo de widgets mantém o estado das integrações e as ações de equipe em memória. Os controles de busca e categoria atualizam as listas pelo mesmo filtro. O histórico de integrações e a participação nas equipes refletem as ações da sessão. [Contratos](../docs/design/conexoes-perfil-equipes.md)
 
 As páginas de projetos e contatos do perfil reutilizam a estrutura de cartões para filtrar e ordenar a coleção. Minha conta mantém a edição, a prévia de mídia, os campos e as competências em memória e exporta os dados textuais em JSON. [Contratos](../docs/design/projetos-conexoes-minha-conta.md)
+
+As configurações pessoais usam o controlador de configurações do módulo de widgets. A cobrança reutiliza o estado local de planos e faturas. A segurança e as notificações mantêm controles fictícios em memória, e a amostra sonora é sintetizada pelo navegador. [Contratos](../docs/design/seguranca-cobranca-preferencias-da-conta.md)
