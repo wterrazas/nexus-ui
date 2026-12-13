@@ -219,6 +219,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-13",
+      "scope": ["Transações", "Detalhe da transação", "Vendedores", "Andamento do projeto"],
+      "comparison": "As tabelas, os indicadores e os diálogos seguem os estilos Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

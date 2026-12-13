@@ -129,3 +129,7 @@ O lote reutiliza as tabelas, os gráficos e os seletores dos painéis. O cadastr
 ## Lista e grades de produtos e projetos
 
 O catálogo usa os mesmos dados iniciais nas duas apresentações de produtos. Um controlador de widgets aplica busca, filtros, ordenação, paginação e ações locais a linhas ou cartões. O quadro de projetos alterna o layout sem recriar os registros ou perder os filtros. [Contratos](../docs/design/listas-grades-produtos-projetos.md)
+
+## Transações, detalhe e vendedores
+
+As tabelas fiscais demonstrativas usam o controlador de registros para filtrar, ordenar, paginar e abrir detalhes. A exportação produz CSV dos registros que correspondem aos filtros, e o arquivo de fatura é criado localmente. O estado de reembolso exige confirmação e as decisões de inscrições são mantidas na memória da demonstração. [Contratos](../docs/design/transacoes-detalhe-vendedores.md)

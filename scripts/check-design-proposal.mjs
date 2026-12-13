@@ -102,6 +102,10 @@ const productListPage = componentFamilies['lista-de-produtos'];
 const productGridPage = componentFamilies['grade-de-produtos'];
 const projectGridPage = componentFamilies['grade-de-projetos'];
 const recordFamilies = [productListPage, productGridPage, projectGridPage];
+const transactionsPage = componentFamilies.transacoes;
+const transactionDetailPage = componentFamilies['detalhe-da-transacao'];
+const sellersPage = componentFamilies.vendedores;
+const transactionFamilies = [transactionsPage, transactionDetailPage, sellersPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1460,6 +1464,62 @@ async function checkRecordExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Farol' })).toBeFocused();
 }
 
+async function checkTransactionExamples(page, family) {
+  const records = page.locator('[data-nexus-records]');
+  const section = name => page.getByRole('heading', { name, exact: true }).locator('..');
+  if (family === transactionsPage) {
+    await records.getByLabel('Meio de pagamento').selectOption('Pix');
+    await records.getByLabel('Situação do pagamento').selectOption('Pagas');
+    await records.getByLabel('Ordenar transações').selectOption('Maior valor');
+    await expect(records.getByRole('rowheader')).toHaveText(['TX-706', 'TX-708']);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'), records.getByRole('button', { name: 'Exportar transações em CSV' }).press('Enter'),
+    ]);
+    assert.equal(download.suggestedFilename(), 'transacoes-nexus.csv');
+    const csv = await readFile(await download.path(), 'utf8');
+    assert.match(csv, /TX-706/);
+    assert.match(csv, /TX-708/);
+    assert.doesNotMatch(csv, /TX-702/);
+    return;
+  }
+  if (family === transactionDetailPage) {
+    const payment = section('Detalhes e ações do pagamento fictício');
+    const refund = payment.getByRole('button', { name: 'Simular reembolso' });
+    await refund.press('Enter');
+    const dialog = payment.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Cancelar' }).press('Enter');
+    await expect(refund).toBeFocused();
+    await expect(payment.locator('[data-sale-payment-state]')).toHaveText('Paga');
+    await refund.press('Enter');
+    await dialog.getByRole('button', { name: 'Confirmar reembolso' }).press('Enter');
+    await expect(payment.locator('[data-sale-payment-state]')).toHaveText('Reembolsada');
+    await expect(refund).toHaveAttribute('aria-disabled', 'true');
+    const [invoice] = await Promise.all([
+      page.waitForEvent('download'), payment.getByRole('button', { name: 'Baixar fatura' }).press('Enter'),
+    ]);
+    assert.equal(invoice.suggestedFilename(), 'fatura-TX-701.html');
+    assert.match(await readFile(await invoice.path(), 'utf8'), /Total: R\$ 390/);
+    await records.getByLabel('Categoria do histórico').selectOption('Webhooks');
+    const event = records.getByRole('button', { name: 'Detalhes de Notificação entregue' });
+    await event.press('Enter');
+    await expect(records.getByRole('dialog')).toContainText('Evento fictício sinalizado como entregue.');
+    await page.keyboard.press('Escape');
+    await expect(event).toBeFocused();
+    return;
+  }
+  const applications = section('Fila de inscrições fictícias');
+  await applications.getByRole('button', { name: 'Aprovar Casa Tejo' }).press('Enter');
+  await expect(applications.getByRole('row', { name: /Casa Tejo/ })).toContainText('Aprovada');
+  await applications.getByRole('button', { name: 'Rejeitar Estúdio Ria' }).press('Enter');
+  await expect(applications.getByRole('row', { name: /Estúdio Ria/ })).toContainText('Rejeitada');
+  await records.getByRole('button', { name: 'Página seguinte' }).press('Enter');
+  await expect(records.getByRole('status')).toHaveText('Exibindo 5–8 de 8.');
+  await records.getByLabel('País da loja').selectOption('Portugal');
+  await records.getByLabel('Situação da loja').selectOption('Ativas');
+  await records.getByLabel('Ordenar lojas').selectOption('Nota');
+  await expect(records.getByRole('rowheader')).toHaveText(['Casa Maré', 'Vértice Lab']);
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2346,6 +2406,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (transactionFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkTransactionExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (recordFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkRecordExamples(consumer, family);
@@ -2547,6 +2612,13 @@ try {
   for (const family of recordFamilies) {
     await open(family.route);
     await checkRecordExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of transactionFamilies) {
+    await open(family.route);
+    await checkTransactionExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

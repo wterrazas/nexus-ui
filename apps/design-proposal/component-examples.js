@@ -1,3 +1,4 @@
+import { transactionFamilies } from './transaction-examples.js';
 import { recordFamilies } from './catalog-record-examples.js';
 import { commerceFamilies } from './commerce-examples.js';
 import { dashboardFamilies } from './dashboard-examples.js';
@@ -277,6 +278,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies, ...transactionFamilies].map(family => [
   family.id, { ...family, route: family.route ?? '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

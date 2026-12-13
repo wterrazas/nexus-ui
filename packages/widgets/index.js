@@ -1184,6 +1184,64 @@ function mountCommerce(root, signal) {
   if (product) mountProduct(root, product, signal);
 }
 
+function downloadWidgetFile(doc, name, contents, type) {
+  const browser = doc.defaultView;
+  const url = browser.URL.createObjectURL(new Blob([contents], { type }));
+  const link = doc.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  browser.setTimeout(() => browser.URL.revokeObjectURL(url), 1000);
+}
+
+function mountSale(scope, signal) {
+  const status = scope.querySelector('[data-sale-status]');
+  const doc = scope.ownerDocument;
+  const dialog = scope.querySelector('[data-sale-confirm]');
+  const refund = scope.querySelector('[data-sale-refund]');
+  const fallback = scope.querySelector('[data-sale-copy-fallback]');
+  scope.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    if (button.hasAttribute('data-sale-copy')) {
+      const value = button.dataset.saleCopy;
+      try {
+        await doc.defaultView.navigator.clipboard.writeText(value);
+        if (signal.aborted) return;
+        fallback.hidden = true;
+        status.textContent = 'Texto copiado.';
+      } catch {
+        if (signal.aborted) return;
+        fallback.hidden = false;
+        const field = fallback.querySelector('input');
+        field.value = value;
+        field.focus();
+        field.select();
+        status.textContent = 'Texto selecionado. Use o comando de copiar.';
+      }
+    } else if (button.hasAttribute('data-sale-action')) status.textContent = button.dataset.saleAction;
+    else if (button.hasAttribute('data-sale-invoice')) {
+      downloadWidgetFile(doc, 'fatura-TX-701.html', '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Fatura fictícia TX-701</title><h1>Fatura fictícia TX-701</h1><p>Cliente Aurora · 13/12/2026</p><ul><li>2 bolsas Aurora · R$ 298</li><li>1 estojo Verde · R$ 55</li><li>Envio e tributos · R$ 37</li></ul><p>Total: R$ 390</p><p>Documento demonstrativo, sem valor fiscal.</p>', 'text/html;charset=utf-8');
+      status.textContent = 'Fatura fictícia preparada.';
+    } else if (button === refund) {
+      dialog.returnValue = '';
+      dialog.showModal();
+    } else if (button.hasAttribute('data-sale-decision')) {
+      const row = button.closest('[data-sale-applicant]');
+      row.querySelector('[data-sale-applicant-state]').textContent = button.dataset.saleDecision;
+      status.textContent = row.dataset.saleApplicant + ' · ' + button.dataset.saleDecision + '.';
+    }
+  }, { signal });
+  dialog?.addEventListener('close', () => {
+    if (dialog.returnValue === 'confirm') {
+      scope.querySelector('[data-sale-payment-state]').textContent = 'Reembolsada';
+      refund.setAttribute('aria-disabled', 'true');
+      status.textContent = 'Reembolso de TX-701 simulado.';
+    }
+    refund.focus();
+  }, { signal });
+}
+
 function mountRecords(scope, signal) {
   const items = [...scope.querySelectorAll('[data-record-item]')];
   const container = items[0].parentElement;
@@ -1205,13 +1263,20 @@ function mountRecords(scope, signal) {
   let page = 0;
   let visibleLimit = pageSize;
   let opener;
+  let matching;
 
   function render(message = '') {
     const query = normalize(search.value);
-    const matching = items.filter(item => normalize(item.dataset.find).includes(query) &&
+    matching = items.filter(item => normalize(item.dataset.find).includes(query) &&
       filters.every(field => ['Todos', 'Todas'].includes(field.value) || item.dataset[field.dataset.recordFilter] === field.value));
     if (sort) {
       matching.sort((a, b) => {
+        const sortKey = 'data-sort-' + sort.selectedIndex;
+        const first = a.getAttribute(sortKey);
+        const last = b.getAttribute(sortKey);
+        if (first !== null && last !== null) {
+          return Number.isFinite(Number(first)) && Number.isFinite(Number(last)) ? Number(first) - Number(last) : collator.compare(first, last);
+        }
         if (sort.selectedIndex === 1) return Number(a.dataset.price) - Number(b.dataset.price);
         if (sort.selectedIndex === 2) return Number(b.dataset.quantity) - Number(a.dataset.quantity);
         return collator.compare(a.dataset.name, b.dataset.name);
@@ -1259,6 +1324,11 @@ function mountRecords(scope, signal) {
     } else if (button === more) {
       visibleLimit += pageSize;
       render();
+    } else if (button.hasAttribute('data-record-export')) {
+      const header = scope.querySelector('thead tr');
+      const lines = [header, ...matching].map(row => [...row.cells].slice(0, -1).map(cell =>
+        '"' + cell.textContent.trim().replaceAll('"', '""') + '"').join(','));
+      downloadWidgetFile(scope.ownerDocument, button.dataset.recordExport, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
     } else if (button.hasAttribute('data-record-open')) {
       const item = button.closest('[data-record-item]');
       opener = button;
@@ -1298,6 +1368,7 @@ export function mountWidgets(root) {
   for (const scope of root.querySelectorAll('[data-nexus-rating]')) mountRatingPanel(scope, signal);
   mountDashboard(root, signal);
   mountCommerce(root, signal);
+  for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-interactive-table]')) mountInteractiveTable(scope, signal);

@@ -2,6 +2,12 @@
 
 Atualização de 13 de dezembro de 2026.
 
+- O [lote de Transações, Detalhe da transação e Vendedores](../docs/design/transacoes-detalhe-vendedores.md) vinculou 22 exemplos e 63 variantes. A cobertura chegou a 77 de 132 rotas, 533 de 937 exemplos e 2.561 de 3.681 variantes.
+- Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram CSV filtrado e entre páginas, fatura HTML, cancelamento e confirmação de reembolso, cópia manual, filtros do histórico e decisões de inscrição. O build confirmou o painel, as três rotas e os downloads offline a 320 px.
+- Próximo lote entre os destinos ainda sem vínculos. Detalhe do vendedor, Avaliações e Correio. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de lista e grades
+
 - O [lote de Lista de produtos, Grade de produtos e Grade de projetos](../docs/design/listas-grades-produtos-projetos.md) vinculou 17 exemplos e 55 variantes. A cobertura chegou a 74 de 132 rotas, 511 de 937 exemplos e 2.498 de 3.681 variantes.
 - Passaram os 25 testes, a checagem dos 132 caminhos e a suíte de design no Chromium com teclado, RTL, oito larguras, axe em claro e escuro e exemplos offline. As verificações dirigidas cobriram filtros, ocultação de colunas, paginação, carregamento adicional, prévia e retorno de foco, arquivamento e restauração e troca de apresentação do quadro. O build confirmou o painel, as três rotas e os downloads offline a 320 px.
 - Próximo lote entre os destinos ainda sem vínculos. Transações, Detalhe da transação e Vendedores. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

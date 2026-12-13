@@ -524,3 +524,12 @@
 .nexus-record-team li > span { display: grid; place-items: center; inline-size: 2.15rem; aspect-ratio: 1; border-radius: 50%; background: var(--subtle); }
 .nexus-record-team small { display: block; }
 [data-nexus-records] :is(button[data-record-step], button[data-record-more])[aria-disabled="true"] { opacity: .65; }
+
+.nexus-sale-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; }
+.nexus-sale-facts dt { color: var(--muted); font-size: .86rem; }
+.nexus-sale-facts dd { margin: .15rem 0 0; font-weight: 650; }
+.nexus-sale-address + .nexus-sale-address { margin-block-start: .8rem; padding-block-start: .8rem; border-block-start: 1px solid var(--line); }
+.nexus-sale-address p { margin-block-end: .4rem; }
+.nexus-sale-stars { letter-spacing: .12em; color: var(--bar-a); }
+[data-sale-copy-fallback][hidden] { display: none; }
+[data-sale-refund][aria-disabled="true"] { opacity: .65; }

@@ -96,3 +96,5 @@
 - O lote de Painel de indicadores, Categorias e Novo produto vinculou 30 exemplos e 87 variantes. [Contratos e evidências](../docs/design/indicadores-categorias-novo-produto.md)
 
 - O lote de Lista de produtos, Grade de produtos e Grade de projetos vinculou 17 exemplos e 55 variantes. [Contratos e evidências](../docs/design/listas-grades-produtos-projetos.md)
+
+- O lote de Transações, Detalhe da transação e Vendedores vinculou 22 exemplos e 63 variantes. [Contratos e evidências](../docs/design/transacoes-detalhe-vendedores.md)

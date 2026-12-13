@@ -32,7 +32,7 @@ const stockText = count => count === 0 ? 'Esgotado' : count <= 4 ? count + ' · 
 const prefix = name => name.split(' ').slice(0, 2).map(word => word[0]).join('');
 const states = { Ativos: 'success', Rascunhos: 'warning', Arquivados: 'secondary', 'Em andamento': 'info', 'Em revisão': 'warning', Concluídos: 'success' };
 const pill = state => `<span class="nexus-prototype-state" data-state="${states[state]}">${state}</span>`;
-const open = (name, kind = 'Detalhes') => btn(kind + ' de ' + name, 'data-record-open');
+export const open = (name, kind = 'Detalhes') => btn(kind + ' de ' + name, 'data-record-open');
 function recordActions(name, kind, archived) {
   return `<details class="nexus-dashboard-menu"><summary>Ações de ${name}</summary><div class="nexus-record-actions">
     ${open(name, kind)}
@@ -65,7 +65,7 @@ function productsMarkup(listMode) {
     : `<div class="nexus-record-grid">${rows.join('')}</div>`;
   return records(controls + columns, content, listMode ? 'paged' : 'load');
 }
-function records(controls, content, pagination) {
+export function records(controls, content, pagination) {
   const footer = pagination === 'load' ? btn('Carregar mais produtos', 'data-record-more')
     : `<nav aria-label="Paginação dos resultados">${btn('Página anterior', 'data-record-step="-1"')} ${btn('Página seguinte', 'data-record-step="1"')}</nav>`;
   return `<div data-nexus-records data-record-pagination="${pagination}">${controls}${content}
