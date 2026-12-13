@@ -137,3 +137,7 @@ As tabelas fiscais demonstrativas usam o controlador de registros para filtrar, 
 ## Detalhe do vendedor, avaliações e correio
 
 O controlador de registros combina filtros de situação e nota e mantém a seleção de avaliações ao trocar de página. As três áreas do Correio compartilham um estado local de pasta, leitura e conversa ativa. Os anexos são gerados no navegador e os formulários de resposta operam com dados fictícios. [Contratos](../docs/design/detalhe-vendedor-avaliacoes-correio.md)
+
+## Gerenciador de arquivos, ponto de venda e conversas
+
+Os widgets de aplicação compartilham estado entre os cartões da mesma rota. Arquivos, versões e anexos ficam na sessão. O carrinho usa centavos inteiros para calcular quantidade, desconto e total. As vendas em espera preservam os dados do atendimento, e as conversas mantêm seus próprios anexos e respostas. [Contratos](../docs/design/arquivos-ponto-de-venda-conversas.md)

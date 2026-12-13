@@ -1576,6 +1576,459 @@ function mountMail(root, signal) {
   render();
 }
 
+function applicationSearch(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+
+function mountFileDemo(root, signal) {
+  const list = root.querySelector('[data-file-list]');
+  if (!list) return;
+  const doc = root.ownerDocument;
+  const details = root.querySelector('[data-file-details]');
+  const content = details.querySelector('[data-file-content]');
+  const heading = details.querySelector('[data-file-heading]');
+  const state = details.querySelector('[data-file-state]');
+  const status = details.querySelector('[data-file-feedback]');
+  const search = list.querySelector('[data-file-search]');
+  const type = list.querySelector('[data-file-type]');
+  const view = list.querySelector('[data-file-view]');
+  const locations = [...root.querySelectorAll('[data-file-location]')];
+  const collection = list.querySelector('ul');
+  const template = collection.firstElementChild.cloneNode(true);
+  const files = new Map([...collection.children].map(item => [item, {
+    initialState: item.dataset.state, history: ['Versão inicial registrada.'], comments: [],
+  }]));
+  let location = 'Todos';
+  let active;
+  const visible = item => {
+    const data = item.dataset;
+    const inLocation = location === 'Lixeira' ? data.area === 'Lixeira' : data.area !== 'Lixeira' &&
+      (location === 'Todos' || location === data.area || location === data.folder ||
+        (location === 'Favoritos' && data.favorite === 'true') || (location === 'Recentes' && data.recent === 'true'));
+    return inLocation && (type.value === 'Todos' || type.value === data.type) &&
+      applicationSearch(data.name).includes(applicationSearch(search.value));
+  };
+  function render() {
+    let count = 0;
+    for (const item of files.keys()) {
+      item.hidden = !visible(item);
+      count += Number(!item.hidden);
+      item.querySelector('[data-file-open]').setAttribute('aria-pressed', String(active === item));
+      item.querySelector('[data-file-star]').setAttribute('aria-pressed', String(item.dataset.favorite === 'true'));
+    }
+    for (const button of locations) button.setAttribute('aria-pressed', String(button.dataset.fileLocation === location));
+    list.querySelector('[data-file-count]').textContent = count + (count === 1 ? ' arquivo.' : ' arquivos.');
+    collection.classList.toggle('nexus-app-grid', view.value === 'Grade');
+    content.hidden = !active;
+    details.querySelector('[data-file-empty]').hidden = Boolean(active);
+    if (!active) return;
+    heading.textContent = active.dataset.name;
+    state.value = active.dataset.state;
+    const data = files.get(active);
+    for (const [key, text] of [['history', data.history], ['comments', data.comments]]) {
+      details.querySelector('[data-file-' + key + ']').replaceChildren(...text.map(value => {
+        const item = doc.createElement('li');
+        item.textContent = value;
+        return item;
+      }));
+    }
+  }
+  function activate(item) {
+    active = item;
+    item.dataset.recent = 'true';
+    details.querySelector('[data-file-link]').hidden = true;
+    details.querySelector('form').reset();
+    status.textContent = '';
+    render();
+    heading.focus();
+  }
+  for (const button of locations) button.addEventListener('click', () => {
+    location = button.dataset.fileLocation;
+    active = null;
+    status.textContent = '';
+    render();
+  }, { signal });
+  search.addEventListener('input', render, { signal });
+  for (const field of [type, view]) field.addEventListener('change', render, { signal });
+  list.querySelector('[data-file-upload]').addEventListener('change', event => {
+    for (const file of event.target.files) {
+      const item = template.cloneNode(true);
+      const category = file.type.startsWith('image/') ? 'Imagens' : file.type.startsWith('video/') ? 'Vídeos'
+        : /\.(zip|gz|rar|7z)$/i.test(file.name) ? 'Compactados' : 'Documentos';
+      Object.assign(item.dataset, { name: file.name, type: category, folder: '', area: 'Meus arquivos', state: 'Rascunho', recent: 'true' });
+      item.querySelector('[data-file-open]').textContent = file.name;
+      item.querySelector('[data-file-star]').textContent = 'Favoritar ' + file.name;
+      item.querySelector('[data-file-type-label]').textContent = category;
+      collection.append(item);
+      files.set(item, { file, initialState: 'Rascunho', history: ['Arquivo adicionado nesta sessão.'], comments: [] });
+    }
+    event.target.value = '';
+    render();
+  }, { signal });
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    const item = button?.closest('[data-file-item]');
+    if (!item) return;
+    if (button.hasAttribute('data-file-open')) activate(item);
+    else if (button.hasAttribute('data-file-star')) {
+      item.dataset.favorite = String(item.dataset.favorite !== 'true');
+      render();
+      if (item.hidden) search.focus();
+    }
+  }, { signal });
+  state.addEventListener('change', () => {
+    active.dataset.state = state.value;
+    files.get(active).history.unshift('Estado atualizado para ' + state.value + '.');
+    status.textContent = 'Estado atualizado.';
+    render();
+  }, { signal });
+  details.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!active) return;
+    const text = event.target.elements.message.value.trim();
+    if (!text) return;
+    files.get(active).comments.push(text);
+    event.target.reset();
+    status.textContent = 'Comentário adicionado.';
+    render();
+  }, { signal });
+  details.addEventListener('click', async event => {
+    const action = event.target.closest('[data-file-action]')?.dataset.fileAction;
+    if (!active || !action) return;
+    const data = files.get(active);
+    const name = active.dataset.name;
+    if (action === 'download') {
+      downloadWidgetFile(doc, data.file ? name : name + '.demo.txt', data.file ?? 'Arquivo demonstrativo · ' + name, data.file?.type || 'text/plain;charset=utf-8');
+    } else if (action === 'share') status.textContent = 'Compartilhamento simulado para ' + name + '.';
+    else if (action === 'copy') {
+      const url = 'https://example.invalid/arquivos/' + encodeURIComponent(name);
+      try {
+        await doc.defaultView.navigator.clipboard.writeText(url);
+        if (!signal.aborted) status.textContent = 'Link demonstrativo copiado.';
+      } catch {
+        if (signal.aborted || data !== files.get(active)) return;
+        const fallback = details.querySelector('[data-file-link]');
+        fallback.hidden = false;
+        const field = fallback.querySelector('input');
+        field.value = url;
+        field.focus();
+        field.select();
+        status.textContent = 'Link selecionado para cópia manual.';
+      }
+    } else if (action === 'trash') {
+      active.dataset.area = 'Lixeira';
+      active = null;
+      status.textContent = 'Arquivo movido para a lixeira.';
+      render();
+      search.focus();
+    } else if (action === 'restore') {
+      active.dataset.state = data.initialState;
+      data.history.unshift('Versão inicial restaurada.');
+      status.textContent = 'Versão inicial restaurada.';
+      render();
+    }
+  }, { signal });
+  render();
+}
+
+function mountPosDemo(root, signal) {
+  const catalog = root.querySelector('[data-pos-catalog]');
+  if (!catalog) return;
+  const doc = root.ownerDocument;
+  const sale = root.querySelector('[data-pos-sale]');
+  const list = sale.querySelector('[data-pos-cart]');
+  const search = catalog.querySelector('[data-pos-search]');
+  const filter = catalog.querySelector('[data-pos-filter]');
+  const sort = catalog.querySelector('[data-pos-sort]');
+  const items = [...catalog.querySelectorAll('[data-pos-item]')];
+  const client = sale.querySelector('[data-pos-client]');
+  const payment = sale.querySelector('[data-pos-payment]');
+  const code = sale.querySelector('[data-pos-code]');
+  const status = sale.querySelector('[data-pos-feedback]');
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  let cart = new Map();
+  let discount = false;
+  let held;
+
+  function renderCatalog() {
+    const query = applicationSearch(search.value);
+    const ordered = sort.selectedIndex === 0 ? items : [...items].sort((a, b) => a.dataset.name.localeCompare(b.dataset.name, 'pt-BR'));
+    items[0].parentElement.append(...ordered);
+    let count = 0;
+    for (const item of items) {
+      item.hidden = !applicationSearch(item.dataset.name + ' ' + item.dataset.sku).includes(query) ||
+        (filter.value !== 'Todos' && (filter.value === 'Promoção' ? item.dataset.promo !== 'true' : item.dataset.group !== filter.value));
+      count += Number(!item.hidden);
+    }
+    catalog.querySelector('[data-pos-catalog-status]').textContent = count + ' produtos.';
+  }
+  const total = () => {
+    const subtotal = [...cart].reduce((sum, [item, quantity]) => sum + Number(item.dataset.price) * quantity, 0);
+    return Math.round(subtotal * (discount ? .9 : 1));
+  };
+  function renderSale() {
+    list.replaceChildren(...[...cart].map(([item, quantity]) => {
+      const row = doc.createElement('li');
+      row.textContent = item.dataset.name + ' · ' + quantity + ' × ' + money.format(Number(item.dataset.price) / 100) + ' ';
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary';
+      remove.dataset.posRemove = item.dataset.sku;
+      remove.textContent = 'Remover uma unidade de ' + item.dataset.name;
+      row.append(remove);
+      return row;
+    }));
+    sale.querySelector('[data-pos-total]').textContent = money.format(total() / 100);
+    sale.querySelector('[data-pos-held]').hidden = !held;
+  }
+  function add(item) {
+    cart.set(item, (cart.get(item) ?? 0) + 1);
+    status.textContent = item.dataset.name + ' adicionado.';
+    renderSale();
+  }
+  function clear() {
+    cart = new Map();
+    client.value = '';
+    payment.selectedIndex = 0;
+    code.value = '';
+    discount = false;
+  }
+  search.addEventListener('input', renderCatalog, { signal });
+  for (const control of [filter, sort]) control.addEventListener('change', renderCatalog, { signal });
+  catalog.addEventListener('click', event => {
+    const button = event.target.closest('[data-pos-add]');
+    if (button) add(button.closest('[data-pos-item]'));
+  }, { signal });
+  catalog.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const item = items.find(item => item.dataset.sku.toLowerCase() === event.target.elements.sku.value.trim().toLowerCase());
+    if (item) add(item);
+    else status.textContent = 'SKU não encontrado.';
+    event.target.reset();
+  }, { signal });
+  sale.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const action = button.dataset.posAction;
+    if (button.dataset.posRemove) {
+      const item = items.find(item => item.dataset.sku === button.dataset.posRemove);
+      const quantity = cart.get(item);
+      if (quantity === 1) cart.delete(item);
+      else cart.set(item, quantity - 1);
+      status.textContent = 'Quantidade atualizada.';
+      renderSale();
+      ([...list.querySelectorAll('button')].find(control => control.dataset.posRemove === item.dataset.sku) ?? code).focus();
+      return;
+    }
+    switch (action) {
+      case 'code':
+        discount = code.value.trim().toUpperCase() === 'NEXUS10';
+        status.textContent = discount ? 'Desconto de 10% aplicado.' : 'Código promocional inválido.';
+        break;
+      case 'hold':
+        if (!cart.size || held) {
+          status.textContent = held ? 'Retome ou descarte a venda em espera.' : 'Adicione produtos antes de segurar a venda.';
+          return;
+        }
+        held = { cart, client: client.value, payment: payment.selectedIndex, code: code.value, discount };
+        clear();
+        status.textContent = 'Venda colocada em espera.';
+        break;
+      case 'resume':
+        if (!held || cart.size) {
+          status.textContent = 'Limpe a venda atual antes de retomar a venda em espera.';
+          return;
+        }
+        cart = held.cart;
+        client.value = held.client;
+        payment.selectedIndex = held.payment;
+        code.value = held.code;
+        discount = held.discount;
+        held = null;
+        status.textContent = 'Venda retomada.';
+        client.focus();
+        break;
+      case 'discard':
+        held = null;
+        status.textContent = 'Venda em espera descartada.';
+        client.focus();
+        break;
+      case 'clear':
+        clear();
+        status.textContent = 'Venda limpa.';
+        break;
+      case 'finish':
+        if (!cart.size) {
+          status.textContent = 'Adicione produtos antes de finalizar.';
+          return;
+        }
+        status.textContent = 'Venda fictícia de ' + money.format(total() / 100) + ' por ' + payment.value + ' concluída.';
+        clear();
+        break;
+      default: return;
+    }
+    renderSale();
+  }, { signal });
+  renderCatalog();
+  renderSale();
+}
+
+function mountChatDemo(root, signal) {
+  const panel = root.querySelector('[data-chat-list]');
+  if (!panel) return;
+  const doc = root.ownerDocument;
+  const thread = root.querySelector('[data-chat-thread]');
+  const list = panel.querySelector('[data-chat-items]');
+  const template = list.firstElementChild.cloneNode(true);
+  const content = thread.querySelector('[data-chat-content]');
+  const title = thread.querySelector('[data-chat-title]');
+  const status = thread.querySelector('[data-chat-feedback]');
+  const form = thread.querySelector('[data-chat-compose]');
+  const filter = panel.querySelector('[data-chat-filter]');
+  const search = panel.querySelector('[data-chat-search]');
+  const messageSearch = thread.querySelector('[data-chat-message-search]');
+  const messages = thread.querySelector('[data-chat-messages]');
+  const pin = thread.querySelector('[data-chat-action="pin"]');
+  const cancel = thread.querySelector('[data-chat-action="cancel"]');
+  const quote = form.querySelector('[data-chat-reply]');
+  const conversations = new Map([...list.children].map(item => [item, [{ sender: item.dataset.sender, text: item.dataset.body }]]));
+  let current;
+  let reply;
+
+  function renderList() {
+    let visible = 0;
+    let unread = 0;
+    for (const item of conversations.keys()) {
+      const data = item.dataset;
+      const match = filter.value === 'Todas' || filter.value === data.type ||
+        (filter.value === 'Fixados' && data.pinned === 'true');
+      item.hidden = !match || !applicationSearch(data.title).includes(applicationSearch(search.value));
+      visible += Number(!item.hidden);
+      if (!item.hidden) unread += Number(data.unread);
+      item.querySelector('button').setAttribute('aria-pressed', String(current === item));
+      item.querySelector('[data-chat-meta]').textContent = data.type +
+        (data.pinned === 'true' ? ' · Fixada' : '') + (Number(data.unread) ? ' · ' + data.unread + ' não lidas' : '');
+    }
+    panel.querySelector('[data-chat-count]').textContent = visible + ' conversas · ' + unread + ' mensagens não lidas.';
+  }
+  function messageButton(label, action, index) {
+    const button = doc.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-outline-secondary';
+    button.dataset.chatAction = action;
+    button.dataset.messageIndex = index;
+    button.textContent = label;
+    return button;
+  }
+  function renderMessages() {
+    if (!current) return;
+    const query = applicationSearch(messageSearch.value);
+    messages.replaceChildren(...conversations.get(current).flatMap((message, index) => {
+      if (!applicationSearch(message.sender + ' ' + message.text + ' ' + (message.file?.name ?? '')).includes(query)) return [];
+      const item = doc.createElement('li');
+      item.textContent = message.sender + ' · ' + message.text;
+      if (message.quote) {
+        const block = doc.createElement('blockquote');
+        block.textContent = message.quote;
+        item.prepend(block);
+      }
+      const buttons = doc.createElement('div');
+      buttons.className = 'nexus-record-actions';
+      buttons.append(messageButton('Responder à mensagem ' + (index + 1), 'reply', index),
+        messageButton('Criar tarefa da mensagem ' + (index + 1), 'task', index));
+      if (message.file) buttons.append(messageButton('Baixar ' + message.file.name, 'download', index));
+      item.append(buttons);
+      return [item];
+    }));
+  }
+  function resetReply() {
+    reply = undefined;
+    quote.hidden = true;
+    cancel.hidden = true;
+  }
+  function open(item) {
+    current = item;
+    current.dataset.unread = '0';
+    form.reset();
+    messageSearch.value = '';
+    resetReply();
+    content.hidden = false;
+    thread.querySelector('[data-chat-empty]').hidden = true;
+    title.textContent = item.dataset.title;
+    pin.textContent = item.dataset.pinned === 'true' ? 'Desafixar conversa' : 'Fixar conversa';
+    status.textContent = '';
+    renderList();
+    renderMessages();
+    title.focus();
+  }
+
+  search.addEventListener('input', renderList, { signal });
+  filter.addEventListener('change', renderList, { signal });
+  messageSearch.addEventListener('input', renderMessages, { signal });
+  list.addEventListener('click', event => {
+    const button = event.target.closest('[data-chat-open]');
+    if (button) open(button.closest('[data-chat-item]'));
+  }, { signal });
+  panel.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = event.target.elements.title.value.trim();
+    if (!name) return;
+    const item = template.cloneNode(true);
+    Object.assign(item.dataset, { title: name, type: 'Mensagens individuais', pinned: 'false', unread: '0' });
+    item.querySelector('button').textContent = name;
+    list.append(item);
+    conversations.set(item, []);
+    event.target.reset();
+    search.value = '';
+    filter.selectedIndex = 0;
+    open(item);
+    status.textContent = 'Conversa local criada.';
+  }, { signal });
+  thread.addEventListener('click', event => {
+    const control = event.target.closest('[data-chat-action]');
+    if (!control || !current) return;
+    const message = conversations.get(current)[Number(control.dataset.messageIndex)];
+    switch (control.dataset.chatAction) {
+      case 'call': status.textContent = 'Chamada de voz simulada.'; break;
+      case 'video': status.textContent = 'Videochamada simulada.'; break;
+      case 'pin':
+        current.dataset.pinned = String(current.dataset.pinned !== 'true');
+        pin.textContent = current.dataset.pinned === 'true' ? 'Desafixar conversa' : 'Fixar conversa';
+        renderList();
+        break;
+      case 'reply':
+        reply = message;
+        quote.textContent = 'Respondendo a ' + message.sender + ': ' + (message.text || message.file.name);
+        quote.hidden = false;
+        cancel.hidden = false;
+        form.elements.message.focus();
+        break;
+      case 'cancel':
+        resetReply();
+        form.elements.message.focus();
+        break;
+      case 'task': status.textContent = 'Tarefa fictícia criada a partir da mensagem de ' + message.sender + '.'; break;
+      case 'download': downloadWidgetFile(doc, message.file.name, message.file, message.file.type); break;
+    }
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = form.elements.message.value.trim();
+    const file = form.elements.attachment.files[0];
+    if (!current || (!text && !file)) {
+      status.textContent = 'Digite uma mensagem ou anexe um arquivo.';
+      return;
+    }
+    conversations.get(current).push({ sender: 'Você', text, file, quote: reply && reply.sender + ' · ' + (reply.text || reply.file.name) });
+    form.reset();
+    resetReply();
+    messageSearch.value = '';
+    renderMessages();
+    status.textContent = 'Mensagem adicionada à conversa local.';
+  }, { signal });
+  renderList();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -1587,6 +2040,9 @@ export function mountWidgets(root) {
   mountCommerce(root, signal);
   mountSellerReview(root, signal);
   mountMail(root, signal);
+  mountFileDemo(root, signal);
+  mountPosDemo(root, signal);
+  mountChatDemo(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

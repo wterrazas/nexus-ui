@@ -110,6 +110,10 @@ const sellerDetailPage = componentFamilies['detalhe-do-vendedor'];
 const reviewsPage = componentFamilies.avaliacoes;
 const mailPage = componentFamilies.correio;
 const sellerMailFamilies = [sellerDetailPage, reviewsPage, mailPage];
+const filePage = componentFamilies.arquivos;
+const posPage = componentFamilies.vendas;
+const chatPage = componentFamilies.conversas;
+const applicationFamilies = [filePage, posPage, chatPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1580,6 +1584,70 @@ async function checkSellerMailExamples(page, family) {
   await expect(list.getByRole('button', { name: subject, exact: true })).toBeVisible();
 }
 
+async function checkApplicationExamples(page, family) {
+  if (family === filePage) {
+    const list = page.locator('[data-file-list]');
+    const details = page.locator('[data-file-details]');
+    await list.getByLabel('Exibição dos arquivos').selectOption('Grade');
+    await list.getByRole('button', { name: 'Favoritar Proposta Aurora.txt' }).press('Enter');
+    await page.getByRole('button', { name: 'Favoritos', exact: true }).press('Enter');
+    await expect(list.getByRole('status')).toHaveText('1 arquivo.');
+    await list.getByRole('button', { name: 'Proposta Aurora.txt', exact: true }).press('Enter');
+    await expect(details.getByRole('heading', { name: 'Proposta Aurora.txt' })).toBeFocused();
+    await details.getByLabel('Estado do arquivo').selectOption('Aprovado');
+    await details.getByText('Histórico de versões', { exact: true }).press('Enter');
+    await expect(details.getByText('Estado atualizado para Aprovado.', { exact: true })).toBeVisible();
+    await details.getByRole('button', { name: 'Restaurar versão inicial' }).press('Enter');
+    await expect(details.getByLabel('Estado do arquivo')).toHaveValue('Em revisão');
+    await details.getByLabel('Comentário').fill('Validar a proposta.');
+    await details.getByRole('button', { name: 'Adicionar comentário' }).press('Enter');
+    await expect(details.getByText('Validar a proposta.', { exact: true })).toBeVisible();
+    await details.getByRole('button', { name: 'Mover arquivo para lixeira' }).press('Enter');
+    await page.getByRole('button', { name: 'Lixeira', exact: true }).press('Enter');
+    await expect(list.getByRole('button', { name: 'Proposta Aurora.txt', exact: true })).toBeVisible();
+    return;
+  }
+  if (family === posPage) {
+    const sale = page.locator('[data-pos-sale]');
+    await page.getByLabel('Leitura simulada de SKU').fill('NX-027');
+    await page.getByRole('button', { name: 'Ler SKU' }).press('Enter');
+    await expect(sale.locator('[data-pos-total]')).toHaveText(/89,00/);
+    await sale.getByLabel('Cliente da venda').fill('Cliente exemplo');
+    await sale.getByLabel('Código promocional').fill('NEXUS10');
+    await sale.getByRole('button', { name: 'Aplicar código' }).press('Enter');
+    await expect(sale.locator('[data-pos-total]')).toHaveText(/80,10/);
+    await sale.getByRole('button', { name: 'Segurar venda' }).press('Enter');
+    await expect(sale.locator('[data-pos-total]')).toHaveText(/0,00/);
+    await sale.getByRole('button', { name: 'Retomar venda' }).press('Enter');
+    await expect(sale.getByLabel('Cliente da venda')).toHaveValue('Cliente exemplo');
+    await expect(sale.locator('[data-pos-total]')).toHaveText(/80,10/);
+    await sale.getByLabel('Meio de pagamento da venda').selectOption('Cartão');
+    await sale.getByRole('button', { name: 'Finalizar venda fictícia' }).press('Enter');
+    await expect(sale.getByRole('status')).toContainText(/80,10 por Cartão concluída/);
+    return;
+  }
+  const threads = page.locator('[data-chat-list]');
+  const chat = page.locator('[data-chat-thread]');
+  await threads.getByLabel('Tipo de conversa').selectOption('Fixados');
+  await expect(threads.getByRole('button', { name: 'Operações', exact: true })).toBeVisible();
+  await threads.getByRole('button', { name: 'Operações', exact: true }).press('Enter');
+  await expect(chat.getByRole('heading', { name: 'Operações' })).toBeFocused();
+  await chat.getByRole('button', { name: 'Responder à mensagem 1' }).press('Enter');
+  await chat.getByLabel('Mensagem do chat').fill('Revisão confirmada.');
+  await chat.getByLabel('Anexar arquivo à mensagem').setInputFiles({ name: 'resumo.txt', mimeType: 'text/plain', buffer: Buffer.from('Resumo local') });
+  await chat.getByRole('button', { name: 'Adicionar mensagem local' }).press('Enter');
+  await expect(chat.getByText('Você · Revisão confirmada.', { exact: false })).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'), chat.getByRole('button', { name: 'Baixar resumo.txt' }).press('Enter'),
+  ]);
+  assert.equal(await readFile(await download.path(), 'utf8'), 'Resumo local');
+  await chat.getByRole('button', { name: 'Desafixar conversa' }).press('Enter');
+  await expect(threads.getByRole('button', { name: 'Operações', exact: true })).toHaveCount(0);
+  await threads.getByLabel('Nome da nova conversa').fill('Planejamento');
+  await threads.getByRole('button', { name: 'Novo chat' }).press('Enter');
+  await expect(chat.getByRole('heading', { name: 'Planejamento' })).toBeFocused();
+}
+
 async function checkPrototypePage(page, family) {
   if (family.id === 'tabelas') {
     await expect(page.getByRole('table', { name: 'Registros por unidade' }).getByRole('row')).toHaveCount(6);
@@ -2466,6 +2534,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (applicationFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkApplicationExamples(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (sellerMailFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkSellerMailExamples(consumer, family);
@@ -2691,6 +2764,13 @@ try {
   for (const family of sellerMailFamilies) {
     await open(family.route);
     await checkSellerMailExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of applicationFamilies) {
+    await open(family.route);
+    await checkApplicationExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

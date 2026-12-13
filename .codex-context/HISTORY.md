@@ -100,3 +100,5 @@
 - O lote de Transações, Detalhe da transação e Vendedores vinculou 22 exemplos e 63 variantes. [Contratos e evidências](../docs/design/transacoes-detalhe-vendedores.md)
 
 - O lote de Detalhe do vendedor, Avaliações e Correio vinculou 28 exemplos e 82 variantes. [Contratos e evidências](../docs/design/detalhe-vendedor-avaliacoes-correio.md)
+
+- O lote de Gerenciador de arquivos, Ponto de venda e Conversas vinculou 7 exemplos e 62 variantes. [Contratos e evidências](../docs/design/arquivos-ponto-de-venda-conversas.md)
