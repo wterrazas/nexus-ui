@@ -175,3 +175,5 @@ O módulo de widgets monta a verificação, a redefinição e a recuperação a 
 O módulo de widgets monta os métodos fictícios de verificação e calcula os resumos de pedido e anúncio. Os dois assistentes reutilizam a navegação, a validação e o evento de conclusão de `form-workflows`. [Contratos](../docs/design/duas-etapas-pedido-imovel.md)
 
 A negociação reutiliza o assistente de etapas e o vínculo de campos da compra e do anúncio. Os diálogos usam o elemento nativo `dialog`, o carrossel e o assistente do catálogo. Os painéis básicos compartilham ações, avatares e estados locais dos módulos de widgets e interações. [Contratos](../docs/design/negociacao-dialogos-paineis.md)
+
+Os painéis finais reutilizam cartões, seletores, tabelas, gráficos e controles de vídeo. O módulo de widgets executa comandos fictícios, atualiza os estados de cada painel e recalcula os cenários da projeção. [Contratos](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md)

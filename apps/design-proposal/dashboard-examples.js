@@ -23,7 +23,7 @@ export const sections = (views, label) => `<div data-dashboard-views>
   ${select(label, views.map(([name]) => name), 'data-dashboard-view')}
   ${views.map(([, html], index) => `<div data-dashboard-panel="${index}"${index ? ' hidden' : ''}>${html}</div>`).join('')}
 </div>`;
-const pager = (label, previous, next, views, dismiss = false, initial = 0) => `<div data-dashboard-views data-dashboard-initial="${initial}" aria-label="${label}">
+export const pager = (label, previous, next, views, dismiss = false, initial = 0) => `<div data-dashboard-views data-dashboard-initial="${initial}" aria-label="${label}">
   ${buttons(btn(previous, 'data-dashboard-step="-1"'), btn(next, 'data-dashboard-step="1"'),
     ...(dismiss ? [btn('Dispensar nota', 'data-dashboard-dismiss')] : []))}
   <p role="status" data-dashboard-label class="nexus-dashboard-status">${views[initial][0]}</p>

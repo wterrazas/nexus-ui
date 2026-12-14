@@ -618,3 +618,27 @@
   border-radius: .75rem;
 }
 .nexus-panel-hover:hover, .nexus-panel-hover:focus-within { box-shadow: 0 .35rem .8rem #0004; }
+
+.nexus-report-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+}
+.nexus-report-scatter {
+  position: relative;
+  min-block-size: 10rem;
+  margin-block: .75rem;
+  border-inline-start: 1px solid var(--interactive-border);
+  border-block-end: 1px solid var(--interactive-border);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+}
+.nexus-report-scatter span {
+  position: absolute;
+  inset-inline-start: var(--plot-x);
+  inset-block-end: var(--plot-y);
+  inline-size: .6rem;
+  block-size: .6rem;
+  border-radius: 50%;
+  background: var(--bar-a);
+  transform: translate(-50%, 50%);
+}

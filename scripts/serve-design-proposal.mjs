@@ -38,6 +38,8 @@ export const proposalAssets = new Map([
   ['/auth-demo-examples.js', app + 'auth-demo-examples.js'],
   ['/checkout-listing-examples.js', app + 'checkout-listing-examples.js'],
   ['/context-panel-examples.js', app + 'context-panel-examples.js'],
+  ['/report-panel-examples.js', app + 'report-panel-examples.js'],
+  ['/panel-action-examples.js', app + 'panel-action-examples.js'],
   ['/component-pages.js', app + 'component-pages.js'],
   ['/pattern-examples.js', app + 'pattern-examples.js'],
   ['/navigation-examples.js', app + 'navigation-examples.js'],

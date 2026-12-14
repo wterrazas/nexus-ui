@@ -118,7 +118,7 @@ const mixedExamples = [
     [bar('Realizado'), { label: 'Projeção', kind: 'forecast' }, line('Tendência')], [axis('R$ mil', 100)]), 'full'),
 ];
 
-function sparkPlot(series) {
+export function sparkPlot(series) {
   const values = series.flat();
   const min = Math.min(...values), max = Math.max(...values);
   return `<svg xmlns="http://www.w3.org/2000/svg" class="nexus-spark-plot" viewBox="0 0 140 40" aria-hidden="true" dir="ltr">

@@ -132,3 +132,5 @@
 - O lote de Verificação em duas etapas, Finalização de pedido e Anúncio de imóvel vinculou 6 exemplos e 21 variantes. O responsável solicitou o envio dos commits de cada entrega ao GitHub. [Contratos](../docs/design/duas-etapas-pedido-imovel.md)
 
 - O lote de Nova negociação, Diálogos em contexto e Painéis básicos vinculou 43 exemplos e 106 variantes. [Contratos](../docs/design/negociacao-dialogos-paineis.md)
+
+- O lote de Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações vinculou 64 exemplos e 141 variantes e completou os vínculos do inventário. [Contratos](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md)

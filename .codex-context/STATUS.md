@@ -2,6 +2,14 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md) vinculou 64 exemplos e 141 variantes. A cobertura chega a 132 de 132 rotas, 937 de 937 exemplos e 3.681 de 3.681 variantes, todos a 100%.
+- Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as quatro páginas, o painel e os 16 HTMLs baixáveis.
+- Os testes dirigidos cobriram períodos e filtros, notificações, vagas, respostas, alertas, restauração da projeção, aprovações, exclusão com confirmação e seleção de arquivos. As páginas foram verificadas no axe a 320 px, nos dois temas e direções, e a 1440 px em escuro LTR. Os 16 HTMLs foram exercitados com a rede bloqueada.
+- A suíte completa de design parou na abertura do primeiro download por `file:` (`nexus-alertas.html`), bloqueada pelo Chromium gerenciado.
+- A revisão manual de acessibilidade e o aceite de paridade seguem pendentes. Também seguem pendentes a logomarca oficial, o teste de vídeo no Firefox Cloud e os marcos de distribuição e governança.
+
+## Validação do lote de negociação, diálogos e painéis básicos
+
 - O [lote de Nova negociação, Diálogos em contexto e Painéis básicos](../docs/design/negociacao-dialogos-paineis.md) vinculou 43 exemplos e 106 variantes. A cobertura é de 128 de 132 rotas (97%), 873 de 937 exemplos (93,2%) e 3.540 de 3.681 variantes (96,2%).
 - Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis.
 - Os testes dirigidos cobriram o assistente de proposta, abertura e fechamento por teclado dos 17 diálogos, validação de confirmação, convites, galeria, permissões, busca, agendamento, desfazer e estados interativos dos painéis. Quatro diálogos também foram auditados abertos. As páginas foram verificadas no axe a 320 px, nos dois temas e direções, e a 1440 px em escuro LTR. Os 12 HTMLs foram exercitados com a rede bloqueada.

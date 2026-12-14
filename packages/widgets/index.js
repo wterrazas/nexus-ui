@@ -5459,6 +5459,123 @@ function mountBasicPanels(root, signal) {
   setStatus('portal', 'Portal inativo.');
 }
 
+function mountPanelCommands(form, signal) {
+  const status = form.querySelector('[data-panel-command-status]');
+  const decision = form.querySelector('[data-panel-decision]');
+  const config = form.querySelector('[data-panel-config]');
+
+  form.addEventListener('click', event => {
+    const preset = event.target.closest('[data-panel-preset]');
+    if (!preset) return;
+    const field = form.elements.namedItem(preset.dataset.panelPreset);
+    field.value = preset.dataset.panelText;
+    field.setCustomValidity('');
+    field.focus();
+  }, { signal });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const command = event.submitter;
+    if (!command) return;
+    const values = new FormData(form);
+    const selected = [...form.querySelectorAll('input[name="files"]:checked')];
+    const change = command.dataset.commandChange;
+    if ((change === 'remove-files' || change === 'mark-files') && selected.length === 0) {
+      status.textContent = 'Selecione pelo menos um arquivo.';
+      form.querySelector('input[name="files"]:not(:disabled)')?.focus();
+      return;
+    }
+    if (change === 'remove-files') {
+      for (const field of selected) {
+        field.checked = false;
+        field.disabled = true;
+        const label = field.closest('label');
+        label.hidden = true;
+        label.classList.remove('d-block');
+      }
+    } else if (change === 'mark-files') {
+      for (const field of selected) field.checked = false;
+    } else if (change === 'toggle-config') {
+      config.hidden = !config.hidden;
+      command.textContent = config.hidden ? 'Exibir configuração' : 'Ocultar configuração';
+      status.textContent = config.hidden ? 'Configuração de exemplo oculta.' : 'Configuração de exemplo visível.';
+      return;
+    } else if (change && decision) {
+      decision.textContent = change;
+    }
+
+    status.textContent = command.value.replace(/\{(\w+)\}/g, (_, name) => {
+      if (name === 'setupCount') return values.getAll('setup').length;
+      return values.getAll(name).map(value => String(value).trim()).join(', ');
+    });
+  }, { signal });
+
+  for (const field of form.querySelectorAll('textarea[required]')) {
+    field.addEventListener('input', () => {
+      field.setCustomValidity(field.value && !field.value.trim() ? 'Digite uma mensagem.' : '');
+    }, { signal });
+  }
+}
+
+function mountPanelForecast(form, signal) {
+  const { people, price, contracts } = form.elements;
+  const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+  const metrics = ['revenue', 'cost', 'margin'].map(id => form.querySelector('[data-forecast-' + id + ']'));
+  const status = form.querySelector('[data-forecast-status]');
+
+  function render(message = '') {
+    const valid = [people, price, contracts].every(field => field.validity.valid);
+    if (!valid) {
+      for (const metric of metrics) metric.textContent = '—';
+      status.textContent = 'Revise os valores do cenário.';
+      return;
+    }
+    const revenue = (contracts.valueAsNumber * 6000 + people.valueAsNumber * 9000) * (100 + price.valueAsNumber) / 100;
+    const cost = people.valueAsNumber * 7000 + 1000;
+    const values = [currency.format(revenue), currency.format(cost), percent.format((revenue - cost) / revenue)];
+    metrics.forEach((metric, index) => { metric.textContent = values[index]; });
+    status.textContent = message;
+  }
+
+  form.addEventListener('input', () => render('Cenário recalculado.'), { signal });
+  form.querySelector('[data-forecast-reset]').addEventListener('click', () => {
+    form.reset();
+    render('Cenário inicial restaurado.');
+  }, { signal });
+  form.addEventListener('submit', event => event.preventDefault(), { signal });
+  render();
+}
+
+function mountReportPanels(root, signal) {
+  for (const command of root.querySelectorAll('[data-panel-command-form]')) mountPanelCommands(command, signal);
+  for (const forecast of root.querySelectorAll('[data-panel-forecast]')) mountPanelForecast(forecast, signal);
+  root.querySelectorAll('[data-panel-toggle]').forEach(button => button.addEventListener('click', () => {
+    const pressed = button.getAttribute('aria-pressed') === 'true';
+    button.setAttribute('aria-pressed', String(!pressed));
+    button.closest('.nexus-widgets').querySelector('[data-dashboard-status]').textContent =
+      pressed ? button.dataset.panelInactive : button.dataset.panelToggle;
+  }, { signal }));
+  const seats = root.querySelector('[data-panel-seats]');
+  if (seats) {
+    const output = seats.querySelector('[data-seat-count]');
+    const controls = seats.querySelectorAll('[data-seat-step]');
+    let count = 5;
+    for (const button of controls) button.addEventListener('click', () => {
+      count += Number(button.dataset.seatStep);
+      output.textContent = String(count);
+      controls[0].disabled = count <= 1;
+      controls[1].disabled = count >= 10;
+      seats.querySelector('[data-dashboard-status]').textContent = count + (count === 1 ? ' vaga contratada.' : ' vagas contratadas.');
+    }, { signal });
+  }
+  const notifications = root.querySelector('[data-panel-notifications]');
+  if (notifications) notifications.querySelector('[data-panel-read-all]').addEventListener('click', () => {
+    notifications.querySelector('[data-panel-unread]').textContent = 'Nenhuma notificação não lida';
+    notifications.querySelector('[data-dashboard-status]').textContent = 'As três notificações de exemplo foram marcadas como lidas.';
+  }, { signal });
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -5501,6 +5618,7 @@ export function mountWidgets(root) {
   mountCatalogWizard(root, signal);
   for (const context of root.querySelectorAll('[data-context-dialog]')) mountContextDialog(context, signal);
   mountBasicPanels(root, signal);
+  mountReportPanels(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

@@ -2,7 +2,7 @@ const localePercent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximum
 const localeNumber = new Intl.NumberFormat('pt-BR');
 const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
-const latestSources = new Set(['AV-M073', 'AV-M074', 'AV-M077']);
+const latestSources = new Set(['AV-M078', 'AV-M079', 'AV-M080', 'AV-M081']);
 
 const stages = [
   ['Pesquisa e direção visual', [
@@ -14,7 +14,7 @@ const stages = [
     [true, 'Bootstrap local, tokens CSS, temas persistentes e RTL.'],
     [true, 'Catálogo com busca, navegação e URLs diretas.'],
     [true, 'Demonstrações com código copiável e downloads em HTML nos lotes entregues.'],
-    [false, 'Concluir a implementação do inventário de referência.'],
+    [true, 'Inventário de referência vinculado ao catálogo.'],
     [false, 'Versionar a fonte geradora de tokens e fechar os contratos públicos.'],
   ]],
   ['Catálogo de referência e fluxos', [

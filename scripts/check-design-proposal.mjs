@@ -174,6 +174,11 @@ const dealPage = componentFamilies['nova-negociacao'];
 const contextDialogsPage = componentFamilies['dialogos-em-contexto'];
 const basicsPage = componentFamilies['paineis-basicos'];
 const contextPanelFamilies = [dealPage, contextDialogsPage, basicsPage];
+const advancedPanelsPage = componentFamilies['paineis-avancados'];
+const statisticalPanelsPage = componentFamilies['paineis-estatisticos'];
+const analyticalPanelsPage = componentFamilies['paineis-analiticos'];
+const actionPanelsPage = componentFamilies['paineis-com-acoes'];
+const finalPanelFamilies = [advancedPanelsPage, statisticalPanelsPage, analyticalPanelsPage, actionPanelsPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -2119,6 +2124,119 @@ async function checkContextPanels(page, family) {
   await expect(card('desfazer').locator('[data-context-status]')).toHaveText('Item de exemplo restaurado.');
 }
 
+async function checkFinalPanels(page, family) {
+  const cards = page.locator('main section.component-example, main > section[aria-labelledby^="exemplo-"]');
+  const card = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  if (family === advancedPanelsPage) {
+    await expect(cards).toHaveCount(17);
+    await card('receita').locator('.nexus-chart-data summary').press('Enter');
+    await expect(card('receita').locator('tbody tr')).toHaveCount(30);
+    await page.getByLabel('Período da meta').selectOption({ label: 'Trimestre' });
+    await expect(page.getByRole('progressbar', { name: 'Receita trimestral em R$ mil' })).toHaveAttribute('value', '186');
+    await page.getByLabel('Indicador de produção').selectOption({ label: 'Horas' });
+    await expect(card('comparacao').getByText('Horas', { exact: true }).filter({ visible: true }).last()).toBeVisible();
+    const favorite = page.getByRole('button', { name: 'Favoritar projeto Aurora' });
+    await favorite.press('Enter');
+    await expect(favorite).toHaveAttribute('aria-pressed', 'true');
+    const removeSeat = page.getByRole('button', { name: 'Remover vaga' });
+    for (let index = 0; index < 4; index++) await removeSeat.press('Enter');
+    await expect(removeSeat).toBeDisabled();
+    await page.getByRole('button', { name: 'Adicionar vaga' }).press('Enter');
+    await expect(page.locator('[data-seat-count]')).toHaveText('2');
+    await page.getByLabel('Categoria da atividade').selectOption({ label: 'Comentários' });
+    await expect(card('atividade').getByText('Bruno comentou a proposta.', { exact: true }).filter({ visible: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Vou revisar hoje.' }).press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Resposta à atividade' })).toHaveValue('Vou revisar hoje.');
+    await page.getByRole('button', { name: 'Enviar resposta da atividade' }).press('Enter');
+    await expect(card('resposta').getByRole('status')).toContainText('Vou revisar hoje.');
+    await page.getByRole('button', { name: 'Marcar notificações como lidas' }).press('Enter');
+    await expect(page.locator('[data-panel-unread]')).toHaveText('Nenhuma notificação não lida');
+    await page.getByRole('button', { name: 'Dia seguinte' }).press('Enter');
+    await expect(card('clima').getByRole('status')).toHaveText('17 de dezembro');
+    return;
+  }
+  if (family === statisticalPanelsPage) {
+    await expect(cards).toHaveCount(20);
+    await expect(card('mes').locator('.nexus-dashboard-metric')).toHaveCount(4);
+    await page.getByLabel('Situação dos projetos').selectOption({ label: 'Bloqueado' });
+    await expect(card('status').getByText('Projeto bloqueado', { exact: true })).toBeVisible();
+    await page.getByLabel('Tipo de ranking').selectOption({ label: 'Pessoas' });
+    await expect(page.getByRole('table', { name: 'Ranking de pessoas' })).toBeVisible();
+    await page.getByLabel('Equipe de produção').selectOption({ label: 'Pós-produção' });
+    await expect(page.getByRole('progressbar', { name: 'Carga de pós-produção em horas' })).toHaveAttribute('value', '52');
+    return;
+  }
+  if (family === analyticalPanelsPage) {
+    await expect(cards).toHaveCount(11);
+    await page.getByLabel('Métrica para comparar').selectOption({ label: 'Margem' });
+    await expect(card('comparar').locator('[data-dashboard-panel="2"]')).toBeVisible();
+    await page.getByLabel('Série de receita').selectOption({ label: 'Média móvel' });
+    await expect(card('periodos').locator('[data-dashboard-panel="2"]')).toBeVisible();
+    const warning = card('capacidade');
+    await warning.getByText('Ver motivo', { exact: true }).press('Enter');
+    await expect(warning.getByText('Duas entregas foram antecipadas para a mesma semana.', { exact: true })).toBeVisible();
+    await warning.getByRole('button', { name: 'Reservar freelancer' }).press('Enter');
+    await expect(warning.getByText('Reserva fictícia registrada.', { exact: true })).toBeVisible();
+    await warning.getByRole('button', { name: 'Dispensar aviso' }).press('Enter');
+    await expect(warning.getByRole('button', { name: 'Restaurar aviso' })).toBeFocused();
+    await warning.getByRole('button', { name: 'Restaurar aviso' }).press('Enter');
+    const forecast = page.locator('[data-panel-forecast]');
+    const result = forecast.locator('[data-forecast-revenue]');
+    await expect(result).toHaveText(/63\.000/);
+    await forecast.getByLabel('Pessoas na equipe').fill('6');
+    await forecast.getByLabel('Mudança de preço em %').fill('10');
+    await forecast.getByLabel('Contratos recorrentes').fill('4');
+    await expect(result).toHaveText(/85\.800/);
+    await forecast.getByLabel('Pessoas na equipe').fill('0');
+    await expect(result).toHaveText('—');
+    await forecast.getByRole('button', { name: 'Restaurar cenário' }).press('Enter');
+    await expect(result).toHaveText(/63\.000/);
+    return;
+  }
+  await expect(cards).toHaveCount(16);
+  const cover = card('revisao');
+  await cover.getByRole('button', { name: 'Solicitar mudança' }).press('Enter');
+  await expect(cover.getByRole('status')).toBeEmpty();
+  await cover.getByLabel('Mudança solicitada').fill('Revisar a tipografia.');
+  await cover.getByRole('button', { name: 'Solicitar mudança' }).press('Enter');
+  await expect(cover.getByRole('status')).toContainText('Revisar a tipografia.');
+  await cover.getByRole('button', { name: 'Aprovar capa' }).press('Enter');
+  await expect(cover.locator('[data-panel-decision]')).toHaveText('Aprovada');
+  await page.getByLabel('Substituto').selectOption({ label: 'Camila Moura' });
+  await page.getByRole('button', { name: 'Aprovar ausência' }).press('Enter');
+  await expect(card('ausencia').getByRole('status')).toContainText('Camila Moura');
+  await page.getByRole('button', { name: 'Confirmo o prazo.' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Resposta da conversa' })).toHaveValue('Confirmo o prazo.');
+  await page.getByRole('button', { name: 'Enviar e concluir' }).press('Enter');
+  await expect(card('mensagem').getByRole('status')).toContainText('Confirmo o prazo.');
+  await page.getByLabel('Vagas na renovação').selectOption({ label: '8 vagas' });
+  await page.getByRole('button', { name: 'Renovar plano' }).press('Enter');
+  await expect(card('renovacao').getByRole('status')).toContainText('8 vagas');
+  const project = card('confirmacao');
+  const deleteProject = project.getByRole('button', { name: 'Excluir projeto fictício' });
+  await project.getByLabel('Confirmação do projeto').fill('ERRADO');
+  await deleteProject.press('Enter');
+  await expect(project.locator('[data-panel-decision]')).toContainText('Ativo');
+  await project.getByLabel('Confirmação do projeto').fill('AURORA');
+  await deleteProject.press('Enter');
+  await expect(project.locator('[data-panel-decision]')).toContainText('Excluído');
+  const files = card('arquivos');
+  await files.getByRole('button', { name: 'Excluir selecionados' }).press('Enter');
+  await expect(files.getByRole('status')).toHaveText('Selecione pelo menos um arquivo.');
+  await files.getByRole('checkbox', { name: 'Capa.webp' }).check();
+  await files.getByRole('button', { name: 'Excluir selecionados' }).press('Enter');
+  await expect(files.getByRole('checkbox', { name: 'Capa.webp' })).toBeHidden();
+  await expect(files.getByRole('status')).toContainText('Capa.webp');
+  const config = card('configuracao');
+  await config.getByRole('checkbox', { name: 'Conectar conta fictícia' }).check();
+  await config.getByRole('button', { name: 'Continuar configuração' }).press('Enter');
+  await expect(config.getByRole('status')).toHaveText('1 de 3 etapas sinalizadas.');
+  await config.getByRole('button', { name: 'Ocultar configuração' }).press('Enter');
+  await expect(config.getByRole('checkbox', { name: 'Conectar conta fictícia' })).toBeHidden();
+  await config.getByRole('button', { name: 'Exibir configuração' }).press('Enter');
+  await expect(config.getByRole('checkbox', { name: 'Conectar conta fictícia' })).toBeChecked();
+}
+
 async function checkInvoices(page, family) {
   const reset = await page.evaluate(() => {
     try {
@@ -3704,6 +3822,11 @@ try {
         await checkAuthRecovery(consumer, family);
         assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
       }
+      if (finalPanelFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkFinalPanels(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (contextPanelFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkContextPanels(consumer, family);
@@ -4034,6 +4157,13 @@ try {
   for (const family of authRecoveryFamilies) {
     await open(family.route);
     await checkAuthRecovery(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of finalPanelFamilies) {
+    await open(family.route);
+    await checkFinalPanels(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
