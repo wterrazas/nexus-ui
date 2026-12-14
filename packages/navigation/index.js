@@ -126,14 +126,15 @@ function mountDrawer(scope, signal) {
   const trigger = scope.querySelector('[data-drawer-open]');
   const status = scope.querySelector('[data-drawer-status]');
   const integrated = scope.querySelector('[data-drawer-inline]');
-  const view = scope.ownerDocument.defaultView;
+  const doc = scope.ownerDocument;
+  const view = doc.defaultView;
   const keepOpen = dialog.dataset.backdrop === 'static';
   const overlay = dialog.dataset.backdrop !== 'none';
 
   if (integrated) {
     const media = view.matchMedia('(min-width: 992px)');
     const sync = () => {
-      const active = scope.ownerDocument.activeElement;
+      const active = doc.activeElement;
       const focusIntegrated = media.matches && (dialog.open || active === trigger);
       const focusTrigger = !media.matches && integrated.contains(active);
       integrated.hidden = !media.matches;
@@ -152,25 +153,29 @@ function mountDrawer(scope, signal) {
     else dialog.show();
     dialog.querySelector('[data-drawer-close]').focus();
   }, { signal });
-  dialog.querySelector('[data-drawer-close]').addEventListener('click', () => dialog.close(), { signal });
-  dialog.addEventListener('close', () => {
+  function close() {
+    dialog.close();
     if (!trigger.hidden) trigger.focus();
-  }, { signal });
+  }
+  dialog.querySelector('[data-drawer-close]').addEventListener('click', close, { signal });
   dialog.addEventListener('cancel', event => {
-    if (keepOpen) event.preventDefault();
+    event.preventDefault();
+    if (!keepOpen) close();
   }, { signal });
   dialog.addEventListener('click', event => {
-    if (event.target === dialog && overlay && !keepOpen) dialog.close();
+    if (event.target === dialog && overlay && !keepOpen) close();
   }, { signal });
   dialog.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !overlay) dialog.close();
+    if (event.key !== 'Escape' || overlay) return;
+    event.preventDefault();
+    close();
   }, { signal });
 
   dialog.querySelector('[data-drawer-filter]')?.addEventListener('submit', event => {
     event.preventDefault();
     const values = new FormData(event.currentTarget).getAll('filter');
     status.textContent = values.length ? 'Filtros: ' + values.join(', ') + '.' : 'Nenhum filtro aplicado.';
-    dialog.close();
+    close();
   }, { signal });
   dialog.querySelector('[data-drawer-comments]')?.addEventListener('submit', event => {
     event.preventDefault();

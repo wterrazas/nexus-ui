@@ -3664,14 +3664,19 @@ async function checkDrawers(page, audit, rtl = false) {
   await page.keyboard.press('Escape');
   await expect(staticDrawer).toBeVisible();
   await audit(page);
-  await staticDrawer.getByRole('button', { name: 'Fechar painel' }).click();
-  await expect(staticTrigger).toBeFocused();
   const nonModalTrigger = page.getByRole('button', { name: 'Abrir sem fundo', exact: true });
-  await nonModalTrigger.click();
+  await staticDrawer.evaluate(dialog => {
+    dialog.querySelector('[data-drawer-close]').click();
+    dialog.ownerDocument.querySelector('[aria-controls="drawer-nobackdrop"]').click();
+  });
   const nonModal = page.getByRole('dialog', { name: 'Painel sem fundo' });
+  await expect(staticDrawer).toBeHidden();
   await expect(nonModal).toBeVisible();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(nonModal.getByRole('button', { name: 'Fechar painel' })).toBeFocused();
   assert.equal(await nonModal.evaluate(element => element.matches(':modal')), false);
   await page.keyboard.press('Escape');
+  await expect(nonModal).toBeHidden();
   await expect(nonModalTrigger).toBeFocused();
   const overlayTrigger = page.getByRole('button', { name: 'Abrir com fundo', exact: true });
   await overlayTrigger.press('Enter');

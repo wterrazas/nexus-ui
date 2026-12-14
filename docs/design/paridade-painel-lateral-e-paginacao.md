@@ -17,6 +17,8 @@ A referência `AV-M094` registra seis grupos e dez aberturas observadas. O colet
 
 Antes do ajuste, estreitar a janela enquanto o painel integrado tinha foco levava o foco para o corpo do documento. A transição agora identifica o elemento ativo antes de ocultar o painel e foca o botão visível. Ao ampliar a janela, o cabeçalho integrado recebe o foco quando o botão ou o painel modal deixa de estar disponível.
 
+Na troca imediata entre o painel estático e o painel sem fundo, o evento de fechamento do primeiro podia devolver o foco ao disparador anterior. Agora o fechamento devolve o foco no próprio comando. O teste abre o segundo painel no mesmo ciclo de execução e confirma que o botão Fechar painel continua em foco e responde a Esc.
+
 ## Paginação e caminho de navegação
 
 A referência `AV-M095` registra a composição de seis grupos. Os comportamentos abaixo são evidência dos testes executados no Nexus. [Detalhes da referência](../benchmark/route-detail.json)
