@@ -26,7 +26,12 @@
     "design:preview": "node scripts/serve-design-proposal.mjs",
     "test:design": "node scripts/check-design-proposal.mjs",
     "test:design:offline": "node scripts/check-design-proposal.mjs --offline-downloads",
-    "benchmark:icons": "node scripts/check-avava-icon-galleries.mjs"
+    "benchmark:icons": "node scripts/check-avava-icon-galleries.mjs",
+    "tokens:build": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check",
+    "presites:build": "npm run tokens:check",
+    "prepack": "npm run tokens:check",
+    "test:contracts": "node scripts/check-public-api.mjs"
   },
   "devDependencies": {
     "@playwright/cli": "0.1.25",
@@ -64,7 +69,9 @@
     "./field-extras.css": "./packages/field-extras/index.css",
     "./field-extras": "./packages/field-extras/index.js",
     "./form-workflows.css": "./packages/form-workflows/index.css",
-    "./form-workflows": "./packages/form-workflows/index.js"
+    "./form-workflows": "./packages/form-workflows/index.js",
+    "./tokens.json": "./packages/tokens/index.json",
+    "./contracts.json": "./packages/contracts.json"
   },
   "dependencies": {
     "@fontsource-variable/urbanist": "5.3.0",

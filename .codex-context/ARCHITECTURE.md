@@ -30,7 +30,7 @@ O [registro oficial npm](https://registry.npmjs.org/bootstrap/latest) retornou B
 
 ## Alertas, diálogos e abas
 
-`packages/tokens/index.css` contém as variáveis CSS compartilhadas com Bootstrap e os dois temas. `packages/feedback/` exporta o CSS e `mountFeedback` sem dependência de framework. `apps/design-proposal/component-examples.js` fornece marcação e referências às variantes implementadas. O portal e o download usam a mesma fonte. O download inclui o CSS Bootstrap, os tokens, o CSS dos componentes e o módulo JavaScript no mesmo HTML. A compilação valida os vínculos antes de registrá-los no inventário.
+A [fonte versionada](../packages/tokens/source.json) gera CSS e JSON dos dois temas. A [ADR 001](../docs/adr/001-tokens-e-contratos.md) descreve a validação dos tokens e dos contratos. `packages/feedback/` exporta o CSS e `mountFeedback` sem dependência de framework. `apps/design-proposal/component-examples.js` fornece marcação e referências às variantes implementadas. O portal e o download usam a mesma fonte. O download inclui o CSS Bootstrap, os tokens, o CSS dos componentes e o módulo JavaScript no mesmo HTML. A compilação valida os vínculos antes de registrá-los no inventário.
 
 O módulo também controla resumo acessível de erros, confirmação de diálogos contextuais e contagens de filtros com controles nativos. A [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) documenta as convenções públicas de marcação e consumo.
 

@@ -100,6 +100,8 @@ export const proposalAssets = new Map([
   ['/modules/navigation.js', 'packages/navigation/index.js'],
   ['/assets/patterns.css', 'packages/patterns/index.css'],
   ['/modules/patterns.js', 'packages/patterns/index.js'],
+  ['/assets/tokens.json', 'packages/tokens/index.json'],
+  ['/assets/contracts.json', 'packages/contracts.json'],
   ['/assets/tokens.css', 'packages/tokens/index.css'],
   ['/assets/feedback.css', 'packages/feedback/index.css'],
   ['/modules/feedback.js', 'packages/feedback/index.js'],

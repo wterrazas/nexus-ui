@@ -15,7 +15,7 @@ const stages = [
     [true, 'Catálogo com busca, navegação e URLs diretas.'],
     [true, 'Demonstrações com código copiável e downloads em HTML nos lotes entregues.'],
     [true, 'Inventário de referência vinculado ao catálogo.'],
-    [false, 'Versionar a fonte geradora de tokens e fechar os contratos públicos.'],
+    [true, 'Fonte geradora de tokens versionada e contratos públicos do núcleo validados.'],
   ]],
   ['Catálogo de referência e fluxos', [
     [true, 'Matriz de cobertura por rota, exemplo e variante.'],

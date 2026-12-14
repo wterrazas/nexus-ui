@@ -1,0 +1,739 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "source": "docs/benchmark/visual-contract.json",
+  "rationale": "Preservar a paleta aprovada e os nomes CSS do núcleo. Valores iguais entre modos são intencionais.",
+  "tokens": {
+    "palette-canvas": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#eef1f5",
+        "dark": "#111219"
+      }
+    },
+    "canvas": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-canvas}",
+        "dark": "{palette-canvas}"
+      }
+    },
+    "palette-surface": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#fbfcfe",
+        "dark": "#181b24"
+      }
+    },
+    "surface": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-surface}",
+        "dark": "{palette-surface}"
+      }
+    },
+    "palette-subtle": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#f0f3f7",
+        "dark": "#262b35"
+      }
+    },
+    "subtle": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-subtle}",
+        "dark": "{palette-subtle}"
+      }
+    },
+    "palette-text": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#11131a",
+        "dark": "#f0f1f5"
+      }
+    },
+    "text": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-text}",
+        "dark": "{palette-text}"
+      }
+    },
+    "palette-muted": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#4c5867",
+        "dark": "#b1bdca"
+      }
+    },
+    "muted": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-muted}",
+        "dark": "{palette-muted}"
+      }
+    },
+    "palette-line": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#cdd6e0",
+        "dark": "#2e333e"
+      }
+    },
+    "line": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-line}",
+        "dark": "{palette-line}"
+      }
+    },
+    "palette-interactive-border": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#778597",
+        "dark": "#8190a5"
+      }
+    },
+    "interactive-border": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-interactive-border}",
+        "dark": "{palette-interactive-border}"
+      }
+    },
+    "palette-primary": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#a1e0e8",
+        "dark": "#a1e0e8"
+      }
+    },
+    "primary": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-primary}",
+        "dark": "{palette-primary}"
+      }
+    },
+    "nexus-card-radius": {
+      "layer": "primitive",
+      "$type": "dimension",
+      "$value": {
+        "light": "1.375rem",
+        "dark": "1.375rem"
+      }
+    },
+    "nexus-pill": {
+      "layer": "primitive",
+      "$type": "dimension",
+      "$value": {
+        "light": "999px",
+        "dark": "999px"
+      }
+    },
+    "palette-rail-highlight": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#d9e9ed",
+        "dark": "#28333d"
+      }
+    },
+    "rail-highlight": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-rail-highlight}",
+        "dark": "{palette-rail-highlight}"
+      }
+    },
+    "palette-rail-border": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#a6b5c1",
+        "dark": "#3a4651"
+      }
+    },
+    "rail-border": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-rail-border}",
+        "dark": "{palette-rail-border}"
+      }
+    },
+    "palette-contrast-fill": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#171b25",
+        "dark": "#f1f2f6"
+      }
+    },
+    "contrast-fill": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-contrast-fill}",
+        "dark": "{palette-contrast-fill}"
+      }
+    },
+    "palette-contrast-ink": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#f5f6fa",
+        "dark": "#171b25"
+      }
+    },
+    "contrast-ink": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-contrast-ink}",
+        "dark": "{palette-contrast-ink}"
+      }
+    },
+    "palette-button-success": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#67d6a5",
+        "dark": "#67d6a5"
+      }
+    },
+    "button-success": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-button-success}",
+        "dark": "{palette-button-success}"
+      }
+    },
+    "palette-button-info": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#bdaaf0",
+        "dark": "#bdaaf0"
+      }
+    },
+    "button-info": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-button-info}",
+        "dark": "{palette-button-info}"
+      }
+    },
+    "palette-button-warning": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#f8bd67",
+        "dark": "#f8bd67"
+      }
+    },
+    "button-warning": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-button-warning}",
+        "dark": "{palette-button-warning}"
+      }
+    },
+    "palette-button-danger": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#f4927d",
+        "dark": "#f4927d"
+      }
+    },
+    "button-danger": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-button-danger}",
+        "dark": "{palette-button-danger}"
+      }
+    },
+    "palette-primary-hover": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#b3e9ee",
+        "dark": "#b3e9ee"
+      }
+    },
+    "primary-hover": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-primary-hover}",
+        "dark": "{palette-primary-hover}"
+      }
+    },
+    "palette-primary-ink": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#112b34",
+        "dark": "#112b34"
+      }
+    },
+    "primary-ink": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-primary-ink}",
+        "dark": "{palette-primary-ink}"
+      }
+    },
+    "palette-accent": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#165766",
+        "dark": "#a0e0e7"
+      }
+    },
+    "accent": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-accent}",
+        "dark": "{palette-accent}"
+      }
+    },
+    "palette-focus": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#116675",
+        "dark": "#a0e0e7"
+      }
+    },
+    "focus": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-focus}",
+        "dark": "{palette-focus}"
+      }
+    },
+    "palette-hero": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#dcecef",
+        "dark": "#1b333d"
+      }
+    },
+    "hero": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-hero}",
+        "dark": "{palette-hero}"
+      }
+    },
+    "palette-hero-edge": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#c2dce2",
+        "dark": "#345664"
+      }
+    },
+    "hero-edge": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-hero-edge}",
+        "dark": "{palette-hero-edge}"
+      }
+    },
+    "shadow": {
+      "layer": "primitive",
+      "$type": "shadow",
+      "$value": {
+        "light": "0 10px 28px #233b4711",
+        "dark": "0 10px 28px #080d1340"
+      }
+    },
+    "palette-waiting-bg": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#f9ebd5",
+        "dark": "#423421"
+      }
+    },
+    "waiting-bg": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-waiting-bg}",
+        "dark": "{palette-waiting-bg}"
+      }
+    },
+    "palette-waiting-ink": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#6c4616",
+        "dark": "#f3d6a6"
+      }
+    },
+    "waiting-ink": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-waiting-ink}",
+        "dark": "{palette-waiting-ink}"
+      }
+    },
+    "palette-done-bg": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#dceee9",
+        "dark": "#233f38"
+      }
+    },
+    "done-bg": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-done-bg}",
+        "dark": "{palette-done-bg}"
+      }
+    },
+    "palette-done-ink": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#1b5549",
+        "dark": "#b2e5d6"
+      }
+    },
+    "done-ink": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-done-ink}",
+        "dark": "{palette-done-ink}"
+      }
+    },
+    "palette-received-bg": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#e0e9f7",
+        "dark": "#273b57"
+      }
+    },
+    "received-bg": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-received-bg}",
+        "dark": "{palette-received-bg}"
+      }
+    },
+    "palette-received-ink": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#32557c",
+        "dark": "#c6dafa"
+      }
+    },
+    "received-ink": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-received-ink}",
+        "dark": "{palette-received-ink}"
+      }
+    },
+    "palette-bar-a": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#2d7788",
+        "dark": "#a1e0e8"
+      }
+    },
+    "bar-a": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-bar-a}",
+        "dark": "{palette-bar-a}"
+      }
+    },
+    "palette-bar-b": {
+      "layer": "primitive",
+      "$type": "color",
+      "$value": {
+        "light": "#6e6b9a",
+        "dark": "#bdaaf0"
+      }
+    },
+    "bar-b": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{palette-bar-b}",
+        "dark": "{palette-bar-b}"
+      }
+    },
+    "bs-body-bg": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{canvas}",
+        "dark": "{canvas}"
+      }
+    },
+    "bs-body-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{text}",
+        "dark": "{text}"
+      }
+    },
+    "bs-border-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{line}",
+        "dark": "{line}"
+      }
+    },
+    "bs-secondary-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{muted}",
+        "dark": "{muted}"
+      }
+    },
+    "bs-link-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{accent}",
+        "dark": "{accent}"
+      }
+    },
+    "link-hover": {
+      "layer": "semantic",
+      "$type": "color",
+      "$value": {
+        "light": "#0c3742",
+        "dark": "#c6eff4"
+      }
+    },
+    "nexus-font-body": {
+      "layer": "primitive",
+      "$type": "fontFamily",
+      "$value": {
+        "light": "Urbanist, system-ui, sans-serif",
+        "dark": "Urbanist, system-ui, sans-serif"
+      }
+    },
+    "nexus-numbers": {
+      "layer": "primitive",
+      "$type": "fontVariant",
+      "$value": {
+        "light": "tabular-nums",
+        "dark": "tabular-nums"
+      }
+    },
+    "nexus-space": {
+      "layer": "primitive",
+      "$type": "dimension",
+      "$value": {
+        "light": "1rem",
+        "dark": "1rem"
+      }
+    },
+    "nexus-grid-columns": {
+      "layer": "primitive",
+      "$type": "integer",
+      "$value": {
+        "light": 12,
+        "dark": 12
+      }
+    },
+    "nexus-border-width": {
+      "layer": "primitive",
+      "$type": "dimension",
+      "$value": {
+        "light": "1px",
+        "dark": "1px"
+      }
+    },
+    "nexus-focus-width": {
+      "layer": "primitive",
+      "$type": "dimension",
+      "$value": {
+        "light": "3px",
+        "dark": "3px"
+      }
+    },
+    "nexus-z-overlay": {
+      "layer": "primitive",
+      "$type": "integer",
+      "$value": {
+        "light": 1050,
+        "dark": 1050
+      }
+    },
+    "nexus-transition": {
+      "layer": "primitive",
+      "$type": "duration",
+      "$value": {
+        "light": "150ms",
+        "dark": "150ms"
+      }
+    },
+    "nexus-button-bg": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{primary}",
+        "dark": "{primary}"
+      }
+    },
+    "nexus-field-border": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{interactive-border}",
+        "dark": "{interactive-border}"
+      }
+    },
+    "nexus-table-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{text}",
+        "dark": "{text}"
+      }
+    },
+    "nexus-badge-bg": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{subtle}",
+        "dark": "{subtle}"
+      }
+    },
+    "nexus-menu-bg": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{surface}",
+        "dark": "{surface}"
+      }
+    },
+    "nexus-pagination-color": {
+      "layer": "component",
+      "$type": "color",
+      "$value": {
+        "light": "{accent}",
+        "dark": "{accent}"
+      }
+    }
+  },
+  "contrast": [
+    {
+      "foreground": "text",
+      "background": "canvas",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "text",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "muted",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "accent",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "primary-ink",
+      "background": "primary",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "primary-ink",
+      "background": "primary-hover",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "contrast-ink",
+      "background": "contrast-fill",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "done-ink",
+      "background": "done-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "waiting-ink",
+      "background": "waiting-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "received-ink",
+      "background": "received-bg",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "focus",
+      "background": "surface",
+      "minimum": 3
+    },
+    {
+      "foreground": "focus",
+      "background": "canvas",
+      "minimum": 3
+    },
+    {
+      "foreground": "interactive-border",
+      "background": "surface",
+      "minimum": 3
+    }
+  ]
+}

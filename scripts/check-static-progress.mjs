@@ -24,7 +24,7 @@ try {
       items.map(item => [item.getAttribute('aria-labelledby'), item.value, item.max]));
     assert.ok(bars.length, 'Painel vazio com os JSONs indisponíveis');
     assert.equal(await page.locator('main h1').count(), 1);
-    for (const [id, done, total] of [['overall', 10, 19], ['routes', 132, 132], ['examples', 937, 937], ['variants', 3681, 3681]]) {
+    for (const [id, done, total] of [['overall', 11, 19], ['stage-1', 5, 5], ['routes', 132, 132], ['examples', 937, 937], ['variants', 3681, 3681]]) {
       assert.deepEqual(bars.filter(([label]) => label === 'progress-' + id), [['progress-' + id, done, total]]);
     }
     assert.equal(await page.locator('.progress-milestones li').count(), 19);

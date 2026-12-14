@@ -2,6 +2,10 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- Núcleo e catálogo por lotes concluídos em 5 de 5 marcos. O painel exibe 11 de 19 no conjunto (57,9%). [Contrato v1](../packages/README.md) e [ADR de geração](../docs/adr/001-tokens-e-contratos.md).
+- A fonte de tokens 1.0.0 gera 85 propriedades por tema. Foram verificados 13 pares de contraste em cada modo, as 33 exportações do pacote, a montagem e o descarte de 14 módulos e os valores CSS no Chromium. Passaram 35 testes automatizados, o teste de navegador, o painel estático e dinâmico, o build de 135 rotas e a inspeção de 660 HTMLs.
+- A suíte completa `test:design:offline` passou em oito larguras com RTL, axe nos dois temas e 132 downloads sem rede. A comparação com `1f5aa18` preservou as 40 propriedades preexistentes em ambos os temas.
+
 - O painel de andamento agora contém os dados no HTML publicado. A regressão reproduziu a tela sem indicadores ao bloquear os JSONs no build anterior. Passaram o build de 135 rotas, 25 testes e a verificação do painel a 320 px no modo dinâmico e no estático sem API, inclusive sem JavaScript. O axe passou nos dois cenários com JavaScript.
 - O build de 135 rotas inclui a plataforma e o painel em `/andamento`. O pacote passou de 339 para 218 MiB com o Bootstrap compactado nos downloads. Passaram os 25 testes, a comparação dos estilos nos 660 HTMLs, o diálogo offline nas quatro combinações de tema e direção e os vínculos de 132 rotas, 937 exemplos e 3.681 variantes.
 - A revisão de Confirmações, Separadores e Linha do tempo acrescentou 63 variantes em 19 grupos. As 16 auditorias axe passaram após a correção de contraste no HTML offline. [Evidência das três famílias](../docs/design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)

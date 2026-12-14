@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "libraryVersion": "0.1.0",
+  "tokenVersion": "1.0.0",
+  "exports": {
+    "./catalog": "./packages/catalog/index.js",
+    "./appearance": "./packages/appearance/index.js",
+    "./tokens.css": "./packages/tokens/index.css",
+    "./feedback.css": "./packages/feedback/index.css",
+    "./feedback": "./packages/feedback/index.js",
+    "./patterns.css": "./packages/patterns/index.css",
+    "./patterns": "./packages/patterns/index.js",
+    "./navigation.css": "./packages/navigation/index.css",
+    "./navigation": "./packages/navigation/index.js",
+    "./loading.css": "./packages/loading/index.css",
+    "./loading": "./packages/loading/index.js",
+    "./presentation.css": "./packages/presentation/index.css",
+    "./presentation": "./packages/presentation/index.js",
+    "./interface.css": "./packages/interface/index.css",
+    "./interface": "./packages/interface/index.js",
+    "./interactions.css": "./packages/interactions/index.css",
+    "./interactions": "./packages/interactions/index.js",
+    "./widgets.css": "./packages/widgets/index.css",
+    "./widgets": "./packages/widgets/index.js",
+    "./sequences.css": "./packages/sequences/index.css",
+    "./sequences": "./packages/sequences/index.js",
+    "./utilities.css": "./packages/utilities/index.css",
+    "./utilities": "./packages/utilities/index.js",
+    "./forms.css": "./packages/forms/index.css",
+    "./forms": "./packages/forms/index.js",
+    "./editors.css": "./packages/editors/index.css",
+    "./editors": "./packages/editors/index.js",
+    "./field-extras.css": "./packages/field-extras/index.css",
+    "./field-extras": "./packages/field-extras/index.js",
+    "./form-workflows.css": "./packages/form-workflows/index.css",
+    "./form-workflows": "./packages/form-workflows/index.js",
+    "./tokens.json": "./packages/tokens/index.json",
+    "./contracts.json": "./packages/contracts.json"
+  },
+  "functions": {
+    "./catalog": [
+      "createCatalog",
+      "createExampleIndex"
+    ],
+    "./appearance": [
+      "createAppearance"
+    ],
+    "./feedback": [
+      "mountFeedback"
+    ],
+    "./patterns": [
+      "mountPatterns"
+    ],
+    "./navigation": [
+      "mountNavigation"
+    ],
+    "./loading": [
+      "mountLoading"
+    ],
+    "./presentation": [
+      "mountPresentation"
+    ],
+    "./interface": [
+      "mountInterface"
+    ],
+    "./interactions": [
+      "mountInteractions"
+    ],
+    "./widgets": [
+      "mountWidgets"
+    ],
+    "./sequences": [
+      "mountSequences"
+    ],
+    "./utilities": [
+      "mountUtilities"
+    ],
+    "./forms": [
+      "mountForms"
+    ],
+    "./editors": [
+      "mountEditors"
+    ],
+    "./field-extras": [
+      "mountFieldExtras"
+    ],
+    "./form-workflows": [
+      "mountFormWorkflows"
+    ]
+  },
+  "services": {
+    "createCatalog": [
+      "get",
+      "resolve",
+      "children",
+      "breadcrumbs",
+      "search"
+    ],
+    "createExampleIndex": [
+      "get",
+      "forRoute"
+    ],
+    "createAppearance": [
+      "getState",
+      "setMode",
+      "setDirection",
+      "reset",
+      "subscribe",
+      "dispose"
+    ]
+  },
+  "mount": {
+    "argument": "Element",
+    "returns": "() => void",
+    "lifecycle": "mount once per root, dispose before remount"
+  },
+  "modes": [
+    "light",
+    "dark",
+    "system"
+  ],
+  "directions": [
+    "ltr",
+    "rtl"
+  ],
+  "cssProperties": [
+    "--accent",
+    "--bar-a",
+    "--bar-b",
+    "--bs-body-bg",
+    "--bs-body-color",
+    "--bs-border-color",
+    "--bs-link-color",
+    "--bs-link-color-rgb",
+    "--bs-link-hover-color-rgb",
+    "--bs-secondary-color",
+    "--button-danger",
+    "--button-info",
+    "--button-success",
+    "--button-warning",
+    "--canvas",
+    "--contrast-fill",
+    "--contrast-ink",
+    "--done-bg",
+    "--done-ink",
+    "--focus",
+    "--hero",
+    "--hero-edge",
+    "--interactive-border",
+    "--line",
+    "--link-hover",
+    "--muted",
+    "--nexus-badge-bg",
+    "--nexus-border-width",
+    "--nexus-button-bg",
+    "--nexus-card-radius",
+    "--nexus-field-border",
+    "--nexus-focus-width",
+    "--nexus-font-body",
+    "--nexus-grid-columns",
+    "--nexus-menu-bg",
+    "--nexus-numbers",
+    "--nexus-pagination-color",
+    "--nexus-pill",
+    "--nexus-space",
+    "--nexus-table-color",
+    "--nexus-transition",
+    "--nexus-z-overlay",
+    "--palette-accent",
+    "--palette-bar-a",
+    "--palette-bar-b",
+    "--palette-button-danger",
+    "--palette-button-info",
+    "--palette-button-success",
+    "--palette-button-warning",
+    "--palette-canvas",
+    "--palette-contrast-fill",
+    "--palette-contrast-ink",
+    "--palette-done-bg",
+    "--palette-done-ink",
+    "--palette-focus",
+    "--palette-hero",
+    "--palette-hero-edge",
+    "--palette-interactive-border",
+    "--palette-line",
+    "--palette-muted",
+    "--palette-primary",
+    "--palette-primary-hover",
+    "--palette-primary-ink",
+    "--palette-rail-border",
+    "--palette-rail-highlight",
+    "--palette-received-bg",
+    "--palette-received-ink",
+    "--palette-subtle",
+    "--palette-surface",
+    "--palette-text",
+    "--palette-waiting-bg",
+    "--palette-waiting-ink",
+    "--primary",
+    "--primary-hover",
+    "--primary-ink",
+    "--rail-border",
+    "--rail-highlight",
+    "--received-bg",
+    "--received-ink",
+    "--shadow",
+    "--subtle",
+    "--surface",
+    "--text",
+    "--waiting-bg",
+    "--waiting-ink"
+  ]
+}

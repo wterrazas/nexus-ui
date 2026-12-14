@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.65 |
+| Versão do documento | 1.66 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `901ae7c` e o painel estático de andamento |
+| Base inspecionada | `1f5aa18` e o contrato v1 do núcleo |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -14,7 +14,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 
 | Camada | Implementação atual | Contrato de destino |
 | --- | --- | --- |
-| Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
+| Tokens e Bootstrap | [Fonte versionada](../packages/tokens/source.json) com saídas CSS e JSON para claro e escuro. Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
 | Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 132 famílias, com 937 exemplos e 3.681 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
@@ -41,6 +41,8 @@ Referências de benchmark sustentam a evolução do Nexus UI. A auditoria de con
 ## 2. APIs, dados e rotas
 
 ### 2.1 APIs existentes
+
+O [contrato público v1](../packages/contracts.json) registra as exportações da biblioteca 0.1.0, os serviços, a montagem e as propriedades CSS. O [guia de integração](../packages/README.md) especifica consumo, descarte e compatibilidade. A fonte 1.0.0 gera `nexus-ui/tokens.css` e `nexus-ui/tokens.json`. O portal expõe também `/assets/contracts.json` e `/assets/tokens.json`. O pacote npm e o build estático exigem saídas sincronizadas.
 
 | Exportação | Contrato atual |
 | --- | --- |
@@ -253,7 +255,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | Tema | Estado e condição de fechamento |
 | --- | --- |
 | Implementação incremental | A direção navegável foi autorizada. 132 rotas têm os 937 exemplos e as 3.681 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
-| Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
+| Build e tokens | Bootstrap 5.3.9 está fixado. A [ADR 001](adr/001-tokens-e-contratos.md) registra a geração e o empacotamento dos tokens. Documentar as demais decisões do portal e das dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
 | Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |

@@ -9,6 +9,10 @@ A contagem do benchmark está concluída. A direção visual foi aprovada para a
 - [PRD](docs/PRD.md) reúne público, escopo, requisitos, critérios de aceite e fases de entrega.
 - [Especificação técnica](docs/ESPECIFICACAO-TECNICA.md) documenta a arquitetura atual, as APIs e os contratos de distribuição, testes, auditoria e CI.
 
+## Núcleo e contratos públicos
+
+Consulte o [guia de integração](packages/README.md), o [manifesto](packages/contracts.json) e a [decisão de geração](docs/adr/001-tokens-e-contratos.md). Após editar `packages/tokens/source.json`, execute `npm run tokens:build` e versione as saídas CSS e JSON. Use `npm run tokens:check` para verificar a sincronização e `npm run test:contracts` para validar o pacote em um consumidor isolado.
+
 ## Proposta visual
 
 Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia e abrir os downloads por `file:`. Quando o navegador gerenciado bloquear esse protocolo, use `npm run test:design:offline` para exercitar os mesmos HTMLs em um contexto sem rede. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
