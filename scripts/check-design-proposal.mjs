@@ -3284,6 +3284,66 @@ async function checkTabs(page, rtl = false) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkAccordion(page, audit) {
+  const example = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  const groups = [
+    ['padrao', ['Recebimento', 'Triagem', 'Encaminhamento', 'Conclusão'], ['Recebimento']],
+    ['sem-contorno', ['Conta e acesso', 'Horário de atendimento', 'Prorrogação', 'Histórico'], []],
+    ['conteudo', ['Conferência inicial', 'Registro de evidências', 'Revisão de qualidade'], ['Conferência inicial']],
+  ];
+  for (const [id, titles, initial] of groups) {
+    const accordion = example(id).locator('.nexus-accordion');
+    const headers = accordion.locator('summary');
+    const openHeaders = accordion.locator('details[open] > summary');
+    await expect(headers).toHaveText(titles);
+    await expect(openHeaders).toHaveText(initial);
+
+    if (initial.length) await headers.first().press('Space');
+    await expect(openHeaders).toHaveCount(0);
+    await headers.first().focus();
+    for (const [index, title] of titles.entries()) {
+      const header = headers.nth(index);
+      await expect(header).toBeFocused();
+      await header.press('Enter');
+      await expect(openHeaders).toHaveText([title]);
+      const panel = header.locator('..').locator('.nexus-accordion-panel');
+      await expect(panel).toBeVisible();
+      if (id === 'conteudo' && index === 0) {
+        const trigger = panel.getByRole('button', { name: 'Ver lista de conferência' });
+        const checklist = panel.locator('#accordion-checklist');
+        await expect(checklist).toBeHidden();
+        await page.keyboard.press('Tab');
+        await expect(trigger).toBeFocused();
+        await trigger.press('Space');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await expect(checklist.getByRole('listitem')).toHaveText(['Protocolo da unidade', 'Comprovante de abertura']);
+        await audit(page);
+        await trigger.press('Enter');
+        await expect(checklist).toBeHidden();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      }
+      if (index < titles.length - 1) await page.keyboard.press('Tab');
+    }
+    await headers.last().press('Space');
+    await expect(openHeaders).toHaveCount(0);
+  }
+
+  const simultaneous = example('simultaneos').locator('.nexus-accordion');
+  const headers = simultaneous.locator('summary');
+  const openHeaders = simultaneous.locator('details[open] > summary');
+  await expect(headers).toHaveText(['Prazo de triagem', 'Prazo de atendimento', 'Exceções de prazo']);
+  await expect(openHeaders).toHaveText(['Prazo de triagem', 'Prazo de atendimento']);
+  await headers.last().click();
+  await expect(openHeaders).toHaveCount(3);
+  await headers.first().press('Space');
+  await expect(openHeaders).toHaveText(['Prazo de atendimento', 'Exceções de prazo']);
+  await headers.nth(1).press('Enter');
+  await expect(openHeaders).toHaveText(['Exceções de prazo']);
+  await headers.last().press('Space');
+  await expect(openHeaders).toHaveCount(0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3537,18 +3597,7 @@ try {
   await audit();
 
   await open(sanfona.route);
-  const standard = page.locator('#exemplo-padrao .nexus-accordion');
-  await expect(standard.locator('details[open] summary')).toHaveText('Recebimento');
-  await standard.getByText('Triagem', { exact: true }).focus();
-  await page.keyboard.press('Enter');
-  await expect(standard.locator('details[open] summary')).toHaveText('Triagem');
-  await expect(page.locator('#exemplo-sem-contorno details[open]')).toHaveCount(0);
-  const simultaneous = page.locator('#exemplo-simultaneos .nexus-accordion');
-  await simultaneous.getByText('Exceções de prazo', { exact: true }).click();
-  await expect(simultaneous.locator('details[open]')).toHaveCount(3);
-  await page.getByRole('button', { name: 'Ver lista de conferência' }).click();
-  await expect(page.locator('#accordion-checklist')).toBeVisible();
-  await audit();
+  await checkAccordion(page, audit);
 
   await open(disclosures.route);
   const showTerms = page.getByRole('button', { name: 'Mostrar condições' });
@@ -3965,9 +4014,8 @@ try {
         await checkTabs(consumer);
         await audit(consumer);
       } else if (family === sanfona) {
-        const sanfonaExample = consumer.getByRole('region', { name: 'Sanfona padrão' });
-        await sanfonaExample.getByText('Triagem', { exact: true }).click();
-        await expect(sanfonaExample.locator('.nexus-accordion details[open] summary')).toHaveText('Triagem');
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkAccordion(consumer, audit);
       } else if (family === disclosures) {
         await consumer.getByRole('button', { name: 'Mostrar condições' }).click();
         await expect(consumer.locator('#disclosure-terms')).toBeVisible();

@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão de Sanfona verificou 14 variantes no catálogo e nos HTMLs sem rede em desktop escuro LTR e tela estreita clara RTL. As quatro auditorias axe passaram com a lista de conferência aberta. [Evidência de Sanfona](../docs/design/paridade-sanfona.md)
 - A revisão de Abas verificou 30 variantes no catálogo e nos HTMLs sem rede, nos temas escuro LTR e claro RTL. A distribuição justificada mantém larguras iguais quando há quebra de linha. As seis auditorias axe passaram. [Evidência de Abas](../docs/design/paridade-abas.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - A revisão de Alertas verificou 19 variantes no catálogo e nos HTMLs sem rede em desktop escuro LTR e tela estreita clara RTL. As oito auditorias axe passaram. A suíte cobre descarte e restauração por teclado, ações de consulta, foco no resumo de erros e correção dos campos. [Evidência de Alertas](../docs/design/paridade-alertas.md)

@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.52 |
+| Versão do documento | 1.53 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `778b61a` e a revisão de Abas |
+| Base inspecionada | `626059a` e a revisão de Sanfona |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -192,6 +192,8 @@ A suíte de design executa os cenários de Diálogos modais no catálogo e no HT
 A mesma suíte verifica as 19 variantes de Alertas nas duas formas de entrega. Ela cobre papéis de cor, ícones, títulos, descarte, restauração, detalhes acionáveis e validação pelo resumo de erros. [Evidência de Alertas](design/paridade-alertas.md)
 
 A cobertura de Abas reúne 30 variantes no catálogo e no HTML autônomo. Os testes percorrem a seleção, o foco e os painéis, verificam os filtros de seleção múltipla e conferem a igualdade das larguras na grade justificada ao quebrar linha. [Evidência de Abas](design/paridade-abas.md)
+
+A cobertura de Sanfona inclui os estados iniciais dos 14 painéis, a abertura exclusiva e simultânea, a ordem de foco dos cabeçalhos e a ação interna que revela a lista de conferência. A suíte usa o catálogo e o HTML autônomo. [Evidência de Sanfona](design/paridade-sanfona.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
