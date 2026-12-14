@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.34 |
-| Data | 13 de dezembro de 2026 |
-| Base inspecionada | `ad61cff` e o incremento de Segurança da conta, Cobrança e planos e Preferências de notificação |
+| Versão do documento | 1.35 |
+| Data | 14 de dezembro de 2026 |
+| Base inspecionada | `37c2ddb` e o incremento de Conexões da conta, Editar perfil e Alterar senha |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | CSS claro/escuro em [packages/tokens](../packages/tokens/index.css). Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 101 famílias, com 711 exemplos e 3.114 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 104 famílias, com 724 exemplos e 3.152 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -94,6 +94,8 @@ O mesmo módulo inicializa as buscas de aplicativos e equipes, a participação 
 Os cartões de projetos e conexões do perfil mantêm a ordem e a visibilidade no próprio catálogo e no HTML autônomo. Minha conta usa formulário nativo com prévia local e um instantâneo em memória para restaurar dados, imagens e competências. A exportação JSON cobre os campos e as competências. [Contratos](design/projetos-conexoes-minha-conta.md)
 
 As telas de configurações pessoais compartilham o controlador de configurações e a lógica de planos, pagamento e faturas do módulo de widgets. As preferências pessoais preservam a última edição salva em memória. A prévia sonora usa Web Audio e libera o contexto ao sair da página. [Contratos](design/seguranca-cobranca-preferencias-da-conta.md)
+
+Os assistentes de perfil e senha reutilizam o módulo `nexus-ui/form-workflows`. A conclusão emite o evento `nexus:wizard-complete` no formulário depois da validação da última etapa. O módulo de widgets usa o evento para atualizar a prévia de perfil e limpar os campos de senha fictícia. [Contratos](design/conexoes-editar-perfil-alterar-senha.md)
 
 ## 2.2 Catálogo e portal
 
@@ -194,7 +196,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 
 | Tema | Estado e condição de fechamento |
 | --- | --- |
-| Implementação incremental | A direção navegável foi autorizada. 101 rotas têm 711 exemplos e 3.114 variantes de referência vinculados, incluindo Segurança da conta, Cobrança e planos e Preferências de notificação. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
+| Implementação incremental | A direção navegável foi autorizada. 104 rotas têm 724 exemplos e 3.152 variantes de referência vinculados, incluindo Conexões da conta, Editar perfil e Alterar senha. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |

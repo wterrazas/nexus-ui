@@ -1,6 +1,12 @@
 # Estado atual
 
-Atualização de 13 de dezembro de 2026.
+Atualização de 14 de dezembro de 2026.
+
+- O [lote de Conexões da conta, Editar perfil e Alterar senha](../docs/design/conexoes-editar-perfil-alterar-senha.md) vinculou 13 exemplos e 38 variantes. A cobertura é de 104 de 132 rotas (78,8%), 724 de 937 exemplos (77,3%) e 3.152 de 3.681 variantes (85,6%).
+- Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. Os fluxos dirigidos cobriram reconexão em lote, opções de sincronização, confirmação de revogação e foco, prévia de mídia, ida e volta pelas etapas, conferência de senha fictícia e limpeza dos campos. Os downloads foram exercitados com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Lista de artigos, Página de artigo e Editor de artigo. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de segurança da conta, cobrança e preferências
 
 - O [lote de Segurança da conta, Cobrança e planos e Preferências de notificação](../docs/design/seguranca-cobranca-preferencias-da-conta.md) vinculou 26 exemplos e 84 variantes. A cobertura é de 101 de 132 rotas (76,5%), 711 de 937 exemplos (75,9%) e 3.114 de 3.681 variantes (84,6%).
 - Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. A rodada dirigida cobriu a confirmação de senha fictícia, a remoção de chave e sessão com retorno de foco, a comparação de planos, o CSV, o orçamento e o descarte de preferências. Os HTMLs foram testados com a rede bloqueada.

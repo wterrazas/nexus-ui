@@ -157,3 +157,5 @@ O módulo de widgets mantém o estado das integrações e as ações de equipe e
 As páginas de projetos e contatos do perfil reutilizam a estrutura de cartões para filtrar e ordenar a coleção. Minha conta mantém a edição, a prévia de mídia, os campos e as competências em memória e exporta os dados textuais em JSON. [Contratos](../docs/design/projetos-conexoes-minha-conta.md)
 
 As configurações pessoais usam o controlador de configurações do módulo de widgets. A cobrança reutiliza o estado local de planos e faturas. A segurança e as notificações mantêm controles fictícios em memória, e a amostra sonora é sintetizada pelo navegador. [Contratos](../docs/design/seguranca-cobranca-preferencias-da-conta.md)
+
+O controlador de conexões mantém histórico e conteúdo de sincronização por aplicativo fictício. Os assistentes compartilham navegação, validação e foco. O módulo de widgets consome o evento de conclusão e mantém o perfil em prévia local ou limpa as credenciais de teste, conforme o fluxo. [Contratos](../docs/design/conexoes-editar-perfil-alterar-senha.md)

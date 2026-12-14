@@ -6,16 +6,16 @@ const connections = (...args) => example('AV-M036', ...args);
 const profile = (...args) => example('AV-M037', ...args);
 const teams = (...args) => example('AV-M038', ...args);
 const base = '/catalogo/paginas/usuarios';
-const status = name => `<p class="nexus-dashboard-status mb-0" role="status" data-community-status="${name}"></p>`;
-const action = (label, name, id = '', attributes = '') => btn(label, `data-community-action="${name}" data-id="${id}" ${attributes}`);
-const list = (items, columns = false) => `<ul class="nexus-app-items${columns ? ' nexus-app-grid' : ''}" role="list">${items.join('')}</ul>`;
+export const status = name => `<p class="nexus-dashboard-status mb-0" role="status" data-community-status="${name}"></p>`;
+export const action = (label, name, id = '', attributes = '') => btn(label, `data-community-action="${name}" data-id="${id}" ${attributes}`);
+export const list = (items, columns = false) => `<ul class="nexus-app-items${columns ? ' nexus-app-grid' : ''}" role="list">${items.join('')}</ul>`;
 const member = `<div class="nexus-account-person"><span class="nexus-account-avatar" aria-hidden="true">LN</span>
   <div><strong>Lia Nunes</strong><p class="mb-0">Design de produto · Estúdio Maré</p></div></div>`;
 export const profileFollow = member + buttons(action('Seguir Lia Nunes', 'follow', '', 'aria-pressed="false"')) + status('follow');
-const filter = (label, categories) => grid(input('Buscar ' + label, 'type="search" data-community-search'),
+export const filter = (label, categories) => grid(input('Buscar ' + label, 'type="search" data-community-search'),
   choose('Categoria de ' + label, categories, 'data-community-filter'));
-const catalogItem = (name, category, body) => `<li data-community-item data-category="${category}" data-find="${name} ${category}"><strong>${name}</strong><p>${category}</p>${body}</li>`;
-const confirm = `<dialog class="nexus-record-dialog" aria-labelledby="community-confirm-title">
+export const catalogItem = (name, category, body) => `<li data-community-item data-category="${category}" data-find="${name} ${category}"><strong>${name}</strong><p>${category}</p>${body}</li>`;
+export const confirm = `<dialog class="nexus-record-dialog" aria-labelledby="community-confirm-title">
   <h3 id="community-confirm-title"></h3><p>A alteração vale durante esta demonstração.</p>
   <form method="dialog" class="nexus-record-actions"><button class="btn btn-outline-secondary" value="cancel" autofocus>Cancelar</button>
   <button class="btn btn-primary" value="confirm">Confirmar ação</button></form></dialog>`;
@@ -28,11 +28,11 @@ const providers = [
   ['social', 'Rede Farol', 'Social', 'Disponível'],
   ['crm', 'Clientes Estuário', 'CRM', 'Disponível'],
 ];
-const appRow = (id, name, category, state) => `<li data-integration="${id}" data-name="${name}" data-state="${state}"${state === 'Disponível' ? ' hidden' : ''}>
+export const appRow = (id, name, category, state, options = '') => `<li data-integration="${id}" data-name="${name}" data-state="${state}"${state === 'Disponível' ? ' hidden' : ''}>
   <strong>${name}</strong><p>${category} · <span data-integration-state>${state}</span></p>
   <details class="nexus-dashboard-menu"><summary>Opções de ${name}</summary>
   ${buttons(action('Pausar ' + name, 'pause-app', id), action('Reconectar ' + name, 'reconnect', id), action('Desconectar ' + name, 'disconnect-app', id))}
-  </details></li>`;
+  ${options}</details></li>`;
 const connectionExamples = [
   connections('G1/identidade', 'Identidade do membro', 'Vínculos do perfil demonstrativo.', 'estado papel equipe indicadores',
     member + '<p>Ativa · Administradora · Produto</p>' + grid(metric('12', 'Atividades recentes'), metric('2', 'Vínculos de equipe'))),

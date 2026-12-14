@@ -138,6 +138,10 @@ const ownSecurityPage = componentFamilies['seguranca-da-conta'];
 const ownBillingPage = componentFamilies['cobranca-e-planos'];
 const ownNotificationsPage = componentFamilies['preferencias-de-notificacao'];
 const personalSettingsFamilies = [ownSecurityPage, ownBillingPage, ownNotificationsPage];
+const ownConnectionsPage = componentFamilies['conexoes-da-conta'];
+const guidedProfilePage = componentFamilies['editar-perfil'];
+const guidedPasswordPage = componentFamilies['alterar-senha'];
+const personalWorkflowFamilies = [ownConnectionsPage, guidedProfilePage, guidedPasswordPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1721,6 +1725,85 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkPersonalWorkflows(page, family) {
+  if (family === ownConnectionsPage) {
+    const summary = page.locator('[data-community-summary]');
+    await expect(summary).toContainText('2 reconexões pendentes');
+    await page.getByRole('button', { name: 'Reconectar integrações pendentes' }).press('Enter');
+    await expect(summary).toContainText('0 reconexões pendentes');
+    const options = page.getByText('Opções de Arquivos Horizonte', { exact: true });
+    await options.press('Enter');
+    await page.getByRole('group', { name: 'Conteúdo de Arquivos Horizonte' }).getByLabel('Atividade').uncheck();
+    await page.getByRole('button', { name: 'Salvar sincronização de Arquivos Horizonte' }).press('Enter');
+    await expect(options).toBeFocused();
+    await options.press('Enter');
+    await page.getByRole('button', { name: 'Sincronizar Arquivos Horizonte', exact: true }).press('Enter');
+    await expect(page.locator('[data-community-history]').getByRole('listitem').first()).toHaveText('Arquivos Horizonte sincronizado: Novidades.');
+    await page.getByLabel('Buscar integrações').fill('estuario');
+    await page.getByLabel('Categoria de integrações').selectOption('CRM');
+    await expect(page.locator('[data-community-status="results"]')).toHaveText('1 resultado.');
+    await page.getByRole('button', { name: 'Conectar Clientes Estuário' }).press('Enter');
+    await expect(summary).toContainText('5 aplicativos conectados');
+    const revoke = page.getByRole('button', { name: 'Revogar acesso de Leitor Aurora' });
+    await revoke.press('Enter');
+    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await expect(revoke).toBeFocused();
+    await revoke.press('Enter');
+    await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
+    await expect(revoke).toBeHidden();
+    await expect(page.locator('[data-community-status="third-party"]')).toBeFocused();
+    return;
+  }
+
+  const wizard = page.locator('[data-nexus-wizard]');
+  const next = wizard.getByRole('button', { name: 'Avançar' });
+  const done = wizard.getByRole('button', { name: 'Concluir' });
+  if (family === guidedProfilePage) {
+    const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+YgnsAAAAASUVORK5CYII=', 'base64');
+    await wizard.getByLabel('Foto do perfil').setInputFiles({ name: 'amostra.png', mimeType: 'image/png', buffer: tinyPng });
+    await expect(page.locator('[data-guided-preview-photo]')).toBeVisible();
+    await next.press('Enter');
+    await wizard.getByLabel('Nome público').fill('Lia do estúdio');
+    await expect(page.locator('[data-guided-text="profileName"]')).toHaveText('Lia do estúdio');
+    await next.press('Enter');
+    await wizard.getByLabel('Competência em destaque').fill('Prototipação');
+    await wizard.getByRole('button', { name: 'Voltar' }).press('Enter');
+    await expect(wizard.getByLabel('Nome público')).toHaveValue('Lia do estúdio');
+    await next.press('Enter');
+    await expect(wizard.getByLabel('Competência em destaque')).toHaveValue('Prototipação');
+    await next.press('Enter');
+    await wizard.getByLabel('Trabalho em destaque').fill('Projeto Estuário');
+    await next.press('Enter');
+    await wizard.getByLabel('Disponibilidade do perfil').selectOption('Com agenda limitada');
+    await next.press('Enter');
+    await expect(wizard.locator('[data-wizard-value="availability"]')).toHaveText('Com agenda limitada');
+    await done.press('Enter');
+    await expect(page.locator('[data-personal-flow-status="profile"]')).toHaveText('Perfil salvo nesta demonstração.');
+    return;
+  }
+  await next.press('Enter');
+  const current = wizard.getByLabel('Senha atual de teste');
+  await current.fill('incorreta');
+  await wizard.getByRole('button', { name: 'Gerar senha de exemplo' }).press('Enter');
+  await expect(wizard.getByLabel('Nova senha de teste', { exact: true })).toHaveValue('Exemplo-Nexus-2026');
+  await next.press('Enter');
+  await expect(current).toBeFocused();
+  await current.fill('demo-atual');
+  await wizard.getByRole('button', { name: 'Exibir senhas de teste' }).press('Enter');
+  await expect(current).toHaveAttribute('type', 'text');
+  await next.press('Enter');
+  const repeat = wizard.getByLabel('Confirmar nova senha de teste');
+  await repeat.fill('diferente');
+  await done.press('Enter');
+  await expect(repeat).toBeFocused();
+  await repeat.fill('Exemplo-Nexus-2026');
+  await wizard.getByLabel('Encerrar outras sessões na demonstração').check();
+  await done.press('Enter');
+  await expect(page.locator('[data-personal-flow-status="password"]')).toHaveText(/Encerramento de outras sessões simulado/);
+  await expect(wizard.getByLabel('E-mail fictício da conta')).toBeVisible();
+  await expect(wizard.locator('#guided-password-next')).toHaveValue('');
+}
+
 async function checkPersonalSettings(page, family) {
   const status = name => page.locator('[data-user-status="' + name + '"]');
   if (family === ownSecurityPage) {
@@ -2937,6 +3020,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (personalWorkflowFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkPersonalWorkflows(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (personalSettingsFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkPersonalSettings(consumer, family);
@@ -3218,6 +3306,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of personalWorkflowFamilies) {
+    await open(family.route);
+    await checkPersonalWorkflows(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

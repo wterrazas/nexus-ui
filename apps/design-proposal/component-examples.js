@@ -1,3 +1,4 @@
+import { personalWorkflowFamilies } from './personal-workflow-examples.js';
 import { personalSettingsFamilies } from './personal-settings-examples.js';
 import { personalProfileFamilies } from './personal-profile-examples.js';
 import { communityFamilies } from './community-examples.js';
@@ -286,6 +287,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies, ...transactionFamilies, ...sellerMailFamilies, ...applicationFamilies, ...planningFamilies, ...accountFamilies, ...userSettingsFamilies, ...communityFamilies, ...personalProfileFamilies, ...personalSettingsFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies, ...transactionFamilies, ...sellerMailFamilies, ...applicationFamilies, ...planningFamilies, ...accountFamilies, ...userSettingsFamilies, ...communityFamilies, ...personalProfileFamilies, ...personalSettingsFamilies, ...personalWorkflowFamilies].map(family => [
   family.id, { ...family, route: family.route ?? '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

@@ -291,6 +291,7 @@ function mountWizard(form, signal) {
     const dialog = form.closest('dialog');
     if (dialog) dialog.close('submitted');
     else status.textContent = 'Fluxo fictício concluído.';
+    form.dispatchEvent(new form.ownerDocument.defaultView.Event('nexus:wizard-complete'));
   }, { signal });
   form.addEventListener('reset', () => queueMicrotask(() => { current = 0; show(); }), { signal });
   show();

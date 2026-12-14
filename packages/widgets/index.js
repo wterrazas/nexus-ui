@@ -3132,7 +3132,7 @@ function mountCommunityConnections(root, signal) {
     item.textContent = message;
     history.prepend(item);
     if (history.children.length > 6) history.lastElementChild.remove();
-    announce('save', 'Alterações nesta demonstração.');
+    if (root.querySelector('[data-community-status="save"]')) announce('save', 'Alterações nesta demonstração.');
   }
 
   function render() {
@@ -3148,12 +3148,16 @@ function mountCommunityConnections(root, signal) {
       pause.textContent = (state === 'Pausado' ? 'Ativar ' : 'Pausar ') + name;
       pause.disabled = state === 'Reconexão pendente';
       row.querySelector('[data-community-action="reconnect"]').hidden = state !== 'Reconexão pendente';
+      const sync = row.querySelector('[data-community-action="sync"]');
+      if (sync) sync.disabled = state !== 'Ativo';
     }
     for (const button of catalog) {
       const { state, name } = integrations.get(button.dataset.id).dataset;
       button.textContent = state === 'Disponível' ? 'Conectar ' + name : name + ' conectado';
       button.setAttribute('aria-disabled', String(state !== 'Disponível'));
     }
+    const reconnectAll = root.querySelector('[data-community-action="reconnect-all"]');
+    if (reconnectAll) reconnectAll.disabled = !pending;
     summary.textContent = connected + (connected === 1 ? ' aplicativo conectado' : ' aplicativos conectados') +
       ' · ' + pending + (pending === 1 ? ' reconexão pendente.' : ' reconexões pendentes.');
   }
@@ -3189,6 +3193,31 @@ function mountCommunityConnections(root, signal) {
       const { name } = integrations.get(button.dataset.id).dataset;
       updateApp(button, 'Ativo', name + ' reconectado.', 'apps');
     },
+    'reconnect-all'() {
+      let count = 0;
+      for (const row of integrations.values()) if (row.dataset.state === 'Reconexão pendente') {
+        row.dataset.state = 'Ativo';
+        count++;
+      }
+      const message = count + (count === 1 ? ' integração reconectada.' : ' integrações reconectadas.');
+      record(message);
+      render();
+      announce('apps', message, true);
+    },
+    'configure-sync'(button) {
+      const row = integrations.get(button.dataset.id);
+      row.dataset.syncTopics = [...row.querySelectorAll('[data-sync-topic]:checked')].map(field => field.value).join(', ');
+      updateApp(button, row.dataset.state, 'Sincronização configurada para ' + row.dataset.name + '.', 'apps');
+    },
+    sync(button) {
+      const row = integrations.get(button.dataset.id);
+      const topics = row.dataset.syncTopics ?? 'Novidades, Atividade';
+      if (!topics) {
+        announce('apps', 'Escolha algum conteúdo para sincronizar.');
+        return;
+      }
+      updateApp(button, row.dataset.state, row.dataset.name + ' sincronizado: ' + topics + '.', 'apps');
+    },
     'connect-app'(button) {
       const { name } = integrations.get(button.dataset.id).dataset;
       updateApp(button, 'Ativo', name + ' conectado na demonstração.', 'catalog');
@@ -3206,11 +3235,12 @@ function mountCommunityConnections(root, signal) {
     const button = event.target.closest('[data-community-action]');
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     const action = button.dataset.communityAction;
-    if (action === 'disconnect-app' || action === 'revoke-key') {
+    if (['disconnect-app', 'revoke-key', 'revoke-third-party'].includes(action)) {
       opener = button;
       dialog.returnValue = '';
-      dialog.querySelector('h3').textContent = action === 'revoke-key' ? 'Revogar o identificador de exemplo?' :
-        'Desconectar ' + integrations.get(button.dataset.id).dataset.name + '?';
+      const titles = { 'revoke-key': 'Revogar o identificador de exemplo?',
+        'revoke-third-party': 'Revogar acesso de ' + button.dataset.id + '?' };
+      dialog.querySelector('h3').textContent = titles[action] ?? 'Desconectar ' + integrations.get(button.dataset.id).dataset.name + '?';
       dialog.showModal();
       return;
     }
@@ -3226,6 +3256,9 @@ function mountCommunityConnections(root, signal) {
     if (button.dataset.communityAction === 'disconnect-app') {
       const name = integrations.get(button.dataset.id).dataset.name;
       updateApp(button, 'Disponível', name + ' desconectado.', 'apps', true);
+    } else if (button.dataset.communityAction === 'revoke-third-party') {
+      removeDemoItems([button.closest('li')], announce, 'third-party', 'Acesso fictício de ' + button.dataset.id + ' revogado.');
+      record('Acesso de ' + button.dataset.id + ' revogado.');
     } else {
       key.hidden = true;
       const create = root.querySelector('[data-community-action="create-key"]');
@@ -3235,7 +3268,7 @@ function mountCommunityConnections(root, signal) {
       announce('key', 'Identificador de exemplo revogado.');
     }
   }, { signal });
-  linkToMemberList(root);
+  if (root.querySelector('[data-account-return]')) linkToMemberList(root);
   render();
 }
 
@@ -3441,20 +3474,12 @@ function mountPersonalAccount(root, signal) {
     const [file] = control.files;
     control.value = '';
     if (!file) return;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+    if (!canPreviewPersonalImage(file)) {
       announce('media', 'Escolha um PNG, JPEG ou WebP de até 2 MB.');
       return;
     }
     try {
-      const reader = new browser.FileReader();
-      const value = await new Promise((resolve, reject) => {
-        reader.addEventListener('load', () => resolve(reader.result), { once: true });
-        reader.addEventListener('error', () => reject(reader.error), { once: true });
-        reader.readAsDataURL(file);
-      });
-      const preview = new browser.Image();
-      preview.src = value;
-      await preview.decode();
+      const value = await readPersonalImage(file, browser);
       if (signal.aborted || version !== request[key]) return;
       image[key] = value;
       renderPreview();
@@ -3554,6 +3579,128 @@ function mountPersonalAccount(root, signal) {
   render();
 }
 
+function canPreviewPersonalImage(file) {
+  return ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) && file.size <= 2 * 1024 * 1024;
+}
+
+async function readPersonalImage(file, browser) {
+  const reader = new browser.FileReader();
+  const value = await new Promise((resolve, reject) => {
+    reader.addEventListener('load', () => resolve(reader.result), { once: true });
+    reader.addEventListener('error', () => reject(reader.error), { once: true });
+    reader.readAsDataURL(file);
+  });
+  const preview = new browser.Image();
+  preview.src = value;
+  await preview.decode();
+  return value;
+}
+
+function mountGuidedPersonalProfile(root, signal) {
+  const valueNodes = [...root.querySelectorAll('[data-guided-text]')];
+  if (!valueNodes.length) return;
+  const form = root.querySelector('[data-nexus-wizard]');
+  const announce = name => root.querySelector('[data-personal-flow-status="' + name + '"]');
+  const doc = root.ownerDocument;
+  const initials = root.querySelector('[data-guided-initials]');
+  const request = { photo: 0, cover: 0 };
+
+  function render() {
+    for (const node of valueNodes) {
+      node.textContent = form.elements.namedItem(node.dataset.guidedText).value.trim() || 'Não preenchido';
+    }
+    initials.textContent = recordInitials(form.elements.namedItem('profileName').value.trim(), '—');
+  }
+
+  function validate() {
+    for (const name of ['profileName', 'skill']) {
+      const field = form.elements.namedItem(name);
+      field.setCustomValidity(field.value && !field.value.trim() ? 'Preencha este campo.' : '');
+    }
+  }
+  form.addEventListener('input', () => {
+    validate();
+    render();
+    announce('profile').textContent = '';
+  }, { signal });
+  form.addEventListener('submit', validate, { capture: true, signal });
+  form.addEventListener('change', async event => {
+    const field = event.target;
+    const type = field.dataset.guidedImage;
+    if (!type) return;
+    const [file] = field.files;
+    field.value = '';
+    if (!file) return;
+    const revision = ++request[type];
+    if (!canPreviewPersonalImage(file)) {
+      announce('media').textContent = 'Escolha um PNG, JPEG ou WebP de até 2 MB.';
+      return;
+    }
+    try {
+      const value = await readPersonalImage(file, doc.defaultView);
+      if (signal.aborted || revision !== request[type]) return;
+      const preview = root.querySelector('[data-guided-preview-' + type + ']');
+      preview.src = value;
+      preview.hidden = false;
+      if (type === 'photo') initials.hidden = true;
+      announce('media').textContent = 'Prévia da ' + (type === 'photo' ? 'foto' : 'capa') + ' atualizada.';
+    } catch {
+      if (!signal.aborted && revision === request[type]) announce('media').textContent = 'O arquivo escolhido não pôde ser exibido.';
+    }
+  }, { signal });
+  form.addEventListener('nexus:wizard-complete', () => {
+    announce('profile').textContent = 'Perfil salvo nesta demonstração.';
+  }, { signal });
+  render();
+}
+
+function mountGuidedPassword(root, signal) {
+  const generate = root.querySelector('[data-guided-generate]');
+  if (!generate) return;
+  const form = generate.closest('form');
+  const showButtons = [...form.querySelectorAll('[data-guided-show]')];
+  const { account, sessions } = form.elements;
+  const [current, next, repeat] = ['current', 'next', 'repeat'].map(name => form.elements.namedItem('guided-password-' + name));
+  const result = root.querySelector('[data-personal-flow-status="password"]');
+
+  function validate() {
+    account.setCustomValidity(account.value !== 'lia@example.invalid' && account.value ? 'Use a conta de teste lia@example.invalid.' : '');
+    current.setCustomValidity(current.value !== 'demo-atual' && current.value ? 'Use demo-atual como senha atual de teste.' : '');
+    next.setCustomValidity(next.value && (next.value.length < 8 || next.value === current.value) ?
+      'Use pelo menos oito caracteres e escolha um valor diferente da senha atual de teste.' : '');
+    repeat.setCustomValidity(repeat.value && repeat.value !== next.value ? 'As novas senhas precisam ser iguais.' : '');
+  }
+  function toggleVisibility(visible) {
+    for (const button of showButtons) button.setAttribute('aria-pressed', String(visible));
+    for (const field of [current, next, repeat]) field.type = visible ? 'text' : 'password';
+  }
+
+  form.addEventListener('input', () => {
+    validate();
+    result.textContent = '';
+  }, { signal });
+  form.addEventListener('submit', validate, { capture: true, signal });
+  generate.addEventListener('click', () => {
+    next.value = 'Exemplo-Nexus-2026';
+    validate();
+    next.focus();
+    result.textContent = 'Senha fictícia preenchida: Exemplo-Nexus-2026.';
+  }, { signal });
+  for (const button of showButtons) {
+    button.addEventListener('click', () => toggleVisibility(button.getAttribute('aria-pressed') === 'false'), { signal });
+  }
+  form.addEventListener('nexus:wizard-complete', () => {
+    const endSessions = sessions.checked;
+    form.reset();
+    validate();
+    toggleVisibility(false);
+    queueMicrotask(() => {
+      if (!signal.aborted) form.querySelector('[data-step-heading]').focus();
+    });
+    result.textContent = 'Senha fictícia atualizada.' + (endSessions ? ' Encerramento de outras sessões simulado.' : '');
+  }, { signal });
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -3578,6 +3725,8 @@ export function mountWidgets(root) {
   mountCommunityProfile(root, signal);
   mountPersonalDirectory(root, signal);
   mountPersonalAccount(root, signal);
+  mountGuidedPersonalProfile(root, signal);
+  mountGuidedPassword(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
