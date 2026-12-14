@@ -2859,9 +2859,14 @@ async function checkUserSettings(page, family) {
     await expect(page.getByRole('rowheader', { name: '13/12 · 09:15' })).toBeHidden();
     const end = page.getByRole('button', { name: 'Encerrar sessão de Notebook do estúdio' });
     await end.press('Enter');
-    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await page.keyboard.press('Escape');
     await expect(end).toBeFocused();
-    await end.press('Enter');
+    await end.evaluate(button => {
+      const dialog = button.ownerDocument.getElementById('nexus-user-confirm').closest('dialog');
+      button.click();
+      dialog.querySelector('[value="cancel"]').click();
+      button.click();
+    });
     await confirm.press('Enter');
     await expect(end).toBeHidden();
     await expect(page.locator('[data-user-status="sessions"]')).toBeFocused();

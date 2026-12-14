@@ -3017,6 +3017,20 @@ function personalNotificationSettings({ find, all, field, announce }, doc, signa
   };
 }
 
+function bindDialogDecision(dialog, signal, onDecision) {
+  dialog.addEventListener('submit', event => {
+    event.preventDefault();
+    const result = event.submitter?.value ?? 'cancel';
+    dialog.close(result);
+    onDecision(result);
+  }, { signal });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    dialog.close('cancel');
+    onDecision('cancel');
+  }, { signal });
+}
+
 function mountUserSettings(root, signal) {
   const form = root.querySelector('[data-user-settings]');
   if (!form) return;
@@ -3064,18 +3078,18 @@ function mountUserSettings(root, signal) {
     const title = confirmations[button.dataset.userAction];
     if (title) {
       trigger = button;
-      dialog.returnValue = '';
       find('#nexus-user-confirm').textContent = title;
       dialog.showModal();
     } else {
       dispatch(button);
     }
   }, { signal });
-  dialog?.addEventListener('close', () => {
-    trigger?.focus();
-    if (dialog.returnValue === 'confirm' && trigger) dispatch(trigger);
+  if (dialog) bindDialogDecision(dialog, signal, result => {
+    const button = trigger;
     trigger = undefined;
-  }, { signal });
+    button.focus();
+    if (result === 'confirm') dispatch(button);
+  });
   form.addEventListener('submit', event => {
     event.preventDefault();
     const invalid = all('[data-user-setting]').find(field => !field.validity.valid);
@@ -3254,10 +3268,9 @@ function mountCommunityConnections(root, signal) {
     }
     actions[action]?.(button);
   }, { signal });
-  function finishConfirmation(result) {
+  bindDialogDecision(dialog, signal, result => {
     const button = opener;
     opener = undefined;
-    dialog.close(result);
     if (result !== 'confirm') {
       button.focus();
       return;
@@ -3276,15 +3289,7 @@ function mountCommunityConnections(root, signal) {
       record('Identificador de exemplo revogado.');
       announce('key', 'Identificador de exemplo revogado.');
     }
-  }
-  dialog.addEventListener('submit', event => {
-    event.preventDefault();
-    finishConfirmation(event.submitter?.value ?? 'cancel');
-  }, { signal });
-  dialog.addEventListener('cancel', event => {
-    event.preventDefault();
-    finishConfirmation('cancel');
-  }, { signal });
+  });
   if (root.querySelector('[data-account-return]')) linkToMemberList(root);
   render();
 }
