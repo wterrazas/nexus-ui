@@ -371,6 +371,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "HTMLs autônomos com rede bloqueada"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": ["Busca", "Links do inventário", "Diálogos em contexto", "Verificação e recuperação"],
+      "comparison": "Busca, links de exemplo e formulários preservam a ordem do foco e os estados acessíveis.",
+      "verification": ["Claro LTR e escuro RTL a 320 px", "Escuro LTR a 1440 px", "Teclado, axe e árvore de acessibilidade do Chromium", "Oito HTMLs de autenticação com rede bloqueada"],
+      "status": "verified-in-browser",
+      "details": "../design/revisao-acessibilidade-catalogo.md"
     }
   ],
   "prototypeStandard": {

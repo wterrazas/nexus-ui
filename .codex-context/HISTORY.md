@@ -134,3 +134,5 @@
 - O lote de Nova negociação, Diálogos em contexto e Painéis básicos vinculou 43 exemplos e 106 variantes. [Contratos](../docs/design/negociacao-dialogos-paineis.md)
 
 - O lote de Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações vinculou 64 exemplos e 141 variantes e completou os vínculos do inventário. [Contratos](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md)
+
+- A primeira rodada de acessibilidade corrigiu o atalho de busca, o foco nos destinos do inventário e o vínculo dos erros de autenticação com seus campos. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md)

@@ -4934,6 +4934,9 @@ function mountEmailVerification(form, feedback, next, signal) {
   }, { signal });
   resend.addEventListener('click', () => {
     if (resend.getAttribute('aria-disabled') === 'true') return;
+    code.value = '';
+    code.removeAttribute('aria-invalid');
+    next.hidden = true;
     resend.setAttribute('aria-disabled', 'true');
     resend.textContent = 'Aguarde 5 segundos';
     feedback.textContent = 'Reenvio simulado. Consulte o código na ajuda e aguarde 5 segundos para reenviar.';
@@ -4961,7 +4964,9 @@ function mountPasswordReset(form, feedback, signal) {
     feedback.textContent = '';
   }
 
-  form.addEventListener('input', clearFeedback, { signal });
+  form.addEventListener('input', event => {
+    if (event.target !== endOtherSessions || confirmation.getAttribute('aria-invalid') !== 'true') clearFeedback();
+  }, { signal });
   visibility.addEventListener('click', () => showPasswords(visibility.getAttribute('aria-pressed') === 'false'), { signal });
   form.querySelector('[data-auth-generate]').addEventListener('click', () => {
     password.value = confirmation.value = 'demo-nexus-2026';
@@ -5140,6 +5145,7 @@ function mountTwoStepDemo(root, signal) {
       sample.textContent = expected;
       code.value = '';
     }
+    if (event.target === trust && code.getAttribute('aria-invalid') === 'true') return;
     status.textContent = '';
     code.removeAttribute('aria-invalid');
   }, { signal });

@@ -20,7 +20,7 @@ const externalProviders = [['google','Google'], ['apple','Apple'], ['microsoft',
 const secret = (label, id) => input(label, `type="password" id="${id}" autocomplete="new-password" minlength="8" required data-auth-secret`);
 const visibility = btn('Mostrar senha', 'data-auth-visibility aria-pressed="false"');
 const submit = label => `<button class="btn btn-primary" type="submit">${label}</button>`;
-const recoveryStatus = '<p class="nexus-dashboard-status mb-0" role="status" data-auth-recovery-status></p>';
+const recoveryStatus = id => `<p class="nexus-dashboard-status mb-0" id="${id}" role="status" data-auth-recovery-status></p>`;
 const rotation = title => `<div class="nexus-presentation">${carousel(title, {
   count: 3, fade: true, autoplay: false, caption: 'below', content: panorama,
 })}</div>`;
@@ -71,9 +71,9 @@ const verifyEmail = example('AV-M066', 'G1/codigo', 'Verificação fictícia de 
   'Consulte o código na ajuda da demonstração.',
   'seis-digitos verificar reenvio-com-espera ajuda-expansivel', `
   <form class="d-grid gap-2" data-auth-recovery="verify">
-    ${grid(input('Código de seis dígitos', 'id="auth-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required'))}
+    ${grid(input('Código de seis dígitos', 'id="auth-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required aria-errormessage="auth-verify-feedback"'))}
     ${buttons(submit('Verificar código'), btn('Simular reenvio', 'data-auth-resend'))}
-    ${recoveryStatus}
+    ${recoveryStatus('auth-verify-feedback')}
     <details><summary>Ajuda com o código</summary><p class="mb-0">Use o código fictício <strong>204816</strong>.</p></details>
   </form>
   <div data-auth-recovery-next hidden>${destination('Abrir redefinição de senha', 'redefinir-senha', 'redefinicao-de-senha')}</div>
@@ -83,11 +83,12 @@ const resetPassword = example('AV-M067', 'G1/senha', 'Redefinição fictícia de
   'Digite uma senha fictícia com oito caracteres ou use o exemplo preenchido.',
   'gerar-exemplo nova-senha confirmacao-de-senha exibir-senha encerrar-outras-sessoes-ficticias resultado', `
   <form class="d-grid gap-2" data-auth-recovery="reset">
-    ${grid(secret('Nova senha fictícia', 'auth-reset-password'), secret('Confirme a nova senha', 'auth-reset-confirm'))}
+    ${grid(secret('Nova senha fictícia', 'auth-reset-password'),
+      input('Confirme a nova senha', 'type="password" id="auth-reset-confirm" autocomplete="new-password" minlength="8" required aria-errormessage="auth-reset-feedback"'))}
     ${buttons(btn('Preencher senha de exemplo', 'data-auth-generate'), visibility)}
     <label><input class="form-check-input" type="checkbox" data-auth-end-other> Encerrar outras sessões fictícias</label>
     ${buttons(submit('Redefinir senha fictícia'))}
-    ${recoveryStatus}
+    ${recoveryStatus('auth-reset-feedback')}
   </form>
   ${destination('Voltar para Entrar', 'entrar', 'entrar')}
   `, 'full');
@@ -96,9 +97,9 @@ const recoverPassword = example('AV-M068', 'G1/recuperacao', 'Recuperação fict
   'Use um endereço terminado em example.invalid para simular a recuperação.',
   'e-mail link-de-recuperacao alternativa-por-mensagem-de-texto retorno-para-consultar-o-e-mail', `
   <form class="d-grid gap-2" data-auth-recovery="request">
-    ${grid(input('E-mail de recuperação fictício', 'id="auth-recovery-email" type="email" placeholder="lia@example.invalid" required'))}
+    ${grid(input('E-mail de recuperação fictício', 'id="auth-recovery-email" type="email" placeholder="lia@example.invalid" required aria-errormessage="auth-recovery-feedback"'))}
     ${buttons(submit('Simular link de recuperação'), btn('Simular mensagem de texto', 'data-auth-recover-text'))}
-    ${recoveryStatus}
+    ${recoveryStatus('auth-recovery-feedback')}
   </form>
   <div data-auth-recovery-next hidden>${destination('Consultar e-mail fictício', 'verificar-email', 'verificacao-de-email')}</div>
   `, 'full');
@@ -116,10 +117,10 @@ const twoStepVerification = example('AV-M069', 'G1/metodos', 'Verificação em d
       ${methods.map(([id, label, code], index) => `<label><input class="form-check-input" type="radio" name="two-step-method"
         value="${id}" data-demo-code="${code}"${index === 0 ? ' checked' : ''}> ${label}</label>`).join('')}
     </fieldset>
-    ${grid(input('Código do método escolhido', 'id="auth-two-step-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required'))}
+    ${grid(input('Código do método escolhido', 'id="auth-two-step-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required aria-errormessage="auth-two-step-feedback"'))}
     <label><input class="form-check-input" type="checkbox" data-auth-trust> Confiar neste dispositivo na demonstração</label>
     ${buttons(submit('Confirmar segunda etapa'))}
-    <p class="nexus-dashboard-status mb-0" role="status" data-auth-two-step-status></p>
+    <p class="nexus-dashboard-status mb-0" id="auth-two-step-feedback" role="status" data-auth-two-step-status></p>
     <details><summary>Ajuda com a verificação</summary><p class="mb-0">Código fictício para o método selecionado:
       <strong data-auth-two-step-sample>${methods[0][2]}</strong>.</p></details>
   </form>

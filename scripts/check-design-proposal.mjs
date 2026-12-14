@@ -1870,7 +1870,10 @@ async function checkAuthRecovery(page, family) {
     await expect(feedback).toContainText('Código incorreto');
     await expect(code).toBeFocused();
     await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await expect(code).toHaveAttribute('aria-errormessage', 'auth-verify-feedback');
     await resend.press('Enter');
+    await expect(code).toHaveValue('');
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true');
     await expect(page.getByRole('button', { name: 'Aguarde 5 segundos' })).toBeDisabled();
     await expect(feedback).toContainText('Reenvio simulado');
     await page.locator('summary').filter({ hasText: 'Ajuda com o código' }).press('Enter');
@@ -1904,6 +1907,10 @@ async function checkAuthRecovery(page, family) {
     await expect(feedback).toHaveText('As senhas devem coincidir.');
     await expect(confirmation).toBeFocused();
     await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    await expect(confirmation).toHaveAttribute('aria-errormessage', 'auth-reset-feedback');
+    await page.getByLabel('Encerrar outras sessões fictícias').check();
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    await expect(feedback).toHaveText('As senhas devem coincidir.');
     await sample.press('Enter');
     await page.getByLabel('Encerrar outras sessões fictícias').check();
     await submit.press('Enter');
@@ -1950,7 +1957,12 @@ async function checkCheckoutListing(page, family) {
     await confirm.press('Enter');
     await expect(status).toHaveText('Código incorreto para este método.');
     await expect(code).toBeFocused();
+    await expect(code).toHaveAttribute('aria-errormessage', 'auth-two-step-feedback');
+    await page.getByLabel('Confiar neste dispositivo na demonstração').press('Space');
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await expect(status).toHaveText('Código incorreto para este método.');
     await page.getByLabel('SMS', { exact: true }).check();
+    await expect(code).not.toHaveAttribute('aria-invalid', 'true');
     await expect(code).toHaveValue('');
     await expect(sample).toHaveText('942075');
     await code.fill('942075');
@@ -2068,6 +2080,9 @@ async function checkContextPanels(page, family) {
   }
   await page.getByRole('button', { name: 'Abrir confirmação' }).press('Enter');
   const open = page.getByRole('dialog');
+  await page.keyboard.press('Control+k');
+  await expect(open).toHaveCount(1);
+  await expect(open).toHaveAccessibleName('Arquivar rascunho');
   const confirmation = open.getByLabel('Texto para confirmação');
   await confirmation.fill('INCORRETO');
   await open.getByRole('button', { name: 'Arquivar rascunho' }).press('Enter');
@@ -3122,7 +3137,17 @@ try {
     face.family.includes('Urbanist') && face.status === 'loaded')), true);
   await audit();
   await page.keyboard.press('/');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const searchLauncher = page.getByRole('button', { name: 'Buscar no catálogo' }).first();
+  await searchLauncher.focus();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  await page.getByRole('searchbox').fill('diálogos');
+  await page.keyboard.press('Escape');
+  await expect(searchLauncher).toBeFocused();
+  await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveValue('');
   await page.getByRole('searchbox').fill('caixa de dialogo');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Diálogos modais' })).toBeVisible();
@@ -3291,6 +3316,7 @@ try {
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await page.getByRole('link', { name: 'Abrir demonstração' }).last().click();
   await expect(page).toHaveURL(/#exemplo-contexto$/);
+  await expect(page.locator('#exemplo-contexto h2')).toBeFocused();
 
   await open(abas.route);
   await page.getByRole('tab', { name: 'Resumo' }).focus();
@@ -3630,6 +3656,7 @@ try {
   await expect(page.getByText('5 exemplos e 16 variantes.')).toBeVisible();
   await page.getByRole('link', { name: 'Abrir demonstração' }).first().click();
   await expect(page).toHaveURL(/#exemplo-legendas$/);
+  await expect(page.locator('#exemplo-legendas h2')).toBeFocused();
   await audit();
   const automatic = page.getByRole('region', { name: 'Visão geral do projeto' });
   await automatic.getByRole('button', { name: 'Pausar reprodução' }).click();

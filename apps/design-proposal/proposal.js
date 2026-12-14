@@ -65,8 +65,12 @@ const dialog = document.querySelector('#search-dialog');
 const search = document.querySelector('#search-input');
 const results = document.querySelector('#search-results');
 let catalog;
+let searchOrigin;
 function openSearch() {
   if (dialog.open) return;
+  searchOrigin = document.activeElement;
+  search.value = '';
+  renderSearch();
   dialog.showModal();
   search.focus();
 }
@@ -86,9 +90,9 @@ document.querySelector('#toggle-menu').addEventListener('click', event => {
   if (!open) revealActiveRailLink();
 });
 document.addEventListener('keydown', event => {
-  const shortcut = (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) ||
-    (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey);
-  if (shortcut && !event.target.closest('input, textarea, select, [contenteditable]') && !dialog.open) {
+  const shortcut = event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+  if (shortcut && !event.defaultPrevented && !event.isComposing &&
+      !event.target.closest('input, textarea, select, [contenteditable]') && !document.querySelector('dialog:modal')) {
     event.preventDefault();
     openSearch();
   }
@@ -115,9 +119,18 @@ function renderSearch() {
     (matches.length ? 'Resultados exibidos: ' + matches.length : 'Nenhuma página encontrada.') : 'Digite para buscar por assunto ou página.';
 }
 search.addEventListener('input', renderSearch);
+dialog.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || event.isComposing) return;
+  event.preventDefault();
+  dialog.close();
+});
 dialog.addEventListener('close', () => {
-  search.value = '';
-  renderSearch();
+  if (dialog.open) return;
+  if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+    const returnTarget = searchOrigin?.isConnected && searchOrigin !== document.body && searchOrigin.getClientRects().length
+      ? searchOrigin : document.querySelector('#open-search');
+    returnTarget.focus();
+  }
 });
 document.querySelector('#search-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -295,6 +308,7 @@ function inventory(examples) {
     if (example.implementation) {
       const demo = link('Abrir demonstração', example.implementation);
       demo.className = 'inventory-example-link';
+      demo.setAttribute('aria-label', 'Abrir demonstração: ' + example.label);
       item.append(demo);
     }
     list.append(item);
@@ -345,7 +359,17 @@ async function start() {
       if (sample === 'table') renderers.table(panel, preferences);
       if (sample === 'dashboard') renderers.dashboard(panel, preferences);
       renderComponents(panel, family, preferences, actions);
-      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      const target = document.getElementById(location.hash.slice(1));
+      if (target?.classList.contains('component-example')) {
+        if (document.activeElement === document.body) {
+          const heading = target.querySelector('h2');
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+        target.scrollIntoView();
+      } else {
+        target?.scrollIntoView();
+      }
     } else {
       renderers[sample](panel, preferences);
     }

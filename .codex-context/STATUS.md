@@ -2,6 +2,13 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A [primeira rodada de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md) corrigiu a busca por teclado, o foco nos destinos do inventário e a associação de erros aos campos de autenticação. O inventário mantém os vínculos das 132 rotas, dos 937 exemplos e das 3.681 variantes.
+- Os 25 testes automatizados e a checagem das 132 rotas passaram. Os percursos de teclado e o axe foram verificados no Chromium em claro LTR e escuro RTL a 320 px e escuro LTR a 1440 px. Os quatro fluxos de verificação e recuperação foram executados também nos oito HTMLs correspondentes aos dois ambientes móveis com a rede bloqueada.
+- A árvore de acessibilidade do Chromium confirmou a referência às mensagens de erro na verificação de e-mail, na recuperação de senha e na verificação em duas etapas. A leitura com tecnologia assistiva segue pendente. O ambiente não disponibiliza um leitor de tela instalado.
+- A suíte de design chegou ao bloqueio de `file:` pelo Chromium gerenciado no primeiro download (`nexus-alertas.html`). O aceite formal de paridade permanece pendente.
+
+## Validação do lote de painéis finais
+
 - O [lote de Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md) vinculou 64 exemplos e 141 variantes. A cobertura chega a 132 de 132 rotas, 937 de 937 exemplos e 3.681 de 3.681 variantes, todos a 100%.
 - Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as quatro páginas, o painel e os 16 HTMLs baixáveis.
 - Os testes dirigidos cobriram períodos e filtros, notificações, vagas, respostas, alertas, restauração da projeção, aprovações, exclusão com confirmação e seleção de arquivos. As páginas foram verificadas no axe a 320 px, nos dois temas e direções, e a 1440 px em escuro LTR. Os 16 HTMLs foram exercitados com a rede bloqueada.

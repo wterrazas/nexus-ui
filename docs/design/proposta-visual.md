@@ -8,7 +8,7 @@ Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm run desi
 
 | Rota | O que experimentar |
 | --- | --- |
-| `/` | Seções do catálogo, atalhos para amostras e busca em 132 destinos. O atalho de teclado é `/`. |
+| `/` | Seções do catálogo, atalhos para amostras e busca em 132 destinos. A busca abre com Ctrl+K ou ⌘+K. |
 | `/catalogo/componentes/interface/botoes` | Hierarquia, estados desabilitados, feedback das ações e cópia do trecho HTML. O trecho requer os estilos Nexus e Bootstrap da prévia. |
 | `/catalogo/formularios-e-tabelas/validacao` | Envio com campos ausentes, validação nativa do e-mail, correção, confirmação local e limpeza. |
 | `/catalogo/formularios-e-tabelas/tabelas-interativas/filtros` | Busca por assunto, equipe ou ID, filtro de status, ordenação, páginas, estado vazio e exportação do resultado filtrado. |
