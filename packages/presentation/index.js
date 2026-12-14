@@ -8,8 +8,8 @@ function mountCarousel(scope, signal) {
   const configuredDelay = Number(scope.dataset.carouselInterval);
   const delay = configuredDelay >= 1000 ? configuredDelay : 5000;
   let current = Math.max(0, slides.findIndex(slide => !slide.hidden));
-  let playing = scope.hasAttribute('data-carousel-autoplay') && !motion.matches;
-  let hovered = false;
+  let playing = scope.hasAttribute('data-carousel-autoplay') && !motion.matches && !scope.contains(document.activeElement);
+  let hovered = document.defaultView.matchMedia('(hover: hover)').matches && scope.matches(':hover');
   let timer;
   let fadeLayer;
   let pointerRotation;

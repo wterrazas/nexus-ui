@@ -859,6 +859,162 @@ async function checkFooter(page) {
   await expect(table.getByRole('row')).toHaveCount(21);
 }
 
+async function checkCarouselVariants(page, audit, rtl = false) {
+  const region = name => page.getByRole('region', { name, exact: true });
+  await checkCarousel(page, rtl);
+  const illustrated = region('Etapas do projeto');
+  for (const [index, name] of ['Pesquisa', 'Planejamento', 'Implementação', 'Acompanhamento'].entries()) {
+    const control = illustrated.getByRole('button', { name: (index + 1) + ': ' + name, exact: true });
+    await control.press('Enter');
+    await expect(control).toHaveAttribute('aria-current', 'true');
+    await expect(illustrated.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  const photo = illustrated.locator('.nexus-carousel-photo').first();
+  if (isStandalone(page)) await expect(photo).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+
+  const thumbnails = region('Galeria do projeto');
+  const controls = thumbnails.locator('[data-thumbnail]');
+  await expect(controls).toHaveCount(4);
+  for (const [index, title] of ['Pesquisa', 'Planejamento', 'Implementação', 'Acompanhamento'].entries()) {
+    await controls.nth(index).press('Enter');
+    await expect(controls.nth(index)).toHaveAttribute('aria-current', 'true');
+    await expect(thumbnails.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  }
+  const campaign = region('Atividades do piloto');
+  for (const [index, text] of ['Revisar notas da pesquisa.', 'Confirmar datas com as equipes.', 'Registrar retorno do piloto.'].entries()) {
+    await campaign.locator('[data-slide-to]').nth(index).press('Enter');
+    await campaign.locator('[data-slide]:visible summary').press('Enter');
+    await expect(campaign.getByText(text, { exact: true })).toBeVisible();
+  }
+  const below = region('Resumo das entregas');
+  await below.getByRole('button', { name: 'Anterior' }).press('Enter');
+  await expect(below.getByRole('group', { name: '3 de 3: Implementação' })).toBeVisible();
+  await below.getByRole('button', { name: 'Próximo' }).press('Enter');
+  await expect(below.getByRole('group', { name: '1 de 3: Pesquisa' })).toBeVisible();
+
+  const automatic = region('Visão geral do projeto');
+  const slide = automatic.locator('[data-slide]:visible');
+  const rotation = automatic.locator('[data-carousel-rotation]');
+  const previous = automatic.getByRole('button', { name: 'Anterior' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await previous.focus();
+  await expect(rotation).toHaveText('Iniciar reprodução');
+  const selected = await slide.getAttribute('aria-label');
+  await page.clock.runFor(5100);
+  await expect(slide).toHaveAttribute('aria-label', selected);
+  await rotation.press('Enter');
+  await expect(rotation).toHaveText('Pausar reprodução');
+  await expect(automatic.locator('[data-carousel-status]')).toHaveAttribute('aria-live', 'off');
+  await automatic.hover();
+  await page.clock.runFor(5100);
+  await expect(slide).toHaveAttribute('aria-label', selected);
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(5100);
+  await expect(slide).not.toHaveAttribute('aria-label', selected);
+  await rotation.click();
+  await expect(rotation).toHaveText('Iniciar reprodução');
+  await expect(automatic.locator('[data-carousel-status]')).toHaveAttribute('aria-live', 'polite');
+
+  const fadeStarted = await previous.evaluate(button => {
+    button.click();
+    return !!button.closest('[data-nexus-carousel]').querySelector('.nexus-carousel-outgoing');
+  });
+  assert.ok(fadeStarted);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await previous.press('Enter');
+  await expect(automatic.locator('.nexus-carousel-outgoing')).toHaveCount(0);
+  await audit(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkCarouselMountWithFocus(page) {
+  const state = await page.locator('[data-carousel-autoplay]').evaluate(async sample => {
+    const { mountPresentation } = await import('/modules/presentation.js');
+    const root = document.createElement('div');
+    const carousel = sample.cloneNode(true);
+    carousel.dataset.carouselInterval = '1000';
+    root.append(carousel);
+    document.body.append(root);
+    const control = carousel.querySelector('[data-slide-step]');
+    control.focus();
+    const initial = carousel.querySelector('[data-slide]:not([hidden])').getAttribute('aria-label');
+    const cleanup = mountPresentation(root);
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    const state = {
+      unchanged: carousel.querySelector('[data-slide]:not([hidden])').getAttribute('aria-label') === initial,
+      focused: document.activeElement === control,
+      rotation: carousel.querySelector('[data-carousel-rotation]').textContent,
+    };
+    cleanup();
+    root.remove();
+    return state;
+  });
+  assert.deepEqual(state, { unchanged: true, focused: true, rotation: 'Iniciar reprodução' });
+}
+
+async function checkFooterVariants(page, audit) {
+  const app = page.locator('section#exemplo-aplicacao, section[aria-labelledby="exemplo-aplicacao"]');
+  await expect(app.locator('footer strong')).toHaveText('Nexus UI');
+  await expect(app.locator('footer span')).toHaveText('Versão 0.1.0');
+
+  await checkFooter(page);
+  const retry = page.getByRole('button', { name: 'Tentar novamente' });
+  await retry.press('Enter');
+  await expect(retry).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByText('Sincronização concluída.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Fila sincronizada.', { exact: true })).toBeVisible();
+  await expect(retry).toBeFocused();
+
+  const team = page.getByLabel('Equipe de triagem');
+  await team.fill('Financeiro');
+  await team.press('Enter');
+  await expect(page.getByText('Preferência salva: Financeiro.', { exact: true })).toBeVisible();
+  await team.fill('Operações');
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+  await expect(team).toHaveValue('Financeiro');
+
+  const editor = page.getByRole('region', { name: 'Área de edição do projeto' });
+  const sticky = editor.locator('footer');
+  const project = page.getByLabel('Nome do projeto');
+  await project.fill('Triagem');
+  await sticky.getByRole('button', { name: 'Descartar', exact: true }).press('Enter');
+  await expect(project).toHaveValue('Central de solicitações');
+  await project.fill('Projeto atualizado');
+  await page.getByLabel('Objetivo', { exact: true }).fill('Objetivo atualizado');
+  await sticky.getByRole('button', { name: 'Salvar projeto' }).press('Enter');
+  await expect(page.getByText('Projeto salvo: Projeto atualizado.', { exact: true })).toBeVisible();
+  await page.getByLabel('Objetivo', { exact: true }).fill('Edição temporária');
+  await sticky.getByRole('button', { name: 'Descartar', exact: true }).press('Enter');
+  await expect(page.getByLabel('Objetivo', { exact: true })).toHaveValue('Objetivo atualizado');
+  await editor.evaluate(element => { element.scrollTop = 0; });
+  const footerOffset = element => {
+    const footer = element.getBoundingClientRect();
+    return element.parentElement.getBoundingClientRect().bottom - footer.bottom;
+  };
+  assert.ok(Math.abs(await sticky.evaluate(footerOffset)) < 1);
+  await expect.poll(() => editor.evaluate(element => { element.scrollTop = element.scrollHeight; return element.scrollTop; })).toBeGreaterThan(0);
+  assert.ok(Math.abs(await sticky.evaluate(footerOffset)) < 1);
+  await page.getByLabel('Notas da revisão').focus();
+  await expect(page.getByLabel('Notas da revisão')).toBeInViewport();
+
+  for (const [label, target] of [['Sobre o programa', '#footer-about'], ['Contato', '#footer-contact']]) {
+    await page.getByRole('link', { name: label, exact: true }).press('Enter');
+    await expect(page.locator(target)).toBeFocused();
+  }
+  const email = page.getByLabel('E-mail para novidades');
+  await email.fill('invalido');
+  await email.press('Enter');
+  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toHaveCount(0);
+  await email.fill('equipe@example.test');
+  await email.press('Enter');
+  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toBeVisible();
+  await expect(email).toHaveValue('');
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkProgress(page) {
   for (const [id, values] of [
     ['cores', [['Primário', 58], ['Sucesso', 100], ['Informação', 45], ['Aviso', 72], ['Perigo', 90]]],
@@ -4409,18 +4565,8 @@ try {
   await checkLoading(page, audit);
 
   await open(carrossel.route);
-  await checkCarousel(page);
-  const thumbnails = page.getByRole('region', { name: 'Galeria do projeto' });
-  await thumbnails.getByRole('button', { name: '4: Acompanhamento' }).press('Enter');
-  await expect(thumbnails.getByRole('group', { name: '4 de 4: Acompanhamento' })).toBeVisible();
-  const campaign = page.getByRole('region', { name: 'Atividades do piloto' });
-  await campaign.locator('[data-slide]:visible summary').press('Enter');
-  await expect(campaign.getByText('Revisar notas da pesquisa.')).toBeVisible();
-  const below = page.getByRole('region', { name: 'Resumo das entregas' });
-  await below.getByRole('button', { name: 'Anterior' }).press('Enter');
-  await expect(below.getByRole('group', { name: '3 de 3: Implementação' })).toBeVisible();
-  await below.getByRole('button', { name: 'Próximo' }).press('Enter');
-  await expect(below.getByRole('group', { name: '1 de 3: Pesquisa' })).toBeVisible();
+  await checkCarouselVariants(page, audit);
+  await checkCarouselMountWithFocus(page);
   const source = page.locator('#exemplo-legendas details.component-source');
   await source.locator('summary').press('Enter');
   await source.getByRole('button', { name: 'Copiar trecho HTML' }).click();
@@ -4431,50 +4577,10 @@ try {
   await expect(page).toHaveURL(/#exemplo-legendas$/);
   await expect(page.locator('#exemplo-legendas h2')).toBeFocused();
   await audit();
-  const automatic = page.getByRole('region', { name: 'Visão geral do projeto' });
-  await automatic.getByRole('button', { name: 'Pausar reprodução' }).click();
-  await expect(automatic.locator('[data-carousel-status]')).toHaveAttribute('aria-live', 'polite');
-  await automatic.getByRole('button', { name: 'Iniciar reprodução' }).press('Enter');
-  await page.mouse.move(0, 0);
-  const selected = await automatic.locator('[data-slide]:visible').getAttribute('aria-label');
-  await expect(automatic.locator('[data-slide]:visible')).not.toHaveAttribute('aria-label', selected, { timeout: 6500 });
-  await automatic.getByRole('button', { name: 'Anterior' }).focus();
-  await expect(automatic.getByRole('button', { name: 'Iniciar reprodução' })).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await open(carrossel.route);
-  await expect(automatic.getByRole('button', { name: 'Iniciar reprodução' })).toBeVisible();
-  await automatic.getByRole('button', { name: 'Próximo' }).press('Enter');
-  await expect(automatic.locator('.nexus-carousel-outgoing')).toHaveCount(0);
 
   await open(rodape.route);
-  await checkFooter(page);
-  await page.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
-  await expect(page.getByText('Fila sincronizada.', { exact: true })).toBeVisible();
-  const team = page.getByLabel('Equipe de triagem');
-  await team.fill('Financeiro');
-  await team.press('Enter');
-  await expect(page.getByText('Preferência salva: Financeiro.')).toBeVisible();
-  await team.fill('Operações');
-  await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
-  await expect(team).toHaveValue('Financeiro');
-  const project = page.getByLabel('Nome do projeto');
-  await project.fill('Triagem');
-  await page.getByRole('button', { name: 'Descartar' }).press('Enter');
-  await expect(project).toHaveValue('Central de solicitações');
-  await project.fill('Projeto atualizado');
-  await page.getByRole('button', { name: 'Salvar projeto' }).press('Enter');
-  await expect(page.getByText('Projeto salvo: Projeto atualizado.')).toBeVisible();
-  await page.getByRole('link', { name: 'Contato', exact: true }).press('Enter');
-  await expect(page.locator('#footer-contact')).toBeFocused();
-  const email = page.getByLabel('E-mail para novidades');
-  await email.fill('invalido');
-  await email.press('Enter');
-  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toHaveCount(0);
-  await email.fill('equipe@example.test');
-  await email.press('Enter');
-  await expect(page.getByText('Inscrição simulada confirmada.', { exact: true })).toBeVisible();
-  await expect(email).toHaveValue('');
-  await audit();
+  await checkFooterVariants(page, audit);
 
   await open(progresso.route);
   await checkInterruptedAction(page, 'presentation', 'mountPresentation', '[data-nexus-progress="export"]');
@@ -4590,14 +4696,12 @@ try {
         await checkLoading(consumer, audit);
       }
       if (family === carrossel) {
-        await checkCarousel(consumer);
-        const photo = consumer.locator('.nexus-carousel-photo').first();
-        await expect(photo).toHaveAttribute('src', /^data:image\/webp;base64,/);
-        assert.ok(await photo.evaluate(image => image.complete && image.naturalWidth > 0));
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await consumer.clock.install();
+        await checkCarouselVariants(consumer, audit);
       } else if (family === rodape) {
-        await checkFooter(consumer);
-        await consumer.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
-        await expect(consumer.getByText('Sincronização concluída.')).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkFooterVariants(consumer, audit);
       } else if (family === progresso) {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkProgress(consumer);
