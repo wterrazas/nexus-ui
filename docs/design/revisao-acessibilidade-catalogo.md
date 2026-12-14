@@ -21,3 +21,21 @@ O aceite formal de paridade e a leitura com tecnologia assistiva seguem pendente
 | Reprodução de mídia | A vinheta não tinha nome acessível e os quatro títulos da imagem não estavam reunidos em texto. A janela flutuante podia permanecer aberta sobre o foco. | A vinheta ganhou nome e transcrição cronológica da imagem, dos títulos e da trilha. Escape fecha a janela flutuante com foco fora do player. Se a janela cruzar a área do controle focado, o player volta à página e preserva o foco. | WCAG 1.2.3, 2.1.1, 2.4.11, 4.1.2 |
 
 A verificação dirigida abrangeu Tabela interativa básica, Tabela com filtros avançados, Rodapé, Linhas e áreas, Barras e colunas e Reprodução de mídia. A transcrição foi conferida no vídeo e nas demonstrações de Painéis avançados, Painéis básicos e Perguntas frequentes.
+
+## Rodada com Orca
+
+A amostra foi exercitada no Orca 48.1 com Chromium 156, AT-SPI e sessão X11 isolada no Debian 13. A janela de conteúdo tinha 1.000 × 760 CSS px. Os trechos abaixo vêm do registro de fala gerado pelo Orca durante a interação. O ambiente não reproduziu áudio.
+
+| Percurso | Anúncio ou comportamento confirmado |
+| --- | --- |
+| Início e busca | Tab alcançou «Ir para o conteúdo». Ctrl+K focou «Página ou assunto». Digitar «dialogos em contexto» gerou «Resultados exibidos: 1» após a pausa. Escape devolveu o foco ao conteúdo. |
+| Diálogo | A abertura anunciou «Arquivar rascunho». Escape fechou o diálogo e o controle «Abrir confirmação» voltou a receber foco. |
+| Verificação de e-mail | «Código incorreto. Consulte a ajuda.» O campo voltou a receber foco com estado inválido. |
+| Recuperação de senha | «Use um endereço de exemplo terminado em example.invalid.» O campo de e-mail voltou a receber foco. |
+| Verificação em duas etapas | «Código incorreto para este método.» O campo do código voltou a receber foco com estado inválido. |
+| Paginação de tabela | O Orca gerou «Página 2» e «6–10 de 12 registros». A página selecionada permaneceu focada e marcada como atual. |
+| Dados do gráfico | O Orca gerou «Ver dados do gráfico: Colunas por serviço — 1º trimestre». Enter abriu a tabela do período. |
+
+Antes do ajuste, o Orca recebia atualizações intermediárias da contagem enquanto a pessoa digitava e podia descartar a mensagem final. A busca passou a anunciar a contagem 300 ms após a última edição. A lista de links continua atualizada a cada tecla. A suíte versionada verifica os dois comportamentos.
+
+A evidência cobre a amostra registrada. A revisão das demais famílias, a reprodução de áudio e o aceite formal de paridade seguem em aberto.

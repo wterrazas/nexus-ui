@@ -3172,8 +3172,18 @@ try {
   const searchLauncher = page.getByRole('button', { name: 'Buscar no catálogo' }).first();
   await searchLauncher.focus();
   await page.keyboard.press('Control+k');
-  await expect(page.getByRole('searchbox')).toBeFocused();
-  await page.getByRole('searchbox').fill('diálogos');
+  const searchBox = page.getByRole('searchbox');
+  await expect(searchBox).toBeFocused();
+  const duringTyping = await searchBox.evaluate(input => {
+    input.value = 'diálogos em contexto';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return {
+      result: document.querySelector('#search-results a')?.textContent,
+      status: document.querySelector('#search-status').textContent,
+    };
+  });
+  assert.deepEqual(duringTyping, { result: 'Diálogos em contexto', status: 'Digite para buscar por assunto ou página.' });
+  await expect(page.locator('#search-status')).toHaveText('Resultados exibidos: 1');
   await page.keyboard.press('Escape');
   await expect(searchLauncher).toBeFocused();
   await page.keyboard.press('Control+k');

@@ -2,6 +2,12 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A [primeira rodada com Orca](../docs/design/revisao-acessibilidade-catalogo.md#rodada-com-orca) confirmou os anúncios de busca, diálogo, três erros de autenticação, paginação e dados de gráfico no Chromium. A evidência foi coletada no registro de fala do leitor, sem reprodução de áudio.
+- A busca atualiza a lista a cada tecla e anuncia a contagem após 300 ms de pausa. O ajuste foi retestado com uso do Orca. Passaram os 25 testes automatizados, a checagem das 132 rotas, a rodada dirigida de busca e teclado com axe e o build estático.
+- O inventário permanece com 132 rotas, 937 exemplos e 3.681 variantes vinculados, todos a 100%. A revisão de acessibilidade além da amostra, a reprodução de áudio assistivo e o aceite formal de paridade seguem pendentes.
+
+## Validação offline dos HTMLs
+
 - O comando `npm run test:design:offline` verificou os 132 HTMLs baixados no Chromium gerenciado, em um contexto com rede desligada. A suíte também abriu a Lista de usuários por um link relativo da Conta do usuário e confirmou o bloqueio de uma tentativa de carregar um CSS externo ao HTML.
 - A rodada completa terminou com código zero e verificou os fluxos, o axe em claro e escuro, a direção RTL e as oito larguras de 320 a 1920 px.
 - A ampliação da suíte revelou uma referência ao nome anterior do validador no fluxo de link por e-mail e uma disputa de foco ao fechar um evento da agenda. Os dois fluxos foram corrigidos e retestados. A agenda passou em cinco ciclos no catálogo e cinco no HTML com rede bloqueada.

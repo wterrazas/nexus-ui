@@ -140,3 +140,5 @@
 - A segunda rodada de acessibilidade identificou os controles de paginação e de dados dos gráficos, adicionou a transcrição da vinheta e corrigiu a janela flutuante de mídia. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md)
 
 - A suíte passou a carregar os downloads em contexto sem rede por respostas locais do Playwright. A verificação encontrou e corrigiu o fluxo de link por e-mail e a disputa de foco da agenda. [Ambiente e comandos](ENVIRONMENT.md)
+
+- A primeira rodada com Orca confirmou a navegação e os anúncios de uma amostra do catálogo. A busca passou a aguardar uma pausa na digitação para anunciar a contagem. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md#rodada-com-orca)

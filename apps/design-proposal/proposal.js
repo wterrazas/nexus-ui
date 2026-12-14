@@ -64,13 +64,15 @@ function home() {
 const dialog = document.querySelector('#search-dialog');
 const search = document.querySelector('#search-input');
 const results = document.querySelector('#search-results');
+const searchStatus = document.querySelector('#search-status');
 let catalog;
 let searchOrigin;
+let searchAnnouncement;
 function openSearch() {
   if (dialog.open) return;
   searchOrigin = document.activeElement;
   search.value = '';
-  renderSearch();
+  renderSearch(true);
   dialog.showModal();
   search.focus();
 }
@@ -105,7 +107,7 @@ function link(label, path) {
   return anchor;
 }
 
-function renderSearch() {
+function renderSearch(announceImmediately = false) {
   const matches = catalog?.search(search.value) ?? [];
   results.replaceChildren(...matches.map(entry => {
     const item = document.createElement('li');
@@ -115,10 +117,16 @@ function renderSearch() {
     item.append(breadcrumb);
     return item;
   }));
-  document.querySelector('#search-status').textContent = search.value.trim() ?
+  const message = search.value.trim() ?
     (matches.length ? 'Resultados exibidos: ' + matches.length : 'Nenhuma página encontrada.') : 'Digite para buscar por assunto ou página.';
+  window.clearTimeout(searchAnnouncement);
+  const announce = () => {
+    if (searchStatus.textContent !== message) searchStatus.textContent = message;
+  };
+  if (announceImmediately) announce();
+  else searchAnnouncement = window.setTimeout(announce, 300);
 }
-search.addEventListener('input', renderSearch);
+search.addEventListener('input', () => renderSearch());
 dialog.addEventListener('keydown', event => {
   if (event.key !== 'Escape' || event.isComposing) return;
   event.preventDefault();
@@ -126,6 +134,7 @@ dialog.addEventListener('keydown', event => {
 });
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
+  window.clearTimeout(searchAnnouncement);
   if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
     const returnTarget = searchOrigin?.isConnected && searchOrigin !== document.body && searchOrigin.getClientRects().length
       ? searchOrigin : document.querySelector('#open-search');
@@ -333,7 +342,7 @@ async function start() {
   catalog = createCatalog(navigation);
   const entry = catalog.resolve(currentPath);
   renderRail();
-  renderSearch();
+  renderSearch(true);
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);
     return;

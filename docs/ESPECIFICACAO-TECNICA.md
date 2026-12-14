@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.47 |
+| Versão do documento | 1.48 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `6c59f5a` e o modo offline de teste dos HTMLs baixáveis |
+| Base inspecionada | `4b9b190` e a primeira rodada com Orca |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -115,7 +115,7 @@ A proposta de negociação usa o assistente compartilhado. Os diálogos contextu
 
 Os painéis avançados, estatísticos, analíticos e com ações reutilizam os módulos de gráficos, feedback e widgets. Validação nativa e mensagens de estado acompanham os comandos locais nos HTMLs e no catálogo. [Contratos](design/paineis-avancados-estatisticos-analiticos-acoes.md)
 
-A busca global respeita os demais diálogos modais. Destinos do inventário focam o título do exemplo após a renderização. Formulários de verificação e recuperação usam `aria-errormessage` para associar falhas aos campos marcados como inválidos. A paginação identifica a página nos nomes dos botões. O nome dos controles de dados inclui o título de cada gráfico. A vinheta usa transcrição compartilhada, e o player flutuante devolve espaço ao foco quando ele ficaria sob a janela. [Evidências da revisão](design/revisao-acessibilidade-catalogo.md)
+A busca global respeita os demais diálogos modais. A lista de resultados é atualizada a cada edição e a contagem é anunciada após uma pausa de 300 ms na digitação. Destinos do inventário focam o título do exemplo após a renderização. Formulários de verificação e recuperação usam `aria-errormessage` para associar falhas aos campos marcados como inválidos. A paginação identifica a página nos nomes dos botões. O nome dos controles de dados inclui o título de cada gráfico. A vinheta usa transcrição compartilhada, e o player flutuante devolve espaço ao foco quando ele ficaria sob a janela. [Evidências da revisão](design/revisao-acessibilidade-catalogo.md)
 
 ## 2.2 Catálogo e portal
 

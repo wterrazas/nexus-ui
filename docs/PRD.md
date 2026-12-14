@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.46 |
+| Versão do documento | 1.47 |
 | Data | 14 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -82,7 +82,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Fase | Estado | Evidência esperada para avançar |
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
-| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. 132 rotas do catálogo têm 937 exemplos e 3.681 variantes vinculados ao inventário. O último lote do inventário cobre Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. As duas rodadas de [revisão de acessibilidade](design/revisao-acessibilidade-catalogo.md) cobrem busca, navegação para exemplos, autenticação, tabelas, gráficos e mídia. A revisão com leitor de tela e o aceite formal seguem abertos. |
+| Núcleo e catálogo por lotes | Em andamento | APIs consumíveis, tokens gerados, documentação e casos testados por variante. 132 rotas do catálogo têm 937 exemplos e 3.681 variantes vinculados ao inventário. O último lote do inventário cobre Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. As duas rodadas de [revisão de acessibilidade](design/revisao-acessibilidade-catalogo.md) cobrem busca, navegação para exemplos, autenticação, tabelas, gráficos e mídia. A primeira amostra com Orca confirmou busca, diálogo, erros de autenticação, paginação e dados de gráfico. A ampliação da amostra e o aceite formal seguem abertos. |
 | Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |
