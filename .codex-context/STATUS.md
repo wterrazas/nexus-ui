@@ -2,6 +2,8 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão de Confirmações, Separadores e Linha do tempo acrescentou 63 variantes em 19 grupos. As 16 auditorias axe passaram após a correção de contraste no HTML offline. [Evidência das três famílias](../docs/design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
+- Os 14 relatórios abrangem 28 de 132 rotas (21,2%), 199 de 937 exemplos (21,2%) e 658 de 3.681 variantes (17,9%). Restam 104 rotas e 3.023 variantes para revisão detalhada.
 - A revisão verificou 21 variantes de Reprodução de mídia, 9 de Rolagem personalizada e 43 de Avaliação por estrelas no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. O encerramento do clipe mantém seu limite temporal, pausa o vídeo e devolve o foco ao disparador no próprio comando de fechar. [Evidência das três famílias](../docs/design/paridade-midia-rolagem-e-avaliacao.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - Os 13 relatórios de paridade abrangem 25 de 132 rotas (18,9%), 180 de 937 exemplos (19,2%) e 595 de 3.681 variantes (16,2%). A contagem cruza os identificadores únicos dos relatórios com o [inventário](../docs/benchmark/example-inventory.json). Restam 107 rotas e 3.086 variantes para revisão detalhada. O vínculo estrutural está completo.

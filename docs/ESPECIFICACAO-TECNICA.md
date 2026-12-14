@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.62 |
+| Versão do documento | 1.63 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `fd05e6a` e a revisão de Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas |
+| Base inspecionada | `daec0dd` e a revisão de Confirmações, Separadores e Linha do tempo |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -212,6 +212,8 @@ A suíte verifica 146 variantes de Botões, Dicas contextuais e Tipografia no ca
 A suíte verifica 57 variantes de Avatares, Bloqueio contextual e Arrastar e soltar no catálogo e no HTML autônomo. Quando o bloqueio termina, o módulo devolve o foco ao disparador se o foco ainda estiver dentro da região. [Evidência das três famílias](design/paridade-avatares-bloqueio-e-movimento.md)
 
 A suíte verifica 73 variantes de Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. A pausa automática devolve a posição final ao limite do clipe quando a atualização do vídeo ultrapassa esse ponto. O comando de fechamento pausa o clipe antes de devolver o foco ao seu disparador. [Evidência das três famílias](design/paridade-midia-rolagem-e-avaliacao.md)
+
+A revisão de Confirmações, Separadores e Linha do tempo abrange 63 variantes. A auditoria do HTML autônomo também verifica o diálogo de exclusão aberto. Os botões secundários de avisos usam os tokens de contraste do catálogo. [Evidência das três famílias](design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

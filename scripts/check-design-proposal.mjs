@@ -5116,7 +5116,7 @@ try {
       if (controlsFamilies.includes(family)) await checkNewControls(consumer, family);
       if (utilityFamilies.includes(family)) await checkUtilities(consumer, family);
       if (guidedFamilies.includes(family)) await checkGuidedInteractions(consumer, family);
-      if (sequenceFamilies.includes(family)) await checkSequences(consumer, family);
+      if (sequenceFamilies.includes(family)) await checkSequences(consumer, family, () => audit(consumer));
       if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
       await consumer.close();
     }
