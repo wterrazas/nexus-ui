@@ -355,6 +355,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "HTMLs autônomos com rede bloqueada"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": ["Nova negociação", "Diálogos em contexto", "Painéis básicos", "Andamento do projeto"],
+      "comparison": "As páginas reutilizam a moldura, a tipografia, os cartões, os diálogos e os assistentes do catálogo Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "HTMLs autônomos com rede bloqueada"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

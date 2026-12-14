@@ -45,7 +45,24 @@ const listing = [
       <p class="mb-0">${bound('completeness')}</p>`),
 ];
 
+const dealRows = [['Cliente', 'customer'], ['Escopo', 'scope'], ['Equipe', 'team'], ['Orçamento', 'budget'], ['Prazo', 'deadline']];
+const deal = [
+  example('AV-M073', 'G1/negociacao', 'Negociação fictícia em etapas', 'Monte uma proposta para um cliente de exemplo.',
+    'cliente escopo equipe orcamento proposta resultado-ficticio', workflow('deal', [
+      ['Cliente', select('Cliente da proposta', 'customer', [['', 'Selecione um cliente'], ['mare', 'Estúdio Maré'], ['aurora', 'Coletivo Aurora']])],
+      ['Escopo', '<label class="nexus-dashboard-field"><span>Escopo da proposta</span><textarea class="form-control" name="scope" maxlength="240" rows="3" required></textarea></label>'],
+      ['Equipe', select('Equipe da proposta', 'team', [['', 'Selecione uma equipe'], ['design', 'Design'], ['producao', 'Produção']])],
+      ['Orçamento', input('Orçamento da proposta em reais', 'name="budget" type="number" min="1" max="10000000" step="0.01" required')],
+      ['Proposta', select('Prazo estimado', 'deadline', [['', 'Selecione um prazo'], ['7', '7 dias'], ['15', '15 dias'], ['30', '30 dias']])],
+      ['Resultado fictício', '<p class="mb-0">Revise o resumo e selecione Concluir para registrar a proposta nesta demonstração.</p>'],
+    ]), 'wide'),
+  example('AV-M073', 'G2/previa', 'Resumo contextual da proposta', 'Confira os dados à medida que a negociação avança.',
+    'resumo-contextual-da-proposta', facts(dealRows), 'narrow'),
+];
+
 export const checkoutListingFamilies = [
+  { id: 'nova-negociacao', route: '/catalogo/paginas/fluxos/criar-negociacao', title: 'Nova negociação',
+    description: 'Prepare uma proposta fictícia em seis etapas.', examples: deal },
   { id: 'finalizacao-de-pedido', route: '/catalogo/paginas/fluxos/finalizar-pedido', title: 'Finalização de pedido',
     description: 'Simule um pedido desde o carrinho até a confirmação.', examples: checkout },
   { id: 'anuncio-de-imovel', route: '/catalogo/paginas/fluxos/anunciar-imovel', title: 'Anúncio de imóvel',

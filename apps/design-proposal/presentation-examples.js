@@ -16,14 +16,14 @@ function artwork(index) {
   return '<span class="nexus-carousel-art" data-art="' + (index + 1) + '" aria-hidden="true"></span>';
 }
 
-export function carousel(label, { count = 4, caption = 'overlay', fade = false, thumbnails = false, campaign = false, content = scenes, autoplay = fade } = {}) {
+export function carousel(label, { count = 4, caption = 'overlay', fade = false, thumbnails = false, campaign = false, content = scenes, autoplay = fade, media = artwork } = {}) {
   const slides = content.slice(0, count);
   return `<div class="nexus-carousel" role="region" aria-roledescription="carrossel" aria-label="${label}" data-nexus-carousel data-caption="${caption}"${fade ? ' data-transition="fade"' : ''}${autoplay ? ' data-carousel-autoplay' : ''}>
     ${fade ? `<div><button class="btn btn-outline-secondary" type="button" data-carousel-rotation>${autoplay ? 'Pausar reprodução' : 'Iniciar reprodução'}</button></div>` : ''}
     <div>
       ${slides.map(([title, text], index) => `<div role="group" aria-roledescription="slide"
         aria-label="${index + 1} de ${count}: ${title}" data-slide${index ? ' hidden' : ''}>
-        <div class="nexus-carousel-media">${artwork(index)}</div>
+        <div class="nexus-carousel-media">${media(index)}</div>
         <div class="nexus-carousel-caption"><h3 class="h6">${title}</h3><p>${text}</p>
           ${campaign ? `<details class="mt-2"><summary>Ver atividade</summary><p>${['Revisar notas da pesquisa.', 'Confirmar datas com as equipes.', 'Registrar retorno do piloto.'][index]}</p></details>` : ''}
         </div>
@@ -33,7 +33,7 @@ export function carousel(label, { count = 4, caption = 'overlay', fade = false, 
       <button class="btn btn-outline-secondary" type="button" data-slide-step="-1">Anterior</button>
       ${caption === 'below' ? '' : slides.map(([title], index) => `<button class="btn btn-outline-secondary" type="button"
         aria-label="${index + 1}: ${title}" data-slide-to="${index}"${index ? '' : ' aria-current="true"'}${thumbnails ? ' data-thumbnail' : ''}>
-        ${thumbnails ? artwork(index) : index + 1}
+        ${thumbnails ? media(index) : index + 1}
       </button>`).join('')}
       <button class="btn btn-outline-secondary" type="button" data-slide-step="1">Próximo</button>
     </div>

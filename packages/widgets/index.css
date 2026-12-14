@@ -591,3 +591,30 @@
 .nexus-account-tags li { border: 1px solid var(--line); border-radius: .6rem; padding: .35rem; overflow-wrap: anywhere; }
 [data-client-progress] { inline-size: 100%; accent-color: var(--bar-a); }
 [data-account-admin] [aria-disabled="true"] { opacity: .65; }
+
+.nexus-widgets .nexus-context-form { padding-block-start: 0; }
+.nexus-widgets [data-context-dialog] dialog > .nexus-popup-heading {
+  padding: clamp(1rem, 4vw, 1.45rem);
+}
+.nexus-widgets [data-context-position="side"] {
+  inset-block: 0;
+  inset-inline: auto 0;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+  margin: 0;
+}
+.nexus-widgets [data-context-position="bottom"] {
+  inset-block: auto 0;
+  margin-block: 0;
+}
+.nexus-context-photo { inline-size: 100%; max-block-size: 14rem; object-fit: cover; }
+.nexus-context-photo-left { aspect-ratio: 4 / 3; object-position: 15% center; }
+.nexus-context-photo-right { aspect-ratio: 4 / 3; object-position: 85% center; }
+.nexus-panel-tile { display: grid; gap: .55rem; padding-block: .35rem; overflow-wrap: anywhere; }
+.nexus-panel-tile h3 { margin: 0; }
+.nexus-panel-hover {
+  padding: .75rem;
+  border: 1px solid var(--interactive-border);
+  border-radius: .75rem;
+}
+.nexus-panel-hover:hover, .nexus-panel-hover:focus-within { box-shadow: 0 .35rem .8rem #0004; }

@@ -14,7 +14,7 @@ const people = [
 const portraitPath = '/assets/team-portraits.webp';
 const avatarSizes = ['xs', 'sm', 'md', 'lg', 'xl'];
 
-function avatar(index, { size = 'md', shape = 'circle', tone = '', image = true, decorative = false, name = '' } = {}) {
+export function avatar(index, { size = 'md', shape = 'circle', tone = '', image = true, decorative = false, name = '' } = {}) {
   const [person, initials] = people[index];
   const imageAttributes = image ?
     ` data-portrait style="--avatar-image:url('${portraitPath}');--avatar-column:${index % 3 * 50}%;--avatar-row:${Math.floor(index / 3) * 100}%"` : '';
@@ -33,7 +33,7 @@ function presence(index, photo = true) {
   </div>`;
 }
 
-function avatarGroup(label, indices, options = {}, more = false) {
+export function avatarGroup(label, indices, options = {}, more = false) {
   return `<ul class="nexus-avatar-stack" role="list" aria-label="${label}">
     ${indices.map(index => '<li>' + avatar(index, options) + '</li>').join('')}
     ${more ? `<li data-nexus-context="tooltip"><button class="nexus-avatar nexus-avatar-count" type="button" data-context-trigger

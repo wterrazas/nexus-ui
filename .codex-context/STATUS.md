@@ -2,6 +2,14 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Nova negociação, Diálogos em contexto e Painéis básicos](../docs/design/negociacao-dialogos-paineis.md) vinculou 43 exemplos e 106 variantes. A cobertura é de 128 de 132 rotas (97%), 873 de 937 exemplos (93,2%) e 3.540 de 3.681 variantes (96,2%).
+- Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis.
+- Os testes dirigidos cobriram o assistente de proposta, abertura e fechamento por teclado dos 17 diálogos, validação de confirmação, convites, galeria, permissões, busca, agendamento, desfazer e estados interativos dos painéis. Quatro diálogos também foram auditados abertos. As páginas foram verificadas no axe a 320 px, nos dois temas e direções, e a 1440 px em escuro LTR. Os 12 HTMLs foram exercitados com a rede bloqueada.
+- A suíte completa de design parou na abertura do primeiro download por `file:` (`nexus-alertas.html`), bloqueada pelo Chromium gerenciado.
+- Próximo lote. Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de duas etapas, pedido e imóvel
+
 - O [lote de Verificação em duas etapas, Finalização de pedido e Anúncio de imóvel](../docs/design/duas-etapas-pedido-imovel.md) vinculou 6 exemplos e 21 variantes. A cobertura é de 125 de 132 rotas (94,7%), 830 de 937 exemplos (88,6%) e 3.434 de 3.681 variantes (93,3%).
 - Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis.
 - A verificação dirigida cobriu os três métodos de verificação, a recusa do código de outro método, a validação por etapa, o frete e o total do pedido, a prévia do imóvel, a completude e as confirmações fictícias. As páginas passaram no axe em claro e escuro, LTR e RTL a 320 px e escuro LTR a 1440 px. Os 12 HTMLs foram exercitados com a rede bloqueada.

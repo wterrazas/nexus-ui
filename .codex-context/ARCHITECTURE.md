@@ -173,3 +173,5 @@ A criação de faturas reaproveita os campos e os cálculos da edição e import
 O módulo de widgets monta a verificação, a redefinição e a recuperação a partir de formulários locais. O temporizador de reenvio termina com a desmontagem da página. O catálogo e os HTMLs baixáveis compartilham o comportamento e os destinos de navegação. [Contratos](../docs/design/verificacao-e-recuperacao-de-senha.md)
 
 O módulo de widgets monta os métodos fictícios de verificação e calcula os resumos de pedido e anúncio. Os dois assistentes reutilizam a navegação, a validação e o evento de conclusão de `form-workflows`. [Contratos](../docs/design/duas-etapas-pedido-imovel.md)
+
+A negociação reutiliza o assistente de etapas e o vínculo de campos da compra e do anúncio. Os diálogos usam o elemento nativo `dialog`, o carrossel e o assistente do catálogo. Os painéis básicos compartilham ações, avatares e estados locais dos módulos de widgets e interações. [Contratos](../docs/design/negociacao-dialogos-paineis.md)

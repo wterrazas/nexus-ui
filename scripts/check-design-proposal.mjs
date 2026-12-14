@@ -170,6 +170,10 @@ const twoStepPage = componentFamilies['duas-etapas'];
 const checkoutPage = componentFamilies['finalizacao-de-pedido'];
 const listingPage = componentFamilies['anuncio-de-imovel'];
 const checkoutListingFamilies = [twoStepPage, checkoutPage, listingPage];
+const dealPage = componentFamilies['nova-negociacao'];
+const contextDialogsPage = componentFamilies['dialogos-em-contexto'];
+const basicsPage = componentFamilies['paineis-basicos'];
+const contextPanelFamilies = [dealPage, contextDialogsPage, basicsPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -2002,6 +2006,119 @@ async function checkCheckoutListing(page, family) {
   await expect(status).toHaveText('Anúncio de exemplo publicado nesta demonstração.');
 }
 
+async function checkContextPanels(page, family) {
+  const cards = page.locator('main section.component-example, main > section[aria-labelledby^="exemplo-"]');
+  const card = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  if (family === dealPage) {
+    const next = page.getByRole('button', { name: 'Avançar', exact: true });
+    const status = page.locator('[data-wizard-status]');
+    await next.press('Enter');
+    await expect(status).toHaveText('Revise os campos da etapa 1.');
+    await page.getByLabel('Cliente da proposta').selectOption('mare');
+    await next.press('Enter');
+    await page.getByLabel('Escopo da proposta').fill('Revisão de identidade');
+    await next.press('Enter');
+    await page.getByLabel('Equipe da proposta').selectOption('design');
+    await next.press('Enter');
+    await page.getByLabel('Orçamento da proposta em reais').fill('2200.50');
+    await next.press('Enter');
+    await page.getByLabel('Prazo estimado').selectOption('15');
+    await next.press('Enter');
+    await expect(page.locator('[data-catalog-wizard-value="scope"]')).toHaveText('Revisão de identidade');
+    await expect(page.locator('[data-catalog-wizard-value="budget"]')).toHaveText(/2\.200,50/);
+    await expect(page.locator('[data-catalog-wizard-value="deadline"]')).toHaveText('15 dias');
+    await page.getByRole('button', { name: 'Concluir' }).press('Enter');
+    await expect(status).toHaveText('Proposta fictícia registrada.');
+    return;
+  }
+  if (family === basicsPage) {
+    await expect(cards).toHaveCount(23);
+    await page.getByRole('checkbox', { name: 'Conferir acessibilidade' }).check();
+    await expect(page.locator('[data-panel-state="tasks"]')).toHaveText('1 de 5 tarefas concluídas.');
+    await page.getByLabel('Período das entregas').selectOption({label:'Mês'});
+    await expect(page.locator('[data-panel-state="period"]')).toHaveText('24 entregas no período.');
+    const follow = page.getByRole('button', { name: 'Seguir Ana' });
+    await follow.press('Enter');
+    await expect(follow).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Exibir conteúdo carregado' }).press('Enter');
+    await expect(page.locator('[data-panel-state="loading"]')).toHaveText('Três projetos carregados.');
+    await page.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
+    await expect(page.locator('[data-panel-state="error"]')).toHaveText('Materiais de exemplo carregados.');
+    await page.getByRole('button', { name: 'Ativar portal' }).press('Enter');
+    await expect(page.locator('[data-panel-state="portal"]')).toHaveText('Portal fictício ativado.');
+    await expect(page.getByRole('link', { name: 'Agenda do estúdio' })).toHaveAttribute('href', /(?:\/aplicacoes\/agenda|agenda\.html)$/);
+    return;
+  }
+
+  await expect(cards).toHaveCount(18);
+  const launchers = page.locator('[data-context-open]');
+  for (const launcher of await launchers.all()) {
+    await launcher.press('Enter');
+    const open = page.getByRole('dialog');
+    await expect(open).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(open).toBeHidden();
+    await expect(launcher.locator('..').locator('[data-context-status]')).toHaveText('Diálogo fechado.');
+    await expect(launcher).toBeFocused();
+  }
+  await page.getByRole('button', { name: 'Abrir confirmação' }).press('Enter');
+  const open = page.getByRole('dialog');
+  const confirmation = open.getByLabel('Texto para confirmação');
+  await confirmation.fill('INCORRETO');
+  await open.getByRole('button', { name: 'Arquivar rascunho' }).press('Enter');
+  await expect(open).toBeVisible();
+  await confirmation.fill('ARQUIVAR');
+  await open.getByRole('button', { name: 'Arquivar rascunho' }).press('Enter');
+  await expect(card('confirmacao').locator('[data-context-status]')).toHaveText('Rascunho fictício arquivado.');
+
+  await page.getByRole('button', { name: 'Abrir convites' }).press('Enter');
+  const email = open.getByLabel('E-mail para convite');
+  await email.fill('lia@example.com');
+  await email.press('Enter');
+  await expect(open.locator('[data-context-inline]')).toContainText('example.invalid');
+  await email.fill('lia@example.invalid');
+  await email.press('Enter');
+  await open.getByRole('button', { name: 'Remover lia@example.invalid' }).press('Enter');
+  await expect(open.getByRole('button', { name: 'Remover lia@example.invalid' })).toHaveCount(0);
+  await email.fill('bia@example.invalid');
+  await email.press('Enter');
+  await open.getByLabel('Permissão do convite').selectOption({label:'Editor'});
+  await open.getByRole('button', { name: 'Convidar', exact: true }).press('Enter');
+  await expect(card('convite').locator('[data-context-status]')).toContainText('permissão de Editor');
+
+  await page.getByRole('button', { name: 'Ampliar fotos' }).press('Enter');
+  await open.getByRole('button', { name: 'Próximo' }).press('Enter');
+  await expect(open.locator('[data-slide]:visible')).toHaveAttribute('aria-label', /Área de convivência/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Configurar link' }).press('Enter');
+  await open.getByLabel('Permissão do link').selectOption({label:'Pode editar'});
+  await open.getByLabel('Validade do link').selectOption({label:'Trinta dias'});
+  await expect(open.locator('[data-context-link]')).toContainText('acesso=edicao&validade=30-dias');
+  await open.getByRole('button', { name: 'Concluir' }).press('Enter');
+
+  await page.getByRole('button', { name: 'Agendar projeto' }).press('Enter');
+  await open.getByRole('button', { name: 'Avançar' }).press('Enter');
+  await open.getByRole('button', { name: 'Voltar' }).press('Enter');
+  await expect(open.getByLabel('Projeto do agendamento')).toBeVisible();
+  await open.getByRole('button', { name: 'Avançar' }).press('Enter');
+  await open.getByRole('button', { name: 'Avançar' }).press('Enter');
+  await open.getByRole('button', { name: 'Concluir' }).press('Enter');
+  await expect(card('etapas').locator('[data-context-status]')).toHaveText('Agendamento fictício confirmado.');
+
+  await page.getByRole('button', { name: 'Abrir comandos' }).press('Enter');
+  await open.getByRole('searchbox').fill('cronograma');
+  await expect(open.getByRole('button', { name: 'Abrir materiais' })).toBeHidden();
+  await open.getByRole('searchbox').press('Enter');
+  await expect(card('comandos').locator('[data-context-status]')).toHaveText('Ver cronograma selecionado.');
+
+  await page.getByRole('button', { name: 'Remover item de exemplo' }).press('Enter');
+  await open.getByRole('button', { name: 'Retirar item' }).press('Enter');
+  await expect(page.locator('[data-context-undo-record]')).toBeHidden();
+  await page.getByRole('button', { name: 'Desfazer' }).press('Enter');
+  await expect(page.locator('[data-context-undo-record]')).toBeVisible();
+  await expect(card('desfazer').locator('[data-context-status]')).toHaveText('Item de exemplo restaurado.');
+}
+
 async function checkInvoices(page, family) {
   const reset = await page.evaluate(() => {
     try {
@@ -3587,6 +3704,11 @@ try {
         await checkAuthRecovery(consumer, family);
         assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
       }
+      if (contextPanelFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkContextPanels(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (checkoutListingFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkCheckoutListing(consumer, family);
@@ -3912,6 +4034,13 @@ try {
   for (const family of authRecoveryFamilies) {
     await open(family.route);
     await checkAuthRecovery(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of contextPanelFamilies) {
+    await open(family.route);
+    await checkContextPanels(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

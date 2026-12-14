@@ -5186,41 +5186,277 @@ function listingWizardValues(form, money) {
   };
 }
 
+function dealWizardValues(form, money) {
+  const { customer, scope, team, budget, deadline } = form.elements;
+  return {
+    customer: customer.value ? customer.selectedOptions[0].textContent : '—',
+    scope: scope.value.trim() || '—',
+    team: team.value ? team.selectedOptions[0].textContent : '—',
+    budget: budget.value && budget.validity.valid ? money.format(budget.valueAsNumber) : '—',
+    deadline: deadline.value ? deadline.selectedOptions[0].textContent : '—',
+  };
+}
+
 function mountCatalogWizard(root, signal) {
   const scope = root.querySelector('[data-catalog-wizard]');
   if (!scope) return;
   const form = scope.querySelector('[data-nexus-wizard]');
-  const listing = scope.dataset.catalogWizard === 'listing';
+  const [readValues, done] = {
+    checkout: [checkoutWizardValues, 'Pedido fictício confirmado.'],
+    listing: [listingWizardValues, 'Anúncio de exemplo publicado nesta demonstração.'],
+    deal: [dealWizardValues, 'Proposta fictícia registrada.'],
+  }[scope.dataset.catalogWizard];
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const fields = root.querySelectorAll('[data-catalog-wizard-value]');
   const status = form.querySelector('[data-wizard-status]');
   const confirmation = root.querySelector('[data-checkout-confirmation]');
   const progress = root.querySelector('[data-catalog-wizard-progress]');
-  const title = listing ? form.elements.title : null;
+  const description = form.elements.namedItem('title') || form.elements.namedItem('scope');
 
   function render() {
-    const values = listing ? listingWizardValues(form, money) : checkoutWizardValues(form, money);
+    const values = readValues(form, money);
     for (const field of fields) field.textContent = values[field.dataset.catalogWizardValue];
     if (progress) progress.value = values.filled;
   }
-  function validateTitle() {
-    title.setCustomValidity(title.value && !title.value.trim() ? 'Informe um título para o anúncio.' : '');
+  function validateDescription() {
+    description.setCustomValidity(description.value && !description.value.trim() ? 'Preencha o campo com um texto.' : '');
   }
 
   form.addEventListener('input', () => {
-    if (title) validateTitle();
+    if (description) validateDescription();
     if (confirmation) confirmation.textContent = '';
     render();
   }, { signal });
-  if (title) form.addEventListener('submit', validateTitle, { capture: true, signal });
+  if (description) form.addEventListener('submit', validateDescription, { capture: true, signal });
   if (confirmation) form.querySelector('[data-wizard-back]').addEventListener('click', () => {
     confirmation.textContent = '';
   }, { signal });
   form.addEventListener('nexus:wizard-complete', () => {
-    status.textContent = listing ? 'Anúncio de exemplo publicado nesta demonstração.' : 'Pedido fictício confirmado.';
+    status.textContent = done;
     if (confirmation) confirmation.textContent = status.textContent;
   }, { signal });
   render();
+}
+
+function mountContextInvites(dialog, inline, signal) {
+  const group = dialog.querySelector('[data-context-invites]');
+  const email = group.querySelector('[data-context-email]');
+  const list = group.querySelector('[data-context-tags]');
+  const addresses = new Set();
+
+  function render() {
+    const doc = group.ownerDocument;
+    list.replaceChildren(...[...addresses].map(address => {
+      const item = doc.createElement('li');
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary btn-sm';
+      remove.dataset.contextRemove = address;
+      remove.textContent = 'Remover ' + address;
+      item.append(remove);
+      return item;
+    }));
+  }
+  function add() {
+    const address = email.value.trim().toLowerCase();
+    if (!email.reportValidity() || !isDemoEmail(address)) {
+      inline.textContent = 'Informe um endereço fictício terminado em example.invalid.';
+      email.focus();
+      return false;
+    }
+    addresses.add(address);
+    email.value = '';
+    render();
+    inline.textContent = address + ' adicionado.';
+    email.focus();
+    return true;
+  }
+
+  group.querySelector('[data-context-add]').addEventListener('click', add, { signal });
+  email.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    add();
+  }, { signal });
+  list.addEventListener('click', event => {
+    const remove = event.target.closest('[data-context-remove]');
+    if (!remove) return;
+    addresses.delete(remove.dataset.contextRemove);
+    render();
+    inline.textContent = 'Endereço removido.';
+    email.focus();
+  }, { signal });
+  dialog.querySelector('form').addEventListener('submit', event => {
+    if (event.submitter?.value === 'cancel') return;
+    if (email.value && !add()) {
+      event.preventDefault();
+      return;
+    }
+    if (addresses.size) {
+      event.preventDefault();
+      const permission = dialog.querySelector('[name="role"]').selectedOptions[0].textContent;
+      dialog.close(addresses.size + ' convite(s) fictício(s) com permissão de ' + permission + '.');
+      return;
+    }
+    event.preventDefault();
+    inline.textContent = 'Adicione pelo menos um e-mail de exemplo.';
+    email.focus();
+  }, { signal });
+  return () => [...addresses].join(', ');
+}
+
+function mountContextStages(tour, signal) {
+  const screens = [...tour.querySelectorAll('[data-context-stage]')];
+  const previous = tour.querySelector('[data-context-step="-1"]');
+  const next = tour.querySelector('[data-context-step="1"]');
+  let current = 0;
+
+  function show(index) {
+    current = index;
+    screens.forEach((screen, position) => { screen.hidden = position !== current; });
+    previous.disabled = current === 0;
+    next.disabled = current === screens.length - 1;
+    screens[current].querySelector('h4').focus();
+  }
+
+  previous.addEventListener('click', () => show(current - 1), { signal });
+  next.addEventListener('click', () => show(current + 1), { signal });
+}
+
+function mountContextDialog(region, signal) {
+  const launcher = region.querySelector('[data-context-open]');
+  const dialog = region.querySelector('dialog');
+  const status = region.querySelector('[data-context-status]');
+  const inline = dialog.querySelector('[data-context-inline]');
+  const undo = region.querySelector('[data-context-undo]');
+  const record = region.querySelector('[data-context-undo-record]');
+  const browser = region.ownerDocument.defaultView;
+  const tour = dialog.querySelector('[data-context-stages]');
+  const link = dialog.querySelector('[data-context-link]');
+  const files = dialog.querySelector('[data-context-files]');
+  const commands = dialog.querySelector('[data-context-search]');
+  const copy = dialog.querySelector('[data-context-copy]');
+  const wizard = dialog.querySelector('[data-nexus-wizard]');
+  const invited = dialog.querySelector('[data-context-invites]') ? mountContextInvites(dialog, inline, signal) : null;
+  const edit = dialog.querySelector('[data-context-edit-field]')?.form;
+  let savedValues;
+  let timeout;
+
+  if (tour) mountContextStages(tour, signal);
+  if (wizard) wizard.addEventListener('nexus:wizard-complete', () => {
+    dialog.returnValue = 'Agendamento fictício confirmado.';
+  }, { signal });
+  if (link) {
+    const { permission, expiration } = dialog.querySelector('form').elements;
+    const update = () => { link.textContent = 'https://example.invalid/revisao?acesso=' + ['leitura', 'comentario', 'edicao'][permission.value] +
+      '&validade=' + ['7-dias', '30-dias', 'indefinida'][expiration.value]; };
+    dialog.addEventListener('change', update, { signal });
+    update();
+  }
+  if (files) files.addEventListener('change', () => {
+    const names = [...files.files].map(file => file.name);
+    dialog.querySelector('[data-context-file-list]').textContent = names.join(', ') || 'Nenhum arquivo selecionado.';
+  }, { signal });
+  if (commands) {
+    const options = [...dialog.querySelectorAll('[data-context-commands] button')];
+    commands.addEventListener('input', () => {
+      const query = normalizeDemoSearch(commands.value.trim());
+      for (const option of options) option.hidden = !normalizeDemoSearch(option.textContent).includes(query);
+      dialog.querySelector('[data-context-search-empty]').hidden = options.some(option => !option.hidden);
+    }, { signal });
+    commands.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      options.find(option => !option.hidden)?.click();
+    }, { signal });
+  }
+  if (copy) copy.addEventListener('click', async () => {
+    const text = invited ? invited() : link?.textContent || copy.dataset.contextCopyText;
+    if (!text) {
+      inline.textContent = 'Adicione um endereço de exemplo para copiar.';
+      return;
+    }
+    try {
+      await browser.navigator.clipboard.writeText(text);
+      inline.textContent = 'Texto copiado.';
+    } catch {
+      inline.textContent = 'Selecione para copiar: ' + text;
+    }
+  }, { signal });
+
+  function endUndo() {
+    browser.clearTimeout(timeout);
+    if (undo && dialog.ownerDocument.activeElement === undo) (launcher.hidden ? status : launcher).focus();
+    if (undo) undo.hidden = true;
+  }
+
+  launcher.addEventListener('click', () => {
+    endUndo();
+    dialog.returnValue = 'cancel';
+    status.textContent = '';
+    if (inline) inline.textContent = '';
+    if (edit) savedValues = [...edit.querySelectorAll('input, select')].map(field => [field, field.value]);
+    dialog.showModal();
+    if (commands) commands.focus();
+  }, { signal });
+  dialog.querySelector('[data-context-close]').addEventListener('click', () => dialog.close('cancel'), { signal });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    dialog.close('cancel');
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    const result = dialog.returnValue || 'cancel';
+    if (result === 'Alterações fictícias descartadas.') dialog.querySelector('form').reset();
+    if (result === 'cancel' && edit) {
+      for (const [field, value] of savedValues) field.value = value;
+    }
+    if (wizard && result !== 'cancel') wizard.reset();
+    status.textContent = result === 'cancel' ? 'Diálogo fechado.' : result;
+    const doc = dialog.ownerDocument;
+    if (doc.activeElement === doc.body || dialog.contains(doc.activeElement)) launcher.focus();
+    if (!undo || result === 'cancel') return;
+    record.hidden = true;
+    launcher.hidden = true;
+    undo.hidden = false;
+    undo.focus();
+    timeout = browser.setTimeout(() => {
+      endUndo();
+      status.textContent = 'Item fictício retirado. O prazo para desfazer terminou.';
+    }, 8000);
+  }, { signal });
+  if (undo) undo.addEventListener('click', () => {
+    launcher.hidden = false;
+    endUndo();
+    record.hidden = false;
+    status.textContent = 'Item de exemplo restaurado.';
+  }, { signal });
+  signal.addEventListener('abort', () => browser.clearTimeout(timeout), { once: true });
+}
+
+function mountBasicPanels(root, signal) {
+  const tasks = root.querySelector('[data-panel-tasks]');
+  if (!tasks) return;
+  rewriteDownloadLinks(root, 'data-example-file');
+  const period = root.querySelector('[data-panel-period] select');
+  const follow = root.querySelector('[data-panel-follow]');
+  const setStatus = (name, message) => { root.querySelector('[data-panel-state="' + name + '"]').textContent = message; };
+  const updateTasks = () => setStatus('tasks', tasks.querySelectorAll(':checked').length + ' de 5 tarefas concluídas.');
+  const updatePeriod = () => setStatus('period', [2, 8, 24][Number(period.value)] + ' entregas no período.');
+  tasks.addEventListener('change', updateTasks, { signal });
+  period.addEventListener('change', updatePeriod, { signal });
+  follow.addEventListener('click', () => {
+    const active = follow.getAttribute('aria-pressed') !== 'true';
+    follow.setAttribute('aria-pressed', String(active));
+    setStatus('follow', active ? 'Acompanhamento ativado.' : 'Acompanhamento desativado.');
+  }, { signal });
+  for (const button of root.querySelectorAll('[data-panel-resolve]')) {
+    button.addEventListener('click', () => setStatus(button.dataset.panelGroup, button.dataset.panelResolve), { signal });
+  }
+  updateTasks();
+  updatePeriod();
+  setStatus('loading', 'Aguardando o carregamento de projetos.');
+  setStatus('error', 'O exemplo de atualização falhou.');
+  setStatus('portal', 'Portal inativo.');
 }
 
 export function mountWidgets(root) {
@@ -5263,6 +5499,8 @@ export function mountWidgets(root) {
   mountAuthRecovery(root, signal);
   mountTwoStepDemo(root, signal);
   mountCatalogWizard(root, signal);
+  for (const context of root.querySelectorAll('[data-context-dialog]')) mountContextDialog(context, signal);
+  mountBasicPanels(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
