@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import { once } from 'node:events';
 import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -16,6 +17,12 @@ const familyByRoute = new Map(families.map(family => [family.route, family]));
 const examplesByReference = new Map(examples.map(example => [example.reference, example]));
 const matchedReferences = new Set();
 let downloads = 0;
+const bootstrap = new Map();
+for (const direction of ['ltr', 'rtl']) {
+  const filename = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
+  const css = await readFile(new URL('../node_modules/bootstrap/dist/css/' + filename, import.meta.url), 'utf8');
+  bootstrap.set(direction, css.replace(/\/\*# sourceMappingURL=.*?\*\//, ''));
+}
 
 assert.equal(familyByRoute.size, families.length, 'Rotas de famílias duplicadas.');
 assert.equal(examplesByReference.size, examples.length, 'Referências de exemplos duplicadas.');
@@ -45,6 +52,8 @@ for (const family of families) {
     const file = resolve(output, 'exemplos', prefix + family.id + '.html');
     const html = await readFile(file, 'utf8');
     assert.ok(html.includes(`<html lang="pt-BR" dir="${direction}" data-bs-theme="${theme}">`), file);
+    const packed = html.match(/atob\('([A-Za-z0-9+/=]+)'\)/)?.[1];
+    assert.ok(packed && gunzipSync(Buffer.from(packed, 'base64')).toString() === bootstrap.get(direction), file);
     const headings = [...html.matchAll(/<h2 id="(exemplo-[a-z0-9-]+)">/g)].map(match => match[1]);
     assertAnchors(headings, anchors, file);
     downloads++;
@@ -58,6 +67,24 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.BENCHMARK_CHROMIUM });
+  const offline = await browser.newContext({ offline: true });
+  const sample = await offline.newPage();
+  for (const theme of ['light', 'dark']) {
+    for (const direction of ['ltr', 'rtl']) {
+      const url = 'https://nexus.invalid/' + theme + '/' + direction + '/confirmacoes.html';
+      await sample.route(url, route => route.fulfill({
+        path: resolve(output, 'exemplos', theme, direction, 'confirmacoes.html'),
+        contentType: 'text/html; charset=utf-8',
+      }));
+      await sample.goto(url);
+      await sample.evaluate(() => nexusBootstrapReady);
+      assert.equal(await sample.locator('#nexus-bootstrap').textContent(), bootstrap.get(direction));
+      await sample.locator('[data-notice-open="notice-confirm-delete"]').click();
+      await sample.getByRole('dialog').waitFor();
+      await sample.keyboard.press('Escape');
+    }
+  }
+  await offline.close();
   const context = await browser.newContext();
   const catalog = await context.newPage();
   const inventory = await context.newPage();

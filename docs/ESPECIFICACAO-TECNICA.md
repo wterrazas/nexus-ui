@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.63 |
+| Versão do documento | 1.64 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `daec0dd` e a revisão de Confirmações, Separadores e Linha do tempo |
+| Base inspecionada | `c5788ea` e o empacotamento estático para o Sites |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -214,6 +214,8 @@ A suíte verifica 57 variantes de Avatares, Bloqueio contextual e Arrastar e sol
 A suíte verifica 73 variantes de Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. A pausa automática devolve a posição final ao limite do clipe quando a atualização do vídeo ultrapassa esse ponto. O comando de fechamento pausa o clipe antes de devolver o foco ao seu disparador. [Evidência das três famílias](design/paridade-midia-rolagem-e-avaliacao.md)
 
 A revisão de Confirmações, Separadores e Linha do tempo abrange 63 variantes. A auditoria do HTML autônomo também verifica o diálogo de exclusão aberto. Os botões secundários de avisos usam os tokens de contraste do catálogo. [Evidência das três famílias](design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
+
+O build do Sites incorpora o CSS do Bootstrap em gzip e Base64 nos HTMLs autônomos para manter o pacote expandido dentro de 256 MiB. O navegador precisa de JavaScript e `DecompressionStream` para restaurar os estilos antes da montagem. O teste de vínculos compara o CSS restaurado com o original por direção nos 660 arquivos e abre o diálogo de confirmação sem rede em ambos os temas e direções.
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O build de 135 rotas inclui a plataforma e o painel em `/andamento`. O pacote passou de 339 para 218 MiB com o Bootstrap compactado nos downloads. Passaram os 25 testes, a comparação dos estilos nos 660 HTMLs, o diálogo offline nas quatro combinações de tema e direção e os vínculos de 132 rotas, 937 exemplos e 3.681 variantes.
 - A revisão de Confirmações, Separadores e Linha do tempo acrescentou 63 variantes em 19 grupos. As 16 auditorias axe passaram após a correção de contraste no HTML offline. [Evidência das três famílias](../docs/design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
 - Na revisão `87f513e`, passaram os 25 testes automatizados, o teste de navegador, a suíte completa `test:design:offline` com 132 downloads e oito larguras, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - Os 14 relatórios abrangem 28 de 132 rotas (21,2%), 199 de 937 exemplos (21,2%) e 658 de 3.681 variantes (17,9%). Restam 104 rotas e 3.023 variantes para revisão detalhada.

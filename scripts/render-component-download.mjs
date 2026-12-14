@@ -1,4 +1,23 @@
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+
+const packedStyles = new Map();
+
+function bootstrapStyle(css, compact) {
+  if (!compact) return '<style>' + css + '</style>';
+  if (!packedStyles.has(css)) {
+    packedStyles.set(css, gzipSync(css, { level: 9 }).toString('base64'));
+  }
+  // Preserve cascade order and keep the downloaded file independent of the Site.
+  return `<style id="nexus-bootstrap"></style>
+  <script>
+    const nexusBootstrapReady = (async () => {
+      const bytes = Uint8Array.from(atob('${packedStyles.get(css)}'), char => char.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      document.getElementById('nexus-bootstrap').textContent = await new Response(stream).text();
+    })();
+  </script>`;
+}
 
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
@@ -40,7 +59,7 @@ async function embedFontAwesome() {
   return { license, css: fonts.reduce((css, [url, embedded]) => css.replace(url, embedded), singleFormat) };
 }
 
-export async function renderComponentDownload(family, query) {
+export async function renderComponentDownload(family, query, { compact = false } = {}) {
   const theme = query.get('tema') === 'dark' ? 'dark' : 'light';
   const direction = query.get('direcao') === 'rtl' ? 'rtl' : 'ltr';
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
@@ -80,8 +99,8 @@ export async function renderComponentDownload(family, query) {
   ${font ? '<!-- Urbanist · ' + font.license + ' -->' : ''}
   ${icons ? '<!-- Phosphor · ' + icons.license + ' -->' : ''}
   ${fontAwesome ? '<!-- Font Awesome · ' + fontAwesome.license + ' -->' : ''}
+  ${bootstrapStyle(bootstrap.replace(/\/\*# sourceMappingURL=.*?\*\//, ''), compact)}
   <style>
-  ${bootstrap.replace(/\/\*# sourceMappingURL=.*?\*\//, '')}
   ${tokens}
   ${font?.css ?? ''}
   ${icons?.css ?? ''}
@@ -104,6 +123,7 @@ export async function renderComponentDownload(family, query) {
 </main>
 <script type="module">
 ${script.replaceAll('</script', '<\\/script')}
+${compact ? 'await nexusBootstrapReady;' : ''}
 ${initializers}
 </script>
 </body>

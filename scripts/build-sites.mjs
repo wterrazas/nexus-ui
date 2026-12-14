@@ -39,7 +39,7 @@ await Promise.all([
   ...[...Object.values(componentFamilies), ...prototypeFamilies].map(async family => {
     for (const theme of themes) {
       for (const direction of directions) {
-        const html = await renderComponentDownload(family, new URLSearchParams({ tema: theme, direcao: direction }));
+        const html = await renderComponentDownload(family, new URLSearchParams({ tema: theme, direcao: direction }), { compact: true });
         await write(`exemplos/${theme}/${direction}/${family.id}.html`, html);
         if (theme === 'light' && direction === 'ltr') await write(`exemplos/${family.id}.html`, html);
       }
