@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A [CLI 1.0.0](../docs/auditoria.md) conclui o REQ-11 nos consumidores de referência HTML e Angular. O perfil de cobranças tem 62 verificações em quatro contextos. A aprovação usa revisão simulada apenas em testes isolados. A alteração de espaçamento resultou em 82,5% e a modificação do pacote em 90% com falha crítica. A restauração voltou a 100%. Faltam REQ-12 e o aceite de paridade. Total de 17 de 19 (89,5%).
 - [IA e agentes](../docs/agentes.md) conclui o REQ-10. O painel registra 16 de 19 marcos (84,2%) e governança registra 1 de 3 (33,3%). Faltam a CLI de auditoria, a certificação GitLab dos consumidores e a revisão restante para o aceite de paridade.
 - Os schemas Draft 7 passaram com as entradas geradas e rejeitaram dados incompletos e versões inválidas. Instalador, consultas e compatibilidade foram testados em projeto temporário com o pacote da release. A descoberta automática por um modelo em sessão interativa não foi avaliada.
 - A área de IA manteve as superfícies e a navegação do portal. A correção do contraste dos comandos passou no axe em desktop escuro e tela estreita clara RTL. Passaram também os 35 testes Node, o painel sem API e sem JavaScript, o teste de navegador, os vínculos de 660 HTMLs e os 12 cenários de release. As seis comparações visuais da release tiveram diferença zero.

@@ -39,7 +39,7 @@ const stages = [
   ]],
   ['Governança', [
     [true, '<a href="/ia">Contratos, schemas, llms.txt e skills de adoção e auditoria.</a>'],
-    [false, 'Entregar CLI de auditoria e relatórios HTML, JSON e Markdown.'],
+    [true, `<a href="${repository}docs/auditoria.md">CLI de auditoria e relatórios HTML, JSON e Markdown.</a>`],
     [false, 'Validar template GitLab com gate de 95% e cenários de certificação.'],
   ]],
 ];

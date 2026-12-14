@@ -19,7 +19,7 @@ Abra uma nova sessão em um agente compatível com skills locais. Experimente os
 - **nexus-ui-design-system** — Crie um alerta de sucesso usando o exemplo de cores da família alertas. Preserve as permissões e o comportamento da tela. Informe os IDs usados e os testes executados.
 - **nexus-ui-audit** — Inspecione o mesmo alerta sem editar o projeto. Informe a versão, o seletor, o comportamento esperado e o observado. Liste as verificações inconclusivas separadamente.
 
-O segundo fluxo orienta uma revisão assistida em leitura. A certificação automática exige a futura CLI e o controle de cobertura do REQ-12.
+O segundo fluxo orienta uma revisão assistida em leitura. A [CLI de auditoria](auditoria.md) verifica os consumidores de referência e registra a cobertura de cada execução.
 
 ## Consultar sem agente
 

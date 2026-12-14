@@ -1,0 +1,10 @@
+{
+  "html": {
+    "assets/nexus.min.css": "c5f0ec968ca7c3791af2a0ac4a5b0dee557a57aae610851bfac831dff0a75c10",
+    "assets/nexus.min.js": "d6efa5b5b43938bc887fadb58412d301c82ec1502e10720019ed9d0e0642ab69"
+  },
+  "angular": {
+    "assets/nexus.min.css": "e4aed29ba7945c00591f8647f7e38ca27d35cb8841047db6db30da8e6fadf0cb",
+    "main.js": "340160d9f96d0384548b0fcac7eb6f61600ca34fb9e12d0e39476abd23a010ab"
+  }
+}

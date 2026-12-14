@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { readFile, realpath, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { discover, hash, local, inspect } from './source.mjs';
+import { categories, checks, critical, summarize, version } from './rules.mjs';
+import { publish } from './report.mjs';
+
+const usage = 'nexus-ui init [--root DIR] [--dry-run] | nexus-ui audit [--root DIR] [--source] [--review-file JSON] [--url http://localhost:PORT] [--out DIR] [--min-score 95]';
+function validate(config) {
+  const { stack, contract, themes, routes, widths, fixtures } = config;
+  if (contract !== 1 || config.version !== version || !['html', 'angular'].includes(stack)) throw new Error();
+  for (const items of [themes, routes, widths]) {
+    if (!Array.isArray(items) || items.length !== new Set(items).size || !items.length) throw new Error();
+  }
+  if (!routes.includes('/') || routes.some(path => typeof path !== 'string' || !/^\/(?:[\w-]+\/)*$/.test(path))) throw new Error();
+  if (themes.length !== 2 || !themes.includes('light') || !themes.includes('dark')) throw new Error();
+  if (![360, 1280].every(w => widths.includes(w)) || widths.some(w => !Number.isInteger(w) || w < 320 || w > 2560)) throw new Error();
+  if (typeof fixtures !== 'object' || !fixtures || Array.isArray(fixtures)) throw new Error();
+  for (const path of Object.keys(fixtures)) if (!/^\/api\/[\w/-]+$/.test(path)) throw new Error();
+}
+
+async function main() {
+  const { values: opts, positionals } = parseArgs({ allowPositionals: true, options: {
+    root: { type: 'string', default: '.' }, out: { type: 'string' }, url: { type: 'string' },
+    'review-file': { type: 'string' }, 'min-score': { type: 'string', default: '95' }, 'dry-run': { type: 'boolean' },
+    source: { type: 'boolean' }, help: { type: 'boolean' },
+  } });
+  if (opts.help) return console.log(usage);
+  const root = await realpath(opts.root);
+  const file = 'nexus-ui.json';
+  const minimum = Number(opts['min-score']);
+  const command = positionals.join(' ');
+  if (command === 'init') {
+    const plan = JSON.stringify(await discover(root), null, 2) + '\n';
+    if (!opts['dry-run']) await writeFile(join(root, file), plan, { flag: 'wx' });
+    console.log(plan);
+    return;
+  }
+  if (command !== 'audit' || opts['dry-run'] || !/^\d{1,3}$/.test(opts['min-score']) || minimum > 100) throw new Error();
+  const config = JSON.parse(await local(root, file));
+  validate(config);
+  const base = new URL(opts.url ?? 'https://nexus.invalid');
+  if (opts.url !== undefined && (!['localhost', '127.0.0.1', '[::1]'].includes(base.hostname) ||
+    base.protocol !== 'http:' || base.href !== base.origin + '/')) throw new Error();
+  const discovered = await discover(root);
+  const omitted = discovered.routes.filter(route => !config.routes.includes(route));
+  const source = await inspect(root, config.stack, config.routes);
+  const { review: embedded, ...scope } = config;
+  let review = embedded;
+  if (opts['review-file'] !== undefined) {
+    // CI may only trust an attestation supplied independently of the consumer.
+    try { review = JSON.parse(await readFile(opts['review-file'], 'utf8')); }
+    catch { review = null; }
+  }
+  const fingerprint = hash(JSON.stringify(['feedback-cobrancas-v1', source.digests, scope, base.origin]));
+  const rows = [];
+  function plan(context, ids) {
+    const group = {};
+    for (const id of ids) {
+      const [expected, fix] = checks[id];
+      const category = Object.keys(categories).find(key => categories[key].includes(id));
+      group[id] = { context, id, category, component: 'feedback', critical: critical.has(id), expected, fix, status: 'pendente', observed: 'Sem evidência' };
+      rows.push(group[id]);
+    }
+    return (id, pass, observed, selector, severe = critical.has(id)) => {
+      Object.assign(group[id], { status: pass ? 'ok' : 'falha', observed, selector, critical: severe });
+    };
+  }
+  const global = plan('projeto', ['core', 'manual']);
+  global('core', source.approved, source.approved ? 'Distribuição conferida' : 'Artefato ausente ou divergente', 'index.html');
+  if (review && typeof review.id === 'string' && review.fingerprint === fingerprint && /^[A-Za-z0-9_-]{1,64}$/.test(review.id) &&
+    typeof review.passed === 'boolean' && Date.parse(review.expires) > Date.now()) {
+    global('manual', review.passed, 'Registro ' + review.id, opts['review-file'] ? 'revisão externa' : 'nexus-ui.json');
+  }
+  const jobs = [];
+  for (const route of config.routes) for (const width of config.widths) for (const theme of config.themes) {
+    const direction = width < 768 ? 'rtl' : 'ltr';
+    const context = [route, width, theme, direction].join(' ');
+    const ids = Object.keys(checks).filter(id => !['core', 'manual'].includes(id));
+    jobs.push({ route, width, theme, direction, check: plan(context, ids) });
+  }
+  const errors = omitted.map(route => 'Rota descoberta fora do escopo ' + route);
+  if (!opts.source) {
+    try {
+      const { render } = await import('./render.mjs');
+      await render({ root, config, base, jobs, errors, digests: source.digests });
+    } catch {
+      errors.push('Navegador indisponível ou execução interrompida.');
+    }
+  }
+  const result = summarize(rows, minimum);
+  if (errors.length) {
+    Object.assign(result, { code: 2, status: 'inconclusivo' });
+    result.coverage.missing.push('escopo/recursos');
+    result.coverage.planned += errors.length;
+  }
+  await publish({ schemaVersion: 1, version, fingerprint, stack: config.stack, source: source.signals, profile: 'feedback-cobrancas-v1',
+    mode: opts.source ? 'fonte' : 'navegador', ...result, errors, rows }, opts.out);
+  process.exitCode = result.code;
+}
+main().catch(error => {
+  console.error(error.code === 'EEXIST' ? 'Destino existente. Nenhum arquivo será substituído.' :
+    'Confira a configuração, versão e caminhos de leitura e saída. ' + usage);
+  process.exitCode = 2;
+});
