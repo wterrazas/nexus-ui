@@ -2,7 +2,7 @@ const localePercent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximum
 const localeNumber = new Intl.NumberFormat('pt-BR');
 const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
-const latestSources = new Set(['AV-M078', 'AV-M079', 'AV-M080', 'AV-M081']);
+const latestSources = new Set(['AV-M109', 'AV-M110', 'AV-M111']);
 
 const stages = [
   ['Pesquisa e direção visual', [
@@ -45,7 +45,7 @@ function indicator(label, done, total, id) {
   </div>`;
 }
 
-export function renderProjectProgress(container, entries, { examples }) {
+export function renderProjectProgress(entries, { examples }) {
   const linked = examples.filter(item => item.implementation);
   const routes = new Set(linked.map(item => item.plannedRoute));
   const variants = linked.reduce((total, item) => total + item.implementedVariants.length, 0);
@@ -56,7 +56,16 @@ export function renderProjectProgress(container, entries, { examples }) {
   const latestRoutes = [...new Set(latest.map(item => item.plannedRoute))];
   const pageLabels = new Map(entries.filter(entry => entry.type === 'page').map(entry => [entry.route, entry.label]));
 
-  container.innerHTML = `
+  const milestones = stages.flatMap(([, items]) => items);
+  return `
+    <header class="page-heading"><div class="page-heading-copy">
+      <h1>Andamento do projeto</h1>
+      <p>Acompanhe a cobertura do catálogo, os marcos entregues e o trabalho restante.</p>
+    </div></header>
+    <section class="surface demo mb-4" aria-labelledby="progress-overall">
+      ${indicator('Marcos concluídos no projeto', milestones.filter(([done]) => done).length, milestones.length, 'progress-overall')}
+      <p class="mb-0">Cada marco tem o mesmo peso. A cobertura do catálogo é medida separadamente.</p>
+    </section>
     <section class="surface demo" aria-labelledby="progress-coverage-title">
       <h2 id="progress-coverage-title">Cobertura do catálogo</h2>
       <p>Uma rota entra na contagem quando tem ao menos um exemplo vinculado. Veja também a cobertura por exemplo e variante. O aceite formal de paridade segue em aberto.</p>
@@ -80,7 +89,7 @@ export function renderProjectProgress(container, entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
-      <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nesta entrega.</p>
+      <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nas três famílias revisadas.</p>
       <ul>${latestRoutes.map(route => `<li><a href="${route}">${pageLabels.get(route)}</a></li>`).join('')}</ul>
       <p class="mb-0"><a href="${repository}.codex-context/ROADMAP.md">Roadmap</a> · <a href="${repository}.codex-context/STATUS.md">Validações e pendências</a></p>
     </section>`;

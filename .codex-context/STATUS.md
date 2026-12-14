@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O painel de andamento agora contém os dados no HTML publicado. A regressão reproduziu a tela sem indicadores ao bloquear os JSONs no build anterior. Passaram o build de 135 rotas, 25 testes e a verificação do painel a 320 px no modo dinâmico e no estático sem API, inclusive sem JavaScript. O axe passou nos dois cenários com JavaScript.
 - O build de 135 rotas inclui a plataforma e o painel em `/andamento`. O pacote passou de 339 para 218 MiB com o Bootstrap compactado nos downloads. Passaram os 25 testes, a comparação dos estilos nos 660 HTMLs, o diálogo offline nas quatro combinações de tema e direção e os vínculos de 132 rotas, 937 exemplos e 3.681 variantes.
 - A revisão de Confirmações, Separadores e Linha do tempo acrescentou 63 variantes em 19 grupos. As 16 auditorias axe passaram após a correção de contraste no HTML offline. [Evidência das três famílias](../docs/design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
 - Na revisão `87f513e`, passaram os 25 testes automatizados, o teste de navegador, a suíte completa `test:design:offline` com 132 downloads e oito larguras, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.

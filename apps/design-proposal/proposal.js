@@ -338,7 +338,8 @@ async function loadJson(url) {
 
 async function start() {
   if (currentPath === '/') home();
-  const navigation = await loadJson('/api/navigation.json');
+  const embedded = document.querySelector('#progress-navigation');
+  const navigation = embedded ? JSON.parse(embedded.textContent) : await loadJson('/api/navigation.json');
   catalog = createCatalog(navigation);
   const entry = catalog.resolve(currentPath);
   renderRail();
@@ -349,10 +350,11 @@ async function start() {
   }
   if (currentPath === '/andamento') {
     document.querySelector('#progress-link').setAttribute('aria-current', 'page');
-    pageHeader('Andamento do projeto', 'Acompanhe a cobertura do catálogo, os marcos entregues e o trabalho restante.');
-    const dashboard = document.createElement('div');
-    main.append(dashboard);
-    renderProjectProgress(dashboard, navigation.entries, await loadJson('/api/examples.json'));
+    breadcrumbs('Andamento do projeto');
+    document.title = 'Andamento do projeto · Nexus UI';
+    if (!embedded) {
+      main.innerHTML = renderProjectProgress(navigation.entries, await loadJson('/api/examples.json'));
+    }
     return;
   }
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);
