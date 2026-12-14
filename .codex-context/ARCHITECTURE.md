@@ -169,3 +169,5 @@ O módulo de widgets monta as solicitações de acesso, a busca e a expansão da
 As telas de faturas compartilham dados fictícios por sessão. Os links usam um identificador estável para a lista, a prévia e a edição. O módulo de widgets faz o cálculo dos itens, descontos, tributo e saldo em centavos e mantém um histórico local. [Contratos](../docs/design/lista-previa-edicao-faturas.md)
 
 A criação de faturas reaproveita os campos e os cálculos da edição e importa origens fictícias. As telas de autenticação de exemplo reaproveitam carrossel e assistente, com simulações locais de formulário e provedor. [Contratos](../docs/design/nova-fatura-e-autenticacao.md)
+
+O módulo de widgets monta a verificação, a redefinição e a recuperação a partir de formulários locais. O temporizador de reenvio termina com a desmontagem da página. O catálogo e os HTMLs baixáveis compartilham o comportamento e os destinos de navegação. [Contratos](../docs/design/verificacao-e-recuperacao-de-senha.md)

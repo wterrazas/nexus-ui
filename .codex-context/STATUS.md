@@ -2,6 +2,14 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Verificação de e-mail, Redefinição de senha e Recuperação de senha](../docs/design/verificacao-e-recuperacao-de-senha.md) vinculou 3 exemplos e 14 variantes. A cobertura é de 122 de 132 rotas (92,4%), 824 de 937 exemplos (87,9%) e 3.413 de 3.681 variantes (92,7%).
+- Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis. O Chromium gerenciado bloqueou a suíte de design no primeiro download aberto por `file:` (`nexus-alertas.html`).
+- A verificação dirigida cobriu código incorreto, espera para reenvio, senhas divergentes, alternância de visibilidade, sucesso da redefinição e as duas alternativas de recuperação. O teste com rede bloqueada percorreu Entrada, Recuperação, Verificação, Redefinição e o retorno à Entrada pelos HTMLs baixáveis.
+- As três páginas passaram no axe em claro e escuro, LTR e RTL a 320 px e escuro LTR a 1440 px. A comparação em desktop confirmou a moldura, os cartões e a tipografia do catálogo. Os 12 downloads também passaram na checagem dirigida com rede bloqueada.
+- Próximo lote. Verificação em duas etapas, Finalização de pedido e Anúncio de imóvel. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de nova fatura, entrada e cadastro
+
 - O [lote de Nova fatura, Entrar e Cadastro de conta](../docs/design/nova-fatura-e-autenticacao.md) vinculou 14 exemplos e 64 variantes. A cobertura é de 119 de 132 rotas (90,2%), 821 de 937 exemplos (87,6%) e 3.399 de 3.681 variantes (92,3%).
 - Passaram os 25 testes automatizados e a checagem das 132 rotas. O build confirmou as três rotas, o painel e 12 downloads. A validação dirigida cobriu origens, itens, descontos e criação de fatura, carrosséis, entrada simulada, marcador após recarregar, provedores de exemplo, aceite de termos e assistente de cadastro. Os HTMLs foram exercitados com a rede bloqueada. A rodada completa sinalizou contraste na navegação ao sair da ficha do carrossel. O achado não se repetiu nas verificações isoladas em claro e escuro nem na segunda rodada completa, que chegou ao bloqueio do Chromium ao abrir o primeiro download por `file:`.
 - Próximo lote entre os destinos ainda sem vínculos. Verificação de e-mail, Redefinição de senha e Recuperação de senha. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

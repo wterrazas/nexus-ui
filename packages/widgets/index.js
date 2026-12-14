@@ -4907,6 +4907,128 @@ function mountDemoInvoices(root, signal) {
   mount[data.dataset.invoiceDemo](root, context, signal);
 }
 
+function isDemoEmail(value) {
+  return /^[^@\s]+@(?:[a-z0-9-]+\.)*example\.invalid$/i.test(value.trim());
+}
+
+function mountEmailVerification(form, feedback, next, signal) {
+  const code = form.querySelector('#auth-verify-code');
+  const resend = form.querySelector('[data-auth-resend]');
+  const clock = form.ownerDocument.defaultView;
+  let cooldown;
+  code.addEventListener('input', () => {
+    next.hidden = true;
+    code.removeAttribute('aria-invalid');
+    feedback.textContent = '';
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const verified = code.value === '204816';
+    next.hidden = !verified;
+    feedback.textContent = verified ? 'E-mail fictício verificado.' : 'Código incorreto. Consulte a ajuda.';
+    if (verified) code.removeAttribute('aria-invalid');
+    else {
+      code.setAttribute('aria-invalid', 'true');
+      code.focus();
+    }
+  }, { signal });
+  resend.addEventListener('click', () => {
+    if (resend.getAttribute('aria-disabled') === 'true') return;
+    resend.setAttribute('aria-disabled', 'true');
+    resend.textContent = 'Aguarde 5 segundos';
+    feedback.textContent = 'Reenvio simulado. Consulte o código na ajuda e aguarde 5 segundos para reenviar.';
+    cooldown = clock.setTimeout(() => {
+      resend.removeAttribute('aria-disabled');
+      resend.textContent = 'Simular reenvio';
+    }, 5000);
+  }, { signal });
+  signal.addEventListener('abort', () => clock.clearTimeout(cooldown), { once: true });
+}
+
+function mountPasswordReset(form, feedback, signal) {
+  const password = form.querySelector('#auth-reset-password');
+  const confirmation = form.querySelector('#auth-reset-confirm');
+  const visibility = form.querySelector('[data-auth-visibility]');
+  const endOtherSessions = form.querySelector('[data-auth-end-other]');
+
+  function showPasswords(visible) {
+    password.type = confirmation.type = visible ? 'text' : 'password';
+    visibility.setAttribute('aria-pressed', String(visible));
+  }
+
+  function clearFeedback() {
+    confirmation.removeAttribute('aria-invalid');
+    feedback.textContent = '';
+  }
+
+  form.addEventListener('input', clearFeedback, { signal });
+  visibility.addEventListener('click', () => showPasswords(visibility.getAttribute('aria-pressed') === 'false'), { signal });
+  form.querySelector('[data-auth-generate]').addEventListener('click', () => {
+    password.value = confirmation.value = 'demo-nexus-2026';
+    clearFeedback();
+    feedback.textContent = 'Senha de exemplo preenchida nos dois campos.';
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (password.value !== confirmation.value) {
+      confirmation.setAttribute('aria-invalid', 'true');
+      feedback.textContent = 'As senhas devem coincidir.';
+      confirmation.focus();
+      return;
+    }
+    clearFeedback();
+    feedback.textContent = endOtherSessions.checked
+      ? 'Senha fictícia redefinida. Encerramento de outras sessões simulado.'
+      : 'Senha fictícia redefinida.';
+    form.reset();
+    showPasswords(false);
+  }, { signal });
+}
+
+function mountRecoveryRequest(form, feedback, next, signal) {
+  const email = form.querySelector('#auth-recovery-email');
+
+  function simulate(useText) {
+    next.hidden = true;
+    if (!form.reportValidity()) return;
+    if (!isDemoEmail(email.value)) {
+      email.setAttribute('aria-invalid', 'true');
+      feedback.textContent = 'Use um endereço de exemplo terminado em example.invalid.';
+      email.focus();
+      return;
+    }
+    email.removeAttribute('aria-invalid');
+    next.hidden = useText;
+    feedback.textContent = useText
+      ? 'Mensagem de texto simulada nesta página.'
+      : 'Link de recuperação simulado. Consulte o e-mail fictício.';
+  }
+
+  email.addEventListener('input', () => {
+    email.removeAttribute('aria-invalid');
+    next.hidden = true;
+    feedback.textContent = '';
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    simulate(false);
+  }, { signal });
+  form.querySelector('[data-auth-recover-text]').addEventListener('click', () => simulate(true), { signal });
+}
+
+function mountAuthRecovery(root, signal) {
+  const form = root.querySelector('[data-auth-recovery]');
+  if (!form) return;
+  rewriteDownloadLinks(root, 'data-example-file');
+  const feedback = form.querySelector('[data-auth-recovery-status]');
+  const next = root.querySelector('[data-auth-recovery-next]');
+  switch (form.dataset.authRecovery) {
+    case 'verify': mountEmailVerification(form, feedback, next, signal); break;
+    case 'reset': mountPasswordReset(form, feedback, signal); break;
+    case 'request': mountRecoveryRequest(form, feedback, next, signal); break;
+  }
+}
+
 function mountAuthDemo(root, signal) {
   const form = root.querySelector('[data-auth-form]');
   if (!form) return;
@@ -4922,9 +5044,6 @@ function mountAuthDemo(root, signal) {
   function showPassword(visible) {
     password.type = visible ? 'text' : 'password';
     show.setAttribute('aria-pressed', String(visible));
-  }
-  function testEmail() {
-    return /^[^@\s]+@(?:[a-z0-9-]+\.)*example\.invalid$/i.test(email.value.trim());
   }
   function setRemembered(active) {
     try {
@@ -4965,7 +5084,7 @@ function mountAuthDemo(root, signal) {
       feedback.textContent = 'Entrada fictícia concluída.';
     } else {
       const name = form.querySelector('#auth-signup-name');
-      if (!name.value.trim() || !testEmail()) {
+      if (!name.value.trim() || !isDemoEmail(email.value)) {
         feedback.textContent = !name.value.trim() ? 'Informe um nome para a demonstração.' :
           'Use um endereço de exemplo terminado em example.invalid.';
         (!name.value.trim() ? name : email).focus();
@@ -5042,6 +5161,7 @@ export function mountWidgets(root) {
   mountPriceComparison(root, signal);
   mountDemoInvoices(root, signal);
   mountAuthDemo(root, signal);
+  mountAuthRecovery(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

@@ -339,6 +339,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro LTR a 320 px", "Escuro RTL a 320 px", "Teclado, foco e axe no Chromium"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": ["Verificação de e-mail", "Redefinição de senha", "Recuperação de senha", "Andamento do projeto"],
+      "comparison": "As páginas reutilizam a moldura, a tipografia, os cartões e os controles do catálogo Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "Navegação entre HTMLs com rede bloqueada"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

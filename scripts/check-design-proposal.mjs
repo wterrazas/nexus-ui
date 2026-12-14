@@ -162,6 +162,10 @@ const newInvoicePage = componentFamilies['nova-fatura'];
 const loginPage = componentFamilies.entrar;
 const signupPage = componentFamilies['cadastro-de-conta'];
 const invoiceAuthFamilies = [newInvoicePage, loginPage, signupPage];
+const verifyEmailPage = componentFamilies['verificacao-de-email'];
+const resetPasswordPage = componentFamilies['redefinicao-de-senha'];
+const recoverPasswordPage = componentFamilies['recuperacao-de-senha'];
+const authRecoveryFamilies = [verifyEmailPage, resetPasswordPage, recoverPasswordPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1832,6 +1836,90 @@ async function checkInvoiceAuth(page, family) {
   await expect(page.getByLabel('Senha fictícia de cadastro')).toHaveValue('');
 }
 
+async function checkAuthRecovery(page, family) {
+  const feedback = page.locator('[data-auth-recovery-status]');
+  const next = page.locator('[data-auth-recovery-next] a');
+  const location = new URL(page.url());
+  const filename = location.pathname.split('/').at(-1);
+  const linkTo = target => filename.endsWith('.html')
+    ? './' + (filename.startsWith('nexus-') ? 'nexus-' : '') + target.id + '.html'
+    : target.route;
+  if (family === verifyEmailPage) {
+    const code = page.getByLabel('Código de seis dígitos');
+    const verify = page.getByRole('button', { name: 'Verificar código' });
+    const resend = page.getByRole('button', { name: 'Simular reenvio' });
+    await expect(next).toBeHidden();
+    await code.fill('123');
+    await verify.press('Enter');
+    assert.equal(await code.evaluate(field => field.validity.patternMismatch), true);
+    await code.fill('123456');
+    await verify.press('Enter');
+    await expect(feedback).toContainText('Código incorreto');
+    await expect(code).toBeFocused();
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await resend.press('Enter');
+    await expect(page.getByRole('button', { name: 'Aguarde 5 segundos' })).toBeDisabled();
+    await expect(feedback).toContainText('Reenvio simulado');
+    await page.locator('summary').filter({ hasText: 'Ajuda com o código' }).press('Enter');
+    const sample = page.getByText('204816', { exact: true });
+    await expect(sample).toBeVisible();
+    await code.fill(await sample.innerText());
+    await verify.press('Enter');
+    await expect(feedback).toHaveText('E-mail fictício verificado.');
+    await expect(next).toBeVisible();
+    await expect(next).toHaveAttribute('href', linkTo(resetPasswordPage));
+    await expect(resend).toBeEnabled({ timeout: 8000 });
+    await code.fill('123456');
+    await expect(next).toBeHidden();
+    return;
+  }
+  if (family === resetPasswordPage) {
+    const password = page.getByLabel('Nova senha fictícia');
+    const confirmation = page.getByLabel('Confirme a nova senha');
+    const submit = page.getByRole('button', { name: 'Redefinir senha fictícia' });
+    const show = page.getByRole('button', { name: 'Mostrar senha' });
+    const sample = page.getByRole('button', { name: 'Preencher senha de exemplo' });
+    await sample.press('Enter');
+    await expect(password).toHaveValue('demo-nexus-2026');
+    await expect(confirmation).toHaveValue('demo-nexus-2026');
+    await confirmation.fill('outra-senha-ficticia');
+    await show.press('Enter');
+    await expect(show).toHaveAttribute('aria-pressed', 'true');
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(confirmation).toHaveAttribute('type', 'text');
+    await submit.press('Enter');
+    await expect(feedback).toHaveText('As senhas devem coincidir.');
+    await expect(confirmation).toBeFocused();
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+    await sample.press('Enter');
+    await page.getByLabel('Encerrar outras sessões fictícias').check();
+    await submit.press('Enter');
+    await expect(feedback).toContainText('Encerramento de outras sessões simulado.');
+    await expect(show).toHaveAttribute('aria-pressed', 'false');
+    await expect(password).toHaveValue('');
+    await expect(confirmation).toHaveValue('');
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(confirmation).toHaveAttribute('type', 'password');
+    return;
+  }
+  const email = page.getByLabel('E-mail de recuperação fictício');
+  const send = page.getByRole('button', { name: 'Simular link de recuperação' });
+  const text = page.getByRole('button', { name: 'Simular mensagem de texto' });
+  await email.fill('lia@example.com');
+  await send.press('Enter');
+  await expect(feedback).toContainText('terminado em example.invalid');
+  await expect(email).toBeFocused();
+  await expect(next).toBeHidden();
+  await email.fill('lia@example.invalid');
+  await send.press('Enter');
+  await expect(feedback).toContainText('Link de recuperação simulado');
+  await expect(next).toBeVisible();
+  await expect(next).toHaveAttribute('href', linkTo(verifyEmailPage));
+  await text.press('Enter');
+  await expect(feedback).toHaveText('Mensagem de texto simulada nesta página.');
+  await expect(next).toBeHidden();
+}
+
 async function checkInvoices(page, family) {
   const reset = await page.evaluate(() => {
     try {
@@ -3412,6 +3500,11 @@ try {
         await checkInvoiceAuth(consumer, family);
         assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
       }
+      if (authRecoveryFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkAuthRecovery(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (invoiceFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkInvoices(consumer, family);
@@ -3725,6 +3818,13 @@ try {
   for (const family of invoiceAuthFamilies) {
     await open(family.route);
     await checkInvoiceAuth(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of authRecoveryFamilies) {
+    await open(family.route);
+    await checkAuthRecovery(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
