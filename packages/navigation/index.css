@@ -122,6 +122,13 @@ body:has(dialog.nexus-drawer[open][data-lock-scroll]) { overflow: hidden; }
   }
 }
 
+.nexus-menu-anchor[data-placement] .nexus-menu-panel[data-menu-block] {
+  max-block-size: min(22rem, 65dvh, max(0px, calc(var(--menu-available-block) - .28rem)));
+}
+.nexus-menu-anchor[data-placement] .nexus-menu-panel[data-menu-block="above"] { inset-block: auto calc(100% + .28rem); }
+.nexus-menu-anchor[data-placement] .nexus-menu-panel[data-menu-block="below"] { inset-block: calc(100% + .28rem) auto; }
+.nexus-menu-anchor:is([data-placement="start"], [data-placement="end"]) .nexus-menu-panel[data-menu-block] { inset-inline: 0 auto; }
+
 .nexus-crumbs:dir(rtl) [data-separator="arrow"] { transform: scaleX(-1); }
 
 .nexus-workspace-bar {

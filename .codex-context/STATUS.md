@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão verificou 16 variantes de Avisos temporários e 20 de Menus no catálogo e nos HTMLs sem rede. As oito auditorias axe passaram. Os menus fecham ao clicar novamente e ajustam a posição vertical para manter o disparador acessível perto da borda da janela. [Evidência das duas famílias](../docs/design/paridade-avisos-e-menus.md)
 - A revisão verificou 38 variantes de Etiquetas e 9 de Conteúdo expansível no catálogo e nos HTMLs sem rede. As oito auditorias axe passaram. Etiquetas longas agora quebram na mensagem de status, mantendo o controle de remoção acessível em telas estreitas. [Evidência das duas famílias](../docs/design/paridade-etiquetas-e-conteudo-expansivel.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - A revisão de Sanfona verificou 14 variantes no catálogo e nos HTMLs sem rede em desktop escuro LTR e tela estreita clara RTL. As quatro auditorias axe passaram com a lista de conferência aberta. [Evidência de Sanfona](../docs/design/paridade-sanfona.md)

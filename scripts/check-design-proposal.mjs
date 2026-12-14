@@ -3482,6 +3482,180 @@ async function checkBadges(page, audit) {
   await expect(tags.getByRole('listitem')).toHaveCount(0);
 }
 
+async function checkNotices(page, audit, rtl = false) {
+  await page.clock.install();
+  const compact = page.locator('[data-notice-card][data-duration="6000"]');
+  await page.getByRole('button', { name: 'Ver aviso compacto' }).click();
+  await expect(compact).toBeVisible();
+  await compact.hover();
+  await page.clock.fastForward(7000);
+  await expect(compact).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(7000);
+  await expect(compact).toBeHidden();
+  const compactTrigger = page.getByRole('button', { name: 'Ver aviso compacto', exact: true });
+  await compactTrigger.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(compact.getByRole('button', { name: /Fechar aviso/ })).toBeFocused();
+  await page.clock.fastForward(8000);
+  await expect(compact).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(compactTrigger).toBeFocused();
+  await page.clock.fastForward(8000);
+  await expect(compact).toBeHidden();
+  const comment = page.getByRole('button', { name: 'Receber comentário' });
+  await comment.click();
+  await page.clock.fastForward(10000);
+  await expect(page.getByLabel('Resposta')).toBeVisible();
+  await page.getByLabel('Resposta').fill('Recebido pela equipe.');
+  await page.getByRole('button', { name: 'Responder', exact: true }).click();
+  await expect(comment).toBeFocused();
+  await expect(page.getByText('Resposta registrada: Recebido pela equipe.', { exact: true })).toBeVisible();
+  await comment.click();
+  await page.getByRole('button', { name: 'Adiar', exact: true }).click();
+  await expect(page.getByText('Comentário adiado.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Arquivar minuta' }).click();
+  const activeDraft = page.locator('[data-notice-record]');
+  await expect(activeDraft).toBeHidden();
+  await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
+  await expect(activeDraft).toBeVisible();
+  await expect(page.getByText('Arquivamento desfeito.', { exact: true })).toBeVisible();
+  for (const [position, label] of [
+    ['top-start', 'Topo no início'], ['top-center', 'Topo ao centro'], ['top-end', 'Topo no fim'],
+    ['bottom-start', 'Base no início'], ['bottom-end', 'Base no fim'],
+  ]) {
+    await page.getByRole('button', { name: label, exact: true }).click();
+    const notice = page.locator('[data-position="' + position + '"]');
+    const box = await notice.boundingBox();
+    const { width, height } = page.viewportSize();
+    if (position.startsWith('top')) assert.ok(Math.abs(box.y - 16) < 1, position);
+    else assert.ok(Math.abs(height - box.y - box.height - 16) < 1, position);
+    const left = position.endsWith(rtl ? 'end' : 'start');
+    const right = position.endsWith(rtl ? 'start' : 'end');
+    if (left) assert.ok(Math.abs(box.x - 16) < 1, position);
+    if (position.endsWith('center')) assert.ok(Math.abs(width - 2 * box.x - box.width) < 1, position);
+    if (right) assert.ok(Math.abs(width - box.x - box.width - 16) < 1, position);
+    await notice.getByRole('button', { name: /Fechar aviso/ }).click();
+    await expect(notice).toBeHidden();
+  }
+  for (const [label, title] of [
+    ['Ver aviso com título', 'Registro atualizado'],
+    ['Mostrar sucesso', 'Importação concluída'],
+    ['Mostrar atenção', 'Revisão necessária'],
+    ['Mostrar falha', 'Importação interrompida'],
+    ['Simular envio', 'Solicitação enviada'],
+    ['Simular envio de arquivos', 'Dois arquivos recebidos'],
+    ['Simular arquivamento', 'Item arquivado'],
+    ['Simular comentário', 'Novo comentário'],
+  ]) {
+    const trigger = page.getByRole('button', { name: label, exact: true });
+    const card = page.getByRole('article', { name: title, exact: true });
+    await trigger.press('Enter');
+    await expect(card).toBeVisible();
+    await expect(card.locator('[data-notice-message]')).not.toBeEmpty();
+    if (label === 'Mostrar atenção') await audit(page);
+    await card.getByRole('button', { name: /Fechar aviso/ }).press('Space');
+    await expect(card).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+}
+
+async function checkMenus(page, audit) {
+  const actionsMenu = page.getByRole('button', { name: 'Ações do registro', exact: true });
+  await actionsMenu.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Renomear' })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('menuitem', { name: 'Excluir' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(actionsMenu).toBeFocused();
+  const above = page.getByRole('button', { name: 'Acima', exact: true });
+  await above.click();
+  const opening = page.getByRole('menu', { name: 'Acima' });
+  await expect(opening).toBeVisible();
+  if (page.viewportSize().height >= 800) assert.ok((await opening.boundingBox()).y < (await above.boundingBox()).y);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Situação: aberta', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Em análise' }).click();
+  await expect(page.getByRole('button', { name: 'Situação: em análise', exact: true })).toBeFocused();
+  const filter = page.getByRole('button', { name: 'Filtrar por situação' });
+  await filter.evaluate(button => window.scrollBy(0, button.getBoundingClientRect().bottom - window.innerHeight + 24));
+  await filter.click();
+  const filterPanel = page.locator('#menu-filter');
+  await expect(filterPanel).toBeVisible();
+  const triggerBox = await filter.boundingBox();
+  const panelBox = await filterPanel.boundingBox();
+  assert.ok(panelBox.y + panelBox.height <= triggerBox.y || panelBox.y >= triggerBox.y + triggerBox.height);
+  await filter.click();
+  await expect(filterPanel).toBeHidden();
+  await expect(filter).toBeFocused();
+  await filter.press('Enter');
+  await expect(filterPanel.getByRole('checkbox').first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(filterPanel).toBeHidden();
+  await expect(filter).toBeFocused();
+  await filter.click();
+  await page.getByRole('checkbox', { name: 'Aberto', exact: true }).check();
+  await page.getByRole('checkbox', { name: 'Concluído', exact: true }).check();
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+  await expect(page.getByText('Filtros: Aberto, Concluído.', { exact: true })).toBeVisible();
+  await actionsMenu.click();
+  await audit(page);
+  await page.keyboard.press('Escape');
+
+  for (const [label, choice] of [
+    ['Ações do protocolo', 'Ver detalhes'],
+    ['Exportar', 'CSV'],
+    ['Mais ações', 'Marcar para revisão'],
+    ['Centralizado', 'Conferir prazo'],
+    ['À frente', 'Conferir prazo'],
+    ['Atrás', 'Conferir prazo'],
+    ['Alinhado ao fim', 'Conferir prazo'],
+    ['Perfil de Camila Rocha', 'Ver preferências'],
+  ]) {
+    const trigger = page.getByRole('button', { name: label, exact: true });
+    await trigger.click();
+    const panel = page.getByRole('menu', { name: label, exact: true });
+    await expect(panel.getByRole('menuitem', { name: choice, exact: true })).toBeFocused();
+    const box = await panel.boundingBox();
+    const { width, height } = page.viewportSize();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height, label);
+    if (label === 'Perfil de Camila Rocha') await expect(panel.getByText('Atendimento regional')).toBeVisible();
+    await trigger.click();
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+  for (const size of ['Pequeno', 'Padrão', 'Grande']) {
+    const trigger = page.getByRole('button', { name: 'Opções · ' + size, exact: true });
+    const group = trigger.locator('../..');
+    await group.getByRole('button', { name: 'Enviar', exact: true }).press('Enter');
+    await expect(group.getByRole('status')).toHaveText('Relatório enviado para a fila local.');
+    await trigger.press('ArrowUp');
+    await expect(group.getByRole('menuitem', { name: 'Pré-visualizar' })).toBeFocused();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('Enter');
+    await expect(group.getByRole('status')).toHaveText('Rascunho salvo.');
+    await expect(trigger).toBeFocused();
+  }
+  for (const [index, [choice, result]] of [
+    ['Renomear', 'Renomeação selecionada.'],
+    ['Duplicar', 'Cópia adicionada à fila.'],
+    ['Compartilhar', 'Compartilhamento selecionado.'],
+    ['Arquivar', 'Registro arquivado.'],
+    ['Exportar como PDF', 'Exportação PDF enfileirada.'],
+    ['Excluir', 'Exclusão selecionada nesta demonstração.'],
+  ].entries()) {
+    await actionsMenu.press('ArrowDown');
+    const item = page.getByRole('menuitem', { name: choice, exact: true });
+    await expect(item).toHaveAttribute('tabindex', '-1');
+    if (index < 2) await page.keyboard.press(index === 0 ? 'Alt+r' : 'Alt+d');
+    else await item.press('Enter');
+    await expect(actionsMenu.locator('../..').getByRole('status')).toHaveText(result);
+    await expect(actionsMenu).toBeFocused();
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3744,81 +3918,10 @@ try {
   await checkBadges(page, audit);
 
   await open(notices.route);
-  await page.clock.install();
-  const compact = page.locator('[data-notice-card][data-duration="6000"]');
-  await page.getByRole('button', { name: 'Ver aviso compacto' }).click();
-  await expect(compact).toBeVisible();
-  await compact.hover();
-  await page.clock.fastForward(7000);
-  await expect(compact).toBeVisible();
-  await page.mouse.move(0, 0);
-  await page.clock.fastForward(7000);
-  await expect(compact).toBeHidden();
-  const comment = page.getByRole('button', { name: 'Receber comentário' });
-  await comment.click();
-  await page.clock.fastForward(10000);
-  await expect(page.getByLabel('Resposta')).toBeVisible();
-  await page.getByLabel('Resposta').fill('Recebido pela equipe.');
-  await page.getByRole('button', { name: 'Responder', exact: true }).click();
-  await expect(comment).toBeFocused();
-  await expect(page.getByText('Resposta registrada: Recebido pela equipe.', { exact: true })).toBeVisible();
-  await comment.click();
-  await page.getByRole('button', { name: 'Adiar', exact: true }).click();
-  await expect(page.getByText('Comentário adiado.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Arquivar minuta' }).click();
-  const activeDraft = page.locator('[data-notice-record]');
-  await expect(activeDraft).toBeHidden();
-  await page.getByRole('button', { name: 'Desfazer', exact: true }).click();
-  await expect(activeDraft).toBeVisible();
-  await expect(page.getByText('Arquivamento desfeito.', { exact: true })).toBeVisible();
-  for (const [position, label] of [
-    ['top-start', 'Topo no início'], ['top-center', 'Topo ao centro'], ['top-end', 'Topo no fim'],
-    ['bottom-start', 'Base no início'], ['bottom-end', 'Base no fim'],
-  ]) {
-    await page.getByRole('button', { name: label, exact: true }).click();
-    const notice = page.locator('[data-position="' + position + '"]');
-    const box = await notice.boundingBox();
-    const { width, height } = page.viewportSize();
-    if (position.startsWith('top')) assert.ok(Math.abs(box.y - 16) < 1, position);
-    else assert.ok(Math.abs(height - box.y - box.height - 16) < 1, position);
-    if (position.endsWith('start')) assert.ok(Math.abs(box.x - 16) < 1, position);
-    if (position.endsWith('center')) assert.ok(Math.abs(width - 2 * box.x - box.width) < 1, position);
-    if (position.endsWith('end')) assert.ok(Math.abs(width - box.x - box.width - 16) < 1, position);
-    await notice.getByRole('button', { name: /Fechar aviso/ }).click();
-    await expect(notice).toBeHidden();
-  }
-  await page.getByRole('button', { name: 'Mostrar atenção' }).click();
-  await audit();
+  await checkNotices(page, audit);
 
   await open(menus.route);
-  const actionsMenu = page.getByRole('button', { name: 'Ações do registro', exact: true });
-  await actionsMenu.focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('menuitem', { name: 'Renomear' })).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(page.getByRole('menuitem', { name: 'Excluir' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(actionsMenu).toBeFocused();
-  await actionsMenu.click();
-  await page.keyboard.press('Alt+d');
-  await expect(page.getByText('Cópia adicionada à fila.', { exact: true })).toBeVisible();
-  const above = page.getByRole('button', { name: 'Acima', exact: true });
-  await above.click();
-  const opening = page.getByRole('menu', { name: 'Acima' });
-  await expect(opening).toBeVisible();
-  assert.ok((await opening.boundingBox()).y < (await above.boundingBox()).y);
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Situação: aberta', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Em análise' }).click();
-  await expect(page.getByRole('button', { name: 'Situação: em análise', exact: true })).toBeFocused();
-  await page.getByRole('button', { name: 'Filtrar por situação' }).click();
-  await page.getByRole('checkbox', { name: 'Aberto', exact: true }).check();
-  await page.getByRole('checkbox', { name: 'Concluído', exact: true }).check();
-  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
-  await expect(page.getByText('Filtros: Aberto, Concluído.', { exact: true })).toBeVisible();
-  await actionsMenu.click();
-  await audit();
-  await page.keyboard.press('Escape');
+  await checkMenus(page, audit);
 
   await open(drawers.route);
   const staticTrigger = page.getByRole('button', { name: 'Abrir com fundo estático' });
@@ -4120,13 +4223,11 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkBadges(consumer, audit);
       } else if (family === notices) {
-        await consumer.getByRole('button', { name: 'Arquivar minuta' }).click();
-        await consumer.getByRole('button', { name: 'Desfazer', exact: true }).click();
-        await expect(consumer.getByText('Arquivamento desfeito.', { exact: true })).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkNotices(consumer, audit);
       } else if (family === menus) {
-        await consumer.getByRole('button', { name: 'Situação: aberta' }).click();
-        await consumer.getByRole('menuitem', { name: 'Concluída' }).click();
-        await expect(consumer.getByRole('button', { name: 'Situação: concluída' })).toBeFocused();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkMenus(consumer, audit);
       } else if (family === drawers) {
         await consumer.getByRole('button', { name: 'Consultar chamado NX-248' }).click();
         await expect(consumer.getByRole('dialog', { name: 'Detalhes do chamado' })).toBeVisible();

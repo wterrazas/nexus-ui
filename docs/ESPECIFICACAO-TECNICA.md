@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.54 |
+| Versão do documento | 1.55 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `dfcf616` e a revisão de Etiquetas e Conteúdo expansível |
+| Base inspecionada | `39b6f24` e a revisão de Avisos temporários e Menus |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -196,6 +196,8 @@ A cobertura de Abas reúne 30 variantes no catálogo e no HTML autônomo. Os tes
 A cobertura de Sanfona inclui os estados iniciais dos 14 painéis, a abertura exclusiva e simultânea, a ordem de foco dos cabeçalhos e a ação interna que revela a lista de conferência. A suíte usa o catálogo e o HTML autônomo. [Evidência de Sanfona](design/paridade-sanfona.md)
 
 A suíte executa no catálogo e no HTML autônomo as verificações de Etiquetas, incluindo remoção e retorno de foco, e de Conteúdo expansível, incluindo múltiplos alvos, movimento reduzido e preservação de valores. A folha de padrões permite a quebra de textos longos nas mensagens de status de tags. [Evidência das duas famílias](design/paridade-etiquetas-e-conteudo-expansivel.md)
+
+A suíte cobre 16 variantes de Avisos temporários e 20 de Menus. Nos menus suspensos, a abertura e o redimensionamento calculam o espaço na janela. O painel abre acima ou abaixo do disparador quando precisa ajustar sua posição e limita a altura ao espaço disponível. [Evidência das duas famílias](design/paridade-avisos-e-menus.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

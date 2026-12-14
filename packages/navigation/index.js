@@ -3,18 +3,35 @@ function mountMenu(scope, signal) {
   const panel = scope.querySelector('[data-menu-panel]');
   const status = scope.querySelector('[role="status"]');
   const actions = Array.from(panel.querySelectorAll('[role="menuitem"]:not([disabled])'));
+  const firstField = panel.querySelector('input, button');
+  const anchor = trigger.parentElement;
   const doc = scope.ownerDocument;
   const view = doc.defaultView;
 
   function position() {
     panel.style.removeProperty('--menu-nudge');
-    const rect = panel.getBoundingClientRect();
-    const inset = 8;
     panel.style.removeProperty('--menu-rise');
+    panel.style.removeProperty('--menu-available-block');
+    delete panel.dataset.menuBlock;
+    const inset = 8;
+    const width = doc.documentElement.clientWidth;
     const placement = panel.getBoundingClientRect();
-    const rise = Math.max(inset - placement.top, 0) - Math.max(placement.bottom - view.innerHeight + inset, 0);
-    panel.style.setProperty('--menu-rise', rise + 'px');
-    const nudge = Math.max(inset - rect.left, 0) - Math.max(rect.right - doc.documentElement.clientWidth + inset, 0);
+    const edge = anchor.getBoundingClientRect();
+    const lateral = placement.top === edge.top && (placement.right <= edge.left || placement.left >= edge.right);
+    if (!lateral || placement.left < inset || placement.right > width - inset) {
+      const above = edge.top - inset;
+      const below = view.innerHeight - edge.bottom - inset;
+      const needed = placement.height + inset;
+      const preferAbove = anchor.dataset.placement === 'above';
+      const useAbove = preferAbove ? above >= needed || above >= below : below < needed && above > below;
+      panel.dataset.menuBlock = useAbove ? 'above' : 'below';
+      panel.style.setProperty('--menu-available-block', Math.max(0, useAbove ? above : below) + 'px');
+    } else {
+      const rise = Math.max(inset - placement.top, 0) - Math.max(placement.bottom - view.innerHeight + inset, 0);
+      panel.style.setProperty('--menu-rise', rise + 'px');
+    }
+    const rect = panel.getBoundingClientRect();
+    const nudge = Math.max(inset - rect.left, 0) - Math.max(rect.right - width + inset, 0);
     panel.style.setProperty('--menu-nudge', nudge + 'px');
   }
 
@@ -30,7 +47,7 @@ function mountMenu(scope, signal) {
     trigger.setAttribute('aria-expanded', 'true');
     position();
     if (actions.length) actions[last ? actions.length - 1 : 0].focus();
-    else panel.querySelector('input, button')?.focus();
+    else firstField?.focus();
   }
 
   function activate(button) {
@@ -44,7 +61,7 @@ function mountMenu(scope, signal) {
     else close(true);
   }, { signal });
   scope.addEventListener('focusout', event => {
-    if (!scope.contains(event.relatedTarget) || (panel.contains(event.target) && event.relatedTarget === trigger)) close(false);
+    if (!scope.contains(event.relatedTarget)) close(false);
   }, { signal });
   doc.addEventListener('pointerdown', event => {
     if (!scope.contains(event.target)) close(false);
@@ -55,6 +72,12 @@ function mountMenu(scope, signal) {
 
   scope.addEventListener('keydown', event => {
     if (!panel.hidden && event.key === 'Escape') {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    if (!panel.hidden && event.key === 'Tab' && event.shiftKey &&
+        (actions.includes(event.target) || event.target === firstField)) {
       event.preventDefault();
       close(true);
       return;
