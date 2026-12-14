@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.55 |
+| Versão do documento | 1.56 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `39b6f24` e a revisão de Avisos temporários e Menus |
+| Base inspecionada | `c2572bf` e a revisão de Painel lateral e Paginação |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -198,6 +198,8 @@ A cobertura de Sanfona inclui os estados iniciais dos 14 painéis, a abertura ex
 A suíte executa no catálogo e no HTML autônomo as verificações de Etiquetas, incluindo remoção e retorno de foco, e de Conteúdo expansível, incluindo múltiplos alvos, movimento reduzido e preservação de valores. A folha de padrões permite a quebra de textos longos nas mensagens de status de tags. [Evidência das duas famílias](design/paridade-etiquetas-e-conteudo-expansivel.md)
 
 A suíte cobre 16 variantes de Avisos temporários e 20 de Menus. Nos menus suspensos, a abertura e o redimensionamento calculam o espaço na janela. O painel abre acima ou abaixo do disparador quando precisa ajustar sua posição e limita a altura ao espaço disponível. [Evidência das duas famílias](design/paridade-avisos-e-menus.md)
+
+A suíte cobre 12 variantes de Painel lateral e 23 de Paginação e caminho de navegação. Na mudança de largura, o painel responsivo transfere o foco que está dentro da área integrada para o disparador visível. Quando a janela volta ao modo integrado, o cabeçalho recebe o foco se o disparador estava em foco ou se o diálogo estava aberto. [Evidência das duas famílias](design/paridade-painel-lateral-e-paginacao.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

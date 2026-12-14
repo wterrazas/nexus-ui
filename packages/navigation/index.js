@@ -133,12 +133,14 @@ function mountDrawer(scope, signal) {
   if (integrated) {
     const media = view.matchMedia('(min-width: 992px)');
     const sync = () => {
+      const active = scope.ownerDocument.activeElement;
+      const focusIntegrated = media.matches && (dialog.open || active === trigger);
+      const focusTrigger = !media.matches && integrated.contains(active);
       integrated.hidden = !media.matches;
       trigger.hidden = media.matches;
-      if (media.matches && dialog.open) {
-        dialog.close();
-        integrated.querySelector('h3').focus();
-      }
+      if (media.matches && dialog.open) dialog.close();
+      if (focusIntegrated) integrated.querySelector('h3').focus();
+      if (focusTrigger) trigger.focus();
     };
     media.addEventListener('change', sync, { signal });
     sync();

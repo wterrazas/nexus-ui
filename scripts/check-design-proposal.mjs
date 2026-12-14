@@ -3656,6 +3656,177 @@ async function checkMenus(page, audit) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkDrawers(page, audit, rtl = false) {
+  const staticTrigger = page.getByRole('button', { name: 'Abrir com fundo estático' });
+  await staticTrigger.click();
+  const staticDrawer = page.getByRole('dialog', { name: 'Painel com fundo estático' });
+  await expect(staticDrawer.getByRole('button', { name: 'Fechar painel' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(staticDrawer).toBeVisible();
+  await audit(page);
+  await staticDrawer.getByRole('button', { name: 'Fechar painel' }).click();
+  await expect(staticTrigger).toBeFocused();
+  const nonModalTrigger = page.getByRole('button', { name: 'Abrir sem fundo', exact: true });
+  await nonModalTrigger.click();
+  const nonModal = page.getByRole('dialog', { name: 'Painel sem fundo' });
+  await expect(nonModal).toBeVisible();
+  assert.equal(await nonModal.evaluate(element => element.matches(':modal')), false);
+  await page.keyboard.press('Escape');
+  await expect(nonModalTrigger).toBeFocused();
+  const overlayTrigger = page.getByRole('button', { name: 'Abrir com fundo', exact: true });
+  await overlayTrigger.press('Enter');
+  const overlay = page.getByRole('dialog', { name: 'Painel com fundo', exact: true });
+  await expect(overlay).toBeVisible();
+  assert.ok(await overlay.evaluate(element => element.matches(':modal')));
+  await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+  if (page.viewportSize().width > 400) {
+    const y = await page.evaluate(() => window.scrollY);
+    const backdropX = rtl ? page.viewportSize().width - 2 : 2;
+    await page.mouse.move(backdropX, 2);
+    await page.mouse.wheel(0, 180);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y);
+    await page.mouse.click(backdropX, 2);
+  } else {
+    await page.keyboard.press('Escape');
+  }
+  await expect(overlay).toBeHidden();
+  await expect(overlayTrigger).toBeFocused();
+
+  for (const [edge, name] of [['start', 'início'], ['end', 'fim'], ['top', 'topo'], ['bottom', 'rodapé']]) {
+    await page.getByRole('button', { name: 'Abrir no ' + name, exact: true }).click();
+    const placed = page.locator('dialog[open][data-edge="' + edge + '"]');
+    const { x, y, width, height } = await placed.boundingBox();
+    if (edge === (rtl ? 'end' : 'start')) assert.ok(Math.abs(x) < 1);
+    if (edge === (rtl ? 'start' : 'end')) assert.ok(Math.abs(page.viewportSize().width - x - width) < 1);
+    if (edge === 'top') assert.ok(Math.abs(y) < 1);
+    if (edge === 'bottom') assert.ok(Math.abs(page.viewportSize().height - y - height) < 1);
+    await expect(page.locator('body')).toHaveCSS('overflow-y', 'hidden');
+    await placed.getByRole('button', { name: 'Fechar painel' }).press('Space');
+    await expect(page.locator('body')).not.toHaveCSS('overflow-y', 'hidden');
+  }
+  const record = page.getByRole('button', { name: 'Consultar chamado NX-248' });
+  await record.press('Enter');
+  const details = page.getByRole('dialog', { name: 'Detalhes do chamado' });
+  await expect(details.getByText('Camila Rocha')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(record).toBeFocused();
+
+  await page.getByRole('button', { name: 'Abrir filtros da fila' }).click();
+  await audit(page);
+  await page.getByRole('checkbox', { name: 'Em triagem' }).check();
+  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
+  await expect(page.getByText('Filtros: Em triagem.', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Abrir comentários' }).click();
+  await page.getByLabel('Novo comentário').fill('Registro conferido.');
+  await page.getByRole('button', { name: 'Adicionar comentário' }).click();
+  await expect(page.getByText('3 comentários', { exact: true })).toBeVisible();
+  await expect(page.getByText('Registro conferido.', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const viewport = page.viewportSize();
+  const inline = page.locator('[data-drawer-inline]');
+  const heading = inline.getByRole('heading', { name: 'Resumo da fila' });
+  const trigger = page.getByRole('button', { name: 'Abrir resumo da fila' });
+  const dialog = page.getByRole('dialog', { name: 'Resumo da fila' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(inline).toBeVisible();
+  await heading.focus();
+  await page.setViewportSize({ width: 320, height: 500 });
+  await expect(inline).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(dialog).toBeHidden();
+  await expect(heading).toBeFocused();
+  await page.setViewportSize(viewport);
+}
+
+async function checkPagination(page, audit) {
+  const short = page.getByRole('navigation', { name: 'Quatro páginas de solicitações' });
+  const shortNext = short.getByRole('button', { name: 'Próxima' });
+  await expect(short.getByRole('button', { name: /^Página [1-4]$/ })).toHaveCount(4);
+  await shortNext.press('Enter');
+  await expect(shortNext).toBeFocused();
+  await expect(short.getByRole('button', { name: 'Página 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  await short.getByRole('button', { name: 'Página 4', exact: true }).press('Enter');
+  await expect(shortNext).toBeDisabled();
+  await expect(short.getByRole('button', { name: 'Página 4', exact: true })).toBeFocused();
+  const long = page.getByRole('navigation', { name: 'Intervalo longo de solicitações' });
+  await expect(long.getByRole('button', { name: 'Anterior' })).toBeDisabled();
+  await expect(long.getByRole('button', { name: 'Página 3', exact: true })).toBeVisible();
+  await expect(long.locator('span[aria-hidden="true"]')).toHaveText('…');
+  await long.getByRole('button', { name: 'Próxima' }).press('Space');
+  await expect(long.getByRole('button', { name: 'Página 2', exact: true })).toHaveAttribute('aria-current', 'page');
+  await long.getByRole('button', { name: 'Página 10', exact: true }).click();
+  await expect(long.getByRole('button', { name: 'Página 10', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(long.getByRole('button', { name: 'Próxima' })).toBeDisabled();
+  await expect(page.getByText('Página 10 de 10. Itens 19 a 20.', { exact: true })).toBeVisible();
+  await long.getByRole('button', { name: 'Anterior' }).press('Enter');
+  await expect(long.getByRole('button', { name: 'Página 9', exact: true })).toHaveAttribute('aria-current', 'page');
+  for (const [label, size, alignment] of [
+    ['Pequena', 'btn-sm', 'normal'], ['Grande centralizada', 'btn-lg', 'center'], ['Padrão ao fim', null, 'end'],
+  ]) {
+    const nav = page.getByRole('navigation', { name: label, exact: true });
+    const second = nav.getByRole('button', { name: 'Página 2', exact: true });
+    if (size) await expect(second).toHaveClass(new RegExp(size));
+    await expect(nav).toHaveCSS('justify-content', alignment === 'end' ? 'flex-end' : alignment);
+    await second.press('Enter');
+    await expect(second).toHaveAttribute('aria-current', 'page');
+  }
+  const tableNavigation = page.getByRole('navigation', { name: 'Paginação da tabela' });
+  await tableNavigation.getByRole('button', { name: 'Página 2', exact: true }).click();
+  const pageTable = page.getByRole('table', { name: 'Protocolos em acompanhamento' });
+  await expect(pageTable.getByRole('rowheader', { name: 'NX-244' })).toBeVisible();
+  await expect(pageTable.getByRole('rowheader', { name: 'NX-241' })).toBeHidden();
+  await tableNavigation.getByRole('button', { name: 'Próxima' }).press('Enter');
+  await expect(pageTable.getByRole('rowheader', { name: 'NX-247' })).toBeVisible();
+  await tableNavigation.getByRole('button', { name: 'Anterior' }).press('Enter');
+  await tableNavigation.getByRole('button', { name: 'Página 1', exact: true }).press('Enter');
+  await expect(pageTable.getByRole('rowheader', { name: 'NX-241' })).toBeVisible();
+  await expect(pageTable.getByRole('columnheader', { name: 'Protocolo' })).toBeVisible();
+
+  const adjacent = page.getByRole('navigation', { name: 'Navegação entre resultados' });
+  await expect(adjacent.getByRole('button')).toHaveCount(2);
+  await adjacent.getByRole('button', { name: 'Próxima' }).press('Enter');
+  await adjacent.getByRole('button', { name: 'Anterior' }).press('Enter');
+  await expect(adjacent.getByRole('button', { name: 'Próxima' })).toBeFocused();
+
+  const progressive = page.locator('[data-nexus-load-more]');
+  const more = progressive.getByRole('button', { name: 'Exibir mais' });
+  await more.press('Enter');
+  await expect(progressive.getByRole('status')).toHaveText('4 de 8 resultados.');
+  await expect(progressive.getByRole('progressbar')).toHaveAttribute('value', '4');
+  await more.press('Enter');
+  await expect(progressive.getByRole('status')).toHaveText('6 de 8 resultados.');
+  await more.press('Enter');
+  const done = progressive.getByRole('button', { name: 'Todos os resultados exibidos' });
+  await expect(done).toHaveAttribute('aria-disabled', 'true');
+  await expect(done).toBeFocused();
+  await expect(progressive.getByRole('progressbar')).toHaveAttribute('value', '8');
+  const crumbs = page.getByRole('navigation', { name: 'Início › Atendimento › Solicitações', exact: true });
+  await crumbs.getByRole('link', { name: 'Atendimento', exact: true }).click();
+  await expect(page).toHaveURL(/#crumb-depth-2-1$/);
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Solicitações');
+  await expect(page.locator('#crumb-depth-2-1')).toBeFocused();
+  for (const [trail, current, links] of [
+    ['Início', 'Início', 0],
+    ['Início › Atendimento', 'Atendimento', 1],
+    ['Início › Painéis', 'Painéis', 1],
+    ['Início › Central de serviços › Relatórios', 'Relatórios', 2],
+    ['Início › Solicitações › NX-248', 'NX-248', 2],
+  ]) {
+    const nav = page.getByRole('navigation', { name: trail, exact: true });
+    await expect(nav.getByRole('link')).toHaveCount(links);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText(new RegExp(current + '$'));
+  }
+  await expect(page.getByRole('navigation', { name: 'Início › Central de serviços › Relatórios' })
+    .locator('[data-separator="arrow"][aria-hidden="true"]')).toHaveCount(2);
+  await expect(page.getByRole('navigation', { name: 'Início › Solicitações › NX-248' })
+    .locator('.nexus-crumbs')).toHaveAttribute('data-size', 'small');
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3924,74 +4095,10 @@ try {
   await checkMenus(page, audit);
 
   await open(drawers.route);
-  const staticTrigger = page.getByRole('button', { name: 'Abrir com fundo estático' });
-  await staticTrigger.click();
-  const staticDrawer = page.getByRole('dialog', { name: 'Painel com fundo estático' });
-  await expect(staticDrawer.getByRole('button', { name: 'Fechar painel' })).toBeFocused();
-  await page.keyboard.press('Escape');
-  await expect(staticDrawer).toBeVisible();
-  await audit();
-  await staticDrawer.getByRole('button', { name: 'Fechar painel' }).click();
-  await expect(staticTrigger).toBeFocused();
-  const nonModalTrigger = page.getByRole('button', { name: 'Abrir sem fundo', exact: true });
-  await nonModalTrigger.click();
-  const nonModal = page.getByRole('dialog', { name: 'Painel sem fundo' });
-  await expect(nonModal).toBeVisible();
-  assert.equal(await nonModal.evaluate(element => element.matches(':modal')), false);
-  await page.keyboard.press('Escape');
-  await expect(nonModalTrigger).toBeFocused();
-  for (const [edge, name] of [['start', 'início'], ['end', 'fim'], ['top', 'topo'], ['bottom', 'rodapé']]) {
-    await page.getByRole('button', { name: 'Abrir no ' + name, exact: true }).click();
-    const placed = page.locator('dialog[open][data-edge="' + edge + '"]');
-    const { x, y, width, height } = await placed.boundingBox();
-    if (edge === 'start') assert.ok(Math.abs(x) < 1);
-    if (edge === 'end') assert.ok(Math.abs(page.viewportSize().width - x - width) < 1);
-    if (edge === 'top') assert.ok(Math.abs(y) < 1);
-    if (edge === 'bottom') assert.ok(Math.abs(page.viewportSize().height - y - height) < 1);
-    await placed.getByRole('button', { name: 'Fechar painel' }).click();
-  }
-  await page.getByRole('button', { name: 'Abrir filtros da fila' }).click();
-  await audit();
-  await page.getByRole('checkbox', { name: 'Em triagem' }).check();
-  await page.getByRole('button', { name: 'Aplicar filtros' }).click();
-  await expect(page.getByText('Filtros: Em triagem.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Abrir comentários' }).click();
-  await page.getByLabel('Novo comentário').fill('Registro conferido.');
-  await page.getByRole('button', { name: 'Adicionar comentário' }).click();
-  await expect(page.getByText('3 comentários', { exact: true })).toBeVisible();
-  await expect(page.getByText('Registro conferido.', { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  const inlineDrawer = page.locator('[data-drawer-inline]');
-  await expect(inlineDrawer).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(inlineDrawer).toBeHidden();
-  await page.getByRole('button', { name: 'Abrir resumo da fila' }).click();
-  await expect(page.getByRole('dialog', { name: 'Resumo da fila' })).toBeVisible();
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(inlineDrawer.getByRole('heading')).toBeFocused();
+  await checkDrawers(page, audit);
 
   await open(pagination.route);
-  const long = page.getByRole('navigation', { name: 'Intervalo longo de solicitações' });
-  await expect(long.getByRole('button', { name: 'Anterior' })).toBeDisabled();
-  await long.getByRole('button', { name: 'Página 10', exact: true }).click();
-  await expect(long.getByRole('button', { name: 'Página 10', exact: true })).toHaveAttribute('aria-current', 'page');
-  await expect(long.getByRole('button', { name: 'Próxima' })).toBeDisabled();
-  await expect(page.getByText('Página 10 de 10. Itens 19 a 20.', { exact: true })).toBeVisible();
-  const tableNavigation = page.getByRole('navigation', { name: 'Paginação da tabela' });
-  await tableNavigation.getByRole('button', { name: 'Página 2', exact: true }).click();
-  const pageTable = page.getByRole('table', { name: 'Protocolos em acompanhamento' });
-  await expect(pageTable.getByRole('rowheader', { name: 'NX-244' })).toBeVisible();
-  await expect(pageTable.getByRole('rowheader', { name: 'NX-241' })).toBeHidden();
-  const progressive = page.locator('#exemplo-progressivo');
-  const more = progressive.getByRole('button', { name: 'Exibir mais' });
-  await more.click();
-  await expect(progressive.getByRole('status')).toHaveText('4 de 8 resultados.');
-  await expect(progressive.getByRole('progressbar')).toHaveAttribute('value', '4');
-  const crumbs = page.getByRole('navigation', { name: 'Início › Atendimento › Solicitações', exact: true });
-  await crumbs.getByRole('link', { name: 'Atendimento', exact: true }).click();
-  await expect(page).toHaveURL(/#crumb-depth-2-1$/);
-  await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Solicitações');
-  await audit();
+  await checkPagination(page, audit);
 
   await open(navbar.route);
   const appBar = page.getByRole('navigation', { name: 'Barra da central de serviços' });
@@ -4229,12 +4336,11 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkMenus(consumer, audit);
       } else if (family === drawers) {
-        await consumer.getByRole('button', { name: 'Consultar chamado NX-248' }).click();
-        await expect(consumer.getByRole('dialog', { name: 'Detalhes do chamado' })).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkDrawers(consumer, audit);
       } else if (family === pagination) {
-        const pages = consumer.getByRole('navigation', { name: 'Quatro páginas de solicitações' });
-        await pages.getByRole('button', { name: 'Próxima' }).click();
-        await expect(pages.getByRole('button', { name: 'Página 2', exact: true })).toHaveAttribute('aria-current', 'page');
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkPagination(consumer, audit);
       } else if (family === navbar) {
         const media = consumer.getByRole('navigation', { name: 'Navegação institucional' });
         await media.getByRole('link', { name: 'Serviços', exact: true }).click();
