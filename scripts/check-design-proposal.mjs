@@ -2570,9 +2570,14 @@ async function checkPersonalWorkflows(page, family) {
     await expect(summary).toContainText('5 aplicativos conectados');
     const revoke = page.getByRole('button', { name: 'Revogar acesso de Leitor Aurora' });
     await revoke.press('Enter');
-    await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+    await page.keyboard.press('Escape');
     await expect(revoke).toBeFocused();
-    await revoke.press('Enter');
+    await revoke.evaluate(button => {
+      const dialog = button.ownerDocument.getElementById('community-confirm-title').closest('dialog');
+      button.click();
+      dialog.querySelector('[value="cancel"]').click();
+      button.click();
+    });
     await page.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
     await expect(revoke).toBeHidden();
     await expect(page.locator('[data-community-status="third-party"]')).toBeFocused();

@@ -3246,7 +3246,6 @@ function mountCommunityConnections(root, signal) {
     const action = button.dataset.communityAction;
     if (['disconnect-app', 'revoke-key', 'revoke-third-party'].includes(action)) {
       opener = button;
-      dialog.returnValue = '';
       const titles = { 'revoke-key': 'Revogar o identificador de exemplo?',
         'revoke-third-party': 'Revogar acesso de ' + button.dataset.id + '?' };
       dialog.querySelector('h3').textContent = titles[action] ?? 'Desconectar ' + integrations.get(button.dataset.id).dataset.name + '?';
@@ -3255,11 +3254,12 @@ function mountCommunityConnections(root, signal) {
     }
     actions[action]?.(button);
   }, { signal });
-  dialog.addEventListener('close', () => {
+  function finishConfirmation(result) {
     const button = opener;
     opener = undefined;
-    if (dialog.returnValue !== 'confirm') {
-      button?.focus();
+    dialog.close(result);
+    if (result !== 'confirm') {
+      button.focus();
       return;
     }
     if (button.dataset.communityAction === 'disconnect-app') {
@@ -3276,6 +3276,14 @@ function mountCommunityConnections(root, signal) {
       record('Identificador de exemplo revogado.');
       announce('key', 'Identificador de exemplo revogado.');
     }
+  }
+  dialog.addEventListener('submit', event => {
+    event.preventDefault();
+    finishConfirmation(event.submitter?.value ?? 'cancel');
+  }, { signal });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    finishConfirmation('cancel');
   }, { signal });
   if (root.querySelector('[data-account-return]')) linkToMemberList(root);
   render();

@@ -3,6 +3,7 @@
 Atualização de 14 de dezembro de 2026.
 
 - A primeira rodada de paridade verificou 12 variantes de Diálogos modais no catálogo e nos HTMLs sem rede, em desktop escuro LTR e tela estreita clara RTL. A rolagem da página agora fica bloqueada enquanto o diálogo está aberto. O corpo de conferência continua rolável por teclado. As oito auditorias axe da rodada passaram. [Evidência dos diálogos](../docs/design/paridade-dialogos-modais.md)
+- A suíte de design revelou que reabrir rapidamente a confirmação de revogação em Conexões da conta podia perder a ação. O fluxo passou a concluir cada decisão no próprio evento de confirmar ou cancelar. O cenário de regressão passou em cinco ciclos no catálogo e cinco no HTML sem rede.
 - O responsável [aceitou a etapa com leitor de tela](../docs/design/revisao-acessibilidade-catalogo.md#aceite-da-etapa) com base na evidência disponível. O painel marca 2 de 4 marcos concluídos em Catálogo de referência e fluxos (50%).
 - A [verificação de vínculos](../docs/design/verificacao-vinculos-catalogo.md) passou nas 132 rotas, nos 937 destinos renderizados e nos 660 HTMLs estáticos. Conferiu também os vínculos das 3.681 variantes no inventário. Os 25 testes automatizados, o teste de navegador e o build estático passaram.
 - A validação de estados, interações e composição por família e o aceite formal de paridade seguem em aberto.
