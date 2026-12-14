@@ -325,7 +325,8 @@ function mountWorkspace(scope, signal) {
       openView(link.getAttribute('href').slice(1), true);
     }, { signal });
   }
-  if (views.length) openView(views[0].id);
+  const initialView = views.find(view => !view.hidden);
+  if (initialView) openView(initialView.id);
 
   for (const button of scope.querySelectorAll('[data-workspace-action]')) {
     button.addEventListener('click', () => {
@@ -349,11 +350,12 @@ function mountWorkspace(scope, signal) {
     }, { signal });
   }
   const search = scope.querySelector('[data-workspace-search]');
+  const normalize = value => value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR');
   search?.addEventListener('submit', event => {
     event.preventDefault();
     const input = search.elements.namedItem('query');
-    const query = input.value.trim().toLocaleLowerCase('pt-BR');
-    const result = query && views.find(view => view.dataset.workspaceView.toLocaleLowerCase('pt-BR').includes(query));
+    const query = normalize(input.value);
+    const result = query && views.find(view => normalize(view.dataset.workspaceView).includes(query));
     if (result) {
       openView(result.id, true);
       status.textContent = 'Destino encontrado: ' + result.dataset.workspaceView + '.';

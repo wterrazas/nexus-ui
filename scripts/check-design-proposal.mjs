@@ -3832,6 +3832,169 @@ async function checkPagination(page, audit) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkNavbar(page, audit) {
+  const workspace = nav => page.locator('[data-nexus-workspace]').filter({ has: nav });
+  const appBar = page.getByRole('navigation', { name: 'Barra da central de serviços' });
+  const media = page.getByRole('navigation', { name: 'Navegação institucional' });
+  const project = page.getByRole('navigation', { name: 'Navegação do projeto Atlas' });
+  for (const [nav, entries] of [
+    [appBar, [
+      ['Visão geral', '12 solicitações aguardam triagem.'],
+      ['Projetos', 'Três projetos estão em andamento.'],
+      ['Calendário', 'Próxima reunião na quinta-feira, às 10h.'],
+      ['Notificações (2)', 'Há duas atualizações sobre os prazos da fila.'],
+    ]],
+    [media, [
+      ['Portfólio', 'Projetos de modernização das unidades de atendimento.'],
+      ['Serviços', 'Triagem, acompanhamento e suporte às unidades.'],
+      ['Sobre', 'A equipe acompanha melhorias nos serviços internos.'],
+      ['Publicações', 'Guias de atendimento e relatórios trimestrais.'],
+    ]],
+    [project, [
+      ['Resumo', 'Projeto Atlas · Modernização do atendimento.'],
+      ['Produção (4)', 'Quatro entregas aguardam validação.'],
+      ['Arquivos (3)', 'Três documentos foram revisados.'],
+      ['Faturas', 'A fatura de fevereiro foi conferida.'],
+    ]],
+  ]) {
+    const views = workspace(nav).locator('[data-workspace-view]');
+    for (const [label, text] of entries) {
+      const link = nav.getByRole('link', { name: label, exact: true });
+      await link.press('Enter');
+      await expect(link).toHaveAttribute('aria-current', 'location');
+      await expect(nav.locator('[aria-current]')).toHaveCount(1);
+      await expect(views.filter({ visible: true })).toHaveText([text]);
+      await expect(views.filter({ visible: true })).toBeFocused();
+    }
+  }
+  const clients = appBar.getByRole('button', { name: 'Clientes', exact: true });
+  await clients.press('ArrowDown');
+  const regional = appBar.getByRole('menuitem', { name: 'Unidades regionais' });
+  await expect(regional).toBeFocused();
+  await regional.press('Enter');
+  await expect(appBar.getByRole('status')).toHaveText('Carteira de unidades regionais selecionada.');
+  await expect(clients).toBeFocused();
+
+  const search = appBar.getByRole('searchbox', { name: 'Buscar destino' });
+  const status = workspace(appBar).locator('[data-workspace-status]');
+  await search.press('Enter');
+  await expect(status).toHaveText('Informe um destino para buscar.');
+  await search.fill('sem correspondência');
+  await search.press('Enter');
+  await expect(status).toHaveText('Nenhum destino encontrado.');
+  await expect(appBar.getByRole('link', { name: 'Notificações (2)' })).toHaveAttribute('aria-current', 'location');
+  await search.fill('  CALENDARIO  ');
+  await search.press('Enter');
+  await expect(status).toHaveText('Destino encontrado: Calendário.');
+  await expect(page.locator('#navbar-app-2')).toBeFocused();
+  await expect(appBar.getByRole('link', { name: 'Calendário' })).toHaveAttribute('aria-current', 'location');
+
+  const photo = page.locator('.nexus-workspace-media img');
+  await expect(photo).toBeVisible();
+  if (isStandalone(page)) await expect(photo).toHaveAttribute('src', /^data:image\/webp;base64,/);
+  await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+  await project.getByRole('button', { name: 'Compartilhar' }).press('Enter');
+  await expect(page.getByText('Referência para compartilhar: Projeto Atlas · AT-041.', { exact: true })).toBeVisible();
+
+  const editor = page.getByRole('group', { name: 'Edição do comunicado' });
+  await editor.getByRole('button', { name: 'Publicar' }).press('Enter');
+  await expect(page.locator('#navbar-published')).toBeVisible();
+  await editor.getByRole('button', { name: 'Prévia' }).press('Enter');
+  await expect(page.locator('#navbar-draft')).toBeVisible();
+  await expect(page.locator('#navbar-published')).toBeHidden();
+  const brand = page.locator('#exemplo-marca, [aria-labelledby="exemplo-marca"]');
+  await expect(brand.locator('.nexus-workspace-brand')).toHaveText(['Central de serviços', 'Unidade Sul']);
+  await expect(brand.getByText('Atendimento · Triagem', { exact: true })).toBeVisible();
+
+  const sideTrigger = page.getByRole('button', { name: 'Abrir navegação lateral' });
+  await sideTrigger.press('Enter');
+  const sideNav = page.getByRole('dialog', { name: 'Navegação da unidade' });
+  for (const label of ['Visão geral', 'Projetos', 'Agenda', 'Arquivos', 'Faturas']) {
+    const link = sideNav.getByRole('link', { name: label, exact: true });
+    await link.press('Enter');
+    await expect(link).toHaveAttribute('aria-current', 'location');
+    await expect(sideNav.locator('[data-workspace-view]:visible')).toBeFocused();
+  }
+  await page.keyboard.press('Escape');
+  await expect(sideTrigger).toBeFocused();
+
+  const batch = page.getByRole('group', { name: 'Ações em lote' });
+  const [protocols] = await Promise.all([page.waitForEvent('download'), batch.getByRole('button', { name: 'Baixar' }).press('Enter')]);
+  assert.equal(protocols.suggestedFilename(), 'protocolos.csv');
+  assert.equal(await readFile(await protocols.path(), 'utf8'), 'protocolo\nNX-248\nNX-251\n');
+  for (const [action, text] of [
+    ['Limpar seleção', 'Seleção limpa.'],
+    ['Mover', 'Itens movidos para triagem na demonstração.'],
+    ['Excluir', 'Itens excluídos na demonstração.'],
+  ]) {
+    await batch.getByRole('button', { name: action, exact: true }).press('Enter');
+    const selection = batch.getByText('Nenhum item selecionado', { exact: true });
+    await expect(selection).toBeFocused();
+    await expect(batch.locator('button:disabled')).toHaveCount(4);
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+    if (action !== 'Excluir') await page.reload();
+  }
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkListGroups(page, audit) {
+  const example = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  await expect(example('basica').getByRole('listitem')).toHaveText(['Relatório de atendimento.pdf', 'Anexos do protocolo.zip', 'Checklist de conferência.csv']);
+  await expect(example('sem-borda').locator('.list-group-flush li')).toHaveText(['Receber solicitação', 'Verificar dados', 'Encaminhar para a equipe']);
+  await expect(example('numerada').locator('ol li')).toHaveText(['Confirmar o solicitante', 'Consultar o histórico', 'Registrar a decisão']);
+  await expect(example('pessoas').getByRole('listitem')).toHaveCount(3);
+  await expect(example('pessoas').locator('strong')).toHaveText(['Camila Rocha', 'Marcos Torres', 'Renata Silva']);
+  await expect(example('pessoas').locator('small')).toHaveText(['Disponível', 'Em atendimento', 'Fora do turno']);
+  await expect(example('contagens').getByRole('listitem')).toHaveText(['Abertos 8', 'Em triagem 3', 'Resolvidos 12']);
+
+  const details = page.locator('#list-record-details');
+  const record = page.getByRole('link', { name: 'Detalhes do protocolo' });
+  await expect(details).toBeHidden();
+  await expect(record).not.toHaveAttribute('aria-current');
+  await record.press('Enter');
+  await expect(details).toBeFocused();
+  await expect(record).toHaveAttribute('aria-current', 'location');
+  await page.getByRole('button', { name: 'Marcar para revisão' }).press('Enter');
+  await expect(example('acoes').getByRole('status')).toHaveText('Protocolo marcado para revisão.');
+
+  const multiple = page.getByRole('group', { name: 'Selecione as filas' });
+  await expect(multiple.getByRole('status')).toHaveText('Nenhuma seleção.');
+  for (const label of ['Triagem', 'Infraestrutura', 'Financeiro']) {
+    await multiple.getByRole('checkbox', { name: label, exact: true }).press('Space');
+  }
+  await expect(multiple.getByRole('status')).toHaveText('Selecionado: Triagem, Infraestrutura, Financeiro.');
+  await multiple.getByRole('checkbox', { name: 'Infraestrutura' }).press('Space');
+  await expect(multiple.getByRole('status')).toHaveText('Selecionado: Triagem, Financeiro.');
+  const single = page.getByRole('group', { name: 'Selecione uma fila' });
+  const first = single.getByRole('radio', { name: 'Abertos' });
+  await expect(first).toBeChecked();
+  await first.press('ArrowDown');
+  await expect(single.getByRole('radio', { name: 'Em análise' })).toBeChecked();
+  await page.keyboard.press('ArrowDown');
+  await expect(single.getByRole('radio', { name: 'Concluídos' })).toBeChecked();
+  await expect(single.getByRole('status')).toHaveText('Selecionado: Concluídos.');
+  await expect(first).not.toBeChecked();
+
+  await page.getByRole('tab', { name: 'Resumo', exact: true }).focus();
+  await expect(page.getByRole('tabpanel', { name: 'Resumo', exact: true })).toBeVisible();
+  for (const label of ['Equipe', 'Orçamento']) {
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('tab', { name: label, exact: true })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: label, exact: true })).toBeVisible();
+  }
+
+  const viewport = page.viewportSize();
+  const horizontal = example('horizontal').getByRole('list');
+  await page.setViewportSize({ width: 575, height: viewport.height });
+  await expect(horizontal).toHaveCSS('flex-direction', 'column');
+  await page.setViewportSize({ width: 576, height: viewport.height });
+  await expect(horizontal).toHaveCSS('flex-direction', 'row');
+  await page.setViewportSize(viewport);
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -4106,45 +4269,10 @@ try {
   await checkPagination(page, audit);
 
   await open(navbar.route);
-  const appBar = page.getByRole('navigation', { name: 'Barra da central de serviços' });
-  await appBar.getByRole('link', { name: 'Projetos', exact: true }).click();
-  await expect(appBar.getByRole('link', { name: 'Projetos', exact: true })).toHaveAttribute('aria-current', 'location');
-  await expect(page.getByText('Três projetos estão em andamento.', { exact: true })).toBeVisible();
-  await appBar.getByRole('searchbox', { name: 'Buscar destino' }).fill('calendário');
-  await appBar.getByRole('button', { name: 'Buscar', exact: true }).click();
-  await expect(page.getByText('Destino encontrado: Calendário.', { exact: true })).toBeVisible();
-  const photo = page.locator('#exemplo-midia img');
-  await expect(photo).toBeVisible();
-  assert.ok(await photo.evaluate(image => image.complete && image.naturalWidth > 0));
-  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
-  await expect(page.getByText('Publicado · Reunião confirmada para quinta-feira.', { exact: true })).toBeVisible();
-  const batch = page.getByRole('group', { name: 'Ações em lote' });
-  const [protocols] = await Promise.all([page.waitForEvent('download'), batch.getByRole('button', { name: 'Baixar' }).click()]);
-  assert.equal(protocols.suggestedFilename(), 'protocolos.csv');
-  assert.match(await readFile(await protocols.path(), 'utf8'), /NX-248/);
-  await batch.getByRole('button', { name: 'Limpar seleção' }).click();
-  await expect(batch.getByRole('button', { name: 'Excluir' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Abrir navegação lateral' }).click();
-  const sideNav = page.getByRole('dialog', { name: 'Navegação da unidade' });
-  await sideNav.getByRole('link', { name: 'Agenda', exact: true }).click();
-  await expect(sideNav.getByText('Duas reuniões agendadas.', { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Abrir navegação lateral' })).toBeFocused();
-  await audit();
+  await checkNavbar(page, audit);
 
   await open(lists.route);
-  const multiple = page.getByRole('group', { name: 'Selecione as filas' });
-  await multiple.getByRole('checkbox', { name: 'Triagem' }).check();
-  await multiple.getByRole('checkbox', { name: 'Financeiro' }).check();
-  await expect(multiple.getByRole('status')).toHaveText('Selecionado: Triagem, Financeiro.');
-  const single = page.getByRole('group', { name: 'Selecione uma fila' });
-  await single.getByRole('radio', { name: 'Em análise' }).check();
-  await expect(single.getByRole('radio', { name: 'Abertos' })).not.toBeChecked();
-  await expect(single.getByRole('status')).toHaveText('Selecionado: Em análise.');
-  await page.getByRole('tab', { name: 'Resumo' }).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('tabpanel', { name: 'Equipe' })).toBeVisible();
-  await audit();
+  await checkListGroups(page, audit);
 
   await open(loading.route);
   const save = page.getByRole('button', { name: 'Salvar alterações' });
@@ -4347,17 +4475,11 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkPagination(consumer, audit);
       } else if (family === navbar) {
-        const media = consumer.getByRole('navigation', { name: 'Navegação institucional' });
-        await media.getByRole('link', { name: 'Serviços', exact: true }).click();
-        await expect(media.getByRole('link', { name: 'Serviços', exact: true })).toHaveAttribute('aria-current', 'location');
-        const offlineImage = consumer.locator('.nexus-workspace-media img');
-        await expect(offlineImage).toHaveAttribute('src', /^data:image\/webp;base64,/);
-        assert.ok(await offlineImage.evaluate(image => image.complete && image.naturalWidth > 0));
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkNavbar(consumer, audit);
       } else if (family === lists) {
-        await consumer.getByRole('tab', { name: 'Equipe', exact: true }).click();
-        await expect(consumer.getByRole('tabpanel', { name: 'Equipe', exact: true })).toBeVisible();
-        await consumer.getByRole('checkbox', { name: 'Financeiro' }).check();
-        await expect(consumer.getByText('Selecionado: Financeiro.', { exact: true })).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkListGroups(consumer, audit);
       } else if (family === loading) {
         await consumer.getByRole('button', { name: 'Salvar alterações' }).click();
         await expect(consumer.getByText('Alterações salvas.', { exact: true })).toBeVisible();

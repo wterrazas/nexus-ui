@@ -128,7 +128,7 @@ const groups = {
       `<div data-nexus-workspace><div class="list-group nexus-list-group">
         <a class="list-group-item list-group-item-action" href="#list-record-details" data-workspace-link>Detalhes do protocolo</a>
         <button type="button" class="list-group-item list-group-item-action" data-workspace-action="review" data-workspace-message="Protocolo marcado para revisão.">Marcar para revisão</button>
-      </div><div class="nexus-workspace-view" id="list-record-details" data-workspace-view tabindex="-1"><p>NX-248 · Atendimento regional.</p></div>${feedback}</div>`),
+      </div><div class="nexus-workspace-view" id="list-record-details" data-workspace-view tabindex="-1" hidden><p>NX-248 · Atendimento regional.</p></div>${feedback}</div>`),
     demo('pessoas', 'AV-M091/G5/pessoas', 'pessoa-com-avatar-e-informacao-de-estado', 'Lista de pessoas', 'Identifique a pessoa e descreva a disponibilidade em texto.',
       listItems('ul', [['CR','Camila Rocha','Disponível'],['MT','Marcos Torres','Em atendimento'],['RS','Renata Silva','Fora do turno']].map(([initials,name,state]) =>
         `<div class="nexus-list-person"><span class="nexus-menu-avatar" data-size="list" aria-hidden="true">${initials}</span><div><strong>${name}</strong><small class="d-block">${state}</small></div></div>`))),
