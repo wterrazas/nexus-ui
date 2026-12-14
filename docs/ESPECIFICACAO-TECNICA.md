@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.60 |
+| Versão do documento | 1.61 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `c0e040d` e a revisão de Botões, Dicas contextuais e Tipografia |
+| Base inspecionada | `37f0040` e a revisão de Avatares, Bloqueio contextual e Arrastar e soltar |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -208,6 +208,8 @@ A suíte cobre 30 variantes de Indicadores de carregamento e 26 de Barras de pro
 A suíte verifica 16 variantes de Carrossel e 12 de Rodapé no catálogo e no HTML autônomo. Na montagem, o carrossel respeita o foco e a posição do ponteiro já existentes. Os testes cobrem retomada explícita, transição com movimento reduzido e posição da barra de ações do rodapé durante a rolagem interna. [Evidência das duas famílias](design/paridade-carrossel-e-rodape.md)
 
 A suíte verifica 146 variantes de Botões, Dicas contextuais e Tipografia no catálogo e no HTML autônomo. Balões configurados para abrir por ponteiro ou foco mantêm a abertura ao clique com mouse, e o toque conserva a alternância nativa. [Evidência das três famílias](design/paridade-botoes-dicas-e-tipografia.md)
+
+A suíte verifica 57 variantes de Avatares, Bloqueio contextual e Arrastar e soltar no catálogo e no HTML autônomo. Quando o bloqueio termina, o módulo devolve o foco ao disparador se o foco ainda estiver dentro da região. [Evidência das três famílias](design/paridade-avatares-bloqueio-e-movimento.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

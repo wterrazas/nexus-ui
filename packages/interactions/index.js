@@ -28,10 +28,11 @@ function mountContextBlock(scope, signal) {
   }
 
   function finish(message) {
+    const restoreFocus = scope.contains(scope.ownerDocument.activeElement);
     clearInterval(timer);
     change(false);
     status.textContent = message;
-    start.focus();
+    if (restoreFocus) start.focus();
   }
 
   function run(shouldFail) {

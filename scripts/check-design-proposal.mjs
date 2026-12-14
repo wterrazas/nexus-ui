@@ -1371,6 +1371,29 @@ async function checkTypography(page) {
 }
 
 async function checkAvatars(page, offline = false) {
+  const example = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  for (const id of ['imagem', 'iniciais']) {
+    const avatars = example(id).getByRole('img');
+    await expect(avatars).toHaveCount(5);
+    for (const [index, name] of ['Ana Lima', 'Bruno Vieira', 'Camila Moura', 'Diego Santos', 'Elisa Rocha'].entries()) {
+      await expect(avatars.nth(index)).toHaveAccessibleName(name);
+    }
+    const widths = await avatars.evaluateAll(items => items.map(item => item.getBoundingClientRect().width));
+    assert.ok(widths.every((width, index) => index === 0 || widths[index - 1] < width));
+  }
+  for (const [id, shape] of [['circular', 'circle'], ['quadrado', 'rounded']]) {
+    const avatars = example(id).locator('[data-shape="' + shape + '"]');
+    await expect(avatars).toHaveCount(5);
+    await expect(avatars.locator('xpath=self::*[@data-portrait]')).toHaveCount(1);
+    for (const tone of ['cyan', 'mist', 'gray']) await expect(example(id).locator('[data-tone="' + tone + '"]')).toBeVisible();
+  }
+  await expect(example('status').locator('[data-presence] small')).toHaveText(
+    ['Disponível', 'Em pausa', 'Em reunião', 'Ausente', 'Disponível']);
+  await expect(page.getByRole('list', { name: 'Grupo com iniciais' }).locator('[data-shape="rounded"]')).toHaveCount(3);
+  await expect(page.getByRole('list', { name: 'Grupo padrão' }).getByRole('listitem')).toHaveCount(4);
+  await expect(example('comentarios').locator('article [data-size]')).toHaveCount(2);
+  await expect(example('comentarios').locator('article [data-size="sm"]')).toHaveCount(1);
+  await expect(example('equipe').locator('article [data-size="lg"]')).toHaveCount(6);
   await expect(page.getByRole('list', { name: 'Grupo pequeno' }).getByRole('img')).toHaveCount(3);
   const button = page.getByRole('button', { name: '+3 integrantes' });
   await expect(button).toHaveAccessibleDescription('Diego Santos, Elisa Rocha e Fabiana Reis.');
@@ -1406,14 +1429,29 @@ async function checkBlocking(page, audit) {
   await expect(start).toBeFocused();
   await expect(content.getByRole('link')).toBeVisible();
 
+  for (const label of ['Principal', 'Discreta', 'Ícone']) {
+    const lock = page.getByRole('button', { name: 'Bloquear · ' + label, exact: true });
+    const mini = page.locator('[data-nexus-block]').filter({
+      has: page.locator('[data-block-start]').filter({ hasText: 'Bloquear · ' + label }),
+    });
+    await lock.press('Enter');
+    await expect(mini.locator('[data-block-content]')).toHaveAttribute('inert', '');
+    const unlock = page.getByRole('button', { name: 'Liberar · ' + label, exact: true });
+    await expect(unlock).toBeFocused();
+    await unlock.press('Enter');
+    await expect(mini.locator('[data-block-content]')).not.toHaveAttribute('inert');
+    await expect(lock).toBeFocused();
+  }
+
   const table = page.getByRole('table', { name: 'Permissões por protocolo' });
-  await table.getByRole('button', { name: 'Bloquear NX-302' }).press('Enter');
   const rows = table.locator('tbody tr [data-block-content]');
-  await expect(rows.nth(1)).toHaveAttribute('inert', '');
-  await expect(rows.nth(0)).not.toHaveAttribute('inert');
-  await expect(rows.nth(2)).not.toHaveAttribute('inert');
-  await table.getByRole('button', { name: 'Liberar NX-302' }).press('Enter');
-  await expect(rows.nth(1)).not.toHaveAttribute('inert');
+  for (const [index, id] of ['NX-301', 'NX-302', 'NX-303'].entries()) {
+    await table.getByRole('button', { name: 'Bloquear ' + id }).press('Enter');
+    await expect(rows.nth(index)).toHaveAttribute('inert', '');
+    await expect(rows.and(table.locator('[inert]'))).toHaveCount(1);
+    await table.getByRole('button', { name: 'Liberar ' + id }).press('Enter');
+    await expect(rows.nth(index)).not.toHaveAttribute('inert');
+  }
 
   const job = page.getByRole('button', { name: 'Iniciar importação' });
   const cancel = page.getByRole('button', { name: 'Cancelar importação' });
@@ -1425,6 +1463,14 @@ async function checkBlocking(page, audit) {
   await job.press('Enter');
   await expect(page.getByRole('progressbar', { name: 'Progresso da importação' })).toHaveAttribute('value', '100');
   await expect(job).toBeFocused();
+
+  const elsewhere = page.getByLabel('Nota de revisão');
+  await job.press('Enter');
+  await elsewhere.focus();
+  await expect(page.getByRole('progressbar', { name: 'Progresso da importação' })).toHaveAttribute('value', '100');
+  await expect(job).toBeVisible();
+  await expect(elsewhere).toBeFocused();
+
 
   await page.getByRole('button', { name: 'Sincronizar fila' }).press('Enter');
   await expect(page.getByText('Falha simulada. Tente novamente ou cancele.', { exact: true })).toBeVisible();
@@ -1470,6 +1516,17 @@ async function checkMovement(page, nativeDrag = false) {
   await expect(page.getByRole('list', { name: 'Concluído' })).toContainText('Revisar cadastro');
   await expect(work).toBeFocused();
 
+  const grid = page.getByRole('list', { name: 'Painéis', exact: true });
+  const tile = grid.getByRole('button', { name: 'Mover Auditoria', exact: true });
+  const destination = grid.getByRole('button', { name: 'Mover Solicitações', exact: true });
+  if (nativeDrag) await tile.dragTo(destination);
+  else {
+    await tile.press('Space');
+    await destination.press('Enter');
+  }
+  await expect(grid.getByRole('listitem').first()).toHaveText('Auditoria');
+  await expect(tile).toBeFocused();
+
   const file = page.getByRole('button', { name: 'Mover relatorio-de-revisao.pdf' });
   await file.press('Enter');
   await page.keyboard.press('Escape');
@@ -1485,6 +1542,14 @@ async function checkMovement(page, nativeDrag = false) {
   await expect(alternatives.getByRole('listitem').first()).toContainText('Relatório');
   await expect(move).toBeFocused();
   await expect(move).toHaveAttribute('aria-disabled', 'true');
+  await move.press('Enter');
+  await expect(alternatives.getByRole('listitem').first()).toContainText('Relatório');
+  const down = alternatives.getByRole('button', { name: 'Mover Relatório para baixo' });
+  await down.press('Space');
+  await expect(alternatives.getByRole('listitem').nth(1)).toContainText('Relatório');
+  await expect(down).toBeFocused();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+
 }
 
 async function checkPrototypeRail(page) {
@@ -4835,9 +4900,13 @@ try {
         if (family === tipografia) await checkTypography(consumer);
         await audit(consumer);
       }
-      if (family === avatares) await checkAvatars(consumer, true);
-      if (family === blocking) await checkBlocking(consumer);
-      if (family === movement) await checkMovement(consumer);
+      if (interactionFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        if (family === avatares) await checkAvatars(consumer, true);
+        if (family === blocking) await checkBlocking(consumer, audit);
+        if (family === movement) await checkMovement(consumer);
+        await audit(consumer);
+      }
       if (family === mediaPlayer) await checkVideo(consumer, true);
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
