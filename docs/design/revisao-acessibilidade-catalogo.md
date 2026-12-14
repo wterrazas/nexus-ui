@@ -39,3 +39,7 @@ A amostra foi exercitada no Orca 48.1 com Chromium 156, AT-SPI e sessão X11 iso
 Antes do ajuste, o Orca recebia atualizações intermediárias da contagem enquanto a pessoa digitava e podia descartar a mensagem final. A busca passou a anunciar a contagem 300 ms após a última edição. A lista de links continua atualizada a cada tecla. A suíte versionada verifica os dois comportamentos.
 
 A evidência cobre a amostra registrada. A revisão das demais famílias, a reprodução de áudio e o aceite formal de paridade seguem em aberto.
+
+## Aceite da etapa
+
+Em 14 de dezembro de 2026, o responsável aceitou a etapa de validação com leitor de tela com base na evidência disponível. O registro da rodada preserva o escopo da amostra e a ausência de reprodução de áudio. O aceite formal de paridade do catálogo segue em verificação.

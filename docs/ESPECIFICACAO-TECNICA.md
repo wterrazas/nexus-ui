@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.48 |
+| Versão do documento | 1.49 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `4b9b190` e a primeira rodada com Orca |
+| Base inspecionada | `7da1c38` e a verificação de vínculos do catálogo |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -185,6 +185,8 @@ Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_T
 
 O modo padrão usa `file:` para abrir os downloads. `npm run test:design:offline` cobre os mesmos casos no Chromium que bloqueia esse protocolo. O Playwright responde localmente a navegações GET para downloads conhecidos em uma origem HTTPS de teste. O contexto fica sem rede e com service workers bloqueados, com as APIs de contexto seguro disponíveis. Esse modo verifica os artefatos e os links relativos, enquanto a abertura por `file:` mantém seu teste próprio.
 
+Depois de `npm run sites:build`, `npm run test:catalog-links` confere o inventário, as âncoras renderizadas no Chromium, os links da página de referência e as cópias HTML por tema e direção. [Escopo da verificação](design/verificacao-vinculos-catalogo.md)
+
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
 ## 5. Contrato de adoção e auditoria
@@ -221,7 +223,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | Implementação incremental | A direção navegável foi autorizada. 132 rotas têm os 937 exemplos e as 3.681 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A fonte atual é CSS. Registrar ADR de geração, empacotamento, tecnologia e ferramentas do portal e dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
-| Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e revisão manual de acessibilidade ainda aberta. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
+| Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
 | Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |
 
 A responsabilidade por cada decisão, as exceções aprovadas e as evidências de aceite devem ser registradas no repositório antes de fechar o respectivo requisito. [Histórico](../.codex-context/HISTORY.md) · [Roadmap](../.codex-context/ROADMAP.md)

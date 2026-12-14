@@ -20,7 +20,7 @@ const stages = [
   ['Catálogo de referência e fluxos', [
     [true, 'Matriz de cobertura por rota, exemplo e variante.'],
     [false, 'Concluir templates e fluxos completos com dados fictícios.'],
-    [false, 'Realizar revisão manual de acessibilidade com leitor de tela.'],
+    [true, 'Revisão com leitor de tela aceita pelo responsável com base na amostra com Orca.'],
     [false, 'Aplicar a logomarca oficial e obter o aceite formal de paridade.'],
   ]],
   ['Integração e release', [

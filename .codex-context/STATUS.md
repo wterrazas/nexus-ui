@@ -2,6 +2,12 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O responsável [aceitou a etapa com leitor de tela](../docs/design/revisao-acessibilidade-catalogo.md#aceite-da-etapa) com base na evidência disponível. O painel marca 2 de 4 marcos concluídos em Catálogo de referência e fluxos (50%).
+- A [verificação de vínculos](../docs/design/verificacao-vinculos-catalogo.md) passou nas 132 rotas, nos 937 destinos renderizados e nos 660 HTMLs estáticos. Conferiu também os vínculos das 3.681 variantes no inventário. Os 25 testes automatizados, o teste de navegador e o build estático passaram.
+- A validação de estados, interações e composição por família e o aceite formal de paridade seguem em aberto.
+
+## Primeira rodada com Orca
+
 - A [primeira rodada com Orca](../docs/design/revisao-acessibilidade-catalogo.md#rodada-com-orca) confirmou os anúncios de busca, diálogo, três erros de autenticação, paginação e dados de gráfico no Chromium. A evidência foi coletada no registro de fala do leitor, sem reprodução de áudio.
 - A busca atualiza a lista a cada tecla e anuncia a contagem após 300 ms de pausa. O ajuste foi retestado com uso do Orca. Passaram os 25 testes automatizados, a checagem das 132 rotas, a rodada dirigida de busca e teclado com axe e o build estático.
 - O inventário permanece com 132 rotas, 937 exemplos e 3.681 variantes vinculados, todos a 100%. A revisão de acessibilidade além da amostra, a reprodução de áudio assistivo e o aceite formal de paridade seguem pendentes.
