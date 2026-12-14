@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.49 |
+| Versão do documento | 1.50 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `7da1c38` e a verificação de vínculos do catálogo |
+| Base inspecionada | `82447a5` e a revisão de Diálogos modais |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -186,6 +186,8 @@ Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_T
 O modo padrão usa `file:` para abrir os downloads. `npm run test:design:offline` cobre os mesmos casos no Chromium que bloqueia esse protocolo. O Playwright responde localmente a navegações GET para downloads conhecidos em uma origem HTTPS de teste. O contexto fica sem rede e com service workers bloqueados, com as APIs de contexto seguro disponíveis. Esse modo verifica os artefatos e os links relativos, enquanto a abertura por `file:` mantém seu teste próprio.
 
 Depois de `npm run sites:build`, `npm run test:catalog-links` confere o inventário, as âncoras renderizadas no Chromium, os links da página de referência e as cópias HTML por tema e direção. [Escopo da verificação](design/verificacao-vinculos-catalogo.md)
+
+A suíte de design executa os cenários de Diálogos modais no catálogo e no HTML autônomo. Enquanto o diálogo estiver na camada modal, a folha de feedback bloqueia a rolagem da página. O próprio diálogo e suas regiões roláveis continuam disponíveis. A suíte verifica a rolagem interna, o retorno de foco e a restauração da rolagem da página. [Evidência dos diálogos](design/paridade-dialogos-modais.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
