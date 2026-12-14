@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão de Alertas verificou 19 variantes no catálogo e nos HTMLs sem rede em desktop escuro LTR e tela estreita clara RTL. As oito auditorias axe passaram. A suíte cobre descarte e restauração por teclado, ações de consulta, foco no resumo de erros e correção dos campos. [Evidência de Alertas](../docs/design/paridade-alertas.md)
 - A primeira rodada de paridade verificou 12 variantes de Diálogos modais no catálogo e nos HTMLs sem rede, em desktop escuro LTR e tela estreita clara RTL. A rolagem da página agora fica bloqueada enquanto o diálogo está aberto. O corpo de conferência continua rolável por teclado. As oito auditorias axe da rodada passaram. [Evidência dos diálogos](../docs/design/paridade-dialogos-modais.md)
 - A suíte de design revelou que reabrir rapidamente as confirmações de revogação em Conexões da conta e de encerramento de sessão em Segurança do usuário podia perder a ação. Os fluxos passaram a concluir cada decisão no próprio evento de confirmar ou cancelar. Cada cenário de regressão passou em cinco ciclos no catálogo e cinco no HTML sem rede.
 - A suíte completa `test:design:offline` passou no Chromium, com 132 HTMLs sem rede, auditorias axe em claro e escuro, RTL e oito larguras de 320 a 1920 px. Passaram também os 25 testes automatizados, o teste de navegador, o build estático de 135 rotas e a verificação de vínculos com 660 arquivos HTML.

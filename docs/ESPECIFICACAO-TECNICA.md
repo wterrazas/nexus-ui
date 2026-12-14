@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.50 |
+| Versão do documento | 1.51 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `82447a5` e a revisão de Diálogos modais |
+| Base inspecionada | `98e8019` e a revisão de Alertas |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -188,6 +188,8 @@ O modo padrão usa `file:` para abrir os downloads. `npm run test:design:offline
 Depois de `npm run sites:build`, `npm run test:catalog-links` confere o inventário, as âncoras renderizadas no Chromium, os links da página de referência e as cópias HTML por tema e direção. [Escopo da verificação](design/verificacao-vinculos-catalogo.md)
 
 A suíte de design executa os cenários de Diálogos modais no catálogo e no HTML autônomo. Enquanto o diálogo estiver na camada modal, a folha de feedback bloqueia a rolagem da página. O próprio diálogo e suas regiões roláveis continuam disponíveis. A suíte verifica a rolagem interna, o retorno de foco e a restauração da rolagem da página. [Evidência dos diálogos](design/paridade-dialogos-modais.md)
+
+A mesma suíte verifica as 19 variantes de Alertas nas duas formas de entrega. Ela cobre papéis de cor, ícones, títulos, descarte, restauração, detalhes acionáveis e validação pelo resumo de erros. [Evidência de Alertas](design/paridade-alertas.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

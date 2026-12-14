@@ -9,4 +9,4 @@
 
 7. Publique cada incremento no mesmo [Nexus UI no Sites](https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site), identificado em `.openai/hosting.json`. Gere o estático com `npm run sites:build`, sincronize a revisão com o repositório de origem do Site e publique uma versão privada. Atualize a seleção do último lote em `latestSources` e publique o painel `/andamento` junto com cada nova versão do catálogo. Confira os totais, as rotas diretas e os downloads. Versione código, documentação e registros de continuidade no GitHub.
 
-8. Use a [revisão de Diálogos modais](../docs/design/paridade-dialogos-modais.md) como referência de registro para a próxima família. A revisão confronta as observações do benchmark com testes do Nexus e descreve o alcance de cada evidência.
+8. Use as revisões de [Diálogos modais](../docs/design/paridade-dialogos-modais.md) e [Alertas](../docs/design/paridade-alertas.md) como referência de registro para a próxima família. Elas confrontam as observações do benchmark com testes do Nexus e descrevem o alcance de cada evidência.

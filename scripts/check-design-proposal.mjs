@@ -3119,6 +3119,94 @@ async function checkRating(page) {
   await expect(page.getByText('Recomendação: 10 de 10.', { exact: true })).toBeVisible();
 }
 
+async function checkAlerts(page, audit) {
+  const section = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  const roles = [
+    ['primary', 'Operação disponível'],
+    ['secondary', 'Registro de referência'],
+    ['success', 'Revisão concluída'],
+    ['info', 'Conferência agendada'],
+    ['warning', 'Prazo próximo'],
+    ['danger', 'Falha ao salvar'],
+  ];
+  await expect(section('cores').locator('.alert')).toHaveCount(6);
+  await expect(section('icones').locator('.alert')).toHaveCount(5);
+  for (const [color, title] of roles) {
+    await expect(section('cores').locator('.alert-' + color).getByText(title, { exact: true })).toBeVisible();
+    if (color === 'secondary') continue;
+    const illustrated = section('icones').locator('.alert-' + color);
+    await expect(illustrated.getByText(title, { exact: true })).toBeVisible();
+    const icon = illustrated.locator('.nexus-alert-symbol');
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+  }
+  for (const [color, title] of [['success', 'Dossiê enviado'], ['danger', 'Um anexo ficou de fora']]) {
+    const alert = section('hierarquia').locator('.alert-' + color);
+    await expect(alert.getByRole('heading', { name: title, level: 3 })).toBeVisible();
+    await expect(alert.locator('p')).toBeVisible();
+  }
+  for (const title of ['Operação disponível', 'Revisão concluída', 'Prazo próximo']) {
+    const message = section('dispensar').getByRole('region', { name: title });
+    const dismiss = message.getByRole('button', { name: 'Dispensar aviso: ' + title });
+    const restore = message.getByRole('button', { name: 'Restaurar aviso: ' + title });
+    await dismiss.press('Enter');
+    await expect(section('dispensar').locator('.alert:visible')).toHaveCount(2);
+    await expect(restore).toBeFocused();
+    await expect(message.getByRole('status')).toHaveText('Aviso dispensado.');
+    await restore.press('Space');
+    await expect(section('dispensar').locator('.alert:visible')).toHaveCount(3);
+    await expect(dismiss).toBeFocused();
+    await expect(message.getByRole('status')).toHaveText('Aviso restaurado.');
+  }
+
+  const actions = section('acoes');
+  const steps = actions.getByText('Ver próximos passos', { exact: true });
+  const hours = actions.getByText('Consultar horários', { exact: true });
+  await steps.press('Enter');
+  await hours.press('Enter');
+  const guidance = actions.getByText('Abra a fila de Operações e revise os registros com status Pendente.', { exact: true });
+  const schedule = actions.getByText('De segunda a sexta, entre 19h e 20h, no fuso configurado pela equipe.', { exact: true });
+  await expect(guidance).toBeVisible();
+  await expect(schedule).toBeVisible();
+  await hours.press('Space');
+  await expect(schedule).toBeHidden();
+  const dismissDeadline = actions.getByRole('button', { name: 'Dispensar aviso de prazo' });
+  await dismissDeadline.press('Enter');
+  await expect(guidance).toBeHidden();
+  await expect(hours).toBeVisible();
+  const restoreDeadline = actions.getByRole('button', { name: 'Restaurar aviso de prazo' });
+  await expect(restoreDeadline).toBeFocused();
+  await restoreDeadline.press('Enter');
+  await expect(dismissDeadline).toBeFocused();
+  await expect(guidance).toBeVisible();
+
+  const submit = page.getByRole('button', { name: 'Validar contato' });
+  const summary = page.getByRole('region', { name: 'Revise o formulário' });
+  const name = page.getByLabel('Nome completo');
+  const email = page.getByLabel('E-mail de trabalho');
+  await submit.press('Enter');
+  await expect(summary).toBeFocused();
+  await expect(summary.getByRole('link')).toHaveCount(2);
+  await audit(page);
+  await summary.getByRole('link', { name: 'Informe o nome completo.' }).press('Enter');
+  await expect(name).toBeFocused();
+  await name.fill('   ');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await name.fill('Pessoa de teste');
+  await expect(summary.getByRole('link')).toHaveCount(1);
+  await summary.getByRole('link', { name: 'Informe um e-mail válido.' }).press('Enter');
+  await expect(email).toBeFocused();
+  await email.fill('endereco-incompleto');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await email.fill('nexus@example.test');
+  await expect(summary).toBeHidden();
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  await submit.press('Enter');
+  await expect(page.getByText('Contato validado nesta demonstração.', { exact: true })).toBeVisible();
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3354,33 +3442,7 @@ try {
   await audit();
 
   await open(alertas.route);
-  const warning = page.getByRole('region', { name: 'Prazo próximo' });
-  const dismiss = warning.getByRole('button', { name: 'Dispensar aviso: Prazo próximo' });
-  const restore = warning.getByRole('button', { name: 'Restaurar aviso: Prazo próximo' });
-  await dismiss.focus();
-  await page.keyboard.press('Enter');
-  await expect(restore).toBeFocused();
-  await expect(warning.getByRole('status')).toHaveText('Aviso dispensado.');
-  await restore.click();
-  await expect(dismiss).toBeFocused();
-  await expect(page.locator('#exemplo-icones .nexus-alert-symbol')).toHaveCount(5);
-  await page.getByText('Ver próximos passos', { exact: true }).click();
-  await expect(page.getByText('Abra a fila de Operações e revise os registros com status Pendente.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Dispensar aviso de prazo' }).click();
-  await expect(page.getByRole('button', { name: 'Restaurar aviso de prazo' })).toBeFocused();
-  await page.getByRole('button', { name: 'Validar contato' }).click();
-  const errorSummary = page.getByRole('region', { name: 'Revise o formulário' });
-  await expect(errorSummary).toBeFocused();
-  await expect(errorSummary.getByRole('link')).toHaveCount(2);
-  await audit();
-  await errorSummary.getByRole('link', { name: 'Informe um e-mail válido.' }).click();
-  await expect(page.getByLabel('E-mail de trabalho')).toBeFocused();
-  await page.getByLabel('E-mail de trabalho').fill('nexus@example.test');
-  await page.getByLabel('Nome completo').fill('Pessoa de teste');
-  await expect(errorSummary).toBeHidden();
-  await page.getByRole('button', { name: 'Validar contato' }).click();
-  await expect(page.getByText('Contato validado nesta demonstração.', { exact: true })).toBeVisible();
-  await audit();
+  await checkAlerts(page, audit);
 
   await open(dialogos.route);
   await checkModalDialogs(page, audit);
@@ -3847,10 +3909,8 @@ try {
       await consumer.goto(downloadUrl(filename));
       await expect(consumer.getByRole('heading', { name: family.title, level: 1, exact: true })).toBeVisible();
       if (family === alertas) {
-        await consumer.getByRole('button', { name: 'Dispensar aviso: Prazo próximo' }).click();
-        await expect(consumer.getByRole('button', { name: 'Restaurar aviso: Prazo próximo' })).toBeFocused();
-        await consumer.getByRole('button', { name: 'Validar contato' }).click();
-        await expect(consumer.getByRole('region', { name: 'Revise o formulário' })).toBeFocused();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkAlerts(consumer, audit);
       } else if (family === dialogos) {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkModalDialogs(consumer, audit);
