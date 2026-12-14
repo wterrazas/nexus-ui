@@ -146,6 +146,10 @@ const articleListPage = componentFamilies['lista-de-artigos'];
 const articlePage = componentFamilies['pagina-de-artigo'];
 const articleEditorPage = componentFamilies['editor-de-artigo'];
 const articleFamilies = [articleListPage, articlePage, articleEditorPage];
+const missingPage = componentFamilies['pagina-de-erro'];
+const maintenancePage = componentFamilies.manutencao;
+const comingSoonPage = componentFamilies['em-breve'];
+const serviceStateFamilies = [missingPage, maintenancePage, comingSoonPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1729,6 +1733,74 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkServiceStates(page, family) {
+  const status = name => page.locator('[data-service-status="' + name + '"]');
+  if (family === missingPage) {
+    const query = page.getByLabel('Buscar atalhos de recuperação');
+    await query.fill('calendario');
+    await expect(status('search')).toHaveText('1 atalho encontrado.');
+    await expect(page.getByRole('link', { name: 'Abrir Agenda', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Abrir Painel', exact: true })).toBeHidden();
+    await query.fill('sem resultado');
+    await page.getByRole('button', { name: 'Buscar atalhos', exact: true }).press('Enter');
+    await expect(status('search')).toHaveText(/Nenhum atalho encontrado/);
+    await query.clear();
+    await expect(status('search')).toHaveText('6 atalhos encontrados.');
+    await expect(page.getByRole('link', { name: 'Abrir Central de ajuda' })).toHaveAttribute('href', page.url().startsWith('file:')
+      ? /^\.\/(nexus-)?manutencao\.html#apoio-manutencao$/ : '/catalogo/paginas/area-pessoal/manutencao#apoio-manutencao');
+    return;
+  }
+
+  if (family === maintenancePage) {
+    const progress = page.getByRole('progressbar', { name: 'Progresso da janela de manutenção' });
+    await expect(progress).toHaveAttribute('value', '1');
+    const next = page.getByRole('button', { name: 'Simular próxima etapa' });
+    await next.press('Enter');
+    await expect(progress).toHaveAttribute('value', '2');
+    await expect(page.locator('[data-service-updates]').getByRole('listitem').first()).toContainText('Atualização aplicada');
+    await next.press('Enter');
+    await next.press('Enter');
+    await expect(progress).toHaveAttribute('value', '4');
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('[data-service-availability]').filter({ hasText: 'Disponível' })).toHaveCount(3);
+    const email = page.getByLabel('E-mail fictício para manutenção');
+    await email.fill('teste@example.invalid');
+    await page.getByRole('button', { name: 'Simular pedido de aviso' }).press('Enter');
+    await expect(status('maintenance')).toHaveText('Pedido fictício de aviso registrado nesta página.');
+    await expect(email).toHaveValue('');
+    return;
+  }
+
+  await page.getByLabel('E-mail fictício para a lista de espera').fill('teste@example.invalid');
+  await page.getByRole('button', { name: 'Entrar na lista de espera fictícia' }).press('Enter');
+  await expect(status('waitlist')).toContainText('Entrada fictícia na lista de espera');
+  await page.getByRole('button', { name: 'Aprovar prévia', exact: true }).press('Enter');
+  await expect(status('approval')).toHaveText('Decisão desta demonstração: Aprovada.');
+  const planning = page.getByRole('button', { name: 'Votar em Planejamento' });
+  const billing = page.getByRole('button', { name: 'Votar em Faturamento' });
+  await planning.press('Enter');
+  await expect(planning.locator('..')).toContainText('6 votos');
+  await billing.press('Enter');
+  await expect(planning).toHaveAttribute('aria-pressed', 'false');
+  await expect(billing.locator('..')).toContainText('4 votos');
+  await page.getByLabel('Seu comentário de teste').fill('<b>Aprovado</b>');
+  await page.getByRole('button', { name: 'Adicionar comentário fictício' }).press('Enter');
+  await expect(page.locator('[data-service-comments]').getByText('<b>Aprovado</b>', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-service-comments] b')).toHaveCount(0);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Baixar lista de materiais finais' }).press('Enter');
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'materiais-finais.csv');
+  assert.match(await readFile(await file.path(), 'utf8'), /Checklist de entrega;CSV/);
+  await page.getByLabel('Tamanho da equipe').selectOption('2 a 5 pessoas');
+  const access = page.getByRole('button', { name: 'Solicitar acesso fictício' });
+  await access.press('Enter');
+  await expect(status('access')).toHaveText('Selecione pelo menos um interesse.');
+  await page.getByLabel('Planejamento', { exact: true }).check();
+  await access.press('Enter');
+  await expect(status('access')).toHaveText('Pedido fictício registrado para 2 a 5 pessoas · Planejamento.');
+}
+
 async function checkArticles(page, family) {
   const status = name => page.locator('[data-blog-status="' + name + '"]');
   if (family === articleListPage) {
@@ -3084,6 +3156,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (serviceStateFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkServiceStates(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (articleFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkArticles(consumer, family);
@@ -3375,6 +3452,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of serviceStateFamilies) {
+    await open(family.route);
+    await checkServiceStates(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

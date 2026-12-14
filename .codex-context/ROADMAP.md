@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Próximo lote.** Avançar para Página de erro, Manutenção e Em breve (AV-M052, AV-M053 e AV-M054). 107 rotas têm exemplos e variantes vinculados, incluindo Lista de artigos, Página de artigo e Editor de artigo. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
+1. **Próximo lote.** Avançar para Acesso restrito, Perguntas frequentes e Planos e preços (AV-M055, AV-M056 e AV-M057). 110 rotas têm exemplos e variantes vinculados, incluindo Página de erro, Manutenção e Em breve. Falta o aceite formal de paridade. Incorporar a logomarca oficial quando estiver disponível.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Comparar a implementação com o padrão obrigatório do protótipo Nexus UI. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.

@@ -2,7 +2,7 @@ const localePercent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximum
 const localeNumber = new Intl.NumberFormat('pt-BR');
 const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
-const latestSources = new Set(['AV-M049', 'AV-M050', 'AV-M051']);
+const latestSources = new Set(['AV-M052', 'AV-M053', 'AV-M054']);
 
 const stages = [
   ['Pesquisa e direção visual', [

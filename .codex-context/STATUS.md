@@ -2,6 +2,12 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Página de erro, Manutenção e Em breve](../docs/design/erro-manutencao-em-breve.md) vinculou 22 exemplos e 31 variantes. A cobertura é de 110 de 132 rotas (83,3%), 771 de 937 exemplos (82,3%) e 3.235 de 3.681 variantes (87,9%).
+- Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e os 12 downloads. Os fluxos dirigidos cobriram busca sem acentos, histórico e recuperação, avanço da manutenção e reabertura de recursos, formulários fictícios, votação, comentário e CSV. Os HTMLs foram exercitados com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Acesso restrito, Perguntas frequentes e Planos e preços. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de lista, página e editor de artigos
+
 - O [lote de Lista de artigos, Página de artigo e Editor de artigo](../docs/design/lista-pagina-editor-de-artigos.md) vinculou 25 exemplos e 52 variantes. A cobertura é de 107 de 132 rotas (81,1%), 749 de 937 exemplos (79,9%) e 3.204 de 3.681 variantes (87,0%).
 - Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e os 12 downloads. A validação dirigida cobriu filtros, marcadores, navegação por artigo, foco do sumário, comentário tratado como texto, checklist, imagem local, restauração de rascunho e publicação ou agendamento simulados. Os HTMLs foram exercitados com a rede bloqueada.
 - Próximo lote entre os destinos ainda sem vínculos. Página de erro, Manutenção e Em breve. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

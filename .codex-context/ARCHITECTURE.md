@@ -161,3 +161,5 @@ As configurações pessoais usam o controlador de configurações do módulo de 
 O controlador de conexões mantém histórico e conteúdo de sincronização por aplicativo fictício. Os assistentes compartilham navegação, validação e foco. O módulo de widgets consome o evento de conclusão e mantém o perfil em prévia local ou limpa as credenciais de teste, conforme o fluxo. [Contratos](../docs/design/conexoes-editar-perfil-alterar-senha.md)
 
 As páginas editoriais são geradas a partir de uma coleção fictícia. O catálogo e os downloads compartilham filtros, sumário, leitura selecionada por URL e interação local. O editor atualiza a prévia e o checklist a partir dos controles do formulário. [Contratos](../docs/design/lista-pagina-editor-de-artigos.md)
+
+As páginas de estados de serviço usam o módulo de widgets para recuperação, progresso de manutenção e formulários simulados. O catálogo e os downloads compartilham mensagens, links relativos e comportamento local. [Contratos](../docs/design/erro-manutencao-em-breve.md)

@@ -3701,7 +3701,7 @@ function mountGuidedPassword(root, signal) {
   }, { signal });
 }
 
-function blogText(value) {
+function normalizeDemoSearch(value) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
@@ -3723,13 +3723,7 @@ function mountBlogReading(root, signal) {
     // Bookmarks remain usable in memory when storage is unavailable.
   }
 
-  if (url.protocol === 'file:' || url.pathname.endsWith('.html')) {
-    const prefix = url.pathname.split('/').at(-1).startsWith('nexus-') ? 'nexus-' : '';
-    for (const link of root.querySelectorAll('[data-blog-download]')) {
-      const target = new URL(link.href);
-      link.href = './' + prefix + link.dataset.blogDownload + '.html' + target.search + target.hash;
-    }
-  }
+  rewriteDownloadLinks(root, 'data-blog-download');
 
   let articleId;
   if (article) {
@@ -3913,7 +3907,7 @@ function mountBlogEditor(root, signal) {
 
   function addTag(value) {
     const tag = value.trim();
-    if (!tag || tags.some(item => blogText(item) === blogText(tag))) {
+    if (!tag || tags.some(item => normalizeDemoSearch(item) === normalizeDemoSearch(tag))) {
       status('tags').textContent = tag ? 'Esta etiqueta já foi adicionada.' : 'Informe uma etiqueta.';
       return false;
     }
@@ -4002,7 +3996,7 @@ function mountBlogEditor(root, signal) {
     if (control.form !== form) return;
     if (control === field('slug')) customSlug = Boolean(control.value);
     if (control === field('title') && !customSlug) field('slug').value =
-      blogText(control.value).replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
+      normalizeDemoSearch(control.value).replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
     render();
   }, { signal });
   root.addEventListener('click', event => {
@@ -4020,6 +4014,184 @@ function mountBlogEditor(root, signal) {
   }, { signal });
   root.querySelector('[data-blog-action="restore"]').disabled = true;
   render();
+}
+
+function rewriteDownloadLinks(root, attribute) {
+  const location = root.ownerDocument.location;
+  if (location.protocol !== 'file:' && !location.pathname.endsWith('.html')) return;
+  const prefix = location.pathname.split('/').at(-1).startsWith('nexus-') ? 'nexus-' : '';
+  for (const link of root.querySelectorAll('[' + attribute + ']')) {
+    const target = new URL(link.href);
+    link.href = './' + prefix + link.getAttribute(attribute) + '.html' + target.search + target.hash;
+  }
+}
+
+function serviceStateStatus(root, name, message) {
+  root.querySelector('[data-service-status="' + name + '"]').textContent = message;
+}
+
+function mountServiceRecovery(root, signal) {
+  const recovery = root.querySelector('[data-service-recovery]');
+  if (!recovery) return;
+  const form = recovery.querySelector('[data-service-search]');
+  const query = form.querySelector('[data-service-query]');
+  const destinations = [...root.querySelectorAll('[data-service-destination]')];
+  const doc = root.ownerDocument;
+
+  function render() {
+    const text = normalizeDemoSearch(query.value);
+    let visible = 0;
+    for (const entry of destinations) {
+      const matches = normalizeDemoSearch(entry.dataset.serviceDestination).includes(text);
+      entry.closest('section').hidden = !matches;
+      if (matches) visible++;
+    }
+    serviceStateStatus(root, 'search', visible ? visible + (visible === 1 ? ' atalho encontrado.' : ' atalhos encontrados.') :
+      'Nenhum atalho encontrado. Experimente outro termo.');
+  }
+  query.addEventListener('input', render, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    render();
+  }, { signal });
+  recovery.querySelector('[data-service-back]').addEventListener('click', event => {
+    const previous = doc.referrer && new URL(doc.referrer);
+    if (!previous || previous.origin !== doc.location.origin || previous.href === doc.location.href ||
+      doc.defaultView.history.length <= 1) return;
+    event.preventDefault();
+    doc.defaultView.history.back();
+  }, { signal });
+  rewriteDownloadLinks(root, 'data-example-file');
+  render();
+}
+
+function mountServiceMaintenance(root, signal) {
+  const scope = root.querySelector('[data-service-maintenance]');
+  if (!scope) return;
+  const doc = root.ownerDocument;
+  const steps = [...scope.querySelectorAll('[data-service-step]')];
+  const progress = scope.querySelector('[data-service-progress]');
+  const advance = scope.querySelector('[data-service-action="advance"]');
+  const updates = root.querySelector('[data-service-updates]');
+  const availability = [...root.querySelectorAll('[data-service-availability]')];
+  const times = ['20h00', '20h20', '20h40', '21h00'];
+  let done = progress.value;
+
+  function render() {
+    progress.value = done;
+    steps.forEach((step, index) => {
+      const state = index < done ? 'Concluída' : index === done ? 'Em andamento' : 'Pendente';
+      step.querySelector('strong').textContent = state;
+      if (index === done) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
+    advance.setAttribute('aria-disabled', String(done === steps.length));
+    if (done === steps.length) {
+      for (const label of availability) label.textContent = 'Disponível';
+    }
+    serviceStateStatus(root, 'maintenance-progress', done + ' de ' + steps.length +
+      (done === 1 ? ' etapa concluída.' : ' etapas concluídas.'));
+  }
+
+  advance.addEventListener('click', () => {
+    if (done >= steps.length) return;
+    const index = done++;
+    const item = doc.createElement('li');
+    const byline = doc.createElement('strong');
+    const message = doc.createElement('p');
+    byline.textContent = times[index] + ' · Operações';
+    message.className = 'mb-0';
+    message.textContent = steps[index].dataset.message;
+    item.append(byline, message);
+    updates.prepend(item);
+    render();
+  }, { signal });
+  render();
+}
+
+function mountServiceLaunch(root, signal) {
+  const form = root.querySelector('[data-service-access]');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const size = form.querySelector('[data-service-team]');
+  const interests = [...form.querySelectorAll('[data-service-interest]')];
+  const commentForm = root.querySelector('[data-service-comment]');
+  const commentInput = commentForm.querySelector('textarea');
+  const comments = root.querySelector('[data-service-comments]');
+  const votes = [...root.querySelectorAll('[data-service-action="vote"]')];
+  let vote = '';
+
+  const actions = {
+    approval: button => serviceStateStatus(root, 'approval', 'Decisão desta demonstração: ' + button.dataset.value + '.'),
+    download() {
+      downloadWidgetFile(doc, 'materiais-finais.csv', '\uFEFFMaterial;Formato\r\nCapa de apresentação;PNG\r\nGuia de aplicação;PDF\r\nChecklist de entrega;CSV', 'text/csv;charset=utf-8');
+      serviceStateStatus(root, 'download', 'Lista de materiais de exemplo preparada.');
+    },
+    vote(button) {
+      const option = button.dataset.value;
+      vote = vote === option ? '' : option;
+      for (const choice of votes) {
+        const selected = choice.dataset.value === vote;
+        choice.setAttribute('aria-pressed', String(selected));
+        const label = choice.closest('li').querySelector('[data-service-count]');
+        label.textContent = Number(label.dataset.initial) + Number(selected) + ' votos';
+      }
+      serviceStateStatus(root, 'vote', vote ? 'Voto fictício registrado para ' + vote + '.' : 'Voto removido.');
+    },
+  };
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-service-action]');
+    if (button) actions[button.dataset.serviceAction]?.(button);
+  }, { signal });
+
+  commentForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = commentInput.value.trim();
+    if (!text) {
+      serviceStateStatus(root, 'comments', 'Digite seu comentário de teste.');
+      commentInput.focus();
+      return;
+    }
+    const item = doc.createElement('li');
+    const content = doc.createElement('p');
+    const author = doc.createElement('strong');
+    author.textContent = 'Você';
+    content.className = 'mb-0';
+    content.textContent = text;
+    item.append(author, content);
+    comments.append(item);
+    commentForm.reset();
+    commentInput.focus();
+    serviceStateStatus(root, 'comments', 'Comentário fictício adicionado.');
+  }, { signal });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!size.selectedIndex) {
+      serviceStateStatus(root, 'access', 'Selecione o tamanho da equipe.');
+      size.focus();
+      return;
+    }
+    const selected = interests.filter(interest => interest.checked);
+    if (!selected.length) {
+      serviceStateStatus(root, 'access', 'Selecione pelo menos um interesse.');
+      interests[0].focus();
+      return;
+    }
+    serviceStateStatus(root, 'access', 'Pedido fictício registrado para ' + size.value + ' · ' +
+      selected.map(interest => interest.value).join(', ') + '.');
+    form.reset();
+  }, { signal });
+}
+
+function mountServiceEnrollments(root, signal) {
+  for (const form of root.querySelectorAll('[data-service-enrollment]')) form.addEventListener('submit', event => {
+    event.preventDefault();
+    const kind = form.dataset.serviceEnrollment;
+    serviceStateStatus(form, kind, kind === 'maintenance' ? 'Pedido fictício de aviso registrado nesta página.' :
+      'Entrada fictícia na lista de espera registrada nesta página.');
+    form.reset();
+  }, { signal });
 }
 
 export function mountWidgets(root) {
@@ -4050,6 +4222,10 @@ export function mountWidgets(root) {
   mountGuidedPassword(root, signal);
   mountBlogReading(root, signal);
   mountBlogEditor(root, signal);
+  mountServiceRecovery(root, signal);
+  mountServiceMaintenance(root, signal);
+  mountServiceLaunch(root, signal);
+  mountServiceEnrollments(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
