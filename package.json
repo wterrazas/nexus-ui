@@ -23,6 +23,7 @@
     "sites:build": "node scripts/build-sites.mjs",
     "design:preview": "node scripts/serve-design-proposal.mjs",
     "test:design": "node scripts/check-design-proposal.mjs",
+    "test:design:offline": "node scripts/check-design-proposal.mjs --offline-downloads",
     "benchmark:icons": "node scripts/check-avava-icon-galleries.mjs"
   },
   "devDependencies": {

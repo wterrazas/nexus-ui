@@ -11,7 +11,7 @@ A contagem do benchmark está concluída. A direção visual foi aprovada para a
 
 ## Proposta visual
 
-Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
+Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia e abrir os downloads por `file:`. Quando o navegador gerenciado bloquear esse protocolo, use `npm run test:design:offline` para exercitar os mesmos HTMLs em um contexto sem rede. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
 
 ## Andamento e publicação
 

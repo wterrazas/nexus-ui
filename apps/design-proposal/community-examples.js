@@ -56,7 +56,7 @@ const connectionExamples = [
     'eventos-recentes-simulados', '<ul class="nexus-app-items" role="list" data-community-history><li>Reconexão solicitada para Mesa de Design.</li><li>Agenda Maré conectada.</li></ul>'),
   connections('G8/rodape', 'Rodapé de integrações', 'Salve as alterações nesta sessão ou volte ao diretório.',
     'voltar-a-lista salvar estado-salvo', `<div class="nexus-record-actions">
-      <a class="btn btn-outline-secondary" href="${base}/lista" data-account-return>Voltar à lista de usuários</a>
+      <a class="btn btn-outline-secondary" href="${base}/lista" data-account-return="lista-de-usuarios">Voltar à lista de usuários</a>
       ${action('Salvar integrações', 'save')}</div>${status('save')}`, 'full'),
 ];
 

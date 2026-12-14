@@ -16,7 +16,7 @@ const identity = `<div class="nexus-account-person"><span class="nexus-account-a
   <div><strong>Lia Nunes</strong><p class="mb-0">Ativa · Administradora · Produto</p></div></div>
   ${grid(metric('12', 'Atividades recentes'), metric('2', 'Vínculos de equipe'))}`;
 const footer = (kind, label) => `<div class="nexus-record-actions">
-  <a class="btn btn-outline-secondary" href="${base}/lista" data-account-return>Voltar à lista de usuários</a>
+  <a class="btn btn-outline-secondary" href="${base}/lista" data-account-return="lista-de-usuarios">Voltar à lista de usuários</a>
   <button class="btn btn-primary" type="submit" form="nexus-user-${kind}">${label}</button></div>${status('save')}
   <form id="nexus-user-${kind}" data-user-settings="${kind}"></form>`;
 export const confirm = `<dialog class="nexus-record-dialog" aria-labelledby="nexus-user-confirm"><h3 id="nexus-user-confirm"></h3>

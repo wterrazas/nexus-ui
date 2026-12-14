@@ -2,6 +2,14 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O comando `npm run test:design:offline` verificou os 132 HTMLs baixados no Chromium gerenciado, em um contexto com rede desligada. A suíte também abriu a Lista de usuários por um link relativo da Conta do usuário e confirmou o bloqueio de uma tentativa de carregar um CSS externo ao HTML.
+- A rodada completa terminou com código zero e verificou os fluxos, o axe em claro e escuro, a direção RTL e as oito larguras de 320 a 1920 px.
+- A ampliação da suíte revelou uma referência ao nome anterior do validador no fluxo de link por e-mail e uma disputa de foco ao fechar um evento da agenda. Os dois fluxos foram corrigidos e retestados. A agenda passou em cinco ciclos no catálogo e cinco no HTML com rede bloqueada.
+- Os 25 testes automatizados, a checagem das 132 rotas e o build estático passaram. A cobertura do inventário permanece em 132 rotas, 937 exemplos e 3.681 variantes vinculados, todos a 100%.
+- O modo padrão mantém a verificação por `file:`. O Chromium gerenciado bloqueia a abertura direta desse protocolo. A revisão com leitor de tela e o aceite formal de paridade seguem pendentes. [Comandos e ambiente](ENVIRONMENT.md)
+
+## Segunda rodada de acessibilidade
+
 - A [segunda rodada de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md#segunda-rodada) identificou as páginas e os controles de dados dos gráficos, adicionou uma transcrição da vinheta e corrigiu o fechamento da janela flutuante. O inventário mantém 100% de vínculo nas 132 rotas, nos 937 exemplos e nas 3.681 variantes.
 - Os 25 testes automatizados e a validação das 132 rotas passaram. Os testes dirigidos e o axe verificaram seis páginas em claro LTR e escuro RTL a 320 px e escuro LTR a 1440 px. Os 12 HTMLs das duas configurações móveis funcionaram com a rede bloqueada. A transcrição também foi conferida em Painéis avançados, Painéis básicos e Perguntas frequentes.
 - A árvore de acessibilidade do Chromium confirmou o nome de uma página, do controle de dados de um gráfico e da vinheta. O teste de sobreposição confirmou que a janela flutuante fecha ao cruzar o controle focado e aceita Escape fora do player.

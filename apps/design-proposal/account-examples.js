@@ -120,7 +120,7 @@ const accountExamples = [
       ${live('data-account-admin-status')}</div>`, 'full'),
   account('G7/rodape', 'Rodapé de edição de conta', 'Salve as alterações fictícias ou volte à lista de membros.',
     'voltar-a-lista salvar estado-salvo', `<form id="${profileId}" class="nexus-record-actions">
-      <a class="btn btn-outline-secondary" href="/catalogo/paginas/usuarios/lista" data-account-return>Voltar à lista de usuários</a>
+      <a class="btn btn-outline-secondary" href="/catalogo/paginas/usuarios/lista" data-account-return="lista-de-usuarios">Voltar à lista de usuários</a>
       <button class="btn btn-primary">Salvar conta</button></form>${live('data-account-feedback')}`, 'full'),
 ];
 export const accountFamilies = [

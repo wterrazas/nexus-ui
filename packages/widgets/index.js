@@ -2231,7 +2231,9 @@ function mountAgenda(root, signal) {
       renderCalendar();
     }
   }, { signal });
-  dialog.addEventListener('close', () => trigger?.focus(), { signal });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open && (doc.activeElement === doc.body || dialog.contains(doc.activeElement))) trigger?.focus();
+  }, { signal });
   renderUpcoming();
   renderCalendar();
 }
@@ -2506,12 +2508,7 @@ function mountAccountRecord(root, signal) {
 }
 
 function linkToMemberList(root) {
-  const doc = root.ownerDocument;
-  if (doc.location.protocol === 'file:') {
-    const filename = doc.location.pathname.split('/').at(-1);
-    const prefix = filename.startsWith('nexus-') ? 'nexus-' : '';
-    root.querySelector('[data-account-return]').href = './' + prefix + 'lista-de-usuarios.html';
-  }
+  rewriteDownloadLinks(root, 'data-account-return');
 }
 
 function userSettingsControls(root) {
@@ -5122,7 +5119,7 @@ function mountAuthDemo(root, signal) {
     if (!button) return;
     const provider = button.dataset.authProvider;
     if (provider === 'email') {
-      if (!testEmail()) {
+      if (!isDemoEmail(email.value)) {
         providerStatus.textContent = 'Preencha um e-mail de exemplo para simular o link.';
         email.focus();
         return;

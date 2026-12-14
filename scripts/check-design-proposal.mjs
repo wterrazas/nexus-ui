@@ -11,6 +11,13 @@ import { prototypeFamilies } from '../apps/design-proposal/prototype-examples.js
 import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 import { createProposalServer } from './serve-design-proposal.mjs';
 
+const offlineDownloads = process.argv.includes('--offline-downloads');
+const downloadOrigin = 'https://nexus-exemplos.invalid';
+
+function isStandalone(page) {
+  return page.url().startsWith('file:') || new URL(page.url()).origin === downloadOrigin;
+}
+
 const server = createProposalServer().listen(0, '127.0.0.1');
 await once(server, 'listening');
 const origin = 'http://127.0.0.1:' + server.address().port;
@@ -1744,6 +1751,7 @@ async function checkPlanningExamples(page, family) {
     const dialog = calendar.getByRole('dialog');
     await expect(dialog.getByRole('heading', { name: 'Planejamento da equipe' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Fechar evento' }).press('Enter');
+    await expect(dialog).toBeHidden();
     await expect(event).toBeFocused();
     await calendar.getByRole('button', { name: 'Hoje', exact: true }).press('Enter');
     await calendar.getByLabel('Modo da agenda').selectOption('Dia');
@@ -1813,6 +1821,10 @@ async function checkInvoiceAuth(page, family) {
   if (family === loginPage) {
     const email = page.getByLabel('E-mail de teste');
     const password = page.getByLabel('Senha de teste');
+    const send = page.getByRole('button', { name: 'Simular link por e-mail' });
+    await send.press('Enter');
+    await expect(email).toBeFocused();
+    await expect(page.locator('[data-auth-status="providers"]')).toHaveText('Preencha um e-mail de exemplo para simular o link.');
     await email.fill('lia@example.invalid');
     await password.fill('incorreta');
     await page.getByRole('button', { name: 'Mostrar senha', exact: true }).press('Enter');
@@ -1826,7 +1838,7 @@ async function checkInvoiceAuth(page, family) {
     await expect(feedback).toHaveText('Entrada fictícia concluída.');
     await expect(password).toHaveValue('');
     await expect(password).toHaveAttribute('type', 'password');
-    await page.getByRole('button', { name: 'Simular link por e-mail' }).press('Enter');
+    await send.press('Enter');
     await expect(page.locator('[data-auth-status="providers"]')).toHaveText('Link por e-mail simulado nesta página.');
     await page.getByRole('button', { name: 'Encerrar sessão fictícia' }).press('Enter');
     await expect(feedback).toHaveText('Sessão fictícia encerrada.');
@@ -2280,7 +2292,7 @@ async function checkInvoices(page, family) {
     await expect(page.locator('[data-record-message]')).toHaveText('Exibindo 1–1 de 1.');
     const menu = page.getByText('Ações de NX-1042', { exact: true });
     await menu.press('Enter');
-    await expect(page.getByRole('link', { name: 'Abrir prévia', exact: true })).toHaveAttribute('href', page.url().startsWith('file:')
+    await expect(page.getByRole('link', { name: 'Abrir prévia', exact: true })).toHaveAttribute('href', isStandalone(page)
       ? /^\.\/(nexus-)?previa-da-fatura\.html\?fatura=NX-1042$/ : '/catalogo/paginas/faturas/visualizar?fatura=NX-1042');
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Baixar resumo' }).press('Enter');
@@ -2354,7 +2366,7 @@ async function checkHelpPricing(page, family) {
     await need.selectOption('Colaboração de projeto');
     await request.press('Enter');
     await expect(status('access')).toHaveText('Pedido fictício registrado para comentar o relatório. Motivo: Colaboração de projeto.');
-    await expect(page.getByRole('link', { name: 'Abrir perguntas frequentes' })).toHaveAttribute('href', page.url().startsWith('file:')
+    await expect(page.getByRole('link', { name: 'Abrir perguntas frequentes' })).toHaveAttribute('href', isStandalone(page)
       ? /^\.\/(nexus-)?perguntas-frequentes\.html$/ : '/catalogo/paginas/area-pessoal/perguntas-frequentes');
     return;
   }
@@ -2422,7 +2434,7 @@ async function checkServiceStates(page, family) {
     await expect(status('search')).toHaveText(/Nenhum atalho encontrado/);
     await query.clear();
     await expect(status('search')).toHaveText('6 atalhos encontrados.');
-    await expect(page.getByRole('link', { name: 'Abrir Central de ajuda' })).toHaveAttribute('href', page.url().startsWith('file:')
+    await expect(page.getByRole('link', { name: 'Abrir Central de ajuda' })).toHaveAttribute('href', isStandalone(page)
       ? /^\.\/(nexus-)?manutencao\.html#apoio-manutencao$/ : '/catalogo/paginas/area-pessoal/manutencao#apoio-manutencao');
     return;
   }
@@ -2490,7 +2502,7 @@ async function checkArticles(page, family) {
     await save.press('Enter');
     await expect(save).toHaveAttribute('aria-pressed', 'false');
     const articleLink = page.getByRole('link', { name: 'Ler artigo: O redesenho do portal Horizonte' });
-    await expect(articleLink).toHaveAttribute('href', page.url().startsWith('file:')
+    await expect(articleLink).toHaveAttribute('href', isStandalone(page)
       ? /^\.\/(nexus-)?pagina-de-artigo\.html\?artigo=portal-horizonte$/ : '/catalogo/paginas/area-pessoal/artigo?artigo=portal-horizonte');
     await page.getByRole('button', { name: 'Solicitar próxima edição fictícia' }).press('Enter');
     await expect(status('edition')).toHaveText('Interesse registrado nesta demonstração.');
@@ -2884,7 +2896,7 @@ async function checkUserSettings(page, family) {
   await page.getByRole('button', { name: /^Salvar (segurança|faturamento|notificações)$/ }).press('Enter');
   await expect(page.locator('[data-user-status="save"]')).toHaveText('Configuração salva nesta demonstração.');
   const returnLink = page.getByRole('link', { name: 'Voltar à lista de usuários' });
-  await expect(returnLink).toHaveAttribute('href', page.url().startsWith('file:')
+  await expect(returnLink).toHaveAttribute('href', isStandalone(page)
     ? /^\.\/(nexus-)?lista-de-usuarios\.html$/ : '/catalogo/paginas/usuarios/lista');
 }
 
@@ -2931,7 +2943,7 @@ async function checkAccountExamples(page, family) {
   await page.getByRole('button', { name: 'Salvar conta', exact: true }).press('Enter');
   await expect(page.locator('[data-account-feedback]')).toHaveText('Conta salva nesta demonstração.');
   const returnLink = page.getByRole('link', { name: 'Voltar à lista de usuários' });
-  if (page.url().startsWith('file:') && page.url().endsWith('/nexus-conta-do-usuario.html')) {
+  if (isStandalone(page) && page.url().endsWith('/nexus-conta-do-usuario.html')) {
     await expect(returnLink).toHaveAttribute('href', './nexus-lista-de-usuarios.html');
   }
   const suspend = page.getByRole('button', { name: 'Suspender conta' });
@@ -3761,7 +3773,23 @@ try {
   }
 
   downloadsDirectory = await mkdtemp(join(tmpdir(), 'nexus-exemplos-'));
-  const standalone = await browser.newContext({ offline: true });
+  const standalone = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+  const artifacts = new Map();
+  function downloadUrl(filename) {
+    return offlineDownloads ? downloadOrigin + '/' + filename : pathToFileURL(join(downloadsDirectory, filename)).href;
+  }
+  if (offlineDownloads) {
+    await standalone.route('**/*', async route => {
+      const request = route.request();
+      const url = new URL(request.url());
+      const path = url.origin === downloadOrigin && artifacts.get(url.pathname);
+      if (!path || request.method() !== 'GET' || !request.isNavigationRequest()) {
+        await route.abort('blockedbyclient');
+        return;
+      }
+      await route.fulfill({ path, contentType: 'text/html; charset=utf-8' });
+    });
+  }
   try {
     for (const family of downloadableFamilies) {
       await open(family.route);
@@ -3769,13 +3797,15 @@ try {
         page.waitForEvent('download'),
         page.getByRole('link', { name: 'Baixar exemplos em HTML' }).click(),
       ]);
-      assert.equal(artifact.suggestedFilename(), 'nexus-' + family.id + '.html');
-      const file = join(downloadsDirectory, artifact.suggestedFilename());
+      const filename = 'nexus-' + family.id + '.html';
+      assert.equal(artifact.suggestedFilename(), filename);
+      const file = join(downloadsDirectory, filename);
       await artifact.saveAs(file);
+      artifacts.set('/' + filename, file);
       const consumer = await standalone.newPage();
       consumer.setDefaultTimeout(10_000);
-      await consumer.goto(pathToFileURL(file).href);
-      await expect(consumer.getByRole('heading', { name: family.title, exact: true })).toBeVisible();
+      await consumer.goto(downloadUrl(filename));
+      await expect(consumer.getByRole('heading', { name: family.title, level: 1, exact: true })).toBeVisible();
       if (family === alertas) {
         await consumer.getByRole('button', { name: 'Dispensar aviso: Prazo próximo' }).click();
         await expect(consumer.getByRole('button', { name: 'Restaurar aviso: Prazo próximo' })).toBeFocused();
@@ -3992,6 +4022,22 @@ try {
       if (prototypeFamilies.includes(family)) await checkPrototypePage(consumer, family);
       await consumer.close();
     }
+    const linked = await standalone.newPage();
+    await linked.goto(downloadUrl('nexus-' + accountPage.id + '.html'));
+    if (offlineDownloads) {
+      assert.equal(await linked.evaluate(() => navigator.onLine), false);
+      assert.equal(await linked.evaluate(async () => {
+        try {
+          await fetch('/assets/bootstrap.css');
+          return false;
+        } catch {
+          return true;
+        }
+      }), true, 'O consumidor offline deve carregar somente os downloads conhecidos.');
+    }
+    await linked.getByRole('link', { name: 'Voltar à lista de usuários' }).press('Enter');
+    await expect(linked.getByRole('heading', { name: membersPage.title, level: 1, exact: true })).toBeVisible();
+    console.log(`${artifacts.size} HTMLs baixados e verificados com rede desligada (${offlineDownloads ? 'respostas locais' : 'file:'}).`);
   } finally {
     await standalone.close();
   }

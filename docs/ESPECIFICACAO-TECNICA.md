@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.46 |
+| Versão do documento | 1.47 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `7dc7785` e a revisão de acessibilidade de tabelas, gráficos e mídia |
+| Base inspecionada | `6c59f5a` e o modo offline de teste dos HTMLs baixáveis |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -182,6 +182,8 @@ npm run design:preview
 ```
 
 Em ambiente com Firefox disponível, `npx playwright install firefox` e `NEXUS_TEST_FIREFOX=1 npm run test:design` incluem os fluxos selecionados de alertas, diálogos, abas, carrossel, rodapé, progresso, botões, dicas, tipografia, avatares, bloqueio, movimento de itens, mídia, rolagem e avaliações. Quando houver Chromium já instalado, `BENCHMARK_CHROMIUM` aponta para o executável. A prévia usa a porta 3000 por padrão e aceita `PORT`. Consulte o [ambiente de retomada](../.codex-context/ENVIRONMENT.md) para dependências e limitações confirmadas.
+
+O modo padrão usa `file:` para abrir os downloads. `npm run test:design:offline` cobre os mesmos casos no Chromium que bloqueia esse protocolo. O Playwright responde localmente a navegações GET para downloads conhecidos em uma origem HTTPS de teste. O contexto fica sem rede e com service workers bloqueados, com as APIs de contexto seguro disponíveis. Esse modo verifica os artefatos e os links relativos, enquanto a abertura por `file:` mantém seu teste próprio.
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
