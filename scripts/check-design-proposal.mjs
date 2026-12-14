@@ -3344,6 +3344,144 @@ async function checkAccordion(page, audit) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
+async function checkDisclosures(page, audit) {
+  const showTerms = page.getByRole('button', { name: 'Mostrar condições' });
+  const termsLink = page.getByRole('button', { name: 'Termos do atendimento' });
+  const terms = page.locator('#disclosure-terms');
+  await expect(terms).toBeHidden();
+  await showTerms.press('Enter');
+  await expect(terms).toBeVisible();
+  await expect(termsLink).toHaveAttribute('aria-expanded', 'true');
+  await termsLink.press('Space');
+  await expect(termsLink).toBeFocused();
+  await expect(showTerms).toHaveAttribute('aria-expanded', 'false');
+  await expect(terms).toBeHidden();
+  await termsLink.press('Enter');
+  await expect(showTerms).toHaveAttribute('aria-expanded', 'true');
+  await expect(terms).toBeVisible();
+
+  const lateral = page.getByRole('button', { name: 'Alternar resumo lateral' });
+  const sidebar = page.locator('#disclosure-sidebar');
+  await lateral.press('Enter');
+  await expect(sidebar).toBeVisible();
+  await expect(sidebar).toHaveCSS('border-inline-start-width', '4px');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(sidebar).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: null });
+
+  const team = page.getByRole('button', { name: 'Equipe', exact: true });
+  const deadline = page.getByRole('button', { name: 'Prazo', exact: true });
+  const both = page.getByRole('button', { name: 'Ambos', exact: true });
+  const teamPanel = page.locator('#disclosure-team');
+  const deadlinePanel = page.locator('#disclosure-deadline');
+  await team.press('Space');
+  await expect(teamPanel).toBeVisible();
+  await expect(deadlinePanel).toBeHidden();
+  await expect(both).toHaveAttribute('aria-expanded', 'false');
+  await both.press('Enter');
+  await expect(team).toHaveAttribute('aria-expanded', 'true');
+  await expect(deadline).toHaveAttribute('aria-expanded', 'true');
+  await expect(both).toHaveAttribute('aria-expanded', 'true');
+  await team.press('Space');
+  await expect(teamPanel).toBeHidden();
+  await expect(deadlinePanel).toBeVisible();
+  await expect(both).toHaveAttribute('aria-expanded', 'false');
+  await both.press('Enter');
+  await both.press('Enter');
+  await expect(teamPanel).toBeHidden();
+  await expect(deadlinePanel).toBeHidden();
+
+  const more = page.getByRole('button', { name: 'Exibir mais', exact: true });
+  const less = page.getByRole('button', { name: 'Exibir menos', exact: true });
+  await more.press('Enter');
+  await expect(less).toBeFocused();
+  await expect(page.locator('#disclosure-extra')).toBeVisible();
+  await less.press('Space');
+  await expect(more).toBeFocused();
+  await expect(page.locator('#disclosure-extra')).toBeHidden();
+
+  const table = page.getByRole('table', { name: 'Solicitações em acompanhamento' });
+  const row = table.locator('#disclosure-row');
+  const details = table.getByRole('button', { name: 'Detalhes do registro' });
+  await expect(row).toBeHidden();
+  await details.press('Enter');
+  await expect(row).toBeVisible();
+  await expect(row.locator('td')).toHaveAttribute('colspan', '2');
+
+  const advanced = page.getByRole('button', { name: 'Opções avançadas' });
+  const notes = page.getByLabel('Observação');
+  await expect(notes).toBeHidden();
+  await advanced.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(notes).toBeFocused();
+  await notes.fill('Revisão do turno');
+  await advanced.press('Enter');
+  await expect(notes).toBeHidden();
+  await expect(advanced).toBeFocused();
+  await advanced.press('Space');
+  await expect(notes).toHaveValue('Revisão do turno');
+  await audit(page);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkBadges(page, audit) {
+  const example = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  const tones = ['Aberta', 'Em triagem', 'Concluída', 'Em acompanhamento', 'Prazo próximo', 'Vencida', 'Rascunho'];
+  await expect(example('solidas').locator('.nexus-badge[data-style="solid"]')).toHaveText(tones);
+  await expect(example('suaves').locator('.nexus-badge[data-style="soft"]')).toHaveText(tones.slice(0, 6));
+  await expect(example('capsulas').locator('.nexus-badge[data-shape="pill"]')).toHaveText([tones[0], tones[2], tones[4], tones[5]]);
+  const icons = example('icones').locator('.nexus-badge');
+  await expect(icons).toHaveText(['✓ Concluída', '→ Aberta', 'i Em acompanhamento', '! Vencida']);
+  await expect(icons.locator('[aria-hidden="true"]')).toHaveCount(4);
+  await expect(example('contadores').locator('.nexus-badge')).toHaveText(['8 abertas', '4 em triagem', '12 arquivadas', '2 vencidas', '3 novas']);
+  await expect(example('titulos').locator('.nexus-badge')).toHaveText(['Em operação', 'Verificada', 'Validado', 'Rascunho', 'Pendente']);
+  await expect(page.getByRole('heading', { name: 'Central de solicitações Em operação' })).toBeVisible();
+  await expect(page.getByLabel('Protocolo Validado')).toHaveValue('NX-0248');
+  const table = page.getByRole('table', { name: 'Situação dos chamados' });
+  await expect(table.locator('tbody .nexus-badge')).toHaveText(['Vencida', 'Aberta', 'Concluída', 'Em triagem']);
+
+  const tags = example('tags').getByRole('list', { name: 'Etiquetas atuais' });
+  const input = page.getByLabel('Nova etiqueta');
+  const status = example('tags').getByRole('status');
+  const remove = name => tags.getByRole('button', { name: 'Remover etiqueta ' + name, exact: true });
+  await expect(tags.getByRole('listitem')).toHaveCount(3);
+  await input.press('Enter');
+  await expect(status).toHaveText('Informe o nome da etiqueta.');
+  await input.fill('  infraestrutura  ');
+  await input.press('Enter');
+  await expect(status).toHaveText('Essa etiqueta já existe.');
+  await expect(tags.getByRole('listitem')).toHaveCount(3);
+  await input.fill('Operação <local>');
+  await input.press('Enter');
+  await expect(remove('Operação <local>')).toBeVisible();
+  await expect(status).toHaveText('Etiqueta adicionada: Operação <local>.');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await audit(page);
+  for (const [name, next] of [
+    ['Operação <local>', 'Prioridade'],
+    ['Unidade regional', 'Prioridade'],
+    ['Prioridade', 'Infraestrutura'],
+    ['Infraestrutura', ''],
+  ]) {
+    await remove(name).press('Space');
+    await expect(remove(name)).toHaveCount(0);
+    await expect(status).toHaveText('Etiqueta removida: ' + name + '.');
+    await expect(next ? remove(next) : input).toBeFocused();
+  }
+  await expect(tags.getByRole('listitem')).toHaveCount(0);
+
+  const longName = 'W'.repeat(48);
+  await input.fill(longName);
+  await input.press('Enter');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+  await remove(longName).scrollIntoViewIfNeeded();
+  await expect(remove(longName)).toBeInViewport({ ratio: 1 });
+  await remove(longName).press('Space');
+  await expect(input).toBeFocused();
+  await expect(tags.getByRole('listitem')).toHaveCount(0);
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3600,51 +3738,10 @@ try {
   await checkAccordion(page, audit);
 
   await open(disclosures.route);
-  const showTerms = page.getByRole('button', { name: 'Mostrar condições' });
-  const termsLink = page.getByRole('button', { name: 'Termos do atendimento' });
-  await showTerms.click();
-  await expect(termsLink).toHaveAttribute('aria-expanded', 'true');
-  await termsLink.focus();
-  await page.keyboard.press('Space');
-  await expect(showTerms).toHaveAttribute('aria-expanded', 'false');
-  await page.getByRole('button', { name: 'Alternar resumo lateral' }).click();
-  await expect(page.locator('#disclosure-sidebar')).toBeVisible();
-  await page.getByRole('button', { name: 'Equipe', exact: true }).click();
-  const both = page.getByRole('button', { name: 'Ambos', exact: true });
-  await expect(both).toHaveAttribute('aria-expanded', 'false');
-  await both.click();
-  await expect(page.locator('#disclosure-team')).toBeVisible();
-  await expect(page.locator('#disclosure-deadline')).toBeVisible();
-  await both.click();
-  await expect(page.locator('#disclosure-team')).toBeHidden();
-  await expect(page.locator('#disclosure-deadline')).toBeHidden();
-  await page.getByRole('button', { name: 'Exibir mais', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Exibir menos' })).toBeFocused();
-  await page.getByRole('button', { name: 'Detalhes do registro' }).click();
-  await expect(page.locator('#disclosure-row')).toBeVisible();
-  const advanced = page.getByRole('button', { name: 'Opções avançadas' });
-  await advanced.click();
-  await page.getByLabel('Observação').fill('Revisão do turno');
-  await advanced.click();
-  await advanced.click();
-  await expect(page.getByLabel('Observação')).toHaveValue('Revisão do turno');
-  await audit();
+  await checkDisclosures(page, audit);
 
   await open(etiquetas.route);
-  await expect(page.locator('#exemplo-solidas .nexus-badge')).toHaveCount(7);
-  const tag = page.getByLabel('Nova etiqueta');
-  await tag.fill('  infraestrutura  ');
-  await page.getByRole('button', { name: 'Adicionar etiqueta' }).click();
-  const tagSection = page.locator('#exemplo-tags [data-nexus-tags]');
-  await expect(tagSection.getByRole('status')).toHaveText('Essa etiqueta já existe.');
-  await tag.fill('Operação <local>');
-  await tag.press('Enter');
-  const remove = page.getByRole('button', { name: 'Remover etiqueta Operação <local>', exact: true });
-  await expect(remove).toBeVisible();
-  await remove.click();
-  await expect(remove).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Remover etiqueta Prioridade' })).toBeFocused();
-  await audit();
+  await checkBadges(page, audit);
 
   await open(notices.route);
   await page.clock.install();
@@ -4017,11 +4114,11 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkAccordion(consumer, audit);
       } else if (family === disclosures) {
-        await consumer.getByRole('button', { name: 'Mostrar condições' }).click();
-        await expect(consumer.locator('#disclosure-terms')).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkDisclosures(consumer, audit);
       } else if (family === etiquetas) {
-        await consumer.getByRole('button', { name: 'Remover etiqueta Infraestrutura' }).click();
-        await expect(consumer.getByRole('button', { name: 'Remover etiqueta Infraestrutura' })).toHaveCount(0);
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await checkBadges(consumer, audit);
       } else if (family === notices) {
         await consumer.getByRole('button', { name: 'Arquivar minuta' }).click();
         await consumer.getByRole('button', { name: 'Desfazer', exact: true }).click();

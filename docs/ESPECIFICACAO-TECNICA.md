@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.53 |
+| Versão do documento | 1.54 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `626059a` e a revisão de Sanfona |
+| Base inspecionada | `dfcf616` e a revisão de Etiquetas e Conteúdo expansível |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -194,6 +194,8 @@ A mesma suíte verifica as 19 variantes de Alertas nas duas formas de entrega. E
 A cobertura de Abas reúne 30 variantes no catálogo e no HTML autônomo. Os testes percorrem a seleção, o foco e os painéis, verificam os filtros de seleção múltipla e conferem a igualdade das larguras na grade justificada ao quebrar linha. [Evidência de Abas](design/paridade-abas.md)
 
 A cobertura de Sanfona inclui os estados iniciais dos 14 painéis, a abertura exclusiva e simultânea, a ordem de foco dos cabeçalhos e a ação interna que revela a lista de conferência. A suíte usa o catálogo e o HTML autônomo. [Evidência de Sanfona](design/paridade-sanfona.md)
+
+A suíte executa no catálogo e no HTML autônomo as verificações de Etiquetas, incluindo remoção e retorno de foco, e de Conteúdo expansível, incluindo múltiplos alvos, movimento reduzido e preservação de valores. A folha de padrões permite a quebra de textos longos nas mensagens de status de tags. [Evidência das duas famílias](design/paridade-etiquetas-e-conteudo-expansivel.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

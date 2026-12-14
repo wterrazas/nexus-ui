@@ -81,6 +81,7 @@
 }
 .nexus-tag-remove:hover, .nexus-notice-close:hover { border-color: currentColor; }
 .nexus-pattern-status { color: var(--pattern-muted); margin: .35rem 0 0; }
+[data-nexus-tags] .nexus-pattern-status { overflow-wrap: anywhere; }
 .nexus-pattern-status:empty { margin: 0; }
 .nexus-patterns fieldset .form-control { max-inline-size: 24rem; }
 .nexus-notice-card {
