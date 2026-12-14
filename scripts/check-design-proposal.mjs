@@ -166,6 +166,10 @@ const verifyEmailPage = componentFamilies['verificacao-de-email'];
 const resetPasswordPage = componentFamilies['redefinicao-de-senha'];
 const recoverPasswordPage = componentFamilies['recuperacao-de-senha'];
 const authRecoveryFamilies = [verifyEmailPage, resetPasswordPage, recoverPasswordPage];
+const twoStepPage = componentFamilies['duas-etapas'];
+const checkoutPage = componentFamilies['finalizacao-de-pedido'];
+const listingPage = componentFamilies['anuncio-de-imovel'];
+const checkoutListingFamilies = [twoStepPage, checkoutPage, listingPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1920,6 +1924,84 @@ async function checkAuthRecovery(page, family) {
   await expect(next).toBeHidden();
 }
 
+async function checkCheckoutListing(page, family) {
+  if (family === twoStepPage) {
+    const code = page.getByLabel('Código do método escolhido');
+    const confirm = page.getByRole('button', { name: 'Confirmar segunda etapa' });
+    const status = page.locator('[data-auth-two-step-status]');
+    await page.locator('summary').filter({ hasText: 'Ajuda com a verificação' }).press('Enter');
+    const sample = page.locator('[data-auth-two-step-sample]');
+    await expect(sample).toHaveText('310482');
+    await code.fill('310482');
+    await confirm.press('Enter');
+    await expect(status).toHaveText('Segunda etapa confirmada.');
+    await page.getByLabel('Notificação push').check();
+    await expect(sample).toHaveText('580631');
+    await code.fill('310482');
+    await confirm.press('Enter');
+    await expect(status).toHaveText('Código incorreto para este método.');
+    await expect(code).toBeFocused();
+    await page.getByLabel('SMS', { exact: true }).check();
+    await expect(code).toHaveValue('');
+    await expect(sample).toHaveText('942075');
+    await code.fill('942075');
+    await page.getByLabel('Confiar neste dispositivo na demonstração').check();
+    await confirm.press('Enter');
+    await expect(status).toContainText('Confiança no dispositivo registrada');
+    await expect(code).toHaveValue('');
+    return;
+  }
+  const next = page.getByRole('button', { name: 'Avançar' });
+  const finish = page.getByRole('button', { name: 'Concluir' });
+  const status = page.locator('[data-wizard-status]');
+  const value = key => page.locator('[data-catalog-wizard-value="' + key + '"]');
+  if (family === checkoutPage) {
+    await page.getByLabel('Quantidade de kits').fill('0');
+    await next.press('Enter');
+    await expect(status).toHaveText('Revise os campos da etapa 1.');
+    await page.getByLabel('Quantidade de kits').fill('3');
+    await next.press('Enter');
+    await expect(page.locator('[data-step-heading]:visible')).toBeFocused();
+    await page.getByLabel('Forma de entrega').selectOption('delivery');
+    await expect(value('total').last()).toHaveText(/156,00/);
+    await next.press('Enter');
+    await page.getByLabel('Pagamento de teste').selectOption('pix');
+    await next.press('Enter');
+    await expect(value('payment')).toHaveText('Pix simulado');
+    await expect(value('total').first()).toHaveText(/156,00/);
+    await next.press('Enter');
+    await finish.press('Enter');
+    await expect(status).toHaveText('Pedido fictício confirmado.');
+    await expect(page.locator('[data-checkout-confirmation]')).toHaveText('Pedido fictício confirmado.');
+    await page.getByRole('button', { name: 'Voltar', exact: true }).press('Enter');
+    await expect(page.locator('[data-checkout-confirmation]')).toBeEmpty();
+    return;
+  }
+  const progress = page.getByRole('progressbar', { name: 'Campos preenchidos' });
+  await expect(progress).toHaveAttribute('value', '0');
+  await page.getByLabel('Título do anúncio').fill('   ');
+  await next.press('Enter');
+  await expect(status).toHaveText('Revise os campos da etapa 1.');
+  await page.getByLabel('Título do anúncio').fill('Estúdio de teste');
+  await next.press('Enter');
+  await page.getByLabel('Localização fictícia').selectOption('oliveiras');
+  await next.press('Enter');
+  await page.getByLabel('Área em metros quadrados').fill('48');
+  await next.press('Enter');
+  await page.getByLabel('Conjunto de fotos fictícias').selectOption('interior');
+  await next.press('Enter');
+  await page.getByLabel('Preço em reais').fill('2450.50');
+  await expect(progress).toHaveAttribute('value', '5');
+  await expect(value('title')).toHaveText('Estúdio de teste');
+  await expect(value('district')).toHaveText('Vila das Oliveiras');
+  await expect(value('area')).toHaveText('48 m²');
+  await expect(value('photos')).toHaveText('Interior e planta');
+  await expect(value('price')).toHaveText(/2\.450,50/);
+  await next.press('Enter');
+  await finish.press('Enter');
+  await expect(status).toHaveText('Anúncio de exemplo publicado nesta demonstração.');
+}
+
 async function checkInvoices(page, family) {
   const reset = await page.evaluate(() => {
     try {
@@ -3505,6 +3587,11 @@ try {
         await checkAuthRecovery(consumer, family);
         assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
       }
+      if (checkoutListingFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkCheckoutListing(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (invoiceFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkInvoices(consumer, family);
@@ -3825,6 +3912,13 @@ try {
   for (const family of authRecoveryFamilies) {
     await open(family.route);
     await checkAuthRecovery(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of checkoutListingFamilies) {
+    await open(family.route);
+    await checkCheckoutListing(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

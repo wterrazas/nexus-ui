@@ -128,3 +128,5 @@
 - O lote de Nova fatura, Entrar e Cadastro de conta vinculou 14 exemplos e 64 variantes. [Contratos](../docs/design/nova-fatura-e-autenticacao.md)
 
 - O lote de Verificação de e-mail, Redefinição de senha e Recuperação de senha vinculou 3 exemplos e 14 variantes. [Contratos](../docs/design/verificacao-e-recuperacao-de-senha.md)
+
+- O lote de Verificação em duas etapas, Finalização de pedido e Anúncio de imóvel vinculou 6 exemplos e 21 variantes. O responsável solicitou o envio dos commits de cada entrega ao GitHub. [Contratos](../docs/design/duas-etapas-pedido-imovel.md)

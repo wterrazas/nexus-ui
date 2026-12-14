@@ -171,3 +171,5 @@ As telas de faturas compartilham dados fictícios por sessão. Os links usam um 
 A criação de faturas reaproveita os campos e os cálculos da edição e importa origens fictícias. As telas de autenticação de exemplo reaproveitam carrossel e assistente, com simulações locais de formulário e provedor. [Contratos](../docs/design/nova-fatura-e-autenticacao.md)
 
 O módulo de widgets monta a verificação, a redefinição e a recuperação a partir de formulários locais. O temporizador de reenvio termina com a desmontagem da página. O catálogo e os HTMLs baixáveis compartilham o comportamento e os destinos de navegação. [Contratos](../docs/design/verificacao-e-recuperacao-de-senha.md)
+
+O módulo de widgets monta os métodos fictícios de verificação e calcula os resumos de pedido e anúncio. Os dois assistentes reutilizam a navegação, a validação e o evento de conclusão de `form-workflows`. [Contratos](../docs/design/duas-etapas-pedido-imovel.md)

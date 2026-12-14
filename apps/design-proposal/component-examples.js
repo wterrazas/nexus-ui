@@ -1,4 +1,5 @@
 import { authDemoFamilies } from './auth-demo-examples.js';
+import { checkoutListingFamilies } from './checkout-listing-examples.js';
 import { invoiceFamilies } from './invoice-examples.js';
 import { helpPricingFamilies } from './help-pricing-examples.js';
 import { serviceStateFamilies } from './service-state-examples.js';
@@ -292,6 +293,6 @@ const tabPatterns = {
   ],
 };
 
-export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies, ...transactionFamilies, ...sellerMailFamilies, ...applicationFamilies, ...planningFamilies, ...accountFamilies, ...userSettingsFamilies, ...communityFamilies, ...personalProfileFamilies, ...personalSettingsFamilies, ...personalWorkflowFamilies, ...articleFamilies, ...serviceStateFamilies, ...helpPricingFamilies, ...invoiceFamilies, ...authDemoFamilies].map(family => [
+export const componentFamilies = Object.fromEntries([alerts, dialogs, tabPatterns, ...patternFamilies, ...navigationFamilies, ...workspaceFamilies, ...presentationFamilies, ...interfaceFamilies, ...interactionFamilies, ...widgetFamilies, ...sequenceFamilies, ...guidedFamilies, ...utilityFamilies, selectFamily, ...choiceFamilies, editorFamily, ...fieldExtrasFamilies, ...formWorkflowFamilies, ...formLayoutFamilies, ...formStepFamilies, ...interactiveTableFamilies, ...chartFamilies, ...advancedChartFamilies, mapFamily, ...dashboardFamilies, ...commerceFamilies, ...recordFamilies, ...transactionFamilies, ...sellerMailFamilies, ...applicationFamilies, ...planningFamilies, ...accountFamilies, ...userSettingsFamilies, ...communityFamilies, ...personalProfileFamilies, ...personalSettingsFamilies, ...personalWorkflowFamilies, ...articleFamilies, ...serviceStateFamilies, ...helpPricingFamilies, ...invoiceFamilies, ...authDemoFamilies, ...checkoutListingFamilies].map(family => [
   family.id, { ...family, route: family.route ?? '/catalogo/componentes/' + (family.path ?? 'interface') + '/' + family.id },
 ]));

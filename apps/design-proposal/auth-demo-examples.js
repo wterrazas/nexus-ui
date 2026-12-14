@@ -103,10 +103,34 @@ const recoverPassword = example('AV-M068', 'G1/recuperacao', 'Recuperação fict
   <div data-auth-recovery-next hidden>${destination('Consultar e-mail fictício', 'verificar-email', 'verificacao-de-email')}</div>
   `, 'full');
 
+const methods = [
+  ['app', 'Aplicativo autenticador', '310482'],
+  ['push', 'Notificação push', '580631'],
+  ['sms', 'SMS', '942075'],
+];
+const twoStepVerification = example('AV-M069', 'G1/metodos', 'Verificação em duas etapas simulada',
+  'Selecione um método e consulte o código fictício na ajuda.',
+  'aplicativo notificacao-push sms seis-digitos confiar-no-dispositivo ajuda-expansivel', `
+  <form class="d-grid gap-2" data-auth-two-step>
+    <fieldset class="d-grid gap-1"><legend class="h6">Método de verificação</legend>
+      ${methods.map(([id, label, code], index) => `<label><input class="form-check-input" type="radio" name="two-step-method"
+        value="${id}" data-demo-code="${code}"${index === 0 ? ' checked' : ''}> ${label}</label>`).join('')}
+    </fieldset>
+    ${grid(input('Código do método escolhido', 'id="auth-two-step-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required'))}
+    <label><input class="form-check-input" type="checkbox" data-auth-trust> Confiar neste dispositivo na demonstração</label>
+    ${buttons(submit('Confirmar segunda etapa'))}
+    <p class="nexus-dashboard-status mb-0" role="status" data-auth-two-step-status></p>
+    <details><summary>Ajuda com a verificação</summary><p class="mb-0">Código fictício para o método selecionado:
+      <strong data-auth-two-step-sample>${methods[0][2]}</strong>.</p></details>
+  </form>
+  ${destination('Voltar para Entrar', 'entrar', 'entrar')}
+  `, 'full');
+
 export const authDemoFamilies = [
   { id: 'entrar', route: base + '/entrar', title: 'Entrar', description: 'Experimente métodos fictícios de entrada em um cenário local.', examples: loginExamples, modules: ['widgets', 'presentation'] },
   { id: 'cadastro-de-conta', route: base + '/registro', title: 'Cadastro de conta', description: 'Experimente um cadastro fictício por e-mail, provedor ou assistente.', examples: signupExamples, modules: ['widgets', 'presentation', 'form-workflows'] },
   { id: 'verificacao-de-email', route: base + '/verificar-email', title: 'Verificação de e-mail', description: 'Confirme um código de teste e simule o reenvio.', examples: [verifyEmail], modules: ['widgets'] },
   { id: 'redefinicao-de-senha', route: base + '/redefinir-senha', title: 'Redefinição de senha', description: 'Compare duas senhas fictícias e confira o resultado da redefinição.', examples: [resetPassword], modules: ['widgets'] },
   { id: 'recuperacao-de-senha', route: base + '/recuperar-senha', title: 'Recuperação de senha', description: 'Simule um pedido de recuperação por e-mail ou mensagem de texto.', examples: [recoverPassword], modules: ['widgets'] },
+  { id: 'duas-etapas', route: base + '/duas-etapas', title: 'Verificação em duas etapas', description: 'Compare três métodos locais de verificação com códigos de teste.', examples: [twoStepVerification], modules: ['widgets'] },
 ].map(family => ({ ...family, layout: 'prototype-grid', wrapper: 'nexus-widgets' }));

@@ -2,6 +2,14 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Verificação em duas etapas, Finalização de pedido e Anúncio de imóvel](../docs/design/duas-etapas-pedido-imovel.md) vinculou 6 exemplos e 21 variantes. A cobertura é de 125 de 132 rotas (94,7%), 830 de 937 exemplos (88,6%) e 3.434 de 3.681 variantes (93,3%).
+- Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis.
+- A verificação dirigida cobriu os três métodos de verificação, a recusa do código de outro método, a validação por etapa, o frete e o total do pedido, a prévia do imóvel, a completude e as confirmações fictícias. As páginas passaram no axe em claro e escuro, LTR e RTL a 320 px e escuro LTR a 1440 px. Os 12 HTMLs foram exercitados com a rede bloqueada.
+- A suíte completa de design parou no primeiro download (`nexus-alertas.html`) porque o Chromium gerenciado bloqueia a abertura por `file:`.
+- Próximo lote. Nova negociação, Diálogos em contexto e Painéis básicos. Seguem pendentes a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de verificação de e-mail e recuperação de senha
+
 - O [lote de Verificação de e-mail, Redefinição de senha e Recuperação de senha](../docs/design/verificacao-e-recuperacao-de-senha.md) vinculou 3 exemplos e 14 variantes. A cobertura é de 122 de 132 rotas (92,4%), 824 de 937 exemplos (87,9%) e 3.413 de 3.681 variantes (92,7%).
 - Os 25 testes automatizados e a checagem das 132 rotas passaram. O build confirmou as três páginas, o painel e os 12 HTMLs baixáveis. O Chromium gerenciado bloqueou a suíte de design no primeiro download aberto por `file:` (`nexus-alertas.html`).
 - A verificação dirigida cobriu código incorreto, espera para reenvio, senhas divergentes, alternância de visibilidade, sucesso da redefinição e as duas alternativas de recuperação. O teste com rede bloqueada percorreu Entrada, Recuperação, Verificação, Redefinição e o retorno à Entrada pelos HTMLs baixáveis.

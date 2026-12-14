@@ -347,6 +347,14 @@
       "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "Navegação entre HTMLs com rede bloqueada"],
       "status": "verified-in-browser",
       "details": "../../.codex-context/STATUS.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": ["Verificação em duas etapas", "Finalização de pedido", "Anúncio de imóvel", "Andamento do projeto"],
+      "comparison": "As páginas reutilizam a moldura, a tipografia, os cartões, os controles e os assistentes do catálogo Nexus.",
+      "verification": ["Escuro LTR a 1440 px", "Claro e escuro em LTR e RTL a 320 px", "Teclado, foco e axe no Chromium", "HTMLs autônomos com rede bloqueada"],
+      "status": "verified-in-browser",
+      "details": "../../.codex-context/STATUS.md"
     }
   ],
   "prototypeStandard": {

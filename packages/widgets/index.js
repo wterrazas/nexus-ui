@@ -5124,6 +5124,105 @@ function mountAuthDemo(root, signal) {
   rewriteDownloadLinks(root, 'data-example-file');
 }
 
+function mountTwoStepDemo(root, signal) {
+  const form = root.querySelector('[data-auth-two-step]');
+  if (!form) return;
+  rewriteDownloadLinks(root, 'data-example-file');
+  const code = form.querySelector('#auth-two-step-code');
+  const trust = form.querySelector('[data-auth-trust]');
+  const sample = form.querySelector('[data-auth-two-step-sample]');
+  const status = form.querySelector('[data-auth-two-step-status]');
+  let expected = sample.textContent;
+
+  form.addEventListener('input', event => {
+    if (event.target.matches('[data-demo-code]')) {
+      expected = event.target.dataset.demoCode;
+      sample.textContent = expected;
+      code.value = '';
+    }
+    status.textContent = '';
+    code.removeAttribute('aria-invalid');
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (code.value !== expected) {
+      code.setAttribute('aria-invalid', 'true');
+      status.textContent = 'Código incorreto para este método.';
+      code.focus();
+      return;
+    }
+    code.value = '';
+    status.textContent = trust.checked
+      ? 'Segunda etapa confirmada. Confiança no dispositivo registrada nesta demonstração.'
+      : 'Segunda etapa confirmada.';
+  }, { signal });
+}
+
+function checkoutWizardValues(form, money) {
+  const { quantity, shipping, payment } = form.elements;
+  const subtotal = quantity.validity.valid && quantity.valueAsNumber >= 1 && quantity.valueAsNumber <= 20
+    ? quantity.valueAsNumber * 4800 : 0;
+  const freight = shipping.value === 'delivery' ? 1200 : 0;
+  return {
+    quantity: subtotal ? quantity.value : '—',
+    subtotal: money.format(subtotal / 100),
+    freight: shipping.value ? money.format(freight / 100) : 'A definir',
+    total: money.format((subtotal + freight) / 100),
+    payment: payment.value ? payment.selectedOptions[0].textContent : 'A definir',
+  };
+}
+
+function listingWizardValues(form, money) {
+  const { title, district, area, photos, price } = form.elements;
+  const filled = [title, district, area, photos, price].filter(field => field.value.trim() && field.validity.valid).length;
+  return {
+    title: title.value.trim() || 'Título do anúncio',
+    district: district.value ? district.selectedOptions[0].textContent : '—',
+    area: area.value && area.validity.valid ? area.value + ' m²' : '—',
+    photos: photos.value ? photos.selectedOptions[0].textContent : '—',
+    price: price.value && price.validity.valid ? money.format(price.valueAsNumber) : '—',
+    filled,
+    completeness: filled + ' de 5 campos preenchidos',
+  };
+}
+
+function mountCatalogWizard(root, signal) {
+  const scope = root.querySelector('[data-catalog-wizard]');
+  if (!scope) return;
+  const form = scope.querySelector('[data-nexus-wizard]');
+  const listing = scope.dataset.catalogWizard === 'listing';
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fields = root.querySelectorAll('[data-catalog-wizard-value]');
+  const status = form.querySelector('[data-wizard-status]');
+  const confirmation = root.querySelector('[data-checkout-confirmation]');
+  const progress = root.querySelector('[data-catalog-wizard-progress]');
+  const title = listing ? form.elements.title : null;
+
+  function render() {
+    const values = listing ? listingWizardValues(form, money) : checkoutWizardValues(form, money);
+    for (const field of fields) field.textContent = values[field.dataset.catalogWizardValue];
+    if (progress) progress.value = values.filled;
+  }
+  function validateTitle() {
+    title.setCustomValidity(title.value && !title.value.trim() ? 'Informe um título para o anúncio.' : '');
+  }
+
+  form.addEventListener('input', () => {
+    if (title) validateTitle();
+    if (confirmation) confirmation.textContent = '';
+    render();
+  }, { signal });
+  if (title) form.addEventListener('submit', validateTitle, { capture: true, signal });
+  if (confirmation) form.querySelector('[data-wizard-back]').addEventListener('click', () => {
+    confirmation.textContent = '';
+  }, { signal });
+  form.addEventListener('nexus:wizard-complete', () => {
+    status.textContent = listing ? 'Anúncio de exemplo publicado nesta demonstração.' : 'Pedido fictício confirmado.';
+    if (confirmation) confirmation.textContent = status.textContent;
+  }, { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -5162,6 +5261,8 @@ export function mountWidgets(root) {
   mountDemoInvoices(root, signal);
   mountAuthDemo(root, signal);
   mountAuthRecovery(root, signal);
+  mountTwoStepDemo(root, signal);
+  mountCatalogWizard(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
