@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.61 |
+| Versão do documento | 1.62 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `37f0040` e a revisão de Avatares, Bloqueio contextual e Arrastar e soltar |
+| Base inspecionada | `fd05e6a` e a revisão de Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -210,6 +210,8 @@ A suíte verifica 16 variantes de Carrossel e 12 de Rodapé no catálogo e no HT
 A suíte verifica 146 variantes de Botões, Dicas contextuais e Tipografia no catálogo e no HTML autônomo. Balões configurados para abrir por ponteiro ou foco mantêm a abertura ao clique com mouse, e o toque conserva a alternância nativa. [Evidência das três famílias](design/paridade-botoes-dicas-e-tipografia.md)
 
 A suíte verifica 57 variantes de Avatares, Bloqueio contextual e Arrastar e soltar no catálogo e no HTML autônomo. Quando o bloqueio termina, o módulo devolve o foco ao disparador se o foco ainda estiver dentro da região. [Evidência das três famílias](design/paridade-avatares-bloqueio-e-movimento.md)
+
+A suíte verifica 73 variantes de Reprodução de mídia, Rolagem personalizada e Avaliação por estrelas. A pausa automática devolve a posição final ao limite do clipe quando a atualização do vídeo ultrapassa esse ponto. O comando de fechamento pausa o clipe antes de devolver o foco ao seu disparador. [Evidência das três famílias](design/paridade-midia-rolagem-e-avaliacao.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

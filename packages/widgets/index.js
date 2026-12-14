@@ -139,9 +139,15 @@ function mountClipDialog(scope, signal) {
   let start = 0;
   let end = 0;
 
+  function close() {
+    video.pause();
+    dialog.close();
+    opener?.focus();
+  }
+
   scope.addEventListener('click', event => {
     const button = event.target.closest('[data-video-clip]');
-    if (!button) return;
+    if (!button || dialog.open) return;
     opener = button;
     start = Number(button.dataset.videoClip);
     end = start + 4;
@@ -158,11 +164,17 @@ function mountClipDialog(scope, signal) {
     if (video.currentTime >= end) video.currentTime = start;
   }, { signal });
   video.addEventListener('timeupdate', () => {
-    if (dialog.open && video.currentTime >= end) video.pause();
-  }, { signal });
-  dialog.addEventListener('close', () => {
+    if (!dialog.open || video.currentTime < end) return;
     video.pause();
-    opener?.focus();
+    if (video.currentTime > end) video.currentTime = end;
+  }, { signal });
+  dialog.querySelector('form[method="dialog"]').addEventListener('submit', event => {
+    event.preventDefault();
+    close();
+  }, { signal });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    close();
   }, { signal });
   signal.addEventListener('abort', () => {
     video.pause();

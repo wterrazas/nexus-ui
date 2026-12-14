@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão verificou 21 variantes de Reprodução de mídia, 9 de Rolagem personalizada e 43 de Avaliação por estrelas no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. O encerramento do clipe mantém seu limite temporal, pausa o vídeo e devolve o foco ao disparador no próprio comando de fechar. [Evidência das três famílias](../docs/design/paridade-midia-rolagem-e-avaliacao.md)
 - A revisão verificou 33 variantes de Avatares, 15 de Bloqueio contextual e 9 de Arrastar e soltar no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. Operações que terminam em segundo plano preservam o foco quando a pessoa já está usando outro controle. [Evidência das três famílias](../docs/design/paridade-avatares-bloqueio-e-movimento.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - A revisão verificou 54 variantes de Botões, 30 de Dicas contextuais e 62 de Tipografia no catálogo e nos HTMLs sem rede. As 16 auditorias axe passaram. O balão por foco e ponteiro permanece aberto ao clique do mouse e conserva a alternância no toque. [Evidência das três famílias](../docs/design/paridade-botoes-dicas-e-tipografia.md)

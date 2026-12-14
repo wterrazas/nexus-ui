@@ -3521,24 +3521,50 @@ async function checkVideo(page, offline = false) {
   }
 
   const review = page.locator('[data-nexus-video]').nth(1);
-  await review.getByRole('button', { name: 'Ir para 0:08' }).press('Enter');
-  await expect.poll(() => review.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(8);
+  for (const second of [4, 8, 12]) {
+    await review.getByRole('button', { name: 'Ir para 0:' + String(second).padStart(2, '0'), exact: true }).press('Enter');
+    await expect.poll(() => review.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(second);
+  }
   await review.getByRole('button', { name: 'Solicitar alterações' }).press('Enter');
   await expect(review.getByRole('status')).toHaveText('Alterações solicitadas para a vinheta.');
   await review.getByRole('button', { name: 'Aprovar vinheta' }).press('Enter');
   await expect(review.getByRole('status')).toHaveText('Vinheta aprovada.');
 
   const chapter = page.locator('[data-nexus-video]').nth(2);
-  await chapter.getByRole('button', { name: 'Final' }).press('Enter');
-  await expect.poll(() => chapter.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(12);
-  const clip = page.locator('[data-nexus-clips]').getByRole('button', { name: 'Segundo trecho' });
-  await clip.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Segundo trecho' });
-  await expect(dialog.getByRole('button', { name: 'Fechar clipe' })).toBeFocused();
-  await expect.poll(() => dialog.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(8);
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(clip).toBeFocused();
+  const excerpts = [['Introdução', 0], ['Primeiro trecho', 4], ['Segundo trecho', 8], ['Final', 12]];
+  for (const [label, seconds] of excerpts) {
+    await chapter.getByRole('button', { name: label, exact: true }).press('Enter');
+    await expect.poll(() => chapter.locator('video').evaluate(element => element.currentTime)).toBeCloseTo(seconds);
+  }
+  if (!offline && await page.evaluate(() => document.fullscreenEnabled)) {
+    await chapter.getByRole('button', { name: 'Tela inteira', exact: true }).press('Enter');
+    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(true);
+    await chapter.getByRole('button', { name: 'Sair da tela inteira' }).press('Enter');
+    await expect.poll(() => page.evaluate(() => Boolean(document.fullscreenElement))).toBe(false);
+  }
+
+  for (const [label, seconds] of excerpts) {
+    const clip = page.locator('[data-nexus-clips]').getByRole('button', { name: label, exact: true });
+    await clip.press('Enter');
+    const dialog = page.getByRole('dialog', { name: label, exact: true });
+    const excerpt = dialog.locator('video');
+    await expect(dialog.getByRole('button', { name: 'Fechar clipe' })).toBeFocused();
+    await expect.poll(() => excerpt.evaluate(element => element.currentTime)).toBeCloseTo(seconds);
+    if (seconds === 8) {
+      await excerpt.evaluate(async element => {
+        await element.play();
+        element.currentTime = 11.91;
+      });
+      await expect.poll(() => excerpt.evaluate(element => element.paused)).toBe(true);
+      await expect.poll(() => excerpt.evaluate(element => element.currentTime)).toBeCloseTo(12, 2);
+      await excerpt.evaluate(element => element.play());
+      await expect.poll(() => excerpt.evaluate(element => element.currentTime)).toBeLessThan(9);
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(clip).toBeFocused();
+    await expect(page.locator('[data-nexus-clips] video')).toHaveJSProperty('paused', true);
+  }
 }
 
 async function checkScrolling(page, rtl = false) {
@@ -3560,6 +3586,13 @@ async function checkScrolling(page, rtl = false) {
   const indicator = page.locator('[data-scroll-indicator]');
   await page.getByRole('region', { name: 'Lista com indicador persistente' }).press('End');
   await expect.poll(() => indicator.evaluate(el => el.value)).toBeGreaterThan(95);
+  const persistent = page.getByRole('region', { name: 'Lista com indicador persistente' });
+  await persistent.press('Home');
+  await expect.poll(() => indicator.evaluate(el => el.value)).toBe(0);
+  const wide = page.getByRole('region', { name: 'Lista com trilho largo' });
+  await expect(wide).toHaveCSS('scrollbar-width', 'auto');
+  await wide.press('End');
+  await expect.poll(() => wide.evaluate(el => el.scrollHeight - el.clientHeight - el.scrollTop)).toBeLessThan(2);
   const message = page.getByLabel('Mensagem para a equipe');
   await message.fill('Abrir revisão no próximo turno.');
   await message.press('Enter');
@@ -3576,19 +3609,57 @@ async function checkRating(page) {
   await expect(first.getByRole('radio', { name: '3 estrelas' })).toBeChecked();
   await expect(first.locator('[data-filled]')).toHaveCount(3);
   const locked = page.getByRole('group', { name: 'Avaliação entregue para NX-303' });
+  const second = page.getByRole('group', { name: 'Avaliação do protocolo NX-302' });
+  await expect(second.getByRole('radio', { name: '3 estrelas' })).toBeChecked();
+  for (const group of [first, second, locked]) await expect(group.getByRole('radio')).toHaveCount(5);
+  for (const score of [1, 2, 3, 4, 5]) {
+    const label = score === 1 ? '1 estrela' : score + ' estrelas';
+    for (const group of [first, second]) {
+      const control = group.getByRole('radio', { name: label, exact: true });
+      await control.press('Space');
+      await expect(control).toBeChecked();
+      await expect(group.locator('[data-filled]')).toHaveCount(score);
+    }
+    await expect(locked.getByRole('radio', { name: label, exact: true })).toBeDisabled();
+  }
   await expect(locked.getByRole('radio', { name: '4 estrelas' })).toBeDisabled();
   await expect(locked.getByRole('radio', { name: '4 estrelas' })).toBeChecked();
   await expect(page.getByRole('img', { name: '3,5 de 5' })).toBeVisible();
+  const sample = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  const readOnly = sample('leitura');
+  for (const [label, segments] of [
+    ['4 de 5', ['100%', '100%', '100%', '100%', '0%']],
+    ['3,5 de 5', ['100%', '100%', '100%', '50%', '0%']],
+    ['4,2 de 5', ['100%', '100%', '100%', '100%', '20%']],
+    ['4,5 de 5', ['100%', '100%', '100%', '100%', '50%']],
+  ]) {
+    const stars = readOnly.getByRole('img', { name: label, exact: true }).locator('[data-full]');
+    const values = await stars.evaluateAll(children => children.map(child => parseFloat(child.style.getPropertyValue('--rating-fill'))));
+    assert.deepEqual(values.map(Math.round), segments.map(parseFloat));
+  }
+  await expect(sample('leitura').locator('[data-full="♥"]')).toHaveCount(5);
+  for (const [index, value] of [4, 6, 9, 28, 53].entries()) {
+    await expect(sample('resumo').getByRole('meter', { name: 'Proporção da nota ' + (index + 1), exact: true }))
+      .toHaveAttribute('value', String(value));
+  }
+  await expect(sample('recentes').getByRole('article')).toHaveCount(4);
+  const image = sample('recentes').locator('article img');
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
   for (const [label, value] of [['Qualidade', 5], ['Prazo', 4], ['Comunicação', 4], ['Orçamento', 5]]) {
     await page.getByRole('group', { name: label }).getByRole('radio', { name: value + ' estrelas' }).press('Space');
   }
   await page.getByRole('button', { name: 'Registrar avaliação' }).press('Enter');
   await expect(page.getByText('Avaliação registrada. Média: 4,5 de 5.', { exact: true })).toBeVisible();
   const recommendation = page.getByRole('group', { name: 'Probabilidade de recomendar' });
-  await recommendation.getByRole('radio', { name: '0', exact: true }).press('Space');
-  await expect(recommendation.getByRole('radio', { name: '0', exact: true })).toBeChecked();
-  await recommendation.getByRole('radio', { name: '10', exact: true }).press('Space');
-  await expect(page.getByText('Recomendação: 10 de 10.', { exact: true })).toBeVisible();
+  await expect(recommendation.getByRole('radio')).toHaveCount(11);
+  for (let score = 0; score <= 10; score++) {
+    const choice = recommendation.getByRole('radio', { name: String(score), exact: true });
+    await choice.press('Space');
+    await expect(choice).toBeChecked();
+    await expect(page.getByText('Recomendação: ' + score + ' de 10.', { exact: true })).toBeVisible();
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
 async function checkAlerts(page, audit) {
@@ -4907,9 +4978,13 @@ try {
         if (family === movement) await checkMovement(consumer);
         await audit(consumer);
       }
-      if (family === mediaPlayer) await checkVideo(consumer, true);
-      if (family === scrolling) await checkScrolling(consumer);
-      if (family === starRating) await checkRating(consumer);
+      if (widgetFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        if (family === mediaPlayer) await checkVideo(consumer, true);
+        if (family === scrolling) await checkScrolling(consumer);
+        if (family === starRating) await checkRating(consumer);
+        await audit(consumer);
+      }
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
       if (invoiceAuthFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
