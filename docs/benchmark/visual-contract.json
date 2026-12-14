@@ -379,6 +379,14 @@
       "verification": ["Claro LTR e escuro RTL a 320 px", "Escuro LTR a 1440 px", "Teclado, axe e árvore de acessibilidade do Chromium", "Oito HTMLs de autenticação com rede bloqueada"],
       "status": "verified-in-browser",
       "details": "../design/revisao-acessibilidade-catalogo.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": ["Paginação de tabelas", "Dados dos gráficos", "Reprodução de mídia"],
+      "comparison": "Controles numerados e gráficos recebem nomes acessíveis específicos. A janela flutuante preserva o acesso ao controle focado.",
+      "verification": ["Claro LTR e escuro RTL a 320 px", "Escuro LTR a 1440 px", "Teclado, axe e árvore de acessibilidade do Chromium", "Doze HTMLs com rede bloqueada"],
+      "status": "verified-in-browser",
+      "details": "../design/revisao-acessibilidade-catalogo.md#segunda-rodada"
     }
   ],
   "prototypeStandard": {

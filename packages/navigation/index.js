@@ -184,6 +184,7 @@ function mountPagination(scope, signal) {
     button.className = 'btn btn-outline-secondary' + size;
     button.dataset.pageTarget = target;
     button.textContent = label;
+    if (typeof target === 'number') button.setAttribute('aria-label', 'Página ' + label);
     button.disabled = disabled;
     if (current) button.setAttribute('aria-current', 'page');
     return button;

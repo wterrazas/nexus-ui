@@ -642,3 +642,8 @@
   background: var(--bar-a);
   transform: translate(-50%, 50%);
 }
+
+.nexus-video-transcript { margin-block: .5rem; }
+.nexus-video-transcript > summary { padding-block: .25rem; }
+.nexus-video-transcript > p { margin-block: .35rem; }
+.nexus-chart-data > summary { padding-block: .25rem; }

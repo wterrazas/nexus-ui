@@ -81,6 +81,7 @@ export const proposalAssets = new Map([
   ['/assets/sequences.css', 'packages/sequences/index.css'],
   ['/modules/sequences.js', 'packages/sequences/index.js'],
   ['/widget-examples.js', app + 'widget-examples.js'],
+  ['/operational-media.js', app + 'operational-media.js'],
   ['/assets/widgets.css', 'packages/widgets/index.css'],
   ['/modules/widgets.js', 'packages/widgets/index.js'],
   ['/assets/revisao-operacional.webm', app + 'assets/revisao-operacional.webm'],

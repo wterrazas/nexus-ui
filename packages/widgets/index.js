@@ -99,11 +99,22 @@ function mountVideoPlayer(scope, signal) {
   }, { signal });
 
   if (floating) {
+    document.addEventListener('focusin', event => {
+      if (!shell.hasAttribute('data-floating') || shell.contains(event.target)) return;
+      document.defaultView.requestAnimationFrame(() => {
+        if (signal.aborted || document.activeElement !== event.target || !shell.hasAttribute('data-floating')) return;
+        const target = event.target.getBoundingClientRect();
+        const overlay = shell.getBoundingClientRect();
+        if (target.right > overlay.left && target.left < overlay.right &&
+            target.bottom > overlay.top && target.top < overlay.bottom) setFloating(false);
+      });
+    }, { signal });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && shell.hasAttribute('data-floating') && scope.contains(document.activeElement)) {
-        if (document.fullscreenElement) return;
+      if (event.key === 'Escape' && !event.defaultPrevented && shell.hasAttribute('data-floating')) {
+        if (document.fullscreenElement || document.querySelector('dialog:modal')) return;
+        event.preventDefault();
         setFloating(false);
-        floating.focus();
+        if (shell.contains(event.target)) floating.focus();
       }
     }, { signal });
   }
@@ -589,6 +600,7 @@ function mountInteractiveTable(scope, signal) {
       button.className = index === page ? 'btn btn-primary' : 'btn btn-outline-secondary';
       button.dataset.tablePage = index;
       button.textContent = index + 1;
+      button.setAttribute('aria-label', 'Página ' + (index + 1));
       if (index === page) button.setAttribute('aria-current', 'page');
       pages.append(button);
       if (restoreFocus && index === page) button.focus();

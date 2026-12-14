@@ -1,3 +1,4 @@
+import { operationalClip, operationalTranscript } from './operational-media.js';
 import { example } from './chart-examples.js';
 import { btn, buttons, table } from './dashboard-examples.js';
 import { choose, grid, input } from './commerce-examples.js';
@@ -55,8 +56,9 @@ const faqExamples = [
   faq('G3/videos', 'Guias em vídeo', 'Escolha um trecho da vinheta demonstrativa da central de atendimento.',
     'lista-de-guias', `<div class="nexus-video-wrap" data-nexus-video>
       <div class="nexus-widget-body nexus-video-shell" data-video-shell>
-        <video controls playsinline preload="metadata" aria-describedby="faq-guide-description" src="/assets/revisao-operacional.webm">Seu navegador não oferece reprodução de vídeo.</video></div>
+        ${operationalClip('faq-guide-description')}</div>
       <p id="faq-guide-description" class="mt-2">Vinheta de 16 segundos. A câmera aproxima o pátio e a entrada da central. O vídeo tem trilha instrumental e títulos na imagem.</p>
+      ${operationalTranscript}
       <ul class="nexus-video-notes" role="list">
         <li>${btn('Introdução da central', 'data-video-time="0"')}</li>
         <li>${btn('Entrada da equipe', 'data-video-time="4"')}</li>

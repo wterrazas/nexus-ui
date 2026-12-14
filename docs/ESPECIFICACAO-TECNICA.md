@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.45 |
+| Versão do documento | 1.46 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `2dfb399` e a primeira rodada de revisão de acessibilidade |
+| Base inspecionada | `7dc7785` e a revisão de acessibilidade de tabelas, gráficos e mídia |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -115,7 +115,7 @@ A proposta de negociação usa o assistente compartilhado. Os diálogos contextu
 
 Os painéis avançados, estatísticos, analíticos e com ações reutilizam os módulos de gráficos, feedback e widgets. Validação nativa e mensagens de estado acompanham os comandos locais nos HTMLs e no catálogo. [Contratos](design/paineis-avancados-estatisticos-analiticos-acoes.md)
 
-A busca global respeita os demais diálogos modais. Destinos do inventário focam o título do exemplo após a renderização. Formulários de verificação e recuperação usam `aria-errormessage` para associar falhas aos campos marcados como inválidos. [Evidências da revisão](design/revisao-acessibilidade-catalogo.md)
+A busca global respeita os demais diálogos modais. Destinos do inventário focam o título do exemplo após a renderização. Formulários de verificação e recuperação usam `aria-errormessage` para associar falhas aos campos marcados como inválidos. A paginação identifica a página nos nomes dos botões. O nome dos controles de dados inclui o título de cada gráfico. A vinheta usa transcrição compartilhada, e o player flutuante devolve espaço ao foco quando ele ficaria sob a janela. [Evidências da revisão](design/revisao-acessibilidade-catalogo.md)
 
 ## 2.2 Catálogo e portal
 

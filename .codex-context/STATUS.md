@@ -2,6 +2,13 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A [segunda rodada de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md#segunda-rodada) identificou as páginas e os controles de dados dos gráficos, adicionou uma transcrição da vinheta e corrigiu o fechamento da janela flutuante. O inventário mantém 100% de vínculo nas 132 rotas, nos 937 exemplos e nas 3.681 variantes.
+- Os 25 testes automatizados e a validação das 132 rotas passaram. Os testes dirigidos e o axe verificaram seis páginas em claro LTR e escuro RTL a 320 px e escuro LTR a 1440 px. Os 12 HTMLs das duas configurações móveis funcionaram com a rede bloqueada. A transcrição também foi conferida em Painéis avançados, Painéis básicos e Perguntas frequentes.
+- A árvore de acessibilidade do Chromium confirmou o nome de uma página, do controle de dados de um gráfico e da vinheta. O teste de sobreposição confirmou que a janela flutuante fecha ao cruzar o controle focado e aceita Escape fora do player.
+- A suíte completa de design parou na abertura do primeiro HTML com `file:`, bloqueado pelo Chromium gerenciado. A leitura com tecnologia assistiva e o aceite formal de paridade seguem pendentes.
+
+## Primeira rodada de acessibilidade
+
 - A [primeira rodada de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md) corrigiu a busca por teclado, o foco nos destinos do inventário e a associação de erros aos campos de autenticação. O inventário mantém os vínculos das 132 rotas, dos 937 exemplos e das 3.681 variantes.
 - Os 25 testes automatizados e a checagem das 132 rotas passaram. Os percursos de teclado e o axe foram verificados no Chromium em claro LTR e escuro RTL a 320 px e escuro LTR a 1440 px. Os quatro fluxos de verificação e recuperação foram executados também nos oito HTMLs correspondentes aos dois ambientes móveis com a rede bloqueada.
 - A árvore de acessibilidade do Chromium confirmou a referência às mensagens de erro na verificação de e-mail, na recuperação de senha e na verificação em duas etapas. A leitura com tecnologia assistiva segue pendente. O ambiente não disponibiliza um leitor de tela instalado.

@@ -1,6 +1,6 @@
 # Próximos passos
 
-1. **Revisão de acessibilidade.** Com as 132 rotas, 937 exemplos e 3.681 variantes vinculados, continue a [revisão de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md) com leitor de tela e amplie a amostra de teclado para tabelas, gráficos e mídia.
+1. **Revisão de acessibilidade.** Com as 132 rotas, 937 exemplos e 3.681 variantes vinculados, continue a [revisão de acessibilidade](../docs/design/revisao-acessibilidade-catalogo.md) com leitor de tela. A revisão dirigida por teclado já cobre navegação, autenticação, tabelas, gráficos e mídia em uma amostra do catálogo.
 2. **Evidência de paridade.** Partir das contagens fechadas para 132 destinos. Confirmar, por família, os estados, interações e configurações que ainda requerem equivalência. Comparar a implementação com o padrão obrigatório do protótipo Nexus UI. Registrar aceites específicos de adaptação, critérios DG e tolerâncias.
 3. **Núcleo universal.** Fixar Bootstrap estável, escolher ferramentas de build com ADR, criar a fonte de tokens, os estilos e as APIs públicas. Integrar o serviço de aparência existente a Bootstrap, folhas RTL e componentes. Definir contratos de distribuição local e npm.
 4. **Portal e catálogo.** Conectar o módulo de catálogo ao roteador, menu, busca e breadcrumbs do portal. Implementar páginas por recurso, exemplos e snippets em pt-BR. Expandir famílias e templates em lotes, pela matriz de paridade e critérios DG-01 a DG-12.

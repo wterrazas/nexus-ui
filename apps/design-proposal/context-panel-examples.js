@@ -1,3 +1,4 @@
+import { operationalClip, operationalTranscript } from './operational-media.js';
 import { example } from './chart-examples.js';
 import { action, btn, buttons, select, status } from './dashboard-examples.js';
 import { choose, grid, input } from './commerce-examples.js';
@@ -168,7 +169,7 @@ const panelExamples = [
   editorial('G9/imagem-b', 'segundo-contexto-editorial', 'Encontro da equipe', 'A área de convivência no intervalo da revisão.', 'nexus-context-photo-left'),
   editorial('G10/imagem-c', 'terceiro-contexto-editorial', 'Luz no pátio', 'Um detalhe da vegetação ao longo da tarde.', 'nexus-context-photo-right'),
   panel('G11/bastidores', 'Bastidores em vídeo', 'Reproduza uma gravação curta de exemplo.', 'midia-em-contexto',
-    '<video class="w-100 rounded" controls preload="metadata" aria-describedby="panel-video-description" src="/assets/revisao-operacional.webm"></video><p id="panel-video-description" class="mb-0">Vinheta do estúdio com cenas do pátio e trilha instrumental.</p>'),
+    `${operationalClip('panel-video-description', { className: 'w-100 rounded' })}<p id="panel-video-description" class="mb-0">Vinheta do estúdio com cenas do pátio e trilha instrumental.</p>${operationalTranscript}`),
   panel('G12/perfil', 'Perfil da equipe', 'Ative ou desative o acompanhamento do perfil.', 'avatar-identificacao-e-acao-de-seguir',
     tile('Ana Lima', avatar(0, { decorative: true }) + note('Operações') + btn('Seguir Ana', 'data-panel-follow aria-pressed="false"') + panelStatus('follow'))),
   panel('G13/participantes', 'Participantes da revisão', 'Mostre as pessoas inscritas na sessão.', 'grupo-de-avatares',

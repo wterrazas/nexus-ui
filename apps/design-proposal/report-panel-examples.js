@@ -1,3 +1,4 @@
+import { operationalClip, operationalTranscript } from './operational-media.js';
 import { columns, dataTable, distribution, example } from './chart-examples.js';
 import { action, btn, buttons, metric, money, pager, progress, sections, status, table } from './dashboard-examples.js';
 import { sparkPlot } from './advanced-chart-examples.js';
@@ -93,8 +94,9 @@ const advancedExamples = [
       <p data-panel-unread>3 notificações não lidas</p>${btn('Marcar notificações como lidas', 'data-panel-read-all')}${status}</div>`),
   advanced('G16/filme', 'Filme do estúdio com capítulos', 'Escolha uma parte da vinheta de exemplo.',
     'introducao primeiro-trecho segundo-trecho encerramento', `<div data-nexus-video class="nexus-video-wrap">
-      <div data-video-shell class="nexus-video-shell"><video controls playsinline preload="metadata" aria-describedby="report-film-note" src="/assets/revisao-operacional.webm"></video></div>
+      <div data-video-shell class="nexus-video-shell">${operationalClip('report-film-note')}</div>
       <p id="report-film-note" class="mb-0">Vídeo de 16 segundos com imagens do estúdio e trilha instrumental.</p>
+      ${operationalTranscript}
       ${buttons(...['Introdução', 'Primeiro trecho', 'Segundo trecho', 'Encerramento'].map((title, index) => btn(title, `data-video-time="${4 * index}"`)))}
       <p class="nexus-widget-status" role="status" data-video-status></p></div>`, 'full'),
   advanced('G17/clima', 'Previsão para a produção', 'Consulte os três dias da previsão fictícia.',

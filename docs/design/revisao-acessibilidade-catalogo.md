@@ -11,3 +11,13 @@ Primeira rodada na navegação do portal, nos diálogos e nos formulários de ve
 O atalho **Ir para o conteúdo** foi conferido desde o primeiro Tab. Em largura móvel, a abertura do menu expõe seus grupos na sequência de foco. O diálogo impede o acionamento da busca global enquanto a confirmação está aberta.
 
 O aceite formal de paridade e a leitura com tecnologia assistiva seguem pendentes. [Resultado e ambiente da revisão](../../.codex-context/STATUS.md)
+
+## Segunda rodada
+
+| Percurso | Achado | Ajuste | Critérios relacionados |
+| --- | --- | --- | --- |
+| Paginação e ordenação de tabelas | Os controles numerados eram anunciados apenas como números. | Os botões passaram a ter nomes como «Página 2». A página ativa é indicada por `aria-current` e o foco retorna ao botão após a atualização. Os estados de ordenação e de resultado foram retestados. | WCAG 2.4.6, 4.1.2 |
+| Tabela de dados de um gráfico | Os controles para abrir a tabela tinham nomes idênticos mesmo em gráficos diferentes. | Cada controle inclui o título do gráfico no nome acessível e mantém o texto visível. Os gráficos de linhas usam a mesma marcação de título, legenda da tabela e cabeçalhos de dados. | WCAG 1.3.1, 2.4.6 |
+| Reprodução de mídia | A vinheta não tinha nome acessível e os quatro títulos da imagem não estavam reunidos em texto. A janela flutuante podia permanecer aberta sobre o foco. | A vinheta ganhou nome e transcrição cronológica da imagem, dos títulos e da trilha. Escape fecha a janela flutuante com foco fora do player. Se a janela cruzar a área do controle focado, o player volta à página e preserva o foco. | WCAG 1.2.3, 2.1.1, 2.4.11, 4.1.2 |
+
+A verificação dirigida abrangeu Tabela interativa básica, Tabela com filtros avançados, Rodapé, Linhas e áreas, Barras e colunas e Reprodução de mídia. A transcrição foi conferida no vídeo e nas demonstrações de Painéis avançados, Painéis básicos e Perguntas frequentes.

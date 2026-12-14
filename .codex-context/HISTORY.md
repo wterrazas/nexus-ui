@@ -136,3 +136,5 @@
 - O lote de Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações vinculou 64 exemplos e 141 variantes e completou os vínculos do inventário. [Contratos](../docs/design/paineis-avancados-estatisticos-analiticos-acoes.md)
 
 - A primeira rodada de acessibilidade corrigiu o atalho de busca, o foco nos destinos do inventário e o vínculo dos erros de autenticação com seus campos. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md)
+
+- A segunda rodada de acessibilidade identificou os controles de paginação e de dados dos gráficos, adicionou a transcrição da vinheta e corrigiu a janela flutuante de mídia. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md)

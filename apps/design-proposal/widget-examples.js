@@ -1,3 +1,4 @@
+import { operationalClip, operationalTranscript } from './operational-media.js';
 function widgetExample(reference, variants, title, description, markup) {
   return { id: reference.split('/').pop(), reference, variants: variants.split(' '), title, description, markup };
 }
@@ -16,12 +17,6 @@ const chapters = [
   [8, 'Segundo trecho', 'O enquadramento avança em direção à área de revisão.'],
   [12, 'Final', 'O texto sinaliza que a equipe está pronta para a próxima etapa.'],
 ];
-
-function operationalClip(description) {
-  return `<video controls playsinline preload="metadata" aria-describedby="${description}" src="/assets/revisao-operacional.webm">
-    Seu navegador não oferece reprodução de vídeo.
-  </video>`;
-}
 
 function mediaStatus() {
   return '<p class="nexus-widget-status" role="status" data-video-status></p>';
@@ -58,6 +53,7 @@ const mediaExamples = [
         ${operationalClip('media-player-description')}${mediaTimeline()}
       </div>
       <p id="media-player-description" class="mt-2">Vinheta de 16 segundos com uma aproximação do pátio da central, quatro títulos na imagem e trilha instrumental sem falas.</p>
+      ${operationalTranscript}
       ${mediaStatus()}
     </div>`),
   widgetExample('AV-M106/G2/comentarios', 'primeiro-trecho segundo-trecho terceiro-trecho solicitar-alteracoes aprovar',
@@ -72,6 +68,7 @@ const mediaExamples = [
         widgetButton('Solicitar alterações', 'data-video-review="Alterações solicitadas para a vinheta." aria-pressed="false"'),
         widgetButton('Aprovar vinheta', 'data-video-review="Vinheta aprovada." aria-pressed="false"', 'primary'),
       ])}
+      ${operationalTranscript}
       ${mediaStatus()}
     </div>`),
   widgetExample('AV-M106/G3/capitulos', 'introducao primeiro-trecho segundo-trecho final tela-inteira',
@@ -85,6 +82,7 @@ const mediaExamples = [
       <ol class="nexus-video-notes">${chapters.map(([second, title, description]) =>
         '<li>' + widgetButton(title, 'data-video-time="' + second + '"') + description + '</li>',
       ).join('')}</ol>
+      ${operationalTranscript}
       ${mediaStatus()}
     </div>`),
   widgetExample('AV-M106/G4/dialogo', 'primeiro-clipe segundo-clipe terceiro-clipe quarto-clipe',
@@ -93,8 +91,9 @@ const mediaExamples = [
       ${widgetActions(chapters.map(([second, title]) => widgetButton(title, 'data-video-clip="' + second + '" aria-haspopup="dialog"')))}
       <dialog class="nexus-video-dialog" aria-labelledby="media-clip-title">
         <h3 id="media-clip-title">Trecho da central de atendimento</h3>
-        ${operationalClip('media-clip-description')}
+        ${operationalClip('media-clip-description', { label: 'Trecho da vinheta da central de atendimento' })}
         <p id="media-clip-description" class="my-2">Trecho da vinheta com trilha instrumental sem falas.</p>
+        ${operationalTranscript}
         <form method="dialog"><button class="btn btn-outline-secondary" type="submit" autofocus>Fechar clipe</button></form>
       </dialog>
     </div>`),

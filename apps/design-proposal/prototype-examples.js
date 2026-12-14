@@ -1,3 +1,4 @@
+import { dataTable } from './chart-examples.js';
 import { tableExamples } from './table-examples.js';
 import { inputExamples } from './form-examples.js';
 
@@ -123,13 +124,8 @@ function graphContent(id, title, series, options = {}) {
     ).join('')}</ul>
     <div class="nexus-chart-default">${prototypeGraph(id, series, options)}</div>
     ${alternate ? `<div class="nexus-chart-straight">${prototypeGraph(id + '-straight', series, { ...options, shape: 'straight' })}</div>` : ''}
-    <details class="nexus-chart-data"><summary>Ver dados do gráfico</summary>
-      <div class="nexus-prototype-overflow" role="region" aria-label="Dados de ${title}" tabindex="0">
-        <table class="table nexus-prototype-table"><caption class="visually-hidden">${title}</caption><thead><tr><th scope="col">Mês</th>${series.map(([label]) => '<th scope="col">' + label + '</th>').join('')}</tr></thead>
-          <tbody>${months.map((month, index) => '<tr><th scope="row">' + month + '</th>' + series.map(([, values]) => '<td>' + values[index] + '</td>').join('') + '</tr>').join('')}</tbody>
-        </table>
-      </div>
-    </details>
+    ${dataTable(title, ['Mês', ...series.map(([label]) => label)],
+      months.map((month, index) => [month, ...series.map(([, values]) => values[index])]))}
   </div>`;
 }
 

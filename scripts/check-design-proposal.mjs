@@ -840,13 +840,13 @@ async function checkFooter(page) {
   const pages = page.getByRole('navigation', { name: 'Páginas de solicitações' });
   const table = page.getByRole('table', { name: 'Solicitações em acompanhamento' });
   await expect(table.getByRole('row')).toHaveCount(6);
-  await pages.getByRole('button', { name: '10', exact: true }).press('Enter');
-  await expect(pages.getByRole('button', { name: '10', exact: true })).toBeFocused();
+  await pages.getByRole('button', { name: 'Página 10', exact: true }).press('Enter');
+  await expect(pages.getByRole('button', { name: 'Página 10', exact: true })).toBeFocused();
   await expect(table.getByRole('rowheader', { name: 'NX-346' })).toBeVisible();
   await size.selectOption('20');
-  await expect(pages.getByRole('button', { name: '3', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(pages.getByRole('button', { name: 'Página 3', exact: true })).toHaveAttribute('aria-current', 'page');
   await size.selectOption('10');
-  await pages.getByRole('button', { name: '1', exact: true }).click();
+  await pages.getByRole('button', { name: 'Página 1', exact: true }).click();
   await expect(table.getByRole('row')).toHaveCount(11);
   await size.selectOption('20');
   await expect(table.getByRole('row')).toHaveCount(21);
@@ -1133,8 +1133,9 @@ async function checkTableExamples(page, family) {
   const pages = scope.getByRole('navigation');
   const count = scope.getByRole('status');
   await expect(count).toHaveText('1–5 de 12 registros');
-  await pages.getByRole('button', { name: '2', exact: true }).press('Enter');
-  await expect(pages.getByRole('button', { name: '2', exact: true })).toBeFocused();
+  await expect(pages.getByRole('button', { name: 'Página 1', exact: true })).toHaveAttribute('aria-current', 'page');
+  await pages.getByRole('button', { name: 'Página 2', exact: true }).press('Enter');
+  await expect(pages.getByRole('button', { name: 'Página 2', exact: true })).toBeFocused();
   await expect(count).toHaveText('6–10 de 12 registros');
   await pages.getByRole('button', { name: 'Próxima' }).press('Enter');
   await expect(count).toHaveText('11–12 de 12 registros');
@@ -1255,7 +1256,9 @@ async function checkChartExamples(page, family) {
     await expect(page.getByText('Eventos · Jan — Revisão · Jun — Nova campanha', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Visitas à central de ajuda' })).toBeVisible();
     const cash = page.getByRole('heading', { name: 'Fluxo de caixa', exact: true }).locator('..');
-    await cash.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    const disclosure = cash.locator('.nexus-chart-data > summary');
+    await expect(disclosure).toHaveAttribute('aria-label', 'Ver dados do gráfico: Fluxo de caixa');
+    await disclosure.press('Enter');
     await expect(cash.getByRole('columnheader', { name: 'Saídas' })).toBeVisible();
     await expect(cash.getByRole('cell', { name: '-5', exact: true })).toBeVisible();
     return;
@@ -1269,7 +1272,9 @@ async function checkChartExamples(page, family) {
     await expect(selected.locator('[data-chart-mode="1"] svg')).toBeVisible();
     await expect(selected.locator('[data-chart-mode="0"]')).toBeHidden();
     await expect(page.locator('[data-chart-quarter="0"]')).toBeHidden();
-    await selected.getByText('Ver dados do gráfico', { exact: true }).press('Enter');
+    const disclosure = selected.locator('.nexus-chart-data > summary');
+    await expect(disclosure).toHaveAttribute('aria-label', 'Ver dados do gráfico: Colunas por serviço — 4º trimestre');
+    await disclosure.press('Enter');
     await expect(selected.getByRole('table', { name: 'Colunas por serviço — 4º trimestre' })).toBeVisible();
     await expect(selected.getByRole('row', { name: 'Web 39 49' })).toBeVisible();
     const variation = page.getByRole('heading', { name: 'Variação mensal', exact: true }).locator('..');
@@ -2971,6 +2976,7 @@ async function checkVideo(page, offline = false) {
   const video = full.locator('video');
   const seek = full.getByRole('slider', { name: 'Posição do vídeo' });
   await expect(seek).toBeEnabled();
+  await expect(video).toHaveAttribute('aria-label', 'Vinheta da central de atendimento');
   assert.ok(await video.evaluate(element => element.duration >= 15 && element.videoWidth === 480));
   if (offline) await expect(video).toHaveAttribute('src', /^data:video\/webm;base64,/);
   await full.getByRole('button', { name: 'Reproduzir' }).press('Enter');
@@ -2978,6 +2984,9 @@ async function checkVideo(page, offline = false) {
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0);
   await full.getByRole('button', { name: 'Pausar' }).press('Enter');
   await expect(full.getByRole('button', { name: 'Reproduzir' })).toBeFocused();
+  await seek.press('Home');
+  await seek.press('ArrowRight');
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(0.1);
   await seek.evaluate(range => {
     range.value = '6';
     range.dispatchEvent(new Event('input', { bubbles: true }));
@@ -2999,6 +3008,16 @@ async function checkVideo(page, offline = false) {
   await expect(full.getByRole('button', { name: 'Fechar janela flutuante' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(floating).toBeFocused();
+
+  const transcript = full.locator('.nexus-video-transcript > summary');
+  await floating.press('Enter');
+  await transcript.focus();
+  await page.keyboard.press('Escape');
+  await expect(full.locator('[data-video-shell]')).not.toHaveAttribute('data-floating', '');
+  await expect(transcript).toBeFocused();
+  await transcript.press('Enter');
+  await expect(full.locator('.nexus-video-transcript')).toContainText('0:12 · Pronto para a próxima etapa');
+  await transcript.press('Enter');
 
   if (!offline && await page.evaluate(() => document.fullscreenEnabled)) {
     await full.getByRole('button', { name: 'Tela inteira', exact: true }).press('Enter');
@@ -3545,12 +3564,12 @@ try {
   await open(pagination.route);
   const long = page.getByRole('navigation', { name: 'Intervalo longo de solicitações' });
   await expect(long.getByRole('button', { name: 'Anterior' })).toBeDisabled();
-  await long.getByRole('button', { name: '10', exact: true }).click();
-  await expect(long.getByRole('button', { name: '10', exact: true })).toHaveAttribute('aria-current', 'page');
+  await long.getByRole('button', { name: 'Página 10', exact: true }).click();
+  await expect(long.getByRole('button', { name: 'Página 10', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(long.getByRole('button', { name: 'Próxima' })).toBeDisabled();
   await expect(page.getByText('Página 10 de 10. Itens 19 a 20.', { exact: true })).toBeVisible();
   const tableNavigation = page.getByRole('navigation', { name: 'Paginação da tabela' });
-  await tableNavigation.getByRole('button', { name: '2', exact: true }).click();
+  await tableNavigation.getByRole('button', { name: 'Página 2', exact: true }).click();
   const pageTable = page.getByRole('table', { name: 'Protocolos em acompanhamento' });
   await expect(pageTable.getByRole('rowheader', { name: 'NX-244' })).toBeVisible();
   await expect(pageTable.getByRole('rowheader', { name: 'NX-241' })).toBeHidden();
@@ -3800,7 +3819,7 @@ try {
       } else if (family === pagination) {
         const pages = consumer.getByRole('navigation', { name: 'Quatro páginas de solicitações' });
         await pages.getByRole('button', { name: 'Próxima' }).click();
-        await expect(pages.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-current', 'page');
+        await expect(pages.getByRole('button', { name: 'Página 2', exact: true })).toHaveAttribute('aria-current', 'page');
       } else if (family === navbar) {
         const media = consumer.getByRole('navigation', { name: 'Navegação institucional' });
         await media.getByRole('link', { name: 'Serviços', exact: true }).click();

@@ -9,7 +9,7 @@ const bars = (...args) => example('AV-M151', ...args);
 const sectors = (...args) => example('AV-M152', ...args);
 
 export function dataTable(title, headers, rows) {
-  return `<details class="nexus-chart-data"><summary>Ver dados do gráfico</summary>
+  return `<details class="nexus-chart-data"><summary aria-label="Ver dados do gráfico: ${title}">Ver dados do gráfico</summary>
     <div class="nexus-prototype-overflow" role="region" aria-label="Dados de ${title}" tabindex="0">
       <table class="table nexus-prototype-table">
         <caption class="visually-hidden">${title}</caption>
