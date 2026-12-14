@@ -9,4 +9,4 @@
 
 7. Publique cada incremento no mesmo [Nexus UI no Sites](https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site), identificado em `.openai/hosting.json`. Gere o estático com `npm run sites:build`, sincronize a revisão com o repositório de origem do Site e publique uma versão privada. Atualize a seleção do último lote em `latestSources` e publique o painel `/andamento` junto com cada nova versão do catálogo. Confira os totais, as rotas diretas e os downloads. Versione código, documentação e registros de continuidade no GitHub.
 
-8. Use os [registros de validação](STATUS.md) como referência para a próxima família. As revisões, incluindo a de [Carrossel e Rodapé](../docs/design/paridade-carrossel-e-rodape.md), confrontam as observações do benchmark com testes do Nexus e descrevem o alcance de cada evidência.
+8. Use os [registros de validação](STATUS.md) como referência para a próxima família. As revisões, incluindo a de [Botões, Dicas contextuais e Tipografia](../docs/design/paridade-botoes-dicas-e-tipografia.md), confrontam as observações do benchmark com testes do Nexus e descrevem o alcance de cada evidência.

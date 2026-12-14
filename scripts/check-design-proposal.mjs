@@ -1159,6 +1159,46 @@ async function checkInterruptedAction(page, moduleName, mountName, selector) {
 }
 
 async function checkButtons(page) {
+  const section = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  for (const [id, labels] of [
+    ['solidos', ['Contraste', 'Primária', 'Secundária', 'Sucesso', 'Informação', 'Aviso', 'Perigo', 'Sutil', 'Link']],
+    ['contorno', ['Primária', 'Secundária', 'Sucesso', 'Informação', 'Aviso', 'Perigo']],
+    ['com-rotulo', ['Novo registro', 'Filtrar', 'Exportar', 'Continuar']],
+    ['so-icone', ['Adicionar item', 'Editar item', 'Compartilhar item', 'Remover item', 'Mais opções']],
+    ['largura', ['Confirmar solicitação', 'Voltar ao resumo']],
+  ]) {
+    const status = section(id).locator('[data-control-actions]').getByRole('status');
+    for (const label of labels) {
+      const button = section(id).getByRole('button', { name: label, exact: true });
+      await button.press('Enter');
+      await expect(button).toBeFocused();
+      await expect(status).not.toBeEmpty();
+    }
+  }
+  for (const style of ['Contraste', 'Discreto']) {
+    const sizes = [];
+    for (const label of ['Pequeno', 'Padrão', 'Grande']) {
+      const size = section('tamanhos').getByRole('button', { name: style + ' · ' + label, exact: true });
+      sizes.push((await size.boundingBox()).height);
+      await size.press('Enter');
+      await expect(section('tamanhos').locator('[data-control-actions]').getByRole('status')).toHaveText('Tamanho ' + label.toLowerCase() + ' selecionado.');
+    }
+    assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2]);
+  }
+  const initial = page.getByRole('button', { name: 'Seleção inicial', exact: true });
+  await expect(initial).toHaveAttribute('aria-pressed', 'true');
+  await initial.press('Space');
+  await expect(initial).toHaveAttribute('aria-pressed', 'false');
+  for (const label of ['Ação bloqueada', 'Ação discreta bloqueada']) {
+    await expect(page.getByRole('button', { name: label, exact: true })).toBeDisabled();
+  }
+  const alignment = page.getByRole('group', { name: 'Alinhamento', exact: true });
+  await expect(alignment.getByRole('radio', { name: 'Início' })).toBeChecked();
+  for (const [name, value] of [['Centro', 'center'], ['Fim', 'end']]) {
+    await alignment.getByText(name, { exact: true }).click();
+    await expect(alignment.getByRole('radio', { name })).toBeChecked();
+    await expect(section('alinhamento').locator('[data-control-preview]')).toHaveCSS('text-align', value);
+  }
   const toggle = page.getByRole('button', { name: 'Fixar registro' });
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
@@ -1174,6 +1214,13 @@ async function checkButtons(page) {
   await options.getByRole('radio', { name: 'Semana' }).focus();
   await page.keyboard.press('ArrowDown');
   await expect(options.getByRole('radio', { name: 'Mês' })).toBeChecked();
+  await page.keyboard.press('ArrowDown');
+  await expect(options.getByRole('radio', { name: 'Ano' })).toBeChecked();
+  await section('dividido').getByRole('button', { name: 'Enviar relatório', exact: true }).press('Enter');
+  await expect(section('dividido').locator('[data-nexus-menu]').getByRole('status')).toHaveText('Relatório enviado para a fila local.');
+  await section('menu').getByRole('button', { name: 'Ações secundárias', exact: true }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Duplicar relatório', exact: true }).press('Enter');
+  await expect(section('menu').locator('[data-nexus-menu]').getByRole('status')).toHaveText('Relatório duplicado.');
   const menu = page.getByRole('button', { name: 'Opções de envio' });
   await menu.press('ArrowDown');
   await expect(page.getByRole('menuitem', { name: 'Salvar rascunho' })).toBeFocused();
@@ -1181,6 +1228,12 @@ async function checkButtons(page) {
   await expect(menu).toBeFocused();
   await page.getByRole('button', { name: 'Negrito' }).press('Enter');
   await expect(page.locator('#control-editor')).toHaveCSS('font-weight', '750');
+  await page.getByRole('button', { name: 'Itálico', exact: true }).press('Enter');
+  await expect(page.locator('#control-editor')).toHaveCSS('font-style', 'italic');
+  await page.getByRole('button', { name: 'Sublinhado', exact: true }).press('Enter');
+  await expect(page.locator('#control-editor')).toHaveCSS('text-decoration-line', 'underline');
+  await page.getByRole('button', { name: 'Inserir link', exact: true }).press('Enter');
+  await expect(page.locator('#control-editor-link')).toBeVisible();
   await page.getByRole('button', { name: 'Inserir mídia' }).press('Enter');
   await expect(page.locator('#control-editor-media')).toBeVisible();
   assert.ok(await page.locator('#control-editor-media img').evaluate(image => image.complete && image.naturalWidth > 0));
@@ -1191,6 +1244,10 @@ async function checkButtons(page) {
   await team.fill('Edição temporária');
   await page.getByRole('button', { name: 'Cancelar edição' }).press('Enter');
   await expect(team).toHaveValue('Operações');
+  await team.fill('Outra edição');
+  await page.getByRole('button', { name: 'Redefinir', exact: true }).press('Enter');
+  await expect(team).toHaveValue('Operações');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
 }
 
 async function checkHints(page, audit) {
@@ -1218,14 +1275,19 @@ async function checkHints(page, audit) {
   await button.press('Enter');
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('group', { name: 'Observação da fila' })).toBeVisible();
-  if (audit) await audit();
+  if (audit) await audit(page);
   await page.keyboard.press('Escape');
   await expect(button).toHaveAttribute('aria-expanded', 'false');
   await expect(button).toBeFocused();
   const hover = page.getByRole('button', { name: 'Consultar atualização' });
   await hover.hover();
   await expect(page.getByRole('group', { name: 'Atualização' })).toBeVisible();
+  await hover.click();
+  await expect(hover).toBeFocused();
+  await expect(page.getByRole('group', { name: 'Atualização' })).toBeVisible();
   await page.mouse.move(0, 0);
+  await expect(page.getByRole('group', { name: 'Atualização' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('group', { name: 'Atualização' })).toBeHidden();
   const measurement = page.getByRole('button', { name: '4 pendentes' });
   await measurement.press('Enter');
@@ -1235,14 +1297,73 @@ async function checkHints(page, audit) {
   assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
   await page.keyboard.press('Escape');
   await expect(balloon).toBeHidden();
+
+  for (const id of [
+    'tip-bottom', 'tip-left', 'tip-link', 'tip-format-bold', 'tip-format-italic', 'tip-format-underline',
+    'tip-toolbar-link', 'tip-toolbar-comment', 'tip-person-0', 'tip-person-1', 'tip-person-2', 'tip-person-3',
+    'tip-person-4', 'tip-file-0', 'tip-file-1', 'tip-label', 'tip-table-alert', 'tip-table-info',
+  ]) {
+    const origin = page.locator('[aria-describedby="' + id + '"][data-context-trigger]');
+    await origin.focus();
+    await expect(origin).toBeFocused();
+    await expect(page.locator('#' + id)).toBeVisible();
+    await expect(origin).toHaveAccessibleDescription(await page.locator('#' + id).innerText());
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#' + id)).toBeHidden();
+  }
+
+  for (const id of ['balloon-top', 'balloon-right', 'balloon-bottom', 'balloon-left', 'balloon-body', 'balloon-table-info']) {
+    const origin = page.locator('[aria-controls="' + id + '"][data-context-trigger]');
+    await origin.press('Enter');
+    const layer = page.locator('#' + id);
+    await expect(layer).toBeVisible();
+    const rect = await layer.boundingBox();
+    const { width, height } = page.viewportSize();
+    assert.ok(rect.x >= 0 && rect.x + rect.width <= width && rect.y >= 0 && rect.y + rect.height <= height, id);
+    await origin.press('Enter');
+    await expect(layer).toBeHidden();
+    await expect(origin).toHaveAttribute('aria-expanded', 'false');
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+
 }
 
 async function checkTypography(page) {
+  const section = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  for (const [id, selector, count] of [
+    ['niveis', '[data-level]', 6], ['destaque', '.nexus-type > p', 4],
+    ['inline', 'mark, del, s, ins, u, small, strong, em, abbr', 9],
+    ['citacoes', 'figure:has(blockquote):has(figcaption)', 2], ['listas', '.nexus-type-list-grid :is(ul, ol)', 4],
+    ['termos', 'dl > dt + dd', 5], ['cores', '[data-type-color]', 6], ['pesos', '.nexus-type > p[style]', 5],
+    ['tamanhos', '.nexus-type > p', 4], ['caso', '.nexus-type > p', 3], ['utilitarios', '.nexus-type > p', 4],
+    ['composicao', 'article > *', 7],
+  ]) await expect(section(id).locator(selector)).toHaveCount(count);
+  const levels = await section('niveis').locator('[data-level]').evaluateAll(items =>
+    items.map(item => parseFloat(getComputedStyle(item).fontSize)));
+  assert.ok(levels.every((level, index) => index === 0 || levels[index - 1] > level));
+  const weights = await section('pesos').locator('.nexus-type > p').evaluateAll(items =>
+    items.map(item => Number(getComputedStyle(item).fontWeight)));
+  assert.deepEqual(weights, [300, 400, 500, 600, 700]);
+  const transformations = await section('caso').locator('.nexus-type > p').evaluateAll(items =>
+    items.map(item => getComputedStyle(item).textTransform));
+  assert.deepEqual(transformations, ['uppercase', 'lowercase', 'capitalize']);
+  await expect(section('utilitarios').locator('.nexus-type-tabular')).toHaveCSS('font-variant-numeric', 'tabular-nums');
+  const truncated = section('utilitarios').locator('.nexus-type-truncate');
+  await expect(truncated).toHaveCSS('text-overflow', 'ellipsis');
+  await truncated.focus();
+  await expect(truncated).toHaveCSS('white-space', 'normal');
+  await expect(section('codigo').locator('p > code')).toHaveText('statusCadastro');
+  await expect(section('codigo').locator('kbd')).toHaveText(['Tab', 'Shift', 'Tab']);
   const sample = page.getByRole('region', { name: 'Exemplo de registro em JSON' });
   await sample.focus();
   await expect(sample).toBeFocused();
   await expect(sample).toHaveAttribute('dir', 'ltr');
   await expect(sample).toContainText('NX-248');
+  if (page.viewportSize().width <= 320) {
+    await sample.press('ArrowRight');
+    await expect.poll(() => sample.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
   await expect(page.getByRole('heading', { name: 'Preparação da revisão mensal' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => [...document.fonts].some(face =>
@@ -4707,9 +4828,13 @@ try {
         await checkProgress(consumer);
         await audit(consumer);
       }
-      if (family === botoes) await checkButtons(consumer);
-      if (family === hints) await checkHints(consumer);
-      if (family === tipografia) await checkTypography(consumer);
+      if (interfaceFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        if (family === botoes) await checkButtons(consumer);
+        if (family === hints) await checkHints(consumer, audit);
+        if (family === tipografia) await checkTypography(consumer);
+        await audit(consumer);
+      }
       if (family === avatares) await checkAvatars(consumer, true);
       if (family === blocking) await checkBlocking(consumer);
       if (family === movement) await checkMovement(consumer);

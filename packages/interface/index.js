@@ -86,6 +86,13 @@ function mountContext(scope, signal) {
     trigger.addEventListener('pointerleave', hideAfterLeave, { signal });
     panel.addEventListener('pointerenter', () => clearTimeout(delay), { signal });
     panel.addEventListener('pointerleave', hideAfterLeave, { signal });
+    if (hover) {
+      trigger.addEventListener('click', event => {
+        if (touch) return;
+        event.preventDefault();
+        reveal();
+      }, { signal });
+    }
     if (tooltip) {
       trigger.addEventListener('click', () => {
         if (!touch) return;

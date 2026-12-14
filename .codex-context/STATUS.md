@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão verificou 54 variantes de Botões, 30 de Dicas contextuais e 62 de Tipografia no catálogo e nos HTMLs sem rede. As 16 auditorias axe passaram. O balão por foco e ponteiro permanece aberto ao clique do mouse e conserva a alternância no toque. [Evidência das três famílias](../docs/design/paridade-botoes-dicas-e-tipografia.md)
 - A revisão verificou 16 variantes de Carrossel e 12 de Rodapé no catálogo e nos HTMLs sem rede. As oito auditorias axe passaram. O carrossel inicia pausado quando já há foco dentro dele, e a barra de ações do rodapé permanece visível durante a rolagem da área de edição. [Evidência das duas famílias](../docs/design/paridade-carrossel-e-rodape.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - A revisão verificou 30 variantes de Indicadores de carregamento e 26 de Barras de progresso no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. Desmontar uma operação pendente limpa o aviso de espera e restaura a barra de exportação ao valor inicial. [Evidência das duas famílias](../docs/design/paridade-carregamento-e-progresso.md)

@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.59 |
+| Versão do documento | 1.60 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `92377c3` e a revisão de Carrossel e Rodapé |
+| Base inspecionada | `c0e040d` e a revisão de Botões, Dicas contextuais e Tipografia |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -206,6 +206,8 @@ A suíte cobre 28 variantes de Barra de navegação e 14 de Grupos de itens. O m
 A suíte cobre 30 variantes de Indicadores de carregamento e 26 de Barras de progresso. Desmontar uma ação pendente cancela o temporizador, limpa a mensagem de espera e libera os controles. A exportação interrompida também restaura o valor inicial da barra. [Evidência das duas famílias](design/paridade-carregamento-e-progresso.md)
 
 A suíte verifica 16 variantes de Carrossel e 12 de Rodapé no catálogo e no HTML autônomo. Na montagem, o carrossel respeita o foco e a posição do ponteiro já existentes. Os testes cobrem retomada explícita, transição com movimento reduzido e posição da barra de ações do rodapé durante a rolagem interna. [Evidência das duas famílias](design/paridade-carrossel-e-rodape.md)
+
+A suíte verifica 146 variantes de Botões, Dicas contextuais e Tipografia no catálogo e no HTML autônomo. Balões configurados para abrir por ponteiro ou foco mantêm a abertura ao clique com mouse, e o toque conserva a alternância nativa. [Evidência das três famílias](design/paridade-botoes-dicas-e-tipografia.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 
