@@ -489,3 +489,46 @@ dialog::backdrop { background: #11131ab0; }
 .demo-stack[data-layout="prototype-grid"] > :is(.dashboard-hero-grid, .dashboard-summary, .dashboard-chart-grid) {
   grid-column: 1 / -1;
 }
+
+.workflow { overflow-wrap: anywhere; }
+.workflow-metrics, .workflow-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+}
+.workflow-metric, .workflow-directory details {
+  background: var(--subtle);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+  padding: 1rem;
+}
+.workflow-metric { text-align: start; display: grid; gap: .3rem; }
+.workflow-metric strong { font-size: 1.65rem; font-variant-numeric: tabular-nums; }
+.workflow-metric progress { inline-size: 100%; block-size: .55rem; accent-color: var(--accent); }
+.workflow-metric[aria-pressed=true] { outline: 2px solid var(--accent); outline-offset: -3px; }
+.workflow-metric:focus-visible { outline-offset: 3px; }
+.workflow-directory details { align-self: start; }
+.workflow-directory a { display: block; padding-block: .4rem; }
+.workflow-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  border-block-start: 1px solid var(--line);
+  padding-block: 1rem;
+}
+.workflow-list h3 { font-size: 1rem; margin-block-end: .35rem; }
+.workflow-list span { color: var(--muted); }
+.workflow dialog { inline-size: min(28rem, 94%); color: var(--text); background: var(--surface); }
+.workflow dialog::backdrop { background: rgb(0 0 0 / .65); }
+.workflow summary { cursor: pointer; font-weight: 650; min-block-size: 2rem; }
+.workflow .action-row label { min-inline-size: 0; }
+.workflow-metrics { margin-block-start: 1rem; }
+.workflow .action-row:has(input[type=search]) { align-items: end; }
+@media (max-width: 540px) {
+  .workflow-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .workflow-metric { padding: .55rem; font-size: .875rem; }
+  .workflow-metric progress { min-inline-size: 0; }
+}

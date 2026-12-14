@@ -10,6 +10,7 @@ const downloads = new Map([...Object.values(componentFamilies), ...prototypeFami
 const app = 'apps/design-proposal/';
 export const proposalAssets = new Map([
   ['/proposal.css', app + 'proposal.css'],
+  ['/workflows.js', app + 'workflows.js'],
   ['/proposal.js', app + 'proposal.js'],
   ['/project-progress.js', app + 'project-progress.js'],
   ['/samples.js', app + 'samples.js'],
@@ -152,7 +153,7 @@ export function createProposalServer() {
     const familyKey = path.match(/^\/exemplos\/([a-z]+(?:-[a-z]+)*)\.html$/)?.[1];
     const family = downloads.get(familyKey);
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
-    const appRoute = path === '/' || path === '/aparencia' || path === '/andamento' ||
+    const appRoute = path === '/' || path === '/aparencia' || path === '/andamento' || path === '/fluxos' || path === '/fluxos/' ||
       /^\/catalogo\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(path);
     const file = proposalAssets.get(path) ?? (font && 'node_modules/@fontsource-variable/urbanist/files/' + font) ??
       (appRoute ? app + 'index.html' : null);

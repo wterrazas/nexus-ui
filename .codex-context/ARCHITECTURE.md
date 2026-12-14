@@ -1,5 +1,7 @@
 # Arquitetura
 
+A [jornada de atendimento](../docs/design/modelos-e-fluxos.md) em `/fluxos` mantém a fila e o histórico na memória da página. O build estático inclui o diretório de modelos na navegação incorporada.
+
 ## Implementação atual
 
 - `scripts/benchmark-avava.mjs` usa Playwright para descobrir e visitar documentos públicos da edição Bootstrap por links observados. Usa contextos independentes, limita a taxa, registra medições em claro e escuro quando o controle existe e mantém checkpoint local.

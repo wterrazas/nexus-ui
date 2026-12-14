@@ -4,6 +4,14 @@ const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
 const latestSources = new Set(['AV-M109', 'AV-M110', 'AV-M111']);
 
+// O teste de andamento confere a lista com os relatórios de paridade.
+export const reviewedSources = [
+  'AV-M083', 'AV-M084', 'AV-M085', 'AV-M086', 'AV-M087', 'AV-M088', 'AV-M089',
+  'AV-M090', 'AV-M091', 'AV-M092', 'AV-M093', 'AV-M094', 'AV-M095', 'AV-M096',
+  'AV-M097', 'AV-M098', 'AV-M099', 'AV-M100', 'AV-M101', 'AV-M103', 'AV-M104',
+  'AV-M105', 'AV-M106', 'AV-M107', 'AV-M108', 'AV-M109', 'AV-M110', 'AV-M111',
+];
+
 const stages = [
   ['Pesquisa e direção visual', [
     [true, 'Inventário funcional de 132 destinos e 884 grupos revisados.'],
@@ -19,9 +27,9 @@ const stages = [
   ]],
   ['Catálogo de referência e fluxos', [
     [true, 'Matriz de cobertura por rota, exemplo e variante.'],
-    [false, 'Concluir templates e fluxos completos com dados fictícios.'],
+    [true, 'Modelos e fluxos com dados fictícios validados. <a href="/fluxos">Abrir demonstrações</a>'],
     [true, 'Revisão com leitor de tela aceita pelo responsável com base na amostra com Orca.'],
-    [false, 'Aplicar a logomarca oficial e obter o aceite formal de paridade.'],
+    [false, 'Concluir a revisão restante e obter o aceite formal de paridade.'],
   ]],
   ['Integração e release', [
     [true, 'Exports npm disponíveis e consumo do tarball demonstrado em projeto isolado.'],
@@ -51,6 +59,8 @@ export function renderProjectProgress(entries, { examples }) {
   const variants = linked.reduce((total, item) => total + item.implementedVariants.length, 0);
   const totalVariants = examples.reduce((total, item) => total + item.variants.length, 0);
 
+  const reviewed = linked.filter(item => reviewedSources.includes(item.source));
+  const reviewedVariants = reviewed.reduce((sum, item) => sum + item.variants.length, 0);
   const latest = linked.filter(item => latestSources.has(item.source));
   const latestVariants = latest.reduce((total, item) => total + item.implementedVariants.length, 0);
   const latestRoutes = [...new Set(latest.map(item => item.plannedRoute))];
@@ -75,6 +85,14 @@ export function renderProjectProgress(entries, { examples }) {
         ${indicator('Variantes vinculadas', variants, totalVariants, 'progress-variants')}
       </div>
     </section>
+    <section class="surface demo mt-3" aria-labelledby="review-title">
+      <h2 id="review-title">Revisão de paridade</h2>
+      <p>A marca em texto foi autorizada. O aceite formal aguarda a revisão das interações, dos estados e da composição das variantes restantes.</p>
+      <div class="progress-indicators">
+        ${indicator('Rotas revisadas', new Set(reviewed.map(item => item.plannedRoute)).size, routes.size, 'review-routes')}
+        ${indicator('Variantes revisadas', reviewedVariants, totalVariants, 'review-variants')}
+      </div>
+    </section>
     <section class="section-space" aria-labelledby="project-stages-title">
       <h2 id="project-stages-title">Etapas do projeto</h2>
       <p>Cada percentual divide os marcos concluídos pelos marcos listados na etapa, com peso igual dentro dela. O painel acompanha entregas verificáveis e a cobertura do catálogo em métricas próprias.</p>
@@ -89,6 +107,7 @@ export function renderProjectProgress(entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
+      <p><a href="/fluxos">Modelos e fluxos</a> reúne 62 destinos e uma fila de atendimento com dados fictícios.</p>
       <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nas três famílias revisadas.</p>
       <ul>${latestRoutes.map(route => `<li><a href="${route}">${pageLabels.get(route)}</a></li>`).join('')}</ul>
       <p class="mb-0"><a href="${repository}.codex-context/ROADMAP.md">Roadmap</a> · <a href="${repository}.codex-context/STATUS.md">Validações e pendências</a></p>

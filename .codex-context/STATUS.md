@@ -2,6 +2,10 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- [Modelos e fluxos](../docs/design/modelos-e-fluxos.md) reúne 62 destinos e uma jornada de atendimento em `/fluxos`. O marco do REQ-09 eleva a etapa para 3 de 4 e o total para 12 de 19 (63,2%). O responsável autorizou a marca em texto atual. O aceite formal aguarda a revisão das 3.023 variantes restantes.
+- O build gerou 136 rotas. Passaram os 35 testes, o teste de navegador, o painel, o fluxo de atendimento em duas configurações e seis auditorias axe. A confirmação de conta passou a usar o envio do formulário após uma falha de reabertura rápida. Oito ciclos de suspensão e reativação foram verificados nos HTMLs autônomos.
+- A suíte completa `test:design:offline` passou após a correção da conta, incluindo 132 downloads, dois temas, RTL e oito larguras. A inspeção confirmou os vínculos em 660 HTMLs. O painel distingue cobertura do inventário e revisão de paridade com base nos 14 relatórios.
+
 - Núcleo e catálogo por lotes concluídos em 5 de 5 marcos. O painel exibe 11 de 19 no conjunto (57,9%). [Contrato v1](../packages/README.md) e [ADR de geração](../docs/adr/001-tokens-e-contratos.md).
 - A fonte de tokens 1.0.0 gera 85 propriedades por tema. Foram verificados 13 pares de contraste em cada modo, as 33 exportações do pacote, a montagem e o descarte de 14 módulos e os valores CSS no Chromium. Passaram 35 testes automatizados, o teste de navegador, o painel estático e dinâmico, o build de 135 rotas e a inspeção de 660 HTMLs.
 - A suíte completa `test:design:offline` passou em oito larguras com RTL, axe nos dois temas e 132 downloads sem rede. A comparação com `1f5aa18` preservou as 40 propriedades preexistentes em ambos os temas.

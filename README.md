@@ -17,6 +17,10 @@ Consulte o [guia de integração](packages/README.md), o [manifesto](packages/co
 
 Com Node.js 24, execute `npm ci` e `npm run design:preview`. Abra `http://localhost:3000/` na mesma máquina. Use `npm run test:design` com Chromium instalado para testar a prévia e abrir os downloads por `file:`. Quando o navegador gerenciado bloquear esse protocolo, use `npm run test:design:offline` para exercitar os mesmos HTMLs em um contexto sem rede. A [proposta visual](docs/design/proposta-visual.md) relaciona as telas, as decisões e os fluxos para revisão.
 
+## Modelos e fluxos
+
+Abra [Modelos e fluxos](https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site/fluxos) para simular uma solicitação ou navegar pelos 62 modelos. O [roteiro de validação](docs/design/modelos-e-fluxos.md) descreve a demonstração. Após o build do Sites, execute `npm run test:workflows`.
+
 ## Andamento e publicação
 
 Abra o [Nexus UI no Sites](https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site) e acesse **Andamento do projeto** para acompanhar os marcos e a cobertura do catálogo. No ambiente local, abra `/andamento` na prévia. Execute `npm run sites:build` para gerar a versão estática em `dist/`.

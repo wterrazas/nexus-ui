@@ -3438,6 +3438,16 @@ async function checkAccountExamples(page, family) {
   await dialog.getByRole('button', { name: 'Confirmar ação' }).press('Enter');
   await expect(page.locator('[data-account-summary]')).toContainText('Suspensa');
   await expect(page.getByRole('button', { name: 'Reativar conta' })).toBeFocused();
+  // Cancelar e reabrir no mesmo turno não pode duplicar a confirmação.
+  await page.locator('[data-account-admin]').evaluate(admin => {
+    const action = admin.querySelector('[data-account-action="suspend"]');
+    action.click();
+    admin.querySelector('[value="cancel"]').click();
+    action.click();
+    admin.querySelector('[value="confirm"]').click();
+  });
+  await expect(page.locator('[data-account-summary]')).toContainText('Ativa');
+  await expect(suspend).toBeFocused();
 }
 
 async function checkPrototypePage(page, family) {

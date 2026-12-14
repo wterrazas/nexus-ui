@@ -387,6 +387,21 @@
       "verification": ["Claro LTR e escuro RTL a 320 px", "Escuro LTR a 1440 px", "Teclado, axe e árvore de acessibilidade do Chromium", "Doze HTMLs com rede bloqueada"],
       "status": "verified-in-browser",
       "details": "../design/revisao-acessibilidade-catalogo.md#segunda-rodada"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": [
+        "Modelos e fluxos",
+        "Fila de atendimento"
+      ],
+      "comparison": "Indicadores e ações usam os padrões do catálogo. A grade compacta ocupa duas colunas no celular.",
+      "verification": [
+        "Escuro LTR a 1440 px e claro RTL a 320 px",
+        "Seis verificações axe e 62 destinos",
+        "Cadastro, revisão, filtros, erro, retentativa, relatório e exclusão"
+      ],
+      "status": "verified-in-browser",
+      "details": "../design/modelos-e-fluxos.md"
     }
   ],
   "prototypeStandard": {

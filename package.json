@@ -19,6 +19,7 @@
     "benchmark:review:anchors": "node scripts/review-avava-anchor-links.mjs",
     "benchmark:review:export": "node scripts/export-avava-review.mjs",
     "test:browser": "node scripts/check-nexus-browser.mjs",
+    "test:workflows": "node scripts/check-workflows.mjs",
     "test:progress": "node scripts/check-static-progress.mjs",
     "test:catalog-links": "node scripts/check-catalog-links.mjs",
     "benchmark:examples": "node scripts/compile-example-inventory.mjs",

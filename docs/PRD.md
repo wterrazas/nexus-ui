@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.49 |
+| Versão do documento | 1.50 |
 | Data | 14 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -53,7 +53,7 @@ Os IDs REQ-01 a REQ-08 preservam o briefing de trabalho. REQ-09 a REQ-12 dão ID
 | ID | Requisito | Critério de aceite |
 | --- | --- | --- |
 | REQ-01 | Núcleo e distribuição universal | Instalar uma versão fixa via npm e usar a distribuição estática em ambiente interno sem Node.js, build, CDN ou serviços remotos no consumidor. O portal importa os mesmos artefatos e Bootstrap fundamenta grid, utilitários e componentes aplicáveis. |
-| REQ-02 | Pesquisa, originalidade e direção visual | Rastrear rotas e observações às evidências Playwright. Aplicar o padrão visual obrigatório do protótipo Nexus UI e registrar a validação em claro, escuro, layout estreito e RTL. Aplicar a logomarca oficial quando fornecida, registrar licenças e validar os atributos e o checklist DG-01 a DG-12 nas interfaces aplicáveis. |
+| REQ-02 | Pesquisa, originalidade e direção visual | Rastrear rotas e observações às evidências Playwright. Aplicar o padrão visual obrigatório do protótipo Nexus UI e registrar a validação em claro, escuro, layout estreito e RTL. Manter a marca em texto autorizada pelo responsável, registrar licenças e validar os atributos e o checklist DG-01 a DG-12 nas interfaces aplicáveis. |
 | REQ-03 | Paridade funcional da base | A matriz conecta cada entrada a destino, exemplo, variante, implementação, snippet e teste. Por destino, as contagens da base coincidem e as lacunas têm tratamento aprovado individualmente. |
 | REQ-04 | Tokens e aparência | Gerar saídas consumíveis de uma fonte versionada. Claro, escuro, automático, reset e LTR/RTL funcionam com persistência e fallback. Configurações encontradas no benchmark têm tratamento documentado. Validar contraste, movimento reduzido e cores forçadas. |
 | REQ-05 | Portal em pt-BR | Navegar por todas as páginas em um único menu lateral no padrão visual do protótipo, com ícones nos itens pais. Encontrar um recurso por caminho, breadcrumb, nome, categorias, sinônimos ou variantes. Abrir o link direto e comparar as variantes na página. A página documenta a API, os estados, os tokens e as interações de teclado. |
@@ -83,13 +83,13 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | --- | --- | --- |
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
 | Núcleo e catálogo por lotes | 5 de 5 marcos concluídos | [APIs do núcleo](../packages/README.md), [geração de tokens](adr/001-tokens-e-contratos.md) e validação do pacote em consumidor isolado. A revisão detalhada por variante continua na fase de paridade. 132 rotas do catálogo têm 937 exemplos e 3.681 variantes vinculados ao inventário. O último lote do inventário cobre Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. As duas rodadas de [revisão de acessibilidade](design/revisao-acessibilidade-catalogo.md) cobrem busca, navegação para exemplos, autenticação, tabelas, gráficos e mídia. A primeira amostra com Orca confirmou busca, diálogo, erros de autenticação, paginação e dados de gráfico. O responsável aceitou a etapa com leitor de tela com base nessa amostra. A paridade segue em verificação. |
-| Catálogo de referência e fluxos completos | Em andamento | Matriz de paridade fechada por rota, contrato visual completo, templates com mocks e extras identificados. |
+| Catálogo de referência e fluxos completos | 3 de 4 marcos concluídos | [Modelos e fila de atendimento](design/modelos-e-fluxos.md) com dados fictícios. Marca em texto autorizada. O aceite formal aguarda a revisão restante. |
 | Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |
 
 ## Dependências e decisões em aberto
 
-- O cabeçalho usa provisoriamente o nome Nexus UI em texto. Aplicar a logomarca oficial após o fornecimento do arquivo autorizado.
+- Em 14 de dezembro de 2026 o responsável autorizou o nome em texto atual e optou por aguardar a revisão restante para o aceite formal de paridade.
 - Confirmar suporte corporativo adicional de navegadores, destino autorizado para distribuição e condições do runner. Chromium e Firefox são a matriz mínima. A validação de Firefox no ambiente Cloud usa os ajustes descritos no guia de ambiente. Consulte o estado da implementação para o escopo da evidência.
 - Registrar ADRs de build, geração de tokens, portal e dependências especializadas antes de consolidar a distribuição. Medir bundle, tempo de carregamento e resposta dos fluxos representativos.
 - Concluir a revisão manual de acessibilidade, a validação de atributos e contrastes por família e os aceites específicos para exceções. O aceite da direção navegável autoriza o desenvolvimento e tem escopo registrado no contrato. [Padrão visual obrigatório](design/padrao-visual-nexus.md) · [Contrato visual](benchmark/visual-contract.json) · [Roteiro de retomada](../.codex-context/ROADMAP.md)

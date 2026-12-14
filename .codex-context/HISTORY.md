@@ -144,3 +144,7 @@
 - A primeira rodada com Orca confirmou a navegação e os anúncios de uma amostra do catálogo. A busca passou a aguardar uma pausa na digitação para anunciar a contagem. [Evidências](../docs/design/revisao-acessibilidade-catalogo.md#rodada-com-orca)
 
 - O responsável aceitou a etapa com leitor de tela com base na evidência disponível. A verificação de vínculos confirmou 132 rotas, 937 destinos renderizados, 3.681 variantes no inventário e 660 HTMLs estáticos. [Evidências](../docs/design/verificacao-vinculos-catalogo.md)
+
+### Identidade e paridade em 14 de dezembro de 2026
+
+- O responsável autorizou o uso do nome em texto atual e escolheu aguardar a revisão restante antes de conceder aceite formal de paridade.

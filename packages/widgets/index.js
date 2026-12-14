@@ -2497,8 +2497,9 @@ function mountAccountRecord(root, signal) {
       action === 'suspend' && state === 'Suspensa' ? 'Reativar conta' : actionNames[action];
     dialog.showModal();
   }, { signal });
-  dialog.addEventListener('close', () => {
-    if (dialog.returnValue === 'confirm') {
+  // O evento close pode chegar depois de uma nova abertura do mesmo diálogo.
+  dialog.querySelector('form').addEventListener('submit', event => {
+    if (event.submitter?.value === 'confirm') {
       if (pending === 'suspend') {
         state = state === 'Suspensa' ? 'Ativa' : 'Suspensa';
         trigger.textContent = state === 'Suspensa' ? 'Reativar conta' : 'Suspender conta';
@@ -2513,6 +2514,8 @@ function mountAccountRecord(root, signal) {
       }
       render();
     }
+    event.preventDefault();
+    dialog.close(event.submitter?.value ?? 'cancel');
     trigger?.focus();
   }, { signal });
   linkToMemberList(root);

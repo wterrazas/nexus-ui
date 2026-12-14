@@ -35,6 +35,7 @@ function home() {
     <div class="intro-copy">
       <h1 id="home-title">Catálogo de interface</h1>
       <p>Explore componentes e padrões para produtos corporativos e experimente como eles se comportam nos fluxos de trabalho.</p>
+      <a class="btn btn-outline-secondary" href="/fluxos">Modelos e fluxos</a>
       <a class="btn btn-outline-secondary" href="/andamento">Andamento do projeto</a>
       <a class="btn btn-primary" href="${componentFamilies.alertas.route}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
     </div>
@@ -346,6 +347,12 @@ async function start() {
   renderSearch(true);
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);
+    return;
+  }
+  if (currentPath === '/fluxos') {
+    const { renderWorkflows } = await import('/workflows.js');
+    pageHeader('Modelos e fluxos', 'Simule o atendimento de uma solicitação ou explore os modelos por área.');
+    renderWorkflows(main, navigation.entries);
     return;
   }
   if (currentPath === '/andamento') {

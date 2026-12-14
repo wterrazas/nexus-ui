@@ -1,9 +1,19 @@
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { reviewedSources } from '../apps/design-proposal/project-progress.js';
 import { resolve } from 'node:path';
 import axe from 'axe-core';
 import { chromium } from '@playwright/test';
 
 const dist = resolve(process.argv[2] ?? 'dist');
+const design = new URL('../docs/design/', import.meta.url);
+const reports = (await readdir(design)).filter(file => /^paridade-.*\.md$/.test(file));
+const sources = new Set();
+for (const file of reports) {
+  const report = await readFile(new URL(file, design), 'utf8');
+  for (const id of report.match(/AV-M\d+/g) ?? []) sources.add(id);
+}
+assert.deepEqual(reviewedSources, [...sources].sort());
 const browser = await chromium.launch({ executablePath: process.env.BENCHMARK_CHROMIUM });
 try {
   for (const mode of ['static', 'no-js', 'dynamic']) {
@@ -24,9 +34,10 @@ try {
       items.map(item => [item.getAttribute('aria-labelledby'), item.value, item.max]));
     assert.ok(bars.length, 'Painel vazio com os JSONs indisponíveis');
     assert.equal(await page.locator('main h1').count(), 1);
-    for (const [id, done, total] of [['overall', 11, 19], ['stage-1', 5, 5], ['routes', 132, 132], ['examples', 937, 937], ['variants', 3681, 3681]]) {
+    for (const [id, done, total] of [['overall', 12, 19], ['stage-2', 3, 4], ['stage-1', 5, 5], ['routes', 132, 132], ['examples', 937, 937], ['variants', 3681, 3681]]) {
       assert.deepEqual(bars.filter(([label]) => label === 'progress-' + id), [['progress-' + id, done, total]]);
     }
+    assert.ok(bars.some(([label, value, max]) => label === 'review-variants' && value === 658 && max === 3681));
     assert.equal(await page.locator('.progress-milestones li').count(), 19);
     assert.equal(await page.locator('main [role=alert]').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);

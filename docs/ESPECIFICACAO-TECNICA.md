@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.66 |
+| Versão do documento | 1.67 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `1f5aa18` e o contrato v1 do núcleo |
+| Base inspecionada | `90415fd` e a jornada de atendimento |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -217,6 +217,8 @@ A suíte verifica 73 variantes de Reprodução de mídia, Rolagem personalizada 
 
 A revisão de Confirmações, Separadores e Linha do tempo abrange 63 variantes. A auditoria do HTML autônomo também verifica o diálogo de exclusão aberto. Os botões secundários de avisos usam os tokens de contraste do catálogo. [Evidência das três famílias](design/paridade-confirmacoes-separadores-e-linha-do-tempo.md)
 
+A rota `/fluxos` reúne 62 modelos e uma fila local com cadastro em etapas, busca, filtros de situação, edição, exclusão, processamento assíncrono simulado, retentativa, histórico e relatório CSV. O build incorpora a navegação nas páginas de fluxos e andamento. A confirmação administrativa da conta é aplicada no envio do formulário e devolve o foco ao disparador. [Validação do REQ-09](design/modelos-e-fluxos.md)
+
 O build gera `/andamento/index.html` com marcos, cobertura e última entrega já renderizados. O menu usa a navegação incorporada na página. O modo dinâmico usa o mesmo modelo de apresentação. Após o build, `npm run test:progress` verifica os indicadores com a API bloqueada, sem JavaScript e no modo dinâmico.
 
 O build do Sites incorpora o CSS do Bootstrap em gzip e Base64 nos HTMLs autônomos para manter o pacote expandido dentro de 256 MiB. O navegador precisa de JavaScript e `DecompressionStream` para restaurar os estilos antes da montagem. O teste de vínculos compara o CSS restaurado com o original por direção nos 660 arquivos e abre o diálogo de confirmação sem rede em ambos os temas e direções.
@@ -257,7 +259,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | Implementação incremental | A direção navegável foi autorizada. 132 rotas têm os 937 exemplos e as 3.681 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A [ADR 001](adr/001-tokens-e-contratos.md) registra a geração e o empacotamento dos tokens. Documentar as demais decisões do portal e das dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
-| Identidade e acessibilidade | Marca tipográfica provisória, arquivo oficial pendente e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
+| Identidade e acessibilidade | A marca tipográfica atual foi autorizada e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
 | Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |
 
 A responsabilidade por cada decisão, as exceções aprovadas e as evidências de aceite devem ser registradas no repositório antes de fechar o respectivo requisito. [Histórico](../.codex-context/HISTORY.md) · [Roadmap](../.codex-context/ROADMAP.md)

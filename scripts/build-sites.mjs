@@ -26,22 +26,23 @@ async function copy(path, source) {
 }
 
 const destinations = new Set([
-  '/', '/andamento', ...Object.values(routes), ...navigation.entries.flatMap(entry => entry.route ?? []),
+  '/', '/andamento', '/fluxos', ...Object.values(routes), ...navigation.entries.flatMap(entry => entry.route ?? []),
 ]);
 const shell = (await readFile(resolve(root, 'apps/design-proposal/index.html'), 'utf8'))
   .replace('<html ', '<html data-static-site ');
 const inventory = JSON.parse(await readFile(resolve(root, 'docs/benchmark/example-inventory.json'), 'utf8'));
 const progress = renderProjectProgress(navigation.entries, inventory);
-const dashboard = shell
-  .replace('<title>Nexus UI</title>', '<title>Andamento do projeto · Nexus UI</title>')
-  .replace('<main id="conteudo" tabindex="-1">', match => match + progress)
+const withNavigation = shell
   .replace('</main>', () => '</main><script type="application/json" id="progress-navigation">' +
     JSON.stringify(navigation).replaceAll('<', '\\u003c') + '</script>');
+const dashboard = withNavigation
+  .replace('<title>Nexus UI</title>', '<title>Andamento do projeto · Nexus UI</title>')
+  .replace('<main id="conteudo" tabindex="-1">', match => match + progress);
 if (!dashboard.includes('id="progress-overall"')) throw new Error('Painel estático ausente.');
 const themes = ['light', 'dark'];
 const directions = ['ltr', 'rtl'];
 await Promise.all([
-  ...[...destinations].map(route => write(route.slice(1) + (route === '/' ? '' : '/') + 'index.html', route === '/andamento' ? dashboard : shell)),
+  ...[...destinations].map(route => write(route.slice(1) + (route === '/' ? '' : '/') + 'index.html', route === '/andamento' ? dashboard : route === '/fluxos' ? withNavigation : shell)),
   ...[...proposalAssets].map(([path, source]) => copy(path.slice(1), source)),
   ...await readdir(resolve(root, fonts)).then(names => names.filter(name => name.endsWith('.woff2'))
     .map(name => copy('assets/files/' + name, fonts + '/' + name))),
