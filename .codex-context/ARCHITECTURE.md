@@ -163,3 +163,5 @@ O controlador de conexões mantém histórico e conteúdo de sincronização por
 As páginas editoriais são geradas a partir de uma coleção fictícia. O catálogo e os downloads compartilham filtros, sumário, leitura selecionada por URL e interação local. O editor atualiza a prévia e o checklist a partir dos controles do formulário. [Contratos](../docs/design/lista-pagina-editor-de-artigos.md)
 
 As páginas de estados de serviço usam o módulo de widgets para recuperação, progresso de manutenção e formulários simulados. O catálogo e os downloads compartilham mensagens, links relativos e comportamento local. [Contratos](../docs/design/erro-manutencao-em-breve.md)
+
+O módulo de widgets monta as solicitações de acesso, a busca e a expansão das respostas de ajuda e o cálculo local de preços. A mídia usa o reprodutor existente. A comparação mantém os valores e o período de teste apenas na demonstração. [Contratos](../docs/design/acesso-faq-planos.md)

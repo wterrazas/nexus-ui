@@ -4194,6 +4194,187 @@ function mountServiceEnrollments(root, signal) {
   }, { signal });
 }
 
+function mountDemoAccess(root, signal) {
+  const form = root.querySelector('[data-demo-access]');
+  if (!form) return;
+  const permission = form.querySelector('[data-access-permission]');
+  const need = form.querySelector('[data-access-need]');
+  const status = form.querySelector('[data-help-status="access"]');
+  rewriteDownloadLinks(root, 'data-example-file');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (need.selectedIndex === 0) {
+      status.textContent = 'Selecione o motivo da solicitação.';
+      need.focus();
+      return;
+    }
+    status.textContent = 'Pedido fictício registrado para ' + permission.value.toLowerCase() +
+      ' o relatório. Motivo: ' + need.value + '.';
+  }, { signal });
+}
+
+function mountHelpQuestions(root, signal) {
+  const search = root.querySelector('[data-help-search]');
+  if (!search) return;
+  const doc = root.ownerDocument;
+  const query = search.querySelector('[data-help-query]');
+  const topic = search.querySelector('[data-help-topic]');
+  const feedback = search.querySelector('[data-help-status="search"]');
+  const groups = [...root.querySelectorAll('[data-help-group]')];
+  const questions = new Map([...root.querySelectorAll('[data-help-question]')].map(question => [
+    question.id, { question, text: normalizeDemoSearch([
+      question.closest('[data-help-group]').dataset.helpGroup,
+      question.querySelector('summary').textContent,
+      question.querySelector('p').textContent,
+    ].join(' ')) },
+  ]));
+
+  function filter() {
+    const text = normalizeDemoSearch(query.value);
+    let total = 0;
+    for (const group of groups) {
+      let visible = 0;
+      for (const question of group.querySelectorAll('[data-help-question]')) {
+        const match = (topic.selectedIndex === 0 || topic.value === group.dataset.helpGroup) &&
+          questions.get(question.id).text.includes(text);
+        question.hidden = !match;
+        if (match) visible++;
+      }
+      group.hidden = visible === 0;
+      total += visible;
+    }
+    feedback.textContent = total ? total + (total === 1 ? ' pergunta encontrada.' : ' perguntas encontradas.') :
+      'Nenhuma pergunta encontrada.';
+  }
+
+  function reveal(hash, focus = false) {
+    const target = questions.get(hash.slice(1));
+    if (!target) return;
+    if (target.question.hidden) {
+      query.value = '';
+      topic.selectedIndex = 0;
+      filter();
+    }
+    target.question.open = true;
+    if (focus) {
+      target.question.querySelector('summary').focus({ preventScroll: true });
+      target.question.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  for (const field of [query, topic]) field.addEventListener('input', filter, { signal });
+  root.addEventListener('click', event => {
+    const link = event.target.closest('[data-help-anchor]');
+    if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      if (doc.location.hash !== link.hash) doc.defaultView.history.pushState(null, '', link.hash);
+      reveal(link.hash, true);
+    }
+    const button = event.target.closest('[data-help-action="helpful"]');
+    if (!button) return;
+    const question = button.closest('[data-help-question]');
+    const chosen = button.getAttribute('aria-pressed') !== 'true';
+    for (const choice of question.querySelectorAll('[data-help-action="helpful"]')) {
+      choice.setAttribute('aria-pressed', String(chosen && choice === button));
+    }
+    question.querySelector('[data-help-status="question"]').textContent = !chosen ? 'Avaliação removida.' :
+      button.dataset.value === 'yes' ? 'Resposta marcada como útil.' : 'Resposta marcada como não útil.';
+  }, { signal });
+  doc.defaultView.addEventListener('hashchange', () => reveal(doc.location.hash), { signal });
+  rewriteDownloadLinks(root, 'data-example-file');
+  filter();
+  reveal(doc.location.hash);
+}
+
+function mountPriceComparison(root, signal) {
+  const config = root.querySelector('[data-price-config]');
+  if (!config) return;
+  const period = config.querySelector('[data-price-period]');
+  const currency = config.querySelector('[data-price-currency]');
+  const seats = config.querySelector('[data-price-seats]');
+  const differences = root.querySelector('[data-price-differences]');
+  const offers = [...root.querySelectorAll('[data-price-plan]')];
+  const addons = [...root.querySelectorAll('[data-price-addon]')];
+  const shared = [...root.querySelectorAll('[data-price-shared]')];
+  const estimate = root.querySelector('[data-price-selected]');
+  const configStatus = config.querySelector('[data-help-status="config"]');
+  const trialStatus = root.querySelector('[data-help-status="trial"]');
+  const rate = node => Number(node.dataset.rates.split(',')[currency.selectedIndex]);
+  let selection;
+
+  function effectiveOptions() {
+    const count = seats.valueAsNumber;
+    const valid = seats.validity.valid && Number.isInteger(count);
+    const annual = period.value === 'Anual';
+    const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: currency.value });
+    return { count, valid, annual, price: cents => money.format(cents / 100) };
+  }
+  function eligible(offer, settings) {
+    return settings.valid && settings.count <= Number(offer.dataset.capacity);
+  }
+  function monthlyAddons() {
+    return addons.filter(addon => addon.checked).reduce((sum, addon) => sum + rate(addon), 0);
+  }
+
+  function render() {
+    const settings = effectiveOptions();
+    const { annual, valid, count, price } = settings;
+    const interval = annual ? 'ano' : 'mês';
+    const extra = monthlyAddons() * (annual ? 12 : 1);
+    configStatus.textContent = valid ? 'Estimativa para ' + count + (count === 1 ? ' pessoa' : ' pessoas') +
+      ' · ' + period.value + ' · ' + currency.value + '.' :
+      'Informe uma quantidade inteira de 1 a 100 pessoas.';
+    for (const offer of offers) {
+      const { capacity, pricePlan, planName } = offer.dataset;
+      const unit = annual ? Math.round(rate(offer) * 12 * .8) : rate(offer);
+      const enabled = eligible(offer, settings);
+      offer.querySelector('[data-price-unit]').textContent = price(unit) + ' por pessoa / ' + interval;
+      offer.querySelector('[data-price-total]').textContent = enabled ? 'Total para a equipe: ' + price(unit * count + extra) + ' / ' + interval : '';
+      offer.querySelector('[data-price-capacity]').textContent = valid && !enabled ? 'Este plano comporta até ' + capacity +
+        (Number(capacity) === 1 ? ' pessoa.' : ' pessoas.') : 'Capacidade: ' + capacity + (Number(capacity) === 1 ? ' pessoa.' : ' pessoas.');
+      const button = offer.querySelector('[data-help-action="plan"]');
+      button.disabled = !enabled;
+      button.setAttribute('aria-pressed', String(selection === offer && enabled));
+      const savings = root.querySelector('[data-savings-plan="' + pricePlan + '"]');
+      const full = rate(offer) * 12 * count;
+      const discounted = Math.round(rate(offer) * 12 * .8) * count;
+      savings.querySelector('[data-savings-before]').textContent = enabled ? price(full) : '—';
+      savings.querySelector('[data-savings-after]').textContent = enabled ? price(discounted) : '—';
+      savings.querySelector('[data-savings-delta]').textContent = enabled ? price(full - discounted) : '—';
+      if (selection === offer) estimate.textContent = enabled ? 'Plano selecionado: ' + planName +
+        '. Estimativa: ' + price(unit * count + extra) + ' / ' + interval + '.' : 'O plano selecionado não comporta a equipe. Escolha outra oferta.';
+    }
+    for (const addon of addons) {
+      addon.closest('label').querySelector('[data-addon-price]').textContent =
+        '· ' + price(rate(addon) * (annual ? 12 : 1)) + ' por equipe / ' + interval;
+    }
+    for (const row of shared) row.hidden = differences.selectedIndex === 1;
+  }
+
+  root.addEventListener('input', event => {
+    const control = event.target;
+    if (control !== differences && !config.contains(control) && !addons.includes(control)) return;
+    if (control !== differences) trialStatus.textContent = '';
+    render();
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-help-action]');
+    if (!button) return;
+    if (button.dataset.helpAction === 'plan') {
+      selection = button.closest('[data-price-plan]');
+      trialStatus.textContent = '';
+      render();
+    } else if (button.dataset.helpAction === 'trial') {
+      if (!selection || !eligible(selection, effectiveOptions())) {
+        trialStatus.textContent = 'Selecione um plano compatível para simular o teste.';
+        return;
+      }
+      trialStatus.textContent = 'Teste fictício de 14 dias iniciado para ' + selection.dataset.planName + '.';
+    }
+  }, { signal });
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -4226,6 +4407,9 @@ export function mountWidgets(root) {
   mountServiceMaintenance(root, signal);
   mountServiceLaunch(root, signal);
   mountServiceEnrollments(root, signal);
+  mountDemoAccess(root, signal);
+  mountHelpQuestions(root, signal);
+  mountPriceComparison(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

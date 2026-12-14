@@ -150,6 +150,10 @@ const missingPage = componentFamilies['pagina-de-erro'];
 const maintenancePage = componentFamilies.manutencao;
 const comingSoonPage = componentFamilies['em-breve'];
 const serviceStateFamilies = [missingPage, maintenancePage, comingSoonPage];
+const restrictedPage = componentFamilies['acesso-restrito'];
+const faqPage = componentFamilies['perguntas-frequentes'];
+const pricingPage = componentFamilies['planos-e-precos'];
+const helpPricingFamilies = [restrictedPage, faqPage, pricingPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1733,6 +1737,73 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkHelpPricing(page, family) {
+  const status = name => page.locator('[data-help-status="' + name + '"]');
+  if (family === restrictedPage) {
+    const need = page.getByLabel('Necessidade de acesso');
+    const request = page.getByRole('button', { name: 'Solicitar permissão fictícia' });
+    await request.press('Enter');
+    await expect(need).toBeFocused();
+    await expect(status('access')).toHaveText('Selecione o motivo da solicitação.');
+    await page.getByLabel('Permissão solicitada').selectOption('Comentar');
+    await need.selectOption('Colaboração de projeto');
+    await request.press('Enter');
+    await expect(status('access')).toHaveText('Pedido fictício registrado para comentar o relatório. Motivo: Colaboração de projeto.');
+    await expect(page.getByRole('link', { name: 'Abrir perguntas frequentes' })).toHaveAttribute('href', page.url().startsWith('file:')
+      ? /^\.\/(nexus-)?perguntas-frequentes\.html$/ : '/catalogo/paginas/area-pessoal/perguntas-frequentes');
+    return;
+  }
+
+  if (family === faqPage) {
+    const search = page.getByLabel('Buscar perguntas');
+    await search.fill('autenticacao');
+    await expect(status('search')).toHaveText('2 perguntas encontradas.');
+    await search.clear();
+    await page.getByLabel('Assunto das perguntas').selectOption('Calendário');
+    await search.fill('compromisso');
+    await expect(status('search')).toHaveText('2 perguntas encontradas.');
+    const plan = page.locator('#ajuda-planos');
+    await expect(plan).toBeHidden();
+    await page.getByRole('link', { name: 'Onde comparo planos e vagas?' }).press('Enter');
+    await expect(plan).toHaveAttribute('open', '');
+    await expect(plan.locator('summary')).toBeFocused();
+    await plan.getByRole('button', { name: 'Útil', exact: true }).press('Enter');
+    await expect(plan.locator('[data-help-status]')).toHaveText('Resposta marcada como útil.');
+    await plan.getByRole('button', { name: 'Não útil', exact: true }).press('Enter');
+    await expect(plan.getByRole('button', { name: 'Útil', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(plan.locator('[data-help-status]')).toHaveText('Resposta marcada como não útil.');
+    await plan.locator('summary').press('Enter');
+    await expect(plan).not.toHaveAttribute('open', '');
+    await expect.poll(() => page.locator('video').evaluate(video => video.readyState)).toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'Entrada da equipe' }).press('Enter');
+    await expect(page.locator('[data-video-status]')).toHaveText('Trecho selecionado em 0:04.');
+    return;
+  }
+
+  const size = page.getByLabel('Quantidade de pessoas');
+  await size.fill('5');
+  await expect(page.getByRole('button', { name: 'Selecionar Individual' })).toBeDisabled();
+  await page.getByLabel('Moeda dos preços').selectOption('USD');
+  await page.getByLabel('Período de cobrança').selectOption('Anual');
+  await page.getByLabel(/Suporte prioritário/).check();
+  const studio = page.locator('[data-price-plan="estudio"]');
+  await expect(studio.locator('[data-price-total]')).toContainText('1.704,00');
+  await expect(page.locator('[data-savings-plan="estudio"] [data-savings-delta]')).toContainText('384,00');
+  await page.getByLabel('Exibir características').selectOption('Somente diferenças');
+  await expect(page.getByRole('rowheader', { name: 'Agenda e projetos' })).toBeHidden();
+  const selectStudio = page.getByRole('button', { name: 'Selecionar Estúdio' });
+  await selectStudio.press('Enter');
+  const trial = page.getByRole('button', { name: 'Iniciar teste fictício' });
+  await trial.press('Enter');
+  await expect(status('trial')).toHaveText('Teste fictício de 14 dias iniciado para Estúdio.');
+  await size.fill('24');
+  await expect(selectStudio).toBeDisabled();
+  await trial.press('Enter');
+  await expect(status('trial')).toHaveText('Selecione um plano compatível para simular o teste.');
+  await page.getByRole('button', { name: 'Selecionar Agência' }).press('Enter');
+  await expect(page.locator('[data-price-selected]')).toContainText('Plano selecionado: Agência.');
+}
+
 async function checkServiceStates(page, family) {
   const status = name => page.locator('[data-service-status="' + name + '"]');
   if (family === missingPage) {
@@ -3156,6 +3227,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (helpPricingFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkHelpPricing(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (serviceStateFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkServiceStates(consumer, family);
@@ -3452,6 +3528,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of helpPricingFamilies) {
+    await open(family.route);
+    await checkHelpPricing(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
