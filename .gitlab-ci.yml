@@ -14,7 +14,7 @@ nexus-release:
     NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
   script:
     - npm ci
-    - apt-get update && apt-get install -y --no-install-recommends python3-jsonschema
+    - apt-get update && apt-get install -y --no-install-recommends python3-jsonschema python3-yaml
     - node node_modules/@playwright/test/cli.js install --with-deps chromium firefox --only-shell
     - npm run release:verify
   artifacts:

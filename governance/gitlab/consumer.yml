@@ -1,0 +1,55 @@
+# Nexus UI 0.2.0 · CLI 1.0.0 · contrato 1 · perfil feedback-cobrancas-v1
+# Include from a trusted CI configuration. The project must provide build and test stages.
+nexus-consumer-build:
+  stage: build
+  image: node:24.22.3-trixie
+  allow_failure: false
+  timeout: 20m
+  rules: &nexus-rules
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - npm ci
+    - npm run build
+    - test -f dist/index.html
+    - test -f dist/nexus-ui.json
+  artifacts:
+    expire_in: 1 day
+    paths: [dist/]
+
+nexus-consumer-audit:
+  stage: test
+  image: node:24.22.3-trixie
+  needs:
+    - job: nexus-consumer-build
+      artifacts: true
+  rules: *nexus-rules
+  allow_failure: false
+  timeout: 30m
+  environment:
+    name: nexus-review
+    action: verify
+  variables:
+    GIT_STRATEGY: empty
+  cache:
+    key: nexus-audit-564b393-node24
+    paths: [.npm/]
+  script:
+    - |
+      set -eu
+      pin=564b393b6639c963759391f8ed79fb2ba19c195b
+      tooling=$(mktemp -d)
+      git -C "$tooling" init --quiet
+      git -C "$tooling" fetch --depth=1 https://github.com/wterrazas/nexus-ui.git "$pin"
+      git -C "$tooling" checkout --quiet --detach FETCH_HEAD
+      test "$(git -C "$tooling" rev-parse HEAD)" = "$pin"
+      npm ci --prefix "$tooling" --ignore-scripts --cache "$PWD/.npm"
+      node "$tooling/node_modules/@playwright/test/cli.js" install --with-deps chromium --only-shell
+      "$tooling/governance/cli/gate.sh" "$PWD/dist" "$PWD/nexus-report"
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - nexus-report/audit.json
+      - nexus-report/audit.html
+      - nexus-report/audit.md

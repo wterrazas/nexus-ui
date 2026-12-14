@@ -31,6 +31,7 @@ try {
   run('node', '--test', '--test-isolation=none');
   npm('sites:build');
   run('python3', 'governance/check.py');
+  run('python3', 'governance/gitlab/check.py');
   npm('release:build');
   assert.equal(await readFile(resolve(out, 'SHA256SUMS'), 'utf8'),
     await readFile(resolve('release', pkg.version, 'SHA256SUMS'), 'utf8'), 'Distribuição divergente da versão registrada');

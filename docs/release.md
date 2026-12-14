@@ -14,7 +14,7 @@ Carregue a folha Bootstrap correspondente à direção, depois a fonte local e o
 
 ## Reproduzir a validação
 
-Em Linux com Node 24, npm 11, Python 3 com jsonschema, GNU tar, coreutils e as dependências de sistema do Playwright, execute na raiz do projeto em checkout limpo:
+Em Linux com Node 24, npm 11, Python 3 com jsonschema e PyYAML, GNU tar, coreutils e as dependências de sistema do Playwright, execute na raiz do projeto em checkout limpo:
 
 ```sh
 npm ci

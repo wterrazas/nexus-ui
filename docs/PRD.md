@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.53 |
+| Versão do documento | 1.54 |
 | Data | 14 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -85,7 +85,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Núcleo e catálogo por lotes | 5 de 5 marcos concluídos | [APIs do núcleo](../packages/README.md), [geração de tokens](adr/001-tokens-e-contratos.md) e validação do pacote em consumidor isolado. A revisão detalhada por variante continua na fase de paridade. 132 rotas do catálogo têm 937 exemplos e 3.681 variantes vinculados ao inventário. O último lote do inventário cobre Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. As duas rodadas de [revisão de acessibilidade](design/revisao-acessibilidade-catalogo.md) cobrem busca, navegação para exemplos, autenticação, tabelas, gráficos e mídia. A primeira amostra com Orca confirmou busca, diálogo, erros de autenticação, paginação e dados de gráfico. O responsável aceitou a etapa com leitor de tela com base nessa amostra. A paridade segue em verificação. |
 | Catálogo de referência e fluxos completos | 3 de 4 marcos concluídos | [Modelos e fila de atendimento](design/modelos-e-fluxos.md) com dados fictícios. Marca em texto autorizada. O aceite formal aguarda a revisão restante. |
 | Integração e release | 4 de 4 marcos concluídos | [Versão 0.2.0](release.md) com distribuição local e npm reproduzíveis, consumidores HTML e Angular, referências visuais e pipeline local de verificação. [Orçamentos e medições](adr/002-release.md). |
-| Governança | 2 de 3 | [Descoberta e skills](agentes.md) e [CLI com relatórios](auditoria.md) validadas no perfil de cobranças HTML e Angular. Falta o template GitLab dos consumidores. |
+| Governança | 3 de 3 marcos concluídos | [Descoberta e skills](agentes.md), [CLI com relatórios](auditoria.md) e [template GitLab](gitlab-consumidores.md) validados localmente no perfil de cobranças. O bloqueio efetivo de merge depende da configuração de cada projeto. |
 
 ## Dependências e decisões em aberto
 

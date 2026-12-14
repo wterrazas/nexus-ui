@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.70 |
+| Versão do documento | 1.71 |
 | Data | 14 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
@@ -262,7 +262,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | --- | --- |
 | Implementação incremental | A direção navegável foi autorizada. 132 rotas têm os 937 exemplos e as 3.681 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A [ADR 001](adr/001-tokens-e-contratos.md) registra a geração e o empacotamento dos tokens. Documentar as demais decisões do portal e das dependências avançadas. |
-| Contratos e governança | REQ-10 e REQ-11 validados com os contratos v1, as skills e a [CLI 1.0.0](auditoria.md) para o perfil de cobranças. A suíte exercita os códigos 0, 1 e 2. Falta o template GitLab para consumidores. |
+| Contratos e governança | REQ-10 e REQ-11 validados com os contratos v1, as skills e a [CLI 1.0.0](auditoria.md) para o perfil de cobranças. A suíte exercita os códigos 0, 1 e 2. O [template GitLab 1.0.0](gitlab-consumidores.md) fixa a CLI em `564b393` e separa o build da verificação. A execução local exige revisão externa ao consumidor, gera três relatórios e falha com código 1 ou 2. A implantação em um runner remoto e as permissões do projeto consumidor permanecem externas ao teste. |
 | Identidade e acessibilidade | A marca tipográfica atual foi autorizada e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
 | Consumo e desempenho | Distribuições, consumidores e limites registrados na [ADR 002](adr/002-release.md). Consolidar cobertura de linhas dos testes de navegador e acompanhar as medições em novas versões. |
 

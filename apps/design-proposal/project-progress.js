@@ -40,7 +40,7 @@ const stages = [
   ['Governança', [
     [true, '<a href="/ia">Contratos, schemas, llms.txt e skills de adoção e auditoria.</a>'],
     [true, `<a href="${repository}docs/auditoria.md">CLI de auditoria e relatórios HTML, JSON e Markdown.</a>`],
-    [false, 'Validar template GitLab com gate de 95% e cenários de certificação.'],
+    [true, `<a href="${repository}docs/gitlab-consumidores.md">Template GitLab e limite de 95% validados localmente.</a>`],
   ]],
 ];
 
@@ -107,6 +107,7 @@ export function renderProjectProgress(entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
+      <p>A <a href="${repository}docs/auditoria.md">CLI de auditoria</a> gera relatórios HTML, JSON e Markdown. O <a href="${repository}docs/gitlab-consumidores.md">template GitLab</a> foi testado localmente com os consumidores de referência.</p>
       <p><a href="/ia">IA e agentes</a> reúne os contratos v1 e o instalador das duas skills.</p>
       <p><a href="${repository}docs/release.md">Integração e release 0.2.0</a> inclui os pacotes local e npm e a validação dos consumidores HTML e Angular.</p>
       <p><a href="/fluxos">Modelos e fluxos</a> reúne 62 destinos e uma fila de atendimento com dados fictícios.</p>

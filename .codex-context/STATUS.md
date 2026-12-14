@@ -2,6 +2,13 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- **18 de 19 marcos (94,7%)**. A governança chegou a 3 de 3. O único marco em aberto é a revisão restante e o aceite formal de paridade. A contagem detalhada segue em 30 de 132 rotas e 683 de 3.681 variantes (18,6%). Restam 2.998 variantes.
+- O [template de consumidores](../docs/gitlab-consumidores.md) fixa a CLI na revisão `564b393`. Os comandos dos dois jobs foram reproduzidos localmente com um projeto temporário, checkout limpo do GitHub, npm ci e Chromium com as bibliotecas de sistema já instaladas. Com revisão sintética, a execução produziu os três relatórios e aprovou 62/62 verificações. A revisão vencida impediu a aprovação com 96,5% e a negativa reprovou com a mesma nota. O teste de fronteira reprovou a fração inferior a 95% mesmo quando exibida como 95,00%. O runner GitLab e a configuração real de merge não foram testados.
+
+- Verificação final do painel, inclusive sem API e sem JavaScript, confirmou 18 marcos concluídos e um pendente. Passaram os 35 testes Node, as verificações do navegador e da área de IA, os schemas, a estrutura do template e a inspeção de 660 HTMLs. Os hashes da distribuição 0.2.0 foram preservados.
+
+## Histórico de governança
+
 - A [CLI 1.0.0](../docs/auditoria.md) conclui o REQ-11 nos consumidores de referência HTML e Angular. O perfil de cobranças tem 62 verificações em quatro contextos. A aprovação usa revisão simulada apenas em testes isolados. A alteração de espaçamento resultou em 82,5% e a modificação do pacote em 90% com falha crítica. A restauração voltou a 100%. Faltam REQ-12 e o aceite de paridade. Total de 17 de 19 (89,5%).
 - [IA e agentes](../docs/agentes.md) conclui o REQ-10. O painel registra 16 de 19 marcos (84,2%) e governança registra 1 de 3 (33,3%). Faltam a CLI de auditoria, a certificação GitLab dos consumidores e a revisão restante para o aceite de paridade.
 - Os schemas Draft 7 passaram com as entradas geradas e rejeitaram dados incompletos e versões inválidas. Instalador, consultas e compatibilidade foram testados em projeto temporário com o pacote da release. A descoberta automática por um modelo em sessão interativa não foi avaliada.
