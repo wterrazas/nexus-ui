@@ -158,6 +158,10 @@ const invoiceListPage = componentFamilies['lista-de-faturas'];
 const invoicePreviewPage = componentFamilies['previa-da-fatura'];
 const invoiceEditPage = componentFamilies['editar-fatura'];
 const invoiceFamilies = [invoiceListPage, invoicePreviewPage, invoiceEditPage];
+const newInvoicePage = componentFamilies['nova-fatura'];
+const loginPage = componentFamilies.entrar;
+const signupPage = componentFamilies['cadastro-de-conta'];
+const invoiceAuthFamilies = [newInvoicePage, loginPage, signupPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1741,6 +1745,93 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkInvoiceAuth(page, family) {
+  if (family === newInvoicePage) {
+    const origin = page.getByRole('combobox', { name: 'Origem da fatura', exact: true });
+    const apply = page.getByRole('button', { name: 'Aplicar origem da fatura' });
+    await origin.selectOption('Duplicação');
+    await page.getByLabel('Fatura que será duplicada').selectOption({ label: 'NX-1042' });
+    await apply.press('Enter');
+    await expect(page.getByLabel('Descrição do item 1')).toHaveValue('Pesquisa de produto');
+    await origin.selectOption('Orçamento');
+    await apply.press('Enter');
+    await expect(page.getByLabel('Projeto da fatura')).toHaveValue('Campanha Aurora');
+    await page.getByRole('button', { name: 'Adicionar Deslocamento', exact: true }).press('Enter');
+    await expect(page.getByLabel('Descrição do item 3')).toHaveValue('Deslocamento');
+    await page.getByLabel('Tipo de desconto').selectOption('Percentual');
+    await page.getByLabel('Valor do desconto').fill('10');
+    await page.getByLabel('Tratamento tributário').selectOption('Alíquota padrão');
+    await expect(page.locator('[data-invoice-total]')).toContainText('394,20');
+    await page.getByLabel('Tipo de desconto').selectOption('Valor fixo');
+    await page.getByLabel('Valor do desconto').fill('15');
+    await expect(page.locator('[data-invoice-total]')).toContainText('420,00');
+    await page.getByLabel('Conta bancária fictícia').selectOption('Conta em NOK');
+    await page.getByRole('button', { name: 'Inserir agradecimento' }).press('Enter');
+    await page.getByRole('button', { name: 'Criar fatura fictícia' }).press('Enter');
+    await expect(page.locator('[data-invoice-feedback="edit"]')).toContainText('Fatura fictícia criada');
+    await expect(page.getByRole('link', { name: 'Abrir a prévia da fatura' })).toBeVisible();
+    await expect(page.locator('[data-invoice-origin-controls]')).toBeHidden();
+    return;
+  }
+
+  const carousel = page.locator('[data-nexus-carousel]');
+  await expect(carousel.getByRole('heading', { name: 'Projetos do estúdio' })).toBeVisible();
+  await carousel.getByRole('button', { name: 'Próximo', exact: true }).press('Enter');
+  await expect(carousel.getByRole('heading', { name: 'Conversa com a equipe' })).toBeVisible();
+  await carousel.getByRole('button', { name: 'Próximo', exact: true }).press('Enter');
+  await expect(carousel.getByRole('heading', { name: 'Carteira de faturas' })).toBeVisible();
+  await carousel.getByRole('button', { name: 'Anterior', exact: true }).press('Enter');
+  await expect(carousel.getByRole('heading', { name: 'Conversa com a equipe' })).toBeVisible();
+  await carousel.getByRole('button', { name: 'Iniciar reprodução', exact: true }).press('Enter');
+  await carousel.getByRole('button', { name: 'Pausar reprodução', exact: true }).press('Enter');
+
+  const feedback = page.locator('[data-auth-status="form"]');
+  await page.getByRole('button', { name: 'Google', exact: true }).press('Enter');
+  await expect(page.locator('[data-auth-status="providers"]')).toContainText('Google');
+  if (family === loginPage) {
+    const email = page.getByLabel('E-mail de teste');
+    const password = page.getByLabel('Senha de teste');
+    await email.fill('lia@example.invalid');
+    await password.fill('incorreta');
+    await page.getByRole('button', { name: 'Mostrar senha', exact: true }).press('Enter');
+    await expect(password).toHaveAttribute('type', 'text');
+    const enter = page.getByRole('button', { name: 'Entrar na demonstração' });
+    await enter.press('Enter');
+    await expect(feedback).toContainText('Use o e-mail e a senha de teste');
+    await password.fill('demo-nexus-2026');
+    await page.getByLabel('Manter sessão de demonstração').check();
+    await enter.press('Enter');
+    await expect(feedback).toHaveText('Entrada fictícia concluída.');
+    await expect(password).toHaveValue('');
+    await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Simular link por e-mail' }).press('Enter');
+    await expect(page.locator('[data-auth-status="providers"]')).toHaveText('Link por e-mail simulado nesta página.');
+    await page.getByRole('button', { name: 'Encerrar sessão fictícia' }).press('Enter');
+    await expect(feedback).toHaveText('Sessão fictícia encerrada.');
+    return;
+  }
+
+  const wizard = page.locator('[data-nexus-wizard]');
+  const next = wizard.getByRole('button', { name: 'Avançar' });
+  await wizard.getByLabel('Nome para o assistente').fill('Lia de teste');
+  await next.press('Enter');
+  await wizard.getByLabel('Nome do estúdio fictício').fill('Estúdio de exemplo');
+  await next.press('Enter');
+  await wizard.getByLabel('Pessoas na equipe fictícia').fill('3');
+  await next.press('Enter');
+  await expect(wizard.locator('[data-wizard-value="wizard-studio"]')).toHaveText('Estúdio de exemplo');
+  await wizard.getByRole('button', { name: 'Concluir' }).press('Enter');
+  await expect(page.locator('[data-auth-status="wizard"]')).toHaveText('Configuração fictícia da conta concluída.');
+  await page.getByLabel('Nome de exemplo').fill('Lia de teste');
+  await page.getByLabel('E-mail de cadastro fictício').fill('lia@example.invalid');
+  await page.getByLabel('Senha fictícia de cadastro').fill('senha-de-exemplo');
+  await page.getByLabel('Aceito os termos da demonstração').check();
+  await page.getByLabel('Incluir preferência por novidades').check();
+  await page.getByRole('button', { name: 'Concluir cadastro fictício' }).press('Enter');
+  await expect(feedback).toHaveText('Cadastro fictício concluído. Preferência por novidades registrada nesta página.');
+  await expect(page.getByLabel('Senha fictícia de cadastro')).toHaveValue('');
+}
+
 async function checkInvoices(page, family) {
   const reset = await page.evaluate(() => {
     try {
@@ -3316,6 +3407,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (invoiceAuthFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkInvoiceAuth(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (invoiceFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkInvoices(consumer, family);
@@ -3622,6 +3718,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of invoiceAuthFamilies) {
+    await open(family.route);
+    await checkInvoiceAuth(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

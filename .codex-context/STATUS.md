@@ -2,6 +2,12 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Nova fatura, Entrar e Cadastro de conta](../docs/design/nova-fatura-e-autenticacao.md) vinculou 14 exemplos e 64 variantes. A cobertura é de 119 de 132 rotas (90,2%), 821 de 937 exemplos (87,6%) e 3.399 de 3.681 variantes (92,3%).
+- Passaram os 25 testes automatizados e a checagem das 132 rotas. O build confirmou as três rotas, o painel e 12 downloads. A validação dirigida cobriu origens, itens, descontos e criação de fatura, carrosséis, entrada simulada, marcador após recarregar, provedores de exemplo, aceite de termos e assistente de cadastro. Os HTMLs foram exercitados com a rede bloqueada. A rodada completa sinalizou contraste na navegação ao sair da ficha do carrossel. O achado não se repetiu nas verificações isoladas em claro e escuro nem na segunda rodada completa, que chegou ao bloqueio do Chromium ao abrir o primeiro download por `file:`.
+- Próximo lote entre os destinos ainda sem vínculos. Verificação de e-mail, Redefinição de senha e Recuperação de senha. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de lista, prévia e edição de faturas
+
 - O [lote de Lista de faturas, Prévia da fatura e Editar fatura](../docs/design/lista-previa-edicao-faturas.md) vinculou 17 exemplos e 58 variantes. A cobertura é de 116 de 132 rotas (87,9%), 807 de 937 exemplos (86,1%) e 3.335 de 3.681 variantes (90,6%).
 - Passaram os 25 testes automatizados e a checagem das 132 rotas. O build confirmou as três rotas, o painel e 12 downloads. A validação dirigida cobriu filtros e exportação, pagamentos, movimentação de itens, descontos e tributos em centavos, confirmação de exclusão e o caminho completo de edição e pagamento da mesma fatura, inclusive nos HTMLs com a rede bloqueada.
 - Próximo lote entre os destinos ainda sem vínculos. Nova fatura, Entrar e Cadastro de conta. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

@@ -4422,12 +4422,13 @@ function invoiceLocalStore(doc, seed) {
 
 function invoiceDemoContext(root, data) {
   const doc = root.ownerDocument;
-  const { clients, seed } = JSON.parse(data.textContent);
+  const { clients, seed, draft, sources } = JSON.parse(data.textContent);
   const store = invoiceLocalStore(doc, seed);
   const find = selector => root.querySelector(selector);
   const message = (name, text) => { find('[data-invoice-feedback="' + name + '"]').textContent = text; };
   const id = new URLSearchParams(doc.location.search).get('fatura');
-  const invoice = id === null ? store.invoices[0] : store.invoices.find(record => record.id === id);
+  const creating = data.dataset.invoiceDemo === 'new';
+  const invoice = id === null ? (creating ? undefined : store.invoices[0]) : store.invoices.find(record => record.id === id);
   function persist(name, text) {
     message(name, text + (store.persist() ? '' : ' Alteração disponível só nesta página.'));
   }
@@ -4447,7 +4448,7 @@ function invoiceDemoContext(root, data) {
       return item;
     }));
   }
-  return { doc, store, invoice, clients, find, message, persist, updateLinks, listItems };
+  return { doc, store, invoice, clients, creating, explicit: id !== null, draft, sources, find, message, persist, updateLinks, listItems };
 }
 
 function mountInvoiceList(root, context, signal) {
@@ -4597,17 +4598,36 @@ function mountInvoicePreview(root, context, signal) {
 }
 
 function mountInvoiceEditor(root, context, signal) {
-  const { doc, store, clients, find, message, persist, updateLinks } = context;
+  const { doc, store, clients, creating, explicit, draft, sources, find, message, persist, updateLinks } = context;
   const form = find('#invoice-edit');
   const items = find('[data-invoice-items]');
   const template = find('[data-invoice-item-template]');
-  const dialog = find('#invoice-delete-heading').closest('dialog');
+  const dialog = find('#invoice-delete-heading')?.closest('dialog');
+  const origins = find('[data-invoice-origin-controls]');
+  const origin = origins?.querySelector('[data-invoice-origin]');
+  const copySource = origins?.querySelector('[data-invoice-copy-source]');
+  const createButton = form.querySelector('button[type="submit"]');
+  const previewLink = find('[data-example-file="previa-da-fatura"]');
   const remove = form.querySelector('[data-invoice-action="delete-invoice"]');
   const reminders = [...root.querySelectorAll('[data-invoice-reminder]')];
   const field = name => form.elements.namedItem(name);
   const details = ['number', 'client', 'project', 'issue', 'order', 'currency', 'tax', 'discountType', 'bank', 'notes'];
   let selected = context.invoice;
-  let working = selected && structuredClone(selected);
+  let working = selected ? structuredClone(selected) : creating && !explicit ? startDraft('Em branco') : undefined;
+
+  function nextNumber() {
+    const last = store.invoices.flatMap(row => [row.id, row.number]).reduce((max, value) => {
+      const match = /^NX-(\d{1,9})$/.exec(value);
+      return match ? Math.max(max, Number(match[1])) : max;
+    }, 1042);
+    return 'NX-' + String(last + 1);
+  }
+  function startDraft(kind, source) {
+    const original = kind === 'Duplicação' ? source : sources[kind];
+    return { ...structuredClone(draft), ...structuredClone(original ?? {}),
+      id: '', number: nextNumber(), stage: 'Rascunho', issue: draft.issue, paid: 0, events: [],
+      bank: original?.bank === 'Conta em NOK' ? 'Conta em NOK' : 'Conta em EUR' };
+  }
   const money = cents => invoiceAmount(cents, working.currency);
 
   function disableEditing() {
@@ -4700,7 +4720,7 @@ function mountInvoiceEditor(root, context, signal) {
       field(!working.number ? 'number' : 'project').focus();
       return false;
     }
-    if (store.invoices.some(row => row.id !== selected.id && row.number === working.number)) {
+    if (store.invoices.some(row => row.id !== selected?.id && row.number === working.number)) {
       message('edit', 'Já existe uma fatura com esse número.');
       field('number').focus();
       return false;
@@ -4729,6 +4749,34 @@ function mountInvoiceEditor(root, context, signal) {
     loadFields();
     renderItems();
     updateLinks(root, record.id);
+    if (creating) {
+      origins.hidden = true;
+      previewLink.hidden = false;
+      createButton.textContent = 'Salvar fatura';
+    }
+  }
+
+  function updateOrigin() {
+    const duplicate = origin.value === 'Duplicação';
+    copySource.disabled = !duplicate;
+    copySource.closest('label').hidden = !duplicate;
+  }
+  if (origin) {
+    copySource.replaceChildren(...[['', 'Selecione'], ...store.invoices.map(row => [row.id, row.number])].map(([id, name]) => {
+      const option = doc.createElement('option');
+      option.value = id;
+      option.textContent = name;
+      return option;
+    }));
+    origin.addEventListener('change', updateOrigin, { signal });
+    updateOrigin();
+  }
+
+  function appendItem(item) {
+    working.items.push(item);
+    renderItems();
+    focusLine(working.items.length - 1);
+    message('items', 'Novo item adicionado.');
   }
 
   function move(index, offset, action) {
@@ -4743,12 +4791,21 @@ function mountInvoiceEditor(root, context, signal) {
   const actions = {
     up: (_, index) => move(index, -1, 'up'),
     down: (_, index) => move(index, 1, 'down'),
-    'add-item': () => {
-      working.items.push({ description: '', detail: '', quantity: 1, price: 0 });
+    'apply-origin': () => {
+      const kind = origin.value;
+      const source = store.invoices.find(row => row.id === copySource.value);
+      if (kind === 'Duplicação' && !source) {
+        message('origin', 'Selecione a fatura de origem.');
+        copySource.focus();
+        return;
+      }
+      working = startDraft(kind, source);
+      loadFields();
       renderItems();
-      focusLine(working.items.length - 1);
-      message('items', 'Novo item adicionado.');
+      message('origin', 'Origem aplicada: ' + kind + '.');
     },
+    'add-item': () => appendItem({ description: '', detail: '', quantity: 1, price: 0 }),
+    'suggest-item': button => appendItem({ description: button.dataset.description, detail: '', quantity: 1, price: Number(button.dataset.price) }),
     'duplicate-item': (_, index) => {
       working.items.splice(index + 1, 0, { ...working.items[index] });
       renderItems();
@@ -4803,13 +4860,20 @@ function mountInvoiceEditor(root, context, signal) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!validate()) return;
+    if (!selected) {
+      const record = { ...structuredClone(working), id: nextNumber(), events: ['Rascunho criado na demonstração.'] };
+      store.invoices.unshift(record);
+      replaceSelection(record);
+      persist('edit', 'Fatura fictícia criada: ' + record.number + '.');
+      return;
+    }
     working.events.push('Edição da fatura salva na demonstração.');
     if (working.paid && working.paid >= invoiceTotals(working).total) working.stage = 'Paga';
     else if (working.stage === 'Paga') working.stage = 'Enviada';
     Object.assign(selected, structuredClone(working));
     persist('edit', 'Fatura salva nesta demonstração.');
   }, { signal });
-  dialog.addEventListener('close', () => {
+  dialog?.addEventListener('close', () => {
     if (dialog.returnValue !== 'confirm') {
       remove.focus();
       return;
@@ -4823,15 +4887,122 @@ function mountInvoiceEditor(root, context, signal) {
   }, { signal });
   loadFields();
   renderItems();
-  updateLinks(root, selected.id);
+  if (selected) {
+    updateLinks(root, selected.id);
+    if (creating) {
+      origins.hidden = true;
+      createButton.textContent = 'Salvar fatura';
+    }
+  } else {
+    previewLink.hidden = true;
+    rewriteDownloadLinks(root, 'data-example-file');
+  }
 }
 
 function mountDemoInvoices(root, signal) {
   const data = root.querySelector('[data-invoice-demo]');
   if (!data) return;
   const context = invoiceDemoContext(root, data);
-  const mount = { list: mountInvoiceList, preview: mountInvoicePreview, edit: mountInvoiceEditor };
+  const mount = { list: mountInvoiceList, preview: mountInvoicePreview, edit: mountInvoiceEditor, new: mountInvoiceEditor };
   mount[data.dataset.invoiceDemo](root, context, signal);
+}
+
+function mountAuthDemo(root, signal) {
+  const form = root.querySelector('[data-auth-form]');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const mode = form.dataset.authForm;
+  const email = form.querySelector('[data-auth-email]');
+  const password = form.querySelector('[data-auth-secret]');
+  const show = form.querySelector('[data-auth-visibility]');
+  const end = form.querySelector('[data-auth-end]');
+  const feedback = form.querySelector('[data-auth-status="form"]');
+  const key = 'nexus-ui-demo-session';
+
+  function showPassword(visible) {
+    password.type = visible ? 'text' : 'password';
+    show.setAttribute('aria-pressed', String(visible));
+  }
+  function testEmail() {
+    return /^[^@\s]+@(?:[a-z0-9-]+\.)*example\.invalid$/i.test(email.value.trim());
+  }
+  function setRemembered(active) {
+    try {
+      if (active) doc.defaultView.sessionStorage.setItem(key, 'active');
+      else doc.defaultView.sessionStorage.removeItem(key);
+    } catch {
+      // The simulated session remains available on the current page.
+    }
+  }
+  if (end) {
+    try {
+      if (doc.defaultView.sessionStorage.getItem(key) === 'active') {
+        end.hidden = false;
+        feedback.textContent = 'Sessão fictícia restaurada nesta aba.';
+      }
+    } catch {
+      // Storage is optional in autonomous HTML files.
+    }
+    end.addEventListener('click', () => {
+      setRemembered(false);
+      end.hidden = true;
+      feedback.textContent = 'Sessão fictícia encerrada.';
+      email.focus();
+    }, { signal });
+  }
+
+  show.addEventListener('click', () => showPassword(show.getAttribute('aria-pressed') === 'false'), { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (mode === 'login') {
+      if (email.value.trim().toLowerCase() !== 'lia@example.invalid' || password.value !== 'demo-nexus-2026') {
+        feedback.textContent = 'Use o e-mail e a senha de teste indicados no exemplo.';
+        password.focus();
+        return;
+      }
+      setRemembered(form.querySelector('[data-auth-remember]').checked);
+      end.hidden = false;
+      feedback.textContent = 'Entrada fictícia concluída.';
+    } else {
+      const name = form.querySelector('#auth-signup-name');
+      if (!name.value.trim() || !testEmail()) {
+        feedback.textContent = !name.value.trim() ? 'Informe um nome para a demonstração.' :
+          'Use um endereço de exemplo terminado em example.invalid.';
+        (!name.value.trim() ? name : email).focus();
+        return;
+      }
+      feedback.textContent = 'Cadastro fictício concluído.' + (form.querySelector('[data-auth-updates]').checked ?
+        ' Preferência por novidades registrada nesta página.' : '');
+    }
+    password.value = '';
+    showPassword(false);
+  }, { signal });
+
+  const providers = root.querySelector('[data-auth-providers]');
+  const providerStatus = providers.querySelector('[data-auth-status="providers"]');
+  const providerNames = { google: 'Google', apple: 'Apple', microsoft: 'Microsoft', key: 'chave de acesso de teste' };
+  providers.addEventListener('click', event => {
+    const button = event.target.closest('[data-auth-provider]');
+    if (!button) return;
+    const provider = button.dataset.authProvider;
+    if (provider === 'email') {
+      if (!testEmail()) {
+        providerStatus.textContent = 'Preencha um e-mail de exemplo para simular o link.';
+        email.focus();
+        return;
+      }
+      providerStatus.textContent = 'Link por e-mail simulado nesta página.';
+      return;
+    }
+    const name = providerNames[provider];
+    providerStatus.textContent = mode === 'signup' ? 'Cadastro fictício com ' + name + ' concluído.' :
+      'Entrada fictícia com ' + name + ' concluída.';
+  }, { signal });
+
+  root.querySelector('[data-nexus-wizard]')?.addEventListener('nexus:wizard-complete', () => {
+    root.querySelector('[data-auth-status="wizard"]').textContent = 'Configuração fictícia da conta concluída.';
+  }, { signal });
+  rewriteDownloadLinks(root, 'data-example-file');
 }
 
 export function mountWidgets(root) {
@@ -4870,6 +5041,7 @@ export function mountWidgets(root) {
   mountHelpQuestions(root, signal);
   mountPriceComparison(root, signal);
   mountDemoInvoices(root, signal);
+  mountAuthDemo(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

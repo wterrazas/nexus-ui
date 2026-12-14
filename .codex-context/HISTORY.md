@@ -124,3 +124,5 @@
 - O lote de Acesso restrito, Perguntas frequentes e Planos e preços vinculou 19 exemplos e 42 variantes. [Contratos](../docs/design/acesso-faq-planos.md)
 
 - O lote de Lista de faturas, Prévia da fatura e Editar fatura vinculou 17 exemplos e 58 variantes. [Contratos](../docs/design/lista-previa-edicao-faturas.md)
+
+- O lote de Nova fatura, Entrar e Cadastro de conta vinculou 14 exemplos e 64 variantes. [Contratos](../docs/design/nova-fatura-e-autenticacao.md)

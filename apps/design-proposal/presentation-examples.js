@@ -16,10 +16,10 @@ function artwork(index) {
   return '<span class="nexus-carousel-art" data-art="' + (index + 1) + '" aria-hidden="true"></span>';
 }
 
-function carousel(label, { count = 4, caption = 'overlay', fade = false, thumbnails = false, campaign = false } = {}) {
-  const slides = scenes.slice(0, count);
-  return `<div class="nexus-carousel" role="region" aria-roledescription="carrossel" aria-label="${label}" data-nexus-carousel data-caption="${caption}"${fade ? ' data-transition="fade" data-carousel-autoplay' : ''}>
-    ${fade ? '<div><button class="btn btn-outline-secondary" type="button" data-carousel-rotation>Pausar reprodução</button></div>' : ''}
+export function carousel(label, { count = 4, caption = 'overlay', fade = false, thumbnails = false, campaign = false, content = scenes, autoplay = fade } = {}) {
+  const slides = content.slice(0, count);
+  return `<div class="nexus-carousel" role="region" aria-roledescription="carrossel" aria-label="${label}" data-nexus-carousel data-caption="${caption}"${fade ? ' data-transition="fade"' : ''}${autoplay ? ' data-carousel-autoplay' : ''}>
+    ${fade ? `<div><button class="btn btn-outline-secondary" type="button" data-carousel-rotation>${autoplay ? 'Pausar reprodução' : 'Iniciar reprodução'}</button></div>` : ''}
     <div>
       ${slides.map(([title, text], index) => `<div role="group" aria-roledescription="slide"
         aria-label="${index + 1} de ${count}: ${title}" data-slide${index ? ' hidden' : ''}>

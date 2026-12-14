@@ -167,3 +167,5 @@ As páginas de estados de serviço usam o módulo de widgets para recuperação,
 O módulo de widgets monta as solicitações de acesso, a busca e a expansão das respostas de ajuda e o cálculo local de preços. A mídia usa o reprodutor existente. A comparação mantém os valores e o período de teste apenas na demonstração. [Contratos](../docs/design/acesso-faq-planos.md)
 
 As telas de faturas compartilham dados fictícios por sessão. Os links usam um identificador estável para a lista, a prévia e a edição. O módulo de widgets faz o cálculo dos itens, descontos, tributo e saldo em centavos e mantém um histórico local. [Contratos](../docs/design/lista-previa-edicao-faturas.md)
+
+A criação de faturas reaproveita os campos e os cálculos da edição e importa origens fictícias. As telas de autenticação de exemplo reaproveitam carrossel e assistente, com simulações locais de formulário e provedor. [Contratos](../docs/design/nova-fatura-e-autenticacao.md)
