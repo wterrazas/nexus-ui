@@ -154,6 +154,10 @@ const restrictedPage = componentFamilies['acesso-restrito'];
 const faqPage = componentFamilies['perguntas-frequentes'];
 const pricingPage = componentFamilies['planos-e-precos'];
 const helpPricingFamilies = [restrictedPage, faqPage, pricingPage];
+const invoiceListPage = componentFamilies['lista-de-faturas'];
+const invoicePreviewPage = componentFamilies['previa-da-fatura'];
+const invoiceEditPage = componentFamilies['editar-fatura'];
+const invoiceFamilies = [invoiceListPage, invoicePreviewPage, invoiceEditPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1737,6 +1741,91 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkInvoices(page, family) {
+  const reset = await page.evaluate(() => {
+    try {
+      const key = 'nexus-ui-invoices-v1';
+      if (!sessionStorage.getItem(key)) return false;
+      sessionStorage.removeItem(key);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  if (reset) await page.reload();
+  const status = name => page.locator('[data-invoice-feedback="' + name + '"]');
+  if (family === invoiceListPage) {
+    await page.getByLabel('Estado das faturas').selectOption('Vencida');
+    await expect(page.getByRole('rowheader', { name: 'NX-1039' })).toBeVisible();
+    await expect(page.getByRole('rowheader', { name: 'NX-1042' })).toBeHidden();
+    await page.getByLabel('Estado das faturas').selectOption('Todas');
+    await page.getByLabel('Cliente das faturas').selectOption('Aurora');
+    await page.getByLabel('Buscar faturas').fill('1042');
+    await expect(page.locator('[data-record-message]')).toHaveText('Exibindo 1–1 de 1.');
+    const menu = page.getByText('Ações de NX-1042', { exact: true });
+    await menu.press('Enter');
+    await expect(page.getByRole('link', { name: 'Abrir prévia', exact: true })).toHaveAttribute('href', page.url().startsWith('file:')
+      ? /^\.\/(nexus-)?previa-da-fatura\.html\?fatura=NX-1042$/ : '/catalogo/paginas/faturas/visualizar?fatura=NX-1042');
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Baixar resumo' }).press('Enter');
+    const file = await download;
+    const summary = JSON.parse(await readFile(await file.path(), 'utf8'));
+    assert.equal(summary.id, 'NX-1042');
+    assert.equal(summary.value, 50000);
+    return;
+  }
+
+  if (family === invoicePreviewPage) {
+    await expect(page.locator('[data-invoice-balance]')).toContainText('500,00');
+    const amount = page.getByLabel('Valor do pagamento fictício');
+    const pay = page.getByRole('button', { name: 'Registrar pagamento fictício' });
+    await amount.fill('150');
+    await pay.press('Enter');
+    await expect(status('payment')).toContainText('Pagamento fictício registrado.');
+    await expect(page.locator('[data-invoice-balance]')).toContainText('350,00');
+    await expect(page.locator('[data-invoice-events]')).toContainText('150,00');
+    await page.getByRole('button', { name: 'Pagamento online simulado' }).press('Enter');
+    await expect(page.getByRole('button', { name: 'Pagamento online simulado' })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByLabel('Sete dias depois').check();
+    await expect(status('reminders')).toContainText('Preferências fictícias de lembrete atualizadas.');
+    await page.getByRole('button', { name: 'Copiar link da fatura' }).press('Enter');
+    await expect(status('sharing')).toHaveText(/Link (da fatura copiado|selecionado para cópia manual)/);
+    return;
+  }
+
+  await page.getByLabel('Cliente da fatura').selectOption('Horizonte');
+  await expect(page.locator('[data-invoice-client-email]')).toHaveText('contato@horizonte.example.invalid');
+  const rows = page.locator('[data-invoice-line]');
+  await expect(rows).toHaveCount(2);
+  await rows.first().getByRole('button', { name: 'Mover para baixo' }).press('Enter');
+  await expect(page.getByLabel('Descrição do item 1')).toHaveValue('Oficina de projeto');
+  await rows.first().getByRole('button', { name: 'Duplicar item' }).press('Enter');
+  await expect(rows).toHaveCount(3);
+  await expect(page.getByLabel('Descrição do item 2')).toBeFocused();
+  await rows.nth(1).getByRole('button', { name: 'Remover item' }).press('Enter');
+  await page.getByLabel('Tipo de desconto').selectOption('Percentual');
+  await page.getByLabel('Valor do desconto').fill('10');
+  await page.getByLabel('Tratamento tributário').selectOption('Alíquota padrão');
+  await page.getByLabel('Moeda da fatura').selectOption('NOK');
+  await expect(page.locator('[data-invoice-discount]')).toContainText('50,00');
+  await expect(page.locator('[data-invoice-tax]')).toContainText('90,00');
+  await expect(page.locator('[data-invoice-total]')).toContainText('540,00');
+  await page.getByRole('button', { name: 'Inserir agradecimento' }).press('Enter');
+  await expect(page.getByLabel('Notas da fatura')).toHaveValue('Agradecemos a parceria.');
+  await page.getByRole('button', { name: 'Salvar fatura', exact: true }).press('Enter');
+  await expect(status('edit')).toContainText('Fatura salva nesta demonstração.');
+  await page.getByRole('button', { name: 'Duplicar fatura fictícia' }).press('Enter');
+  await expect(page.getByLabel('Número da fatura')).toHaveValue('NX-1042-CÓPIA-1');
+  const deleteInvoice = page.getByRole('button', { name: 'Excluir fatura fictícia' });
+  await deleteInvoice.press('Enter');
+  await page.getByRole('button', { name: 'Cancelar', exact: true }).press('Enter');
+  await expect(deleteInvoice).toBeFocused();
+  await deleteInvoice.press('Enter');
+  await page.getByRole('button', { name: 'Confirmar exclusão' }).press('Enter');
+  await expect(status('edit')).toBeFocused();
+  await expect(status('edit')).toContainText('Fatura fictícia excluída.');
+}
+
 async function checkHelpPricing(page, family) {
   const status = name => page.locator('[data-help-status="' + name + '"]');
   if (family === restrictedPage) {
@@ -3227,6 +3316,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (invoiceFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkInvoices(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (helpPricingFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkHelpPricing(consumer, family);
@@ -3528,6 +3622,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of invoiceFamilies) {
+    await open(family.route);
+    await checkInvoices(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

@@ -2,6 +2,12 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- O [lote de Lista de faturas, Prévia da fatura e Editar fatura](../docs/design/lista-previa-edicao-faturas.md) vinculou 17 exemplos e 58 variantes. A cobertura é de 116 de 132 rotas (87,9%), 807 de 937 exemplos (86,1%) e 3.335 de 3.681 variantes (90,6%).
+- Passaram os 25 testes automatizados e a checagem das 132 rotas. O build confirmou as três rotas, o painel e 12 downloads. A validação dirigida cobriu filtros e exportação, pagamentos, movimentação de itens, descontos e tributos em centavos, confirmação de exclusão e o caminho completo de edição e pagamento da mesma fatura, inclusive nos HTMLs com a rede bloqueada.
+- Próximo lote entre os destinos ainda sem vínculos. Nova fatura, Entrar e Cadastro de conta. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.
+
+## Validação do lote de acesso restrito, ajuda e planos
+
 - O [lote de Acesso restrito, Perguntas frequentes e Planos e preços](../docs/design/acesso-faq-planos.md) vinculou 19 exemplos e 42 variantes. A cobertura é de 113 de 132 rotas (85,6%), 790 de 937 exemplos (84,3%) e 3.277 de 3.681 variantes (89,0%).
 - Passaram os 25 testes automatizados e a checagem das 132 rotas no Chromium. O build estático confirmou o painel, as três rotas e 12 downloads. Os fluxos dirigidos cobriram motivo obrigatório, filtros de busca, abertura com foco, avaliação, seleção de trecho do vídeo, preço anual em USD, complementos, diferenças e limite de vagas. Os HTMLs foram exercitados com a rede bloqueada.
 - Próximo lote entre os destinos ainda sem vínculos. Lista de faturas, Prévia da fatura e Editar fatura. Seguem pendentes a abertura direta por `file:` no Chromium gerenciado, a revisão manual de acessibilidade, o aceite formal de paridade, a logomarca oficial e o vídeo no Firefox Cloud.

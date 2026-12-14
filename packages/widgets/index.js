@@ -1244,7 +1244,7 @@ function mountSale(scope, signal) {
 
 function mountRecords(scope, signal) {
   const items = [...scope.querySelectorAll('[data-record-item]')];
-  const container = items[0].parentElement;
+  const container = items[0]?.parentElement ?? scope.querySelector('tbody');
   const search = scope.querySelector('[data-record-search]');
   const filters = [...scope.querySelectorAll('[data-record-filter]')];
   const sort = scope.querySelector('[data-record-sort]');
@@ -4375,6 +4375,465 @@ function mountPriceComparison(root, signal) {
   render();
 }
 
+function invoiceAmount(cents, currency) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(cents / 100);
+}
+
+function invoiceTotals(invoice) {
+  const subtotal = invoice.items.reduce((sum, item) => sum + item.quantity * item.price, 0);
+  const discount = Math.min(subtotal, invoice.discountType === 'Percentual' ? Math.round(subtotal * invoice.discountValue / 100)
+    : invoice.discountType === 'Valor fixo' ? Math.round(invoice.discountValue * 100) : 0);
+  const tax = invoice.tax === 'Alíquota padrão' ? Math.round((subtotal - discount) * .2) : 0;
+  return { subtotal, discount, tax, total: subtotal - discount + tax };
+}
+
+function invoiceDueDate(invoice) {
+  const date = new Date(invoice.issue + 'T00:00:00Z');
+  if (!Number.isFinite(date.getTime())) return '';
+  date.setUTCDate(date.getUTCDate() + Number(invoice.term));
+  return date.toISOString().slice(0, 10);
+}
+
+function invoiceDateLabel(date) {
+  return date ? date.split('-').reverse().join('/') : '—';
+}
+
+function invoiceLocalStore(doc, seed) {
+  const key = 'nexus-ui-invoices-v1';
+  let invoices = seed;
+  try {
+    const stored = JSON.parse(doc.defaultView.sessionStorage.getItem(key));
+    if (Array.isArray(stored) && stored.every(row => typeof row?.id === 'string' && Array.isArray(row.items))) invoices = stored;
+  } catch {
+    // The current page can use the seed even without browser storage.
+  }
+  return {
+    invoices,
+    persist() {
+      try {
+        doc.defaultView.sessionStorage.setItem(key, JSON.stringify(invoices));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+function invoiceDemoContext(root, data) {
+  const doc = root.ownerDocument;
+  const { clients, seed } = JSON.parse(data.textContent);
+  const store = invoiceLocalStore(doc, seed);
+  const find = selector => root.querySelector(selector);
+  const message = (name, text) => { find('[data-invoice-feedback="' + name + '"]').textContent = text; };
+  const id = new URLSearchParams(doc.location.search).get('fatura');
+  const invoice = id === null ? store.invoices[0] : store.invoices.find(record => record.id === id);
+  function persist(name, text) {
+    message(name, text + (store.persist() ? '' : ' Alteração disponível só nesta página.'));
+  }
+  function updateLinks(scope, id) {
+    for (const link of scope.querySelectorAll('a[data-example-file]')) {
+      if (link.dataset.exampleFile === 'lista-de-faturas') continue;
+      const url = new URL(link.getAttribute('href'), doc.location.href);
+      url.searchParams.set('fatura', id);
+      link.href = url.pathname + url.search + url.hash;
+    }
+    rewriteDownloadLinks(scope, 'data-example-file');
+  }
+  function listItems(node, entries) {
+    node.replaceChildren(...entries.map(value => {
+      const item = doc.createElement('li');
+      item.textContent = value;
+      return item;
+    }));
+  }
+  return { doc, store, invoice, clients, find, message, persist, updateLinks, listItems };
+}
+
+function mountInvoiceList(root, context, signal) {
+  const { doc, store, find, updateLinks, listItems } = context;
+  const entries = store.invoices.map(invoice => ({ ...invoice, value: invoiceTotals(invoice).total, due: invoiceDueDate(invoice) }));
+  const summary = find('[data-invoice-metrics]');
+  const open = entries.filter(row => !['Paga', 'Rascunho'].includes(row.stage));
+  function totalsByCurrency(items, amount) {
+    const totals = new Map();
+    for (const item of items) totals.set(item.currency, (totals.get(item.currency) ?? 0) + amount(item));
+    return [...totals].map(([currency, cents]) => invoiceAmount(cents, currency)).join(' · ') || '—';
+  }
+  const totals = [
+    totalsByCurrency(open, row => Math.max(0, row.value - row.paid)),
+    totalsByCurrency(entries.filter(row => row.issue.startsWith('2026-12') && row.stage === 'Paga'), row => row.paid),
+    String(entries.filter(row => row.stage === 'Vencida').length),
+  ];
+  [...summary.querySelectorAll('strong')].forEach((node, index) => { node.textContent = totals[index]; });
+
+  const template = find('[data-invoice-row-template]');
+  const body = find('[data-invoice-list] tbody');
+  for (const row of entries) {
+    const entry = doc.importNode(template.content.firstElementChild, true);
+    Object.assign(entry.dataset, { find: [row.number, row.client, row.project].join(' '), number: row.id, state: row.stage, client: row.client });
+    [row.number, row.client, row.stage, invoiceDateLabel(row.due), invoiceAmount(row.value, row.currency)].forEach((value, index) => {
+      entry.cells[index].textContent = value;
+    });
+    entry.querySelector('summary').textContent = 'Ações de ' + row.number;
+    updateLinks(entry, row.id);
+    body.append(entry);
+  }
+  const sales = new Map();
+  for (const row of entries.filter(item => item.currency === 'EUR')) sales.set(row.client, (sales.get(row.client) ?? 0) + row.value);
+  const ranked = [...sales].sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([name, amount]) => name + ' · ' + invoiceAmount(amount, 'EUR'));
+  listItems(find('[data-invoice-ranking]'), ranked.length ? ranked : ['Nenhum cliente com faturas em EUR.']);
+  const dues = open.filter(row => row.due >= '2026-12-14' && row.due <= '2026-12-28')
+    .sort((a, b) => a.due.localeCompare(b.due)).map(row => row.number + ' · ' + row.client + ' · ' + invoiceDateLabel(row.due));
+  listItems(find('[data-invoice-dues]'), dues.length ? dues : ['Nenhum vencimento na janela demonstrativa.']);
+  body.addEventListener('click', event => {
+    const button = event.target.closest('[data-invoice-action="export-row"]');
+    if (!button) return;
+    const record = entries.find(row => row.id === button.closest('tr').dataset.number);
+    downloadWidgetFile(doc, record.id + '.json', JSON.stringify(record, null, 2), 'application/json');
+  }, { signal });
+}
+
+function mountInvoicePreview(root, context, signal) {
+  const { doc, invoice, find, message, persist, updateLinks, listItems } = context;
+  const form = find('[data-invoice-payment]');
+  const amount = form.querySelector('input');
+  const payment = form.querySelector('button');
+  const online = find('[data-invoice-action="online"]');
+  const copy = find('[data-invoice-action="copy"]');
+  const reminders = [...root.querySelectorAll('[data-invoice-reminder]')];
+  if (!invoice) {
+    message('payment', 'Fatura não encontrada nesta sessão.');
+    form.hidden = true;
+    online.disabled = copy.disabled = true;
+    for (const reminder of reminders) reminder.disabled = true;
+    find('[data-example-file="editar-fatura"]').hidden = true;
+    find('[data-invoice-preview-items]').hidden = true;
+    rewriteDownloadLinks(root, 'data-example-file');
+    return;
+  }
+  const { total, discount, tax } = invoiceTotals(invoice);
+  const money = cents => invoiceAmount(cents, invoice.currency);
+  const body = find('[data-invoice-preview-items] tbody');
+  for (const item of invoice.items) {
+    const row = body.insertRow();
+    const heading = doc.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = item.description;
+    row.append(heading);
+    for (const value of [item.quantity, money(item.price), money(item.price * item.quantity)]) row.insertCell().textContent = value;
+  }
+  find('[data-invoice-preview-adjustments]').textContent = 'Desconto: ' + money(discount) + ' · Tributo fictício: ' + money(tax);
+  const remaining = () => Math.max(0, total - invoice.paid);
+  function render() {
+    find('[data-invoice-number]').textContent = invoice.number;
+    find('[data-invoice-client]').textContent = invoice.client;
+    find('[data-invoice-project]').textContent = invoice.project;
+    find('[data-invoice-state-label]').textContent = invoice.stage;
+    find('[data-invoice-balance]').textContent = 'Total: ' + invoiceAmount(total, invoice.currency) +
+      ' · Saldo: ' + invoiceAmount(remaining(), invoice.currency);
+    amount.max = (remaining() / 100).toFixed(2);
+    amount.disabled = payment.disabled = remaining() === 0;
+    online.setAttribute('aria-pressed', String(invoice.online));
+    for (const reminder of reminders) reminder.checked = invoice.reminders.includes(reminder.dataset.invoiceReminder);
+    const history = ['Emissão registrada em ' + invoiceDateLabel(invoice.issue) + '.'];
+    if (invoice.stage !== 'Rascunho') history.push('Envio registrado no cenário de exemplo.');
+    listItems(find('[data-invoice-events]'), [...history, ...invoice.events]);
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const cents = Math.round(amount.valueAsNumber * 100);
+    if (!Number.isInteger(cents) || cents < 1 || cents > remaining()) {
+      message('payment', 'Informe um valor positivo até o saldo em aberto.');
+      amount.focus();
+      return;
+    }
+    invoice.paid += cents;
+    if (!remaining()) invoice.stage = 'Paga';
+    invoice.events.push('Pagamento fictício registrado: ' + invoiceAmount(cents, invoice.currency) + '.');
+    form.reset();
+    render();
+    persist('payment', 'Pagamento fictício registrado.');
+    const status = find('[data-invoice-feedback="payment"]');
+    status.tabIndex = -1;
+    status.focus();
+  }, { signal });
+  online.addEventListener('click', () => {
+    invoice.online = !invoice.online;
+    const state = invoice.online ? 'habilitado' : 'desabilitado';
+    invoice.events.push('Pagamento online simulado ' + state + '.');
+    render();
+    persist('sharing', 'Pagamento online simulado ' + state + '.');
+  }, { signal });
+  for (const reminder of reminders) reminder.addEventListener('change', () => {
+    invoice.reminders = reminders.filter(control => control.checked).map(control => control.dataset.invoiceReminder);
+    persist('reminders', 'Preferências fictícias de lembrete atualizadas.');
+  }, { signal });
+  copy.addEventListener('click', async () => {
+    const browser = doc.defaultView;
+    const origin = doc.location.protocol === 'file:' ? 'https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site' : doc.location.origin;
+    const url = new URL('/catalogo/paginas/faturas/visualizar', origin);
+    url.searchParams.set('fatura', invoice.id);
+    const fallback = find('[data-invoice-copy]');
+    try {
+      await browser.navigator.clipboard.writeText(url.href);
+      if (signal.aborted) return;
+      fallback.hidden = true;
+      message('sharing', 'Link da fatura copiado.');
+    } catch {
+      if (signal.aborted) return;
+      const input = fallback.querySelector('input');
+      fallback.hidden = false;
+      input.value = url.href;
+      input.focus();
+      input.select();
+      message('sharing', 'Link selecionado para cópia manual.');
+    }
+  }, { signal });
+  updateLinks(root, invoice.id);
+  render();
+}
+
+function mountInvoiceEditor(root, context, signal) {
+  const { doc, store, clients, find, message, persist, updateLinks } = context;
+  const form = find('#invoice-edit');
+  const items = find('[data-invoice-items]');
+  const template = find('[data-invoice-item-template]');
+  const dialog = find('#invoice-delete-heading').closest('dialog');
+  const remove = form.querySelector('[data-invoice-action="delete-invoice"]');
+  const reminders = [...root.querySelectorAll('[data-invoice-reminder]')];
+  const field = name => form.elements.namedItem(name);
+  const details = ['number', 'client', 'project', 'issue', 'order', 'currency', 'tax', 'discountType', 'bank', 'notes'];
+  let selected = context.invoice;
+  let working = selected && structuredClone(selected);
+  const money = cents => invoiceAmount(cents, working.currency);
+
+  function disableEditing() {
+    for (const control of form.elements) control.disabled = true;
+    for (const button of root.querySelectorAll('[data-invoice-action]')) button.disabled = true;
+    find('[data-example-file="previa-da-fatura"]').hidden = true;
+    rewriteDownloadLinks(root, 'data-example-file');
+  }
+  if (!working) {
+    disableEditing();
+    message('edit', 'Fatura não encontrada nesta sessão.');
+    return;
+  }
+
+  function loadFields() {
+    for (const name of details) field(name).value = working[name];
+    field('term').selectedIndex = [0, 7, 14, 30].indexOf(working.term);
+    field('discountValue').value = working.discountValue;
+    field('online').checked = working.online;
+    field('currency').disabled = working.paid > 0;
+    for (const reminder of reminders) reminder.checked = working.reminders.includes(reminder.dataset.invoiceReminder);
+  }
+  function numeric(control) {
+    return control.validity.valid && Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : 0;
+  }
+  function collectFields() {
+    for (const name of details) working[name] = field(name).value.trim();
+    working.term = [0, 7, 14, 30][field('term').selectedIndex];
+    working.discountValue = field('discountType').value === 'Sem desconto' ? 0 : numeric(field('discountValue'));
+    working.online = field('online').checked;
+    working.reminders = reminders.filter(reminder => reminder.checked).map(reminder => reminder.dataset.invoiceReminder);
+  }
+  function refreshTotals() {
+    const mode = field('discountType').value;
+    const discountField = field('discountValue');
+    discountField.disabled = mode === 'Sem desconto';
+    discountField.max = mode === 'Percentual' ? '100' : '999999';
+    collectFields();
+    const [, email, address, identity] = clients.find(([name]) => name === working.client);
+    find('[data-invoice-client-email]').textContent = email;
+    find('[data-invoice-client-address]').textContent = address;
+    find('[data-invoice-client-ref]').textContent = identity;
+    find('[data-invoice-due]').textContent = 'Vencimento: ' + invoiceDateLabel(invoiceDueDate(working));
+    const { subtotal, discount, tax, total } = invoiceTotals(working);
+    for (const [name, value] of Object.entries({ subtotal, discount, tax, total })) {
+      find('[data-invoice-' + name + ']').textContent = money(value);
+    }
+    [...items.children].forEach((node, index) => {
+      const line = working.items[index];
+      node.querySelector('[data-invoice-line-total]').textContent = 'Subtotal do item: ' + money(line.quantity * line.price);
+    });
+  }
+
+  function renderItems() {
+    items.replaceChildren(...working.items.map((item, index) => {
+      const row = doc.importNode(template.content.firstElementChild, true);
+      row.dataset.invoiceLine = index;
+      row.querySelector('[data-invoice-item-title]').textContent = 'Item ' + (index + 1);
+      for (const control of row.querySelectorAll('[data-invoice-item-field]')) {
+        const key = control.dataset.invoiceItemField;
+        control.value = key === 'price' ? (item.price / 100).toFixed(2) : item[key];
+        const caption = control.closest('label').querySelector('span');
+        caption.textContent += ' do item ' + (index + 1);
+      }
+      for (const [action, disabled] of [['up', index === 0], ['down', index === working.items.length - 1]]) {
+        row.querySelector('[data-invoice-action="' + action + '"]').disabled = disabled;
+      }
+      return row;
+    }));
+    items.hidden = !working.items.length;
+    refreshTotals();
+  }
+
+  function focusLine(index, action = '') {
+    const row = items.children[index];
+    const button = action && row?.querySelector('[data-invoice-action="' + action + '"]:not(:disabled)');
+    (button || row?.querySelector('input') || find('[data-invoice-action="add-item"]')).focus();
+  }
+
+  function validate() {
+    collectFields();
+    const invalid = [...form.elements].find(control => control.willValidate && !control.validity.valid);
+    if (invalid) {
+      message('edit', 'Revise os campos indicados antes de salvar.');
+      invalid.reportValidity();
+      return false;
+    }
+    if (!working.number || !working.project) {
+      message('edit', 'Informe o número e o projeto da fatura.');
+      field(!working.number ? 'number' : 'project').focus();
+      return false;
+    }
+    if (store.invoices.some(row => row.id !== selected.id && row.number === working.number)) {
+      message('edit', 'Já existe uma fatura com esse número.');
+      field('number').focus();
+      return false;
+    }
+    const blank = working.items.findIndex(item => !item.description.trim());
+    if (blank >= 0) {
+      message('edit', 'Preencha a descrição de cada item.');
+      focusLine(blank);
+      return false;
+    }
+    const total = invoiceTotals(working).total;
+    if (!working.items.length || total < Math.max(1, working.paid)) {
+      message('edit', 'Inclua itens com total positivo e suficiente para manter os pagamentos registrados.');
+      find('[data-invoice-action="add-item"]').focus();
+      return false;
+    }
+    return true;
+  }
+
+  function replaceSelection(record) {
+    selected = record;
+    working = structuredClone(record);
+    const url = new URL(doc.location.href);
+    url.searchParams.set('fatura', record.id);
+    doc.defaultView.history.replaceState(null, '', url);
+    loadFields();
+    renderItems();
+    updateLinks(root, record.id);
+  }
+
+  function move(index, offset, action) {
+    const next = index + offset;
+    if (next < 0 || next >= working.items.length) return;
+    [working.items[index], working.items[next]] = [working.items[next], working.items[index]];
+    renderItems();
+    focusLine(next, action);
+    message('items', 'Item movido para a posição ' + (next + 1) + '.');
+  }
+
+  const actions = {
+    up: (_, index) => move(index, -1, 'up'),
+    down: (_, index) => move(index, 1, 'down'),
+    'add-item': () => {
+      working.items.push({ description: '', detail: '', quantity: 1, price: 0 });
+      renderItems();
+      focusLine(working.items.length - 1);
+      message('items', 'Novo item adicionado.');
+    },
+    'duplicate-item': (_, index) => {
+      working.items.splice(index + 1, 0, { ...working.items[index] });
+      renderItems();
+      focusLine(index + 1);
+      message('items', 'Item duplicado.');
+    },
+    'remove-item': (_, index) => {
+      working.items.splice(index, 1);
+      renderItems();
+      focusLine(Math.min(index, working.items.length - 1));
+      message('items', 'Item removido.');
+    },
+    note: button => {
+      const notes = field('notes');
+      notes.value = [notes.value.trim(), button.dataset.note].filter(Boolean).join('\n').slice(0, notes.maxLength);
+      collectFields();
+      notes.focus();
+    },
+    'duplicate-invoice': () => {
+      if (!validate()) return;
+      let copy = 1;
+      while (store.invoices.some(row => row.id === selected.id + '-copia-' + copy ||
+        row.number === working.number.slice(0, 20) + '-CÓPIA-' + copy)) copy++;
+      const record = { ...structuredClone(working), id: selected.id + '-copia-' + copy,
+        number: working.number.slice(0, 20) + '-CÓPIA-' + copy, paid: 0, stage: 'Rascunho', events: [] };
+      store.invoices.unshift(record);
+      replaceSelection(record);
+      persist('edit', 'Fatura duplicada como rascunho: ' + record.number + '.');
+    },
+    'delete-invoice': () => {
+      dialog.returnValue = '';
+      dialog.showModal();
+    },
+  };
+  root.addEventListener('input', event => {
+    const control = event.target;
+    if (control.form !== form) return;
+    const key = control.dataset.invoiceItemField;
+    if (key) {
+      const index = Number(control.closest('[data-invoice-line]').dataset.invoiceLine);
+      working.items[index][key] = key === 'price' ? Math.round(numeric(control) * 100) :
+        key === 'quantity' ? numeric(control) : control.value;
+    }
+    refreshTotals();
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-invoice-action]');
+    if (!button) return;
+    const index = Number(button.closest('[data-invoice-line]')?.dataset.invoiceLine);
+    actions[button.dataset.invoiceAction]?.(button, index);
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!validate()) return;
+    working.events.push('Edição da fatura salva na demonstração.');
+    if (working.paid && working.paid >= invoiceTotals(working).total) working.stage = 'Paga';
+    else if (working.stage === 'Paga') working.stage = 'Enviada';
+    Object.assign(selected, structuredClone(working));
+    persist('edit', 'Fatura salva nesta demonstração.');
+  }, { signal });
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue !== 'confirm') {
+      remove.focus();
+      return;
+    }
+    store.invoices.splice(store.invoices.indexOf(selected), 1);
+    disableEditing();
+    persist('edit', 'Fatura fictícia excluída.');
+    const status = find('[data-invoice-feedback="edit"]');
+    status.tabIndex = -1;
+    status.focus();
+  }, { signal });
+  loadFields();
+  renderItems();
+  updateLinks(root, selected.id);
+}
+
+function mountDemoInvoices(root, signal) {
+  const data = root.querySelector('[data-invoice-demo]');
+  if (!data) return;
+  const context = invoiceDemoContext(root, data);
+  const mount = { list: mountInvoiceList, preview: mountInvoicePreview, edit: mountInvoiceEditor };
+  mount[data.dataset.invoiceDemo](root, context, signal);
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -4410,6 +4869,7 @@ export function mountWidgets(root) {
   mountDemoAccess(root, signal);
   mountHelpQuestions(root, signal);
   mountPriceComparison(root, signal);
+  mountDemoInvoices(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);

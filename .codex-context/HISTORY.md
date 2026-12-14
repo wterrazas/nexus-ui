@@ -122,3 +122,5 @@
 - O lote de Página de erro, Manutenção e Em breve vinculou 22 exemplos e 31 variantes. [Contratos](../docs/design/erro-manutencao-em-breve.md)
 
 - O lote de Acesso restrito, Perguntas frequentes e Planos e preços vinculou 19 exemplos e 42 variantes. [Contratos](../docs/design/acesso-faq-planos.md)
+
+- O lote de Lista de faturas, Prévia da fatura e Editar fatura vinculou 17 exemplos e 58 variantes. [Contratos](../docs/design/lista-previa-edicao-faturas.md)

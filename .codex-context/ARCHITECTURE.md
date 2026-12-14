@@ -165,3 +165,5 @@ As páginas editoriais são geradas a partir de uma coleção fictícia. O catá
 As páginas de estados de serviço usam o módulo de widgets para recuperação, progresso de manutenção e formulários simulados. O catálogo e os downloads compartilham mensagens, links relativos e comportamento local. [Contratos](../docs/design/erro-manutencao-em-breve.md)
 
 O módulo de widgets monta as solicitações de acesso, a busca e a expansão das respostas de ajuda e o cálculo local de preços. A mídia usa o reprodutor existente. A comparação mantém os valores e o período de teste apenas na demonstração. [Contratos](../docs/design/acesso-faq-planos.md)
+
+As telas de faturas compartilham dados fictícios por sessão. Os links usam um identificador estável para a lista, a prévia e a edição. O módulo de widgets faz o cálculo dos itens, descontos, tributo e saldo em centavos e mantém um histórico local. [Contratos](../docs/design/lista-previa-edicao-faturas.md)
