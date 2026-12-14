@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="light" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central de cobranças · Nexus UI</title>
+  <link rel="stylesheet" href="assets/bootstrap.min.css" id="bootstrap">
+  <link rel="stylesheet" href="assets/urbanist.css">
+  <link rel="stylesheet" href="assets/nexus.min.css">
+  <link rel="stylesheet" href="consumer.css">
+  <script defer src="assets/nexus.min.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <main class="nexus-feedback">
+    <header><strong>Nexus UI</strong><div class="d-flex gap-2">
+      <button class="btn btn-outline-secondary" id="theme">Tema</button>
+      <button class="btn btn-outline-secondary" id="direction">Direção</button>
+    </div></header>
+    <h1>Central de cobranças</h1>
+    <section data-nexus-filters>
+      <h2>Faturas por situação</h2>
+      <div class="nexus-tablist" role="tablist" aria-label="Visualização de faturas" data-nexus-tabs>
+        <button role="tab" id="bars" aria-controls="chart" aria-selected="true">Gráfico</button>
+        <button role="tab" id="rows" aria-controls="summary" aria-selected="false" tabindex="-1">Tabela</button>
+      </div>
+      <div id="chart" role="tabpanel" aria-labelledby="bars" tabindex="0">
+        <div class="bar">Em aberto <meter min="0" max="6" value="4" aria-label="Em aberto"></meter> 4</div>
+        <div class="bar">Vencidas <meter min="0" max="6" value="2" aria-label="Vencidas"></meter> 2</div>
+      </div>
+      <div id="summary" role="tabpanel" aria-labelledby="rows" tabindex="0" hidden>
+        <table class="table mb-0" aria-label="Resumo de faturas">
+          <thead><tr><th scope="col">Situação</th><th scope="col">Total</th></tr></thead>
+          <tbody><tr><th scope="row">Em aberto</th><td>4</td></tr><tr><th scope="row">Vencidas</th><td>2</td></tr></tbody>
+        </table>
+      </div>
+      <p class="mb-2">Somar situações</p>
+      <div class="d-flex gap-3 flex-wrap">
+        <label><input type="checkbox" data-count="4" checked> Em aberto</label>
+        <label><input type="checkbox" data-count="2"> Vencidas</label>
+      </div>
+      <p class="nexus-feedback-state" role="status">4 faturas nos status selecionados.</p>
+    </section>
+    <section>
+      <h2>Contato financeiro</h2>
+      <form data-nexus-validation novalidate>
+        <div data-validation-summary tabindex="-1" hidden><ul></ul></div>
+        <label for="email">E-mail de demonstração</label>
+        <input type="email" id="email" required aria-describedby="error" class="form-control my-2">
+        <p id="error" hidden>Informe um e-mail válido.</p>
+        <button class="btn btn-primary" type="submit">Validar contato</button>
+        <p class="nexus-feedback-state" role="status"></p>
+      </form>
+      <div data-nexus-dialog>
+        <button class="btn btn-outline-secondary" data-open-dialog>Simular envio</button>
+        <dialog aria-labelledby="title" data-confirm-message="Envio simulado.">
+          <h2 id="title">Confirmar simulação</h2>
+          <p>Nenhuma mensagem será enviada.</p>
+          <form method="dialog" class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-outline-secondary" value="cancel" autofocus>Cancelar</button>
+            <button class="btn btn-primary" value="confirm">Confirmar</button>
+          </form>
+        </dialog>
+        <p role="status" class="nexus-feedback-state"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

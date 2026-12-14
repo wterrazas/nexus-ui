@@ -1,0 +1,209 @@
+{
+  "version": "0.2.0",
+  "platform": "linux",
+  "cpu": "AMD EPYC 9V45 96-Core Processor",
+  "sizes": {
+    "npm": 113525,
+    "local": 453221,
+    "nexus.min.css": 93239,
+    "nexus.min.js": 230195
+  },
+  "cases": [
+    {
+      "id": "html-1280",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 589420,
+      "actions": {
+        "tema": 34,
+        "tabela": 12,
+        "grafico": 10,
+        "filtro": 37,
+        "formulario": 7,
+        "dialogo": 34
+      },
+      "loadMs": 73,
+      "initialBytes": 589420,
+      "diff": 0
+    },
+    {
+      "id": "html-360",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 821839,
+      "actions": {
+        "tema": 36,
+        "tabela": 9,
+        "grafico": 7,
+        "filtro": 34,
+        "formulario": 4,
+        "dialogo": 40
+      },
+      "loadMs": 53,
+      "initialBytes": 589420,
+      "diff": 0
+    },
+    {
+      "id": "angular-1280",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 1191111,
+      "actions": {
+        "tema": 44,
+        "tabela": 8,
+        "grafico": 8,
+        "filtro": 34,
+        "formulario": 6,
+        "dialogo": 39
+      },
+      "loadMs": 117,
+      "initialBytes": 1191111,
+      "diff": 0
+    },
+    {
+      "id": "angular-360",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 1423579,
+      "actions": {
+        "tema": 34,
+        "tabela": 9,
+        "grafico": 7,
+        "filtro": 23,
+        "formulario": 4,
+        "dialogo": 41
+      },
+      "loadMs": 115,
+      "initialBytes": 1191111,
+      "diff": 0
+    },
+    {
+      "id": "portal-1280",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 5216596,
+      "actions": {
+        "tema": 38,
+        "filtro": 11,
+        "dialogo": 37,
+        "paginacao": 8,
+        "grafico": 30
+      },
+      "loadMs": 162,
+      "initialBytes": 1739596,
+      "diff": 0
+    },
+    {
+      "id": "portal-360",
+      "browser": "chromium",
+      "engine": "159.0.8154.6",
+      "bytes": 5914000,
+      "actions": {
+        "tema": 40,
+        "filtro": 11,
+        "dialogo": 38,
+        "paginacao": 12,
+        "grafico": 12
+      },
+      "loadMs": 121,
+      "initialBytes": 1739596,
+      "diff": 0
+    },
+    {
+      "id": "html-1280",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 589420,
+      "actions": {
+        "tema": 48,
+        "tabela": 16,
+        "grafico": 12,
+        "filtro": 62,
+        "formulario": 11,
+        "dialogo": 57
+      },
+      "loadMs": 225,
+      "initialBytes": 589420
+    },
+    {
+      "id": "html-360",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 821839,
+      "actions": {
+        "tema": 57,
+        "tabela": 15,
+        "grafico": 17,
+        "filtro": 125,
+        "formulario": 9,
+        "dialogo": 57
+      },
+      "loadMs": 84,
+      "initialBytes": 589420
+    },
+    {
+      "id": "angular-1280",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 1191111,
+      "actions": {
+        "tema": 51,
+        "tabela": 14,
+        "grafico": 9,
+        "filtro": 49,
+        "formulario": 10,
+        "dialogo": 46
+      },
+      "loadMs": 187,
+      "initialBytes": 1191111
+    },
+    {
+      "id": "angular-360",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 1423579,
+      "actions": {
+        "tema": 48,
+        "tabela": 18,
+        "grafico": 12,
+        "filtro": 51,
+        "formulario": 11,
+        "dialogo": 60
+      },
+      "loadMs": 180,
+      "initialBytes": 1191111
+    },
+    {
+      "id": "portal-1280",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 5216596,
+      "actions": {
+        "tema": 63,
+        "filtro": 15,
+        "dialogo": 68,
+        "paginacao": 22,
+        "grafico": 26
+      },
+      "loadMs": 226,
+      "initialBytes": 1739596
+    },
+    {
+      "id": "portal-360",
+      "browser": "firefox",
+      "engine": "159.0",
+      "bytes": 5914000,
+      "actions": {
+        "tema": 72,
+        "filtro": 77,
+        "dialogo": 59,
+        "paginacao": 19,
+        "grafico": 70
+      },
+      "loadMs": 183,
+      "initialBytes": 1739596
+    }
+  ],
+  "passed": true,
+  "failures": []
+}

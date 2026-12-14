@@ -1,0 +1,9 @@
+{
+  "maxDiffRatio": 0.002,
+  "maxActionMs": 1200,
+  "maxLoadMs": { "html": 1800, "angular": 2200, "portal": 2400 },
+  "maxBytes": {
+    "npm": 140000, "local": 518000, "nexus.min.css": 110000, "nexus.min.js": 265000,
+    "html": 800000, "angular": 1500000, "portal": 2200000
+  }
+}

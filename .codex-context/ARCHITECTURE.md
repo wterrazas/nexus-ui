@@ -1,5 +1,7 @@
 # Arquitetura
 
+A [ADR 002](../docs/adr/002-release.md) descreve o empacotamento local e npm, os consumidores e o pipeline. As saídas ficam em `artifacts/<versão>`. Os hashes, as referências visuais e as medições ficam em `release/`.
+
 A [jornada de atendimento](../docs/design/modelos-e-fluxos.md) em `/fluxos` mantém a fila e o histórico na memória da página. O build estático inclui o diretório de modelos na navegação incorporada.
 
 ## Implementação atual

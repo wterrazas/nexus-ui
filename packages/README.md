@@ -1,6 +1,6 @@
 # Contratos públicos do núcleo Nexus UI
 
-O [manifesto v1](contracts.json) lista as 33 exportações de `nexus-ui` 0.1.0. Cada chave começa com um ponto que representa o nome do pacote. Por exemplo, `./catalog` corresponde a `nexus-ui/catalog`. Use as chaves exportadas para imports npm. Para HTML sem empacotador, copie as folhas e módulos indicados nos valores do manifesto e use URLs relativas em um servidor HTTP local.
+O [manifesto v1](contracts.json) lista as 33 exportações de `nexus-ui` 0.2.0. Cada chave começa com um ponto que representa o nome do pacote. Por exemplo, `./catalog` corresponde a `nexus-ui/catalog`. Use as chaves exportadas para imports npm. Para HTML sem empacotador, copie as folhas e módulos indicados nos valores do manifesto e use URLs relativas em um servidor HTTP local.
 
 ## Tokens e estilos
 

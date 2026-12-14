@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.67 |
+| Versão do documento | 1.68 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `90415fd` e a jornada de atendimento |
+| Base inspecionada | `3df75a3` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -17,7 +17,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | [Fonte versionada](../packages/tokens/source.json) com saídas CSS e JSON para claro e escuro. Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 132 famílias, com 937 exemplos e 3.681 variantes vinculados. Verificação do tarball em projeto npm isolado. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 132 famílias, com 937 exemplos e 3.681 variantes vinculados. Consumidores HTML sem build e Angular 21.2.27 em projeto npm isolado, testados no Chromium e Firefox. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -42,7 +42,7 @@ Referências de benchmark sustentam a evolução do Nexus UI. A auditoria de con
 
 ### 2.1 APIs existentes
 
-O [contrato público v1](../packages/contracts.json) registra as exportações da biblioteca 0.1.0, os serviços, a montagem e as propriedades CSS. O [guia de integração](../packages/README.md) especifica consumo, descarte e compatibilidade. A fonte 1.0.0 gera `nexus-ui/tokens.css` e `nexus-ui/tokens.json`. O portal expõe também `/assets/contracts.json` e `/assets/tokens.json`. O pacote npm e o build estático exigem saídas sincronizadas.
+O [contrato público v1](../packages/contracts.json) registra as exportações da biblioteca 0.2.0, os serviços, a montagem e as propriedades CSS. O [guia de integração](../packages/README.md) especifica consumo, descarte e compatibilidade. A fonte 1.0.0 gera `nexus-ui/tokens.css` e `nexus-ui/tokens.json`. O portal expõe também `/assets/contracts.json` e `/assets/tokens.json`. O pacote npm e o build estático exigem saídas sincronizadas.
 
 | Exportação | Contrato atual |
 | --- | --- |
@@ -250,6 +250,8 @@ O relatório classifica a nota como excelente de 98 a 100, alta aderência de 95
 
 ### CI e release
 
+A [versão 0.2.0](release.md) produz um tarball npm e uma distribuição local gerada com esbuild e GNU tar. O [pipeline do produto](../scripts/verify-release.mjs) compara os pacotes com o manifesto SHA-256, verifica as exportações, mede os cenários dos consumidores e compara as seis referências visuais com o Chromium. O Firefox executa as verificações de comportamento e acessibilidade. Os limites estão na [ADR 002](adr/002-release.md). O job do GitLab usa o mesmo comando local. O envio a um registro não faz parte do job.
+
 O pipeline de referência do produto instala pelo lockfile, executa análise estática, gera tokens, biblioteca e portal, testa, empacota, inspeciona dependências e registra artefatos. Publicação precisa de destino autorizado e etapa explícita. O template GitLab do consumidor fixa versões do núcleo, CLI e contrato, sobe ambiente de teste, executa Playwright, axe-core e auditoria e publica relatórios como artifacts. Configuração de runner, cache, retenção, credenciais de teste e merge request deve constar do guia. Falhas críticas, execução incompleta, nota abaixo do limite oficial ou cobertura insuficiente bloqueiam o merge previsto no template. O procedimento local executa verificações equivalentes. [Critérios de produto](PRD.md#requisitos-e-critérios-de-aceite)
 
 ## 6. Decisões e lacunas técnicas
@@ -260,7 +262,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | Build e tokens | Bootstrap 5.3.9 está fixado. A [ADR 001](adr/001-tokens-e-contratos.md) registra a geração e o empacotamento dos tokens. Documentar as demais decisões do portal e das dependências avançadas. |
 | Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | A marca tipográfica atual foi autorizada e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
-| Consumo e desempenho | Validar os dois consumidores completos, orçamento por cenário, baseline visual própria, distribuição estática e política de publicação interna. |
+| Consumo e desempenho | Distribuições, consumidores e limites registrados na [ADR 002](adr/002-release.md). Consolidar cobertura de linhas dos testes de navegador e acompanhar as medições em novas versões. |
 
 A responsabilidade por cada decisão, as exceções aprovadas e as evidências de aceite devem ser registradas no repositório antes de fechar o respectivo requisito. [Histórico](../.codex-context/HISTORY.md) · [Roadmap](../.codex-context/ROADMAP.md)
 

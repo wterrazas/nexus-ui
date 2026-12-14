@@ -33,9 +33,9 @@ const stages = [
   ]],
   ['Integração e release', [
     [true, 'Exports npm disponíveis e consumo do tarball demonstrado em projeto isolado.'],
-    [false, 'Fechar distribuição local e npm versionada e reproduzível.'],
-    [false, 'Validar consumidores de referência HTML e Angular.'],
-    [false, 'Concluir baselines de regressão, orçamentos e pipeline de release.'],
+    [true, 'Distribuições local e npm 0.2.0 reproduzidas e verificadas com SHA-256.'],
+    [true, 'Consumidores HTML e Angular validados em Chromium e Firefox.'],
+    [true, 'Referências visuais, limites de desempenho e pipeline de release verificados.'],
   ]],
   ['Governança', [
     [false, 'Publicar contratos versionados, schemas, llms.txt e skills de adoção e auditoria.'],
@@ -107,6 +107,7 @@ export function renderProjectProgress(entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
+      <p><a href="${repository}docs/release.md">Integração e release 0.2.0</a> inclui os pacotes local e npm e a validação dos consumidores HTML e Angular.</p>
       <p><a href="/fluxos">Modelos e fluxos</a> reúne 62 destinos e uma fila de atendimento com dados fictícios.</p>
       <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nas três famílias revisadas.</p>
       <ul>${latestRoutes.map(route => `<li><a href="${route}">${pageLabels.get(route)}</a></li>`).join('')}</ul>

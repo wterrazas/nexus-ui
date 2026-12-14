@@ -1304,6 +1304,10 @@ async function checkHints(page, audit) {
     'tip-person-4', 'tip-file-0', 'tip-file-1', 'tip-label', 'tip-table-alert', 'tip-table-info',
   ]) {
     const origin = page.locator('[aria-describedby="' + id + '"][data-context-trigger]');
+    // A página pode ainda estar rolando após o último balão. O componente
+    // dispensa dicas fora da tela ao receber scrollend.
+    await origin.scrollIntoViewIfNeeded();
+    await expect(origin).toBeInViewport();
     await origin.focus();
     await expect(origin).toBeFocused();
     await expect(page.locator('#' + id)).toBeVisible();
@@ -4327,7 +4331,18 @@ async function checkPagination(page, audit) {
     const nav = page.getByRole('navigation', { name: label, exact: true });
     const second = nav.getByRole('button', { name: 'Página 2', exact: true });
     if (size) await expect(second).toHaveClass(new RegExp(size));
-    await expect(nav).toHaveCSS('justify-content', alignment === 'end' ? 'flex-end' : alignment);
+    if (alignment === 'end') {
+      // Chromium pode serializar flex-end como flow-end. Verifique também a posição real.
+      await expect(nav).toHaveCSS('justify-content', /^(flex|flow)-end$/);
+      const gap = await nav.evaluate(container => {
+        const edge = getComputedStyle(container).direction === 'rtl' ? 'left' : 'right';
+        const last = container.querySelectorAll('button');
+        return Math.abs(container.getBoundingClientRect()[edge] - last[last.length - 1].getBoundingClientRect()[edge]);
+      });
+      assert.ok(gap <= 1, 'Último controle fora do fim lógico da paginação');
+    } else {
+      await expect(nav).toHaveCSS('justify-content', alignment);
+    }
     await second.press('Enter');
     await expect(second).toHaveAttribute('aria-current', 'page');
   }
@@ -5444,7 +5459,10 @@ try {
     await audit();
   }
   await open('/andamento');
-  await expect(page.getByRole('region', { name: 'Última entrega' }).locator('p').first()).toContainText(/\d+ exemplos e \d+ variantes vinculados/);
+  const release = page.getByRole('region', { name: 'Última entrega' });
+  await expect(release.getByRole('link', { name: 'Modelos e fluxos' })).toHaveAttribute('href', '/fluxos');
+  await expect(release).toContainText(/\d+ exemplos e \d+ variantes vinculados/);
+  await expect(release.getByRole('link', { name: 'Integração e release 0.2.0' })).toHaveAttribute('href', /docs\/release\.md$/);
   await expect(page.getByRole('heading', { name: 'Andamento do projeto' })).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Rotas com exemplos vinculados' })).toHaveAttribute('max', '132');
   await expect(page.getByRole('progressbar', { name: 'Variantes vinculadas' })).toHaveAttribute('max', '3681');

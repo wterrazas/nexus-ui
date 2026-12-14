@@ -1,0 +1,14 @@
+body { font-family: 'Urbanist Variable', sans-serif; }
+main { max-inline-size: 42rem; margin: auto; padding: 1rem; }
+header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+h1 { margin-block: 1.5rem; font-weight: 700; font-size: 1.8rem; }
+h2 { font-size: 1.25rem; font-weight: 650; margin-block-end: 1rem; }
+section, dialog {
+  background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-radius: var(--nexus-card-radius); padding: 1.25rem;
+}
+section { margin-block-end: 1rem; }
+dialog { max-inline-size: calc(100% - 2rem); }
+dialog::backdrop { background: #11121999; }
+.bar { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 1rem; gap: .5rem; align-items: center; }
+.bar meter { inline-size: 100%; height: 1.25rem; }

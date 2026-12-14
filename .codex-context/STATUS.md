@@ -2,6 +2,11 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- [Integração e release 0.2.0](../docs/release.md) chegou a 4 de 4 marcos. O painel registra 15 de 19 no projeto (78,9%). A paridade formal e os três marcos de governança permanecem em aberto.
+- Os pacotes local e npm foram reproduzidos em diretórios distintos com os mesmos [hashes](../release/0.2.0/SHA256SUMS). Os 12 cenários de HTML, Angular e portal passaram em Chromium e Firefox. As seis imagens de referência apresentaram diferença zero na rodada registrada. O controle negativo rejeitou a imagem trocada e o limite de 1 byte para o pacote npm.
+- O pipeline do produto roda localmente. O job GitLab remoto não foi executado. A medição de cobertura do Node não inclui a suíte de navegador. [Evidências e limites](../docs/adr/002-release.md).
+- A execução local de `release:verify` terminou com código zero. Foram aprovados 35 testes, 660 HTMLs estáticos, os 132 downloads sem rede, as oito larguras e os hashes dos dois arquivos. O catálogo usou Chromium 156 e a matriz de release usou Chromium e Firefox 159. A validação focada das dicas a 320 px passou nas duas direções com oito auditorias axe.
+
 - [Modelos e fluxos](../docs/design/modelos-e-fluxos.md) reúne 62 destinos e uma jornada de atendimento em `/fluxos`. O marco do REQ-09 eleva a etapa para 3 de 4 e o total para 12 de 19 (63,2%). O responsável autorizou a marca em texto atual. O aceite formal aguarda a revisão das 3.023 variantes restantes.
 - O build gerou 136 rotas. Passaram os 35 testes, o teste de navegador, o painel, o fluxo de atendimento em duas configurações e seis auditorias axe. A confirmação de conta passou a usar o envio do formulário após uma falha de reabertura rápida. Oito ciclos de suspensão e reativação foram verificados nos HTMLs autônomos.
 - A suíte completa `test:design:offline` passou após a correção da conta, incluindo 132 downloads, dois temas, RTL e oito larguras. A inspeção confirmou os vínculos em 660 HTMLs. O painel distingue cobertura do inventário e revisão de paridade com base nos 14 relatórios.

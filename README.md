@@ -9,6 +9,12 @@ A contagem do benchmark está concluída. A direção visual foi aprovada para a
 - [PRD](docs/PRD.md) reúne público, escopo, requisitos, critérios de aceite e fases de entrega.
 - [Especificação técnica](docs/ESPECIFICACAO-TECNICA.md) documenta a arquitetura atual, as APIs e os contratos de distribuição, testes, auditoria e CI.
 
+## Distribuição 0.2.0
+
+Use Node 24 e npm 11 no ambiente de empacotamento. Execute `npm ci`, `node node_modules/@playwright/test/cli.js install chromium firefox --only-shell` e `npm run release:verify`. O [guia de release](docs/release.md) registra os critérios de validação e o uso dos consumidores.
+
+Para usar a distribuição local, extraia `nexus-ui-0.2.0-local.tgz` e abra `html/index.html`. Para instalar via npm, execute `npm install --save-exact ./nexus-ui-0.2.0.tgz` no consumidor. Valide os arquivos com `sha256sum -c SHA256SUMS` antes da instalação.
+
 ## Núcleo e contratos públicos
 
 Consulte o [guia de integração](packages/README.md), o [manifesto](packages/contracts.json) e a [decisão de geração](docs/adr/001-tokens-e-contratos.md). Após editar `packages/tokens/source.json`, execute `npm run tokens:build` e versione as saídas CSS e JSON. Use `npm run tokens:check` para verificar a sincronização e `npm run test:contracts` para validar o pacote em um consumidor isolado.

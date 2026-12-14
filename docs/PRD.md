@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.50 |
+| Versão do documento | 1.51 |
 | Data | 14 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -84,14 +84,14 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 | Pesquisa e proposta | Contagem semântica fechada. Direção visual autorizada para avançar. | Evidência versionada, inventário das entradas, decisões do responsável e revisão visual por lote. |
 | Núcleo e catálogo por lotes | 5 de 5 marcos concluídos | [APIs do núcleo](../packages/README.md), [geração de tokens](adr/001-tokens-e-contratos.md) e validação do pacote em consumidor isolado. A revisão detalhada por variante continua na fase de paridade. 132 rotas do catálogo têm 937 exemplos e 3.681 variantes vinculados ao inventário. O último lote do inventário cobre Painéis avançados, Painéis estatísticos, Painéis analíticos e Painéis com ações. O painel de andamento informa a cobertura e os marcos de cada etapa e acompanha cada publicação do catálogo no Sites. As duas rodadas de [revisão de acessibilidade](design/revisao-acessibilidade-catalogo.md) cobrem busca, navegação para exemplos, autenticação, tabelas, gráficos e mídia. A primeira amostra com Orca confirmou busca, diálogo, erros de autenticação, paginação e dados de gráfico. O responsável aceitou a etapa com leitor de tela com base nessa amostra. A paridade segue em verificação. |
 | Catálogo de referência e fluxos completos | 3 de 4 marcos concluídos | [Modelos e fila de atendimento](design/modelos-e-fluxos.md) com dados fictícios. Marca em texto autorizada. O aceite formal aguarda a revisão restante. |
-| Integração e release | Pendente | Distribuição local e npm reproduzíveis, consumidor HTML e consumidor Angular, documentação de adoção e verificações de qualidade. |
+| Integração e release | 4 de 4 marcos concluídos | [Versão 0.2.0](release.md) com distribuição local e npm reproduzíveis, consumidores HTML e Angular, referências visuais e pipeline local de verificação. [Orçamentos e medições](adr/002-release.md). |
 | Governança | Pendente | Contratos, skills, CLI, relatórios e template GitLab verificados por cenários aprovados, reprovados e inconclusivos. |
 
 ## Dependências e decisões em aberto
 
 - Em 14 de dezembro de 2026 o responsável autorizou o nome em texto atual e optou por aguardar a revisão restante para o aceite formal de paridade.
 - Confirmar suporte corporativo adicional de navegadores, destino autorizado para distribuição e condições do runner. Chromium e Firefox são a matriz mínima. A validação de Firefox no ambiente Cloud usa os ajustes descritos no guia de ambiente. Consulte o estado da implementação para o escopo da evidência.
-- Registrar ADRs de build, geração de tokens, portal e dependências especializadas antes de consolidar a distribuição. Medir bundle, tempo de carregamento e resposta dos fluxos representativos.
+- Manter as ADRs de tokens e de distribuição. Revisar as medições e os orçamentos em cada release e consolidar a cobertura das execuções no Node e nos navegadores.
 - Concluir a revisão manual de acessibilidade, a validação de atributos e contrastes por família e os aceites específicos para exceções. O aceite da direção navegável autoriza o desenvolvimento e tem escopo registrado no contrato. [Padrão visual obrigatório](design/padrao-visual-nexus.md) · [Contrato visual](benchmark/visual-contract.json) · [Roteiro de retomada](../.codex-context/ROADMAP.md)
 
 ## Manutenção do PRD

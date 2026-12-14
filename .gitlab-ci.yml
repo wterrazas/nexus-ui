@@ -1,0 +1,27 @@
+stages: [verify]
+nexus-release:
+  stage: verify
+  image: node:24.22.3-trixie
+  timeout: 60m
+  cache:
+    key:
+      files:
+        - package-lock.json
+        - consumers/angular/package-lock.json
+    paths:
+      - .npm/
+  variables:
+    NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.npm"
+  script:
+    - npm ci
+    - node node_modules/@playwright/test/cli.js install --with-deps chromium firefox --only-shell
+    - npm run release:verify
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - artifacts/*/report.json
+      - artifacts/*/pipeline.json
+      - artifacts/*/*-diff.png
+      - artifacts/*/*-actual.png
+      - dist/releases/
