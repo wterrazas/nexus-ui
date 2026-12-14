@@ -116,3 +116,5 @@
 - O lote de Segurança da conta, Cobrança e planos e Preferências de notificação vinculou 26 exemplos e 84 variantes. [Contratos](../docs/design/seguranca-cobranca-preferencias-da-conta.md)
 
 - O lote de Conexões da conta, Editar perfil e Alterar senha vinculou 13 exemplos e 38 variantes. [Contratos](../docs/design/conexoes-editar-perfil-alterar-senha.md)
+
+- O lote de Lista de artigos, Página de artigo e Editor de artigo vinculou 25 exemplos e 52 variantes. [Contratos](../docs/design/lista-pagina-editor-de-artigos.md)

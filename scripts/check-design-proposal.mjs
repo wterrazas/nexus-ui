@@ -142,6 +142,10 @@ const ownConnectionsPage = componentFamilies['conexoes-da-conta'];
 const guidedProfilePage = componentFamilies['editar-perfil'];
 const guidedPasswordPage = componentFamilies['alterar-senha'];
 const personalWorkflowFamilies = [ownConnectionsPage, guidedProfilePage, guidedPasswordPage];
+const articleListPage = componentFamilies['lista-de-artigos'];
+const articlePage = componentFamilies['pagina-de-artigo'];
+const articleEditorPage = componentFamilies['editor-de-artigo'];
+const articleFamilies = [articleListPage, articlePage, articleEditorPage];
 const downloadableFamilies = [...Object.values(componentFamilies), ...prototypeFamilies];
 const componentRoutes = downloadableFamilies.map(family => family.route);
 const navigationManifest = JSON.parse(await readFile(new URL('../docs/design/catalog-navigation.json', import.meta.url), 'utf8'));
@@ -1725,6 +1729,66 @@ async function checkPlanningExamples(page, family) {
   await expect(records.getByRole('button', { name: 'Detalhes de Aurora Studio' })).toBeFocused();
 }
 
+async function checkArticles(page, family) {
+  const status = name => page.locator('[data-blog-status="' + name + '"]');
+  if (family === articleListPage) {
+    await page.getByRole('button', { name: 'Web', exact: true }).press('Enter');
+    await expect(status('topics')).toHaveText('1 publicação.');
+    await expect(page.getByRole('heading', { name: 'O redesenho do portal Horizonte' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bastidores da produção Aurora' })).toBeHidden();
+    const save = page.getByRole('button', { name: 'Salvar para depois: O redesenho do portal Horizonte' });
+    await save.press('Enter');
+    await expect(save).toHaveAttribute('aria-pressed', 'true');
+    await save.press('Enter');
+    await expect(save).toHaveAttribute('aria-pressed', 'false');
+    const articleLink = page.getByRole('link', { name: 'Ler artigo: O redesenho do portal Horizonte' });
+    await expect(articleLink).toHaveAttribute('href', page.url().startsWith('file:')
+      ? /^\.\/(nexus-)?pagina-de-artigo\.html\?artigo=portal-horizonte$/ : '/catalogo/paginas/area-pessoal/artigo?artigo=portal-horizonte');
+    await page.getByRole('button', { name: 'Solicitar próxima edição fictícia' }).press('Enter');
+    await expect(status('edition')).toHaveText('Interesse registrado nesta demonstração.');
+    return;
+  }
+  if (family === articlePage) {
+    await page.getByRole('link', { name: 'Materiais', exact: true }).press('Enter');
+    await expect(page.getByRole('heading', { name: 'Materiais', exact: true })).toBeFocused();
+    const like = page.getByRole('button', { name: 'Curtir artigo' });
+    await like.press('Enter');
+    await expect(like).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Copiar link do artigo' }).press('Enter');
+    await expect(status('article')).toHaveText(/Link (do artigo copiado|selecionado para cópia manual)/);
+    await page.getByLabel('Seu comentário de teste').fill('<b>Revisão do texto</b>');
+    await page.getByRole('button', { name: 'Publicar comentário fictício' }).press('Enter');
+    await expect(page.locator('[data-blog-comments] li').last()).toHaveText('Você<b>Revisão do texto</b>');
+    await expect(page.locator('[data-blog-comments] b')).toHaveCount(0);
+    return;
+  }
+  const title = page.getByLabel('Título do artigo');
+  const publish = page.getByRole('button', { name: 'Publicar artigo fictício' });
+  await publish.press('Enter');
+  await expect(title).toBeFocused();
+  await title.fill('Produção em Brasília');
+  await page.getByLabel('Categoria do artigo').selectOption('Produção');
+  await page.getByLabel('Corpo da publicação').fill('Como o estúdio organizou sua próxima captação.');
+  await expect(page.getByLabel('Identificador da URL')).toHaveValue('producao-em-brasilia');
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+YgnsAAAAASUVORK5CYII=', 'base64');
+  await page.getByLabel('Capa local do artigo').setInputFiles({ name: 'amostra.png', mimeType: 'image/png', buffer: tinyPng });
+  await expect(page.locator('[data-blog-cover]')).toBeVisible();
+  await expect(page.locator('[data-blog-readiness]')).toHaveText('1 item pendente.');
+  await page.getByLabel('Texto alternativo da capa').fill('Amostra de cor do projeto');
+  await page.getByRole('button', { name: 'Sugerir Produção' }).press('Enter');
+  await page.getByLabel('Projeto associado').selectOption('Estúdio Maré');
+  await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter');
+  await title.fill('Outro artigo');
+  await page.getByRole('button', { name: 'Restaurar rascunho' }).press('Enter');
+  await expect(title).toHaveValue('Produção em Brasília');
+  await expect(page.locator('[data-blog-search-title]')).toHaveText('Produção em Brasília');
+  await page.getByLabel('Data e hora do agendamento').fill('2040-01-01T09:00');
+  await page.getByRole('button', { name: 'Agendar artigo fictício' }).press('Enter');
+  await expect(status('publish')).toHaveText('Artigo agendado nesta demonstração.');
+  await publish.press('Enter');
+  await expect(status('publish')).toHaveText('Artigo publicado nesta demonstração.');
+}
+
 async function checkPersonalWorkflows(page, family) {
   if (family === ownConnectionsPage) {
     const summary = page.locator('[data-community-summary]');
@@ -3020,6 +3084,11 @@ try {
       if (family === scrolling) await checkScrolling(consumer);
       if (family === starRating) await checkRating(consumer);
       if (advancedTableFamilies.includes(family)) await checkAdvancedTable(consumer, family);
+      if (articleFamilies.includes(family)) {
+        await consumer.setViewportSize({ width: 320, height: 900 });
+        await checkArticles(consumer, family);
+        assert.equal(await consumer.evaluate(() => document.documentElement.scrollWidth), 320, family.id);
+      }
       if (personalWorkflowFamilies.includes(family)) {
         await consumer.setViewportSize({ width: 320, height: 900 });
         await checkPersonalWorkflows(consumer, family);
@@ -3306,6 +3375,13 @@ try {
   for (const family of accountFamilies) {
     await open(family.route);
     await checkAccountExamples(page, family);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await audit();
+  }
+  for (const family of articleFamilies) {
+    await open(family.route);
+    await checkArticles(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();

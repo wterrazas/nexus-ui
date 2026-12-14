@@ -3701,6 +3701,327 @@ function mountGuidedPassword(root, signal) {
   }, { signal });
 }
 
+function blogText(value) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+
+function mountBlogReading(root, signal) {
+  const article = root.querySelector('[data-blog-article]');
+  const filter = root.querySelector('[data-blog-filter]');
+  if (!article && !filter) return;
+  const doc = root.ownerDocument;
+  const browser = doc.defaultView;
+  const url = new URL(doc.location.href);
+  const status = (name, scope = root) => scope.querySelector('[data-blog-status="' + name + '"]');
+  const bookmarks = [...root.querySelectorAll('[data-blog-action="save"]')];
+  const storageKey = 'nexus-ui-article-bookmarks';
+  let saved = new Set();
+  try {
+    const data = JSON.parse(browser.sessionStorage.getItem(storageKey) || '[]');
+    if (Array.isArray(data)) saved = new Set(data.filter(id => typeof id === 'string'));
+  } catch {
+    // Bookmarks remain usable in memory when storage is unavailable.
+  }
+
+  if (url.protocol === 'file:' || url.pathname.endsWith('.html')) {
+    const prefix = url.pathname.split('/').at(-1).startsWith('nexus-') ? 'nexus-' : '';
+    for (const link of root.querySelectorAll('[data-blog-download]')) {
+      const target = new URL(link.href);
+      link.href = './' + prefix + link.dataset.blogDownload + '.html' + target.search + target.hash;
+    }
+  }
+
+  let articleId;
+  if (article) {
+    const templates = [...article.querySelectorAll('[data-blog-post]')];
+    const selected = templates.find(template => template.dataset.blogPost === url.searchParams.get('artigo')) ?? templates[0];
+    articleId = selected.dataset.blogPost;
+    article.querySelector('[data-blog-content]').replaceChildren(selected.content.cloneNode(true));
+    const title = article.querySelector('[data-blog-title]').textContent;
+    const bookmark = article.querySelector('[data-blog-action="save"]');
+    bookmark.dataset.value = articleId;
+    bookmark.setAttribute('aria-label', 'Salvar para depois: ' + title);
+    root.querySelector('[data-blog-author]').textContent = selected.dataset.author;
+    root.querySelector('[data-blog-role]').textContent = selected.dataset.role;
+    root.querySelector('[data-blog-project]').textContent = selected.dataset.project;
+    for (const item of root.querySelectorAll('[data-blog-related]')) item.hidden = item.dataset.blogRelated === articleId;
+
+    const form = root.querySelector('[data-blog-comment-form]');
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const input = form.elements.namedItem('comment');
+      const comment = input.value.trim();
+      if (!comment) {
+        status('comments').textContent = 'Escreva um comentário para a demonstração.';
+        input.focus();
+        return;
+      }
+      const item = doc.createElement('li');
+      const label = doc.createElement('strong');
+      const message = doc.createElement('p');
+      label.textContent = 'Você';
+      message.textContent = comment;
+      message.className = 'mb-0';
+      item.append(label, message);
+      root.querySelector('[data-blog-comments]').append(item);
+      form.reset();
+      input.focus();
+      status('comments').textContent = 'Comentário publicado nesta demonstração.';
+    }, { signal });
+    root.addEventListener('click', event => {
+      const anchor = event.target.closest('[data-blog-section]');
+      if (!anchor) return;
+      const heading = doc.getElementById(anchor.hash.slice(1));
+      heading?.focus({ preventScroll: true });
+    }, { signal });
+  }
+
+  const topicButtons = [...root.querySelectorAll('[data-blog-action="topic"]')];
+  const cards = [...root.querySelectorAll('[data-blog-card]')];
+  function filterTopics(topic = 'Todos') {
+    let total = 0;
+    for (const card of cards) {
+      const visible = topic === 'Todos' || card.dataset.topic.split('|').includes(topic);
+      card.closest('section').hidden = !visible;
+      if (visible) total++;
+    }
+    for (const button of topicButtons) button.setAttribute('aria-pressed', String(button.dataset.value === topic));
+    status('topics').textContent = total ? total + (total === 1 ? ' publicação.' : ' publicações.') : 'Nenhuma publicação neste assunto.';
+  }
+
+  function renderBookmarks() {
+    for (const button of bookmarks) button.setAttribute('aria-pressed', String(saved.has(button.dataset.value)));
+  }
+  async function copyAddress() {
+    const link = new URL('/catalogo/paginas/area-pessoal/artigo?artigo=' + articleId,
+      url.protocol === 'file:' ? 'https://nexus-ui-wterrazas.time-de-dese-5242.chatgpt.site' : url.origin);
+    const fallback = root.querySelector('[data-blog-copy]');
+    try {
+      await browser.navigator.clipboard.writeText(link.href);
+      if (signal.aborted) return;
+      fallback.hidden = true;
+      status('article').textContent = 'Link do artigo copiado.';
+    } catch {
+      if (signal.aborted) return;
+      const input = fallback.querySelector('input');
+      fallback.hidden = false;
+      input.value = link.href;
+      input.focus();
+      input.select();
+      status('article').textContent = 'Link selecionado para cópia manual.';
+    }
+  }
+  const actions = {
+    topic: button => filterTopics(button.dataset.value),
+    save(button) {
+      const id = button.dataset.value;
+      const add = !saved.has(id);
+      if (add) saved.add(id);
+      else saved.delete(id);
+      try { browser.sessionStorage.setItem(storageKey, JSON.stringify([...saved])); } catch { /* Memory fallback. */ }
+      renderBookmarks();
+      const feedback = article ? status('article') : status('bookmark', button.closest('[data-blog-card]'));
+      feedback.textContent = add ? 'Artigo salvo para depois.' : 'Artigo removido da lista de leitura.';
+    },
+    copy: () => { void copyAddress(); },
+    like: button => toggle(button, 'article', 'Artigo curtido.', 'Curtida removida.'),
+    follow: button => toggle(button, 'author', 'Você está seguindo o autor.', 'Você deixou de seguir o autor.'),
+    edition: button => toggle(button, 'edition', 'Interesse registrado nesta demonstração.', 'Interesse removido.'),
+  };
+  function toggle(button, name, on, off) {
+    const active = button.getAttribute('aria-pressed') === 'false';
+    button.setAttribute('aria-pressed', String(active));
+    status(name).textContent = active ? on : off;
+  }
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-blog-action]');
+    if (button) actions[button.dataset.blogAction]?.(button);
+  }, { signal });
+  if (filter) filterTopics();
+  renderBookmarks();
+}
+
+function mountBlogEditor(root, signal) {
+  const form = root.querySelector('#article-editor');
+  if (!form) return;
+  const doc = root.ownerDocument;
+  const browser = doc.defaultView;
+  const field = name => form.elements.namedItem(name);
+  const status = name => root.querySelector('[data-blog-status="' + name + '"]');
+  const cover = root.querySelector('[data-blog-cover]');
+  const coverInput = root.querySelector('[data-blog-cover-input]');
+  const preview = root.querySelector('[data-blog-url]');
+  const tagList = root.querySelector('[data-blog-tags]');
+  const tagForm = root.querySelector('[data-blog-tag-form]');
+  const tagInput = tagForm.elements.namedItem('tag');
+  const controls = [...form.elements].filter(control => control.name);
+  const coauthors = controls.filter(control => control.name === 'coauthor');
+  const checks = [...root.querySelectorAll('[data-blog-check]')];
+  let tags = [];
+  let image = '';
+  let customSlug = false;
+  let draft;
+  let fileRequest = 0;
+
+  function checksForPublication() {
+    return [
+      [field('title'), Boolean(field('title').value.trim())],
+      [field('category'), field('category').selectedIndex > 0],
+      [field('body'), Boolean(field('body').value.trim())],
+      [field('slug'), Boolean(field('slug').value && field('slug').validity.valid)],
+      [field('coverAlt'), !image || Boolean(field('coverAlt').value.trim())],
+    ];
+  }
+  function render() {
+    for (const coauthor of coauthors) {
+      coauthor.disabled = coauthor.value === field('author').value;
+      if (coauthor.disabled) coauthor.checked = false;
+    }
+    const slug = field('slug');
+    preview.textContent = slug.value && slug.validity.valid ? '/artigos/' + slug.value : 'Identificador da URL pendente.';
+    root.querySelector('[data-blog-search-title]').textContent = field('searchTitle').value.trim() || field('title').value.trim() || 'Título de busca';
+    root.querySelector('[data-blog-search-description]').textContent = field('searchDescription').value.trim() ||
+      field('body').value.trim().slice(0, 160) || 'Descrição do artigo.';
+    const state = checksForPublication();
+    const remaining = state.filter(([, ready]) => !ready).length;
+    root.querySelector('[data-blog-readiness]').textContent = remaining
+      ? remaining + (remaining === 1 ? ' item pendente.' : ' itens pendentes.')
+      : 'Artigo pronto para publicação fictícia.';
+    checks.forEach((node, index) => {
+      node.textContent = index === 4 && !image ? 'Sem capa' : state[index][1] ? 'Concluído' : 'Pendente';
+    });
+    cover.hidden = !image;
+    cover.alt = field('coverAlt').value.trim();
+    if (image) cover.src = image;
+    else cover.removeAttribute('src');
+  }
+
+  function renderTags() {
+    tagList.replaceChildren(...tags.map((tag, index) => {
+      const item = doc.createElement('li');
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn-outline-secondary';
+      remove.dataset.blogAction = 'remove-tag';
+      remove.dataset.value = String(index);
+      remove.textContent = 'Remover ' + tag;
+      item.append(tag, ' ', remove);
+      return item;
+    }));
+    tagList.hidden = !tags.length;
+  }
+
+  function addTag(value) {
+    const tag = value.trim();
+    if (!tag || tags.some(item => blogText(item) === blogText(tag))) {
+      status('tags').textContent = tag ? 'Esta etiqueta já foi adicionada.' : 'Informe uma etiqueta.';
+      return false;
+    }
+    tags.push(tag);
+    renderTags();
+    status('tags').textContent = 'Etiqueta adicionada.';
+    return true;
+  }
+
+  function publish(schedule) {
+    const missing = checksForPublication().find(([, ready]) => !ready);
+    if (missing) {
+      status('publish').textContent = 'Preencha os itens pendentes do checklist.';
+      missing[0].focus();
+      return;
+    }
+    if (schedule) {
+      const date = field('schedule');
+      const time = new Date(date.value).getTime();
+      if (!Number.isFinite(time) || time <= Date.now()) {
+        status('publish').textContent = 'Escolha um horário futuro para o agendamento fictício.';
+        date.focus();
+        return;
+      }
+      status('publish').textContent = 'Artigo agendado nesta demonstração.';
+    } else {
+      status('publish').textContent = 'Artigo publicado nesta demonstração.';
+    }
+  }
+
+  const actions = {
+    draft() {
+      draft = {
+        values: controls.map(control => control.type === 'checkbox' ? control.checked : control.value),
+        tags: [...tags], image, customSlug,
+      };
+      root.querySelector('[data-blog-action="restore"]').disabled = false;
+      status('publish').textContent = 'Rascunho salvo nesta página.';
+    },
+    restore() {
+      if (!draft) return;
+      fileRequest++;
+      controls.forEach((control, index) => {
+        if (control.type === 'checkbox') control.checked = draft.values[index];
+        else control.value = draft.values[index];
+      });
+      ({ image, customSlug } = draft);
+      tags = [...draft.tags];
+      coverInput.value = '';
+      status('cover').textContent = '';
+      status('tags').textContent = '';
+      renderTags();
+      render();
+      status('publish').textContent = 'Rascunho restaurado.';
+    },
+    schedule: () => publish(true),
+    'suggest-tag': button => addTag(button.dataset.value),
+    'remove-tag': button => {
+      tags.splice(Number(button.dataset.value), 1);
+      renderTags();
+      tagInput.focus();
+      status('tags').textContent = 'Etiqueta removida.';
+    },
+  };
+  coverInput.addEventListener('change', async () => {
+    const [file] = coverInput.files;
+    const current = ++fileRequest;
+    coverInput.value = '';
+    if (!file) return;
+    if (!canPreviewPersonalImage(file)) {
+      status('cover').textContent = 'Escolha um PNG, JPEG ou WebP de até 2 MB.';
+      return;
+    }
+    try {
+      const value = await readPersonalImage(file, browser);
+      if (signal.aborted || fileRequest !== current) return;
+      image = value;
+      render();
+      status('cover').textContent = 'Prévia de capa atualizada.';
+    } catch {
+      if (!signal.aborted && fileRequest === current) status('cover').textContent = 'O arquivo escolhido não pôde ser exibido.';
+    }
+  }, { signal });
+  root.addEventListener('input', event => {
+    const control = event.target;
+    if (control.form !== form) return;
+    if (control === field('slug')) customSlug = Boolean(control.value);
+    if (control === field('title') && !customSlug) field('slug').value =
+      blogText(control.value).replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-|-$/g, '');
+    render();
+  }, { signal });
+  root.addEventListener('click', event => {
+    const button = event.target.closest('[data-blog-action]');
+    if (button) actions[button.dataset.blogAction]?.(button);
+  }, { signal });
+  tagForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (addTag(tagInput.value)) tagForm.reset();
+    tagInput.focus();
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    publish(false);
+  }, { signal });
+  root.querySelector('[data-blog-action="restore"]').disabled = true;
+  render();
+}
+
 export function mountWidgets(root) {
   const controller = new AbortController();
   const { signal } = controller;
@@ -3727,6 +4048,8 @@ export function mountWidgets(root) {
   mountPersonalAccount(root, signal);
   mountGuidedPersonalProfile(root, signal);
   mountGuidedPassword(root, signal);
+  mountBlogReading(root, signal);
+  mountBlogEditor(root, signal);
   for (const scope of root.querySelectorAll('[data-sale-example]')) mountSale(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-records]')) mountRecords(scope, signal);
   for (const scope of root.querySelectorAll('[data-nexus-map]')) mountMap(scope, signal);
