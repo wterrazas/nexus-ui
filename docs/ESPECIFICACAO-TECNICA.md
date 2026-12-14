@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.57 |
+| Versão do documento | 1.58 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `bbb1d37` e a revisão de Barra de navegação e Grupos de itens |
+| Base inspecionada | `20ace98` e a revisão de Carregamento e progresso |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -202,6 +202,8 @@ A suíte cobre 16 variantes de Avisos temporários e 20 de Menus. Nos menus susp
 A suíte cobre 12 variantes de Painel lateral e 23 de Paginação e caminho de navegação. Na mudança de largura, o painel responsivo transfere o foco que está dentro da área integrada para o disparador visível. Quando a janela volta ao modo integrado, o cabeçalho recebe o foco se o disparador estava em foco ou se o diálogo estava aberto. Ao fechar pelo botão, por Esc, pelo fundo ou após aplicar filtros, o painel devolve o foco ao disparador no próprio comando. [Evidência das duas famílias](design/paridade-painel-lateral-e-paginacao.md)
 
 A suíte cobre 28 variantes de Barra de navegação e 14 de Grupos de itens. O módulo de navegação seleciona inicialmente a primeira vista visível, permitindo exemplos com todas as vistas recolhidas. A busca compara o termo normalizado, preserva o rótulo exibido e leva o foco à vista encontrada. [Evidência das duas famílias](design/paridade-barra-de-navegacao-e-grupos-de-itens.md)
+
+A suíte cobre 30 variantes de Indicadores de carregamento e 26 de Barras de progresso. Desmontar uma ação pendente cancela o temporizador, limpa a mensagem de espera e libera os controles. A exportação interrompida também restaura o valor inicial da barra. [Evidência das duas famílias](design/paridade-carregamento-e-progresso.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

@@ -48,7 +48,11 @@ export function mountLoading(root) {
         trigger.click();
       }, { signal });
     }
-    signal.addEventListener('abort', finish, { once: true });
+    signal.addEventListener('abort', () => {
+      if (!pending) return;
+      finish();
+      status.textContent = '';
+    }, { once: true });
   }
   return () => {
     controller.abort();

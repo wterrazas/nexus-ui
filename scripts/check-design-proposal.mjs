@@ -860,16 +860,146 @@ async function checkFooter(page) {
 }
 
 async function checkProgress(page) {
+  for (const [id, values] of [
+    ['cores', [['Primário', 58], ['Sucesso', 100], ['Informação', 45], ['Aviso', 72], ['Perigo', 90]]],
+    ['alturas', [['Fino', 30], ['Padrão', 48], ['Edição', 64], ['Envio', 82]]],
+    ['listras', [['Validação', 55], ['Revisão', 100], ['Exportação', 0]]],
+    ['composicao', [['Pago', 40], ['Enviado', 30], ['Visualizado', 20], ['Vencido', 10]]],
+    ['tarefa', [['Revisão de acessos', 58]]],
+    ['uso', [['Capacidade utilizada', 82]]],
+    ['meta', [['37 de 50 revisões mensais', 74]]],
+    ['aneis', [['Receita', 68], ['Projetos', 50], ['Horas', 81]]],
+    ['lista', [['Inventário', 100], ['Conferência', 76], ['Auditoria', 41], ['Entrega', 0]]],
+  ]) {
+    const example = page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+    await expect(example.getByRole('progressbar')).toHaveCount(values.length);
+    for (const [label, value] of values) {
+      const bar = example.getByRole('progressbar', { name: label, exact: true });
+      await expect(bar).toHaveAttribute('aria-valuenow', String(value));
+      await expect(bar).toHaveAttribute('aria-valuemin', '0');
+      await expect(bar).toHaveAttribute('aria-valuemax', '100');
+      await expect(bar).toHaveCSS('--nexus-progress-value', value + '%');
+    }
+  }
+  const barHeights = await page.locator('.nexus-progress-track[data-size="thin"], .nexus-progress-track[data-size="tall"]')
+    .evaluateAll(bars => bars.map(bar => bar.getBoundingClientRect().height));
+  assert.equal(barHeights.length, 3);
+  assert.ok(barHeights[0] < barHeights[1] && barHeights[1] === barHeights[2]);
+  await expect(page.getByRole('progressbar', { name: 'Revisão', exact: true }).locator('.progress-bar-striped')).toBeVisible();
   const action = page.getByRole('button', { name: 'Exportar relatório' });
   const exportBar = page.getByRole('progressbar', { name: 'Exportação' });
   await action.press('Enter');
   await expect(action).toHaveAttribute('aria-disabled', 'true');
   await expect(action).toBeFocused();
+  await expect(page.getByText('Exportação em andamento.', { exact: true })).toBeVisible();
+  await expect.poll(async () => Number(await exportBar.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
   await expect(page.getByText('Exportação concluída.', { exact: true })).toBeVisible();
   await expect(exportBar).toHaveAttribute('aria-valuenow', '100');
+  await expect(exportBar).toHaveCSS('--nexus-progress-value', '100%');
   await expect(action).not.toHaveAttribute('aria-disabled');
   await page.getByRole('button', { name: 'Limpar temporários' }).press('Enter');
   await expect(page.getByRole('progressbar', { name: 'Capacidade utilizada' })).toHaveAttribute('aria-valuenow', '64');
+  await expect(page.getByText('Arquivos temporários removidos. Uso reduzido para 64%.', { exact: true })).toBeVisible();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkLoading(page, audit) {
+  const section = id => page.locator('section#exemplo-' + id + ', section[aria-labelledby="exemplo-' + id + '"]');
+  const colours = ['Padrão', 'Primário', 'Sucesso', 'Informação', 'Aviso', 'Perigo', 'Texto secundário'];
+  for (const [id, type] of [['borda', 'spinner-border'], ['crescer', 'spinner-grow']]) {
+    await expect(section(id).locator('.nexus-spinner-sample')).toHaveText(colours);
+    await expect(section(id).locator('.' + type + '[aria-hidden="true"]')).toHaveCount(7);
+    const sizes = await section('tamanhos').locator('.' + type).evaluateAll(spinners =>
+      spinners.map(spinner => parseFloat(getComputedStyle(spinner).width)));
+    assert.equal(sizes.length, 3);
+    assert.ok(sizes[0] < sizes[1] && sizes[1] < sizes[2]);
+  }
+  await expect(section('alinhamento').locator('.nexus-loading-preview')).toHaveText(['Sincronizando fila', 'Preparando relatório']);
+  for (const [label, message] of [
+    ['Salvar alterações', 'Alterações salvas.'],
+    ['Enviar arquivo', 'Envio simulado concluído.'],
+    ['Processar fila', 'Processamento concluído.'],
+  ]) {
+    const trigger = page.getByRole('button', { name: label, exact: true });
+    const task = page.locator('[data-nexus-loading]').filter({ has: trigger });
+    const width = (await trigger.boundingBox()).width;
+    await trigger.press('Enter');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-disabled', 'true');
+    await expect(task.locator('[data-loading-region]')).toHaveAttribute('aria-busy', 'true');
+    await expect(task.getByRole('status')).toHaveText('Operação em andamento.');
+    await expect(task.locator('[data-loading-indicator]')).toBeVisible();
+    assert.ok(Math.abs((await trigger.boundingBox()).width - width) < 1);
+    await trigger.press('Enter');
+    await page.clock.fastForward(1000);
+    await expect(task.getByRole('status')).toHaveText(message);
+    await expect(task.locator('[data-loading-indicator]')).toBeHidden();
+    await expect(trigger).not.toHaveAttribute('aria-disabled');
+  }
+
+  const input = page.getByRole('textbox', { name: 'Protocolo', exact: true });
+  await input.fill('   ');
+  await input.press('Enter');
+  await expect(section('campo').getByRole('status')).toHaveText('Informe um protocolo para consultar.');
+  await expect(input).toBeFocused();
+  await input.fill('NX-248');
+  await input.press('Enter');
+  await expect(input).toHaveJSProperty('readOnly', true);
+  await expect(section('campo').locator('[data-loading-indicator]')).toBeVisible();
+  await page.clock.fastForward(1000);
+  await expect(input).toHaveJSProperty('readOnly', false);
+  await expect(input).toBeFocused();
+
+  await page.getByRole('button', { name: 'Atualizar painel' }).press('Enter');
+  await expect(page.getByText('12 protocolos em triagem.', { exact: true })).toBeVisible();
+  await page.clock.fastForward(1000);
+  await expect(page.getByText('14 protocolos em triagem.', { exact: true })).toBeVisible();
+
+  const rows = ['NX-248', 'NX-251', 'NX-253'];
+  for (const id of rows) {
+    await page.getByRole('button', { name: 'Sincronizar ' + id }).press('Enter');
+    await expect(page.getByRole('row', { name: new RegExp(id) }).getByRole('status')).toHaveText('Operação em andamento.');
+  }
+  await page.clock.fastForward(1000);
+  for (const id of rows) await expect(page.getByText(id + ' sincronizado.', { exact: true })).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(section('crescer').locator('.spinner-grow').first()).toHaveCSS('animation-name', 'none');
+  await expect(section('borda').locator('.spinner-border').first()).toHaveCSS('animation-name', 'none');
+  await audit(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
+async function checkInterruptedAction(page, moduleName, mountName, selector) {
+  const state = await page.evaluate(async ({ moduleName, mountName, selector }) => {
+    const modules = await import('/modules/' + moduleName + '.js');
+    const root = document.createElement('div');
+    root.append(document.querySelector(selector).cloneNode(true));
+    const stop = modules[mountName](root);
+    const trigger = root.querySelector('button');
+    const status = root.querySelector('[role="status"]');
+    const bar = root.querySelector('[role="progressbar"]');
+    trigger.click();
+    const pending = status.textContent;
+    if (bar) await new Promise(resolve => setTimeout(resolve, 300));
+    const partial = bar?.getAttribute('aria-valuenow') ?? null;
+    stop();
+    await new Promise(resolve => setTimeout(resolve, 1300));
+    return {
+      pending, partial, status: status.textContent,
+      value: bar?.getAttribute('aria-valuenow') ?? null,
+      disabled: trigger.getAttribute('aria-disabled'),
+      active: root.querySelector('[aria-busy], [data-progress-active]') !== null,
+    };
+  }, { moduleName, mountName, selector });
+  assert.deepEqual(state, {
+    pending: moduleName === 'loading' ? 'Operação em andamento.' : 'Exportação em andamento.',
+    partial: moduleName === 'loading' ? null : '20',
+    status: '',
+    value: moduleName === 'loading' ? null : '0',
+    disabled: null, active: false,
+  });
 }
 
 async function checkButtons(page) {
@@ -4275,33 +4405,8 @@ try {
   await checkListGroups(page, audit);
 
   await open(loading.route);
-  const save = page.getByRole('button', { name: 'Salvar alterações' });
-  const saveTask = page.locator('[data-nexus-loading]').filter({ has: save });
-  const widthBefore = (await save.boundingBox()).width;
-  await save.click();
-  await expect(save).toHaveAttribute('aria-disabled', 'true');
-  await expect(saveTask.locator('[data-loading-region]')).toHaveAttribute('aria-busy', 'true');
-  assert.ok(Math.abs((await save.boundingBox()).width - widthBefore) < 1);
-  await save.press('Enter');
-  await page.clock.fastForward(1000);
-  await expect(saveTask.getByRole('status')).toHaveText('Alterações salvas.');
-  await expect(save).not.toHaveAttribute('aria-disabled', 'true');
-  const input = page.getByRole('textbox', { name: 'Protocolo', exact: true });
-  await input.press('Enter');
-  await expect(input).toHaveJSProperty('readOnly', true);
-  await page.clock.fastForward(1000);
-  await expect(input).toHaveJSProperty('readOnly', false);
-  await page.getByRole('button', { name: 'Atualizar painel' }).click();
-  await page.clock.fastForward(1000);
-  await expect(page.getByText('14 protocolos em triagem.', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Sincronizar NX-251' }).click();
-  await page.clock.fastForward(1000);
-  await expect(page.getByText('NX-251 sincronizado.', { exact: true })).toBeVisible();
-  await expect(page.getByText('NX-253 sincronizado.', { exact: true })).toHaveCount(0);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('#exemplo-crescer .spinner-grow').first()).toHaveCSS('animation-name', 'none');
-  await audit();
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await checkInterruptedAction(page, 'loading', 'mountLoading', '[data-nexus-loading]');
+  await checkLoading(page, audit);
 
   await open(carrossel.route);
   await checkCarousel(page);
@@ -4372,9 +4477,8 @@ try {
   await audit();
 
   await open(progresso.route);
+  await checkInterruptedAction(page, 'presentation', 'mountPresentation', '[data-nexus-progress="export"]');
   await checkProgress(page);
-  await expect(page.getByRole('group', { name: 'Distribuição das faturas' }).getByRole('progressbar')).toHaveCount(4);
-  await expect(page.getByRole('progressbar', { name: 'Receita' })).toHaveAttribute('aria-valuenow', '68');
   await page.getByRole('button', { name: 'Exportar relatório' }).press('Enter');
   await expect(page.locator('[data-progress-active] .progress-bar')).toHaveCSS('animation-name', 'none');
   await audit();
@@ -4481,8 +4585,9 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkListGroups(consumer, audit);
       } else if (family === loading) {
-        await consumer.getByRole('button', { name: 'Salvar alterações' }).click();
-        await expect(consumer.getByText('Alterações salvas.', { exact: true })).toBeVisible();
+        await consumer.setViewportSize({ width: 320, height: 500 });
+        await consumer.clock.install();
+        await checkLoading(consumer, audit);
       }
       if (family === carrossel) {
         await checkCarousel(consumer);
@@ -4494,7 +4599,9 @@ try {
         await consumer.getByRole('button', { name: 'Tentar novamente' }).press('Enter');
         await expect(consumer.getByText('Sincronização concluída.')).toBeVisible();
       } else if (family === progresso) {
+        await consumer.setViewportSize({ width: 320, height: 500 });
         await checkProgress(consumer);
+        await audit(consumer);
       }
       if (family === botoes) await checkButtons(consumer);
       if (family === hints) await checkHints(consumer);

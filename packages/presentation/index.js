@@ -160,7 +160,12 @@ function mountProgressAction(scope, signal) {
       }
     }, 250);
   }, { signal });
-  signal.addEventListener('abort', stop, { once: true });
+  signal.addEventListener('abort', () => {
+    if (timer === undefined) return;
+    stop();
+    update(initialValue);
+    status.textContent = '';
+  }, { once: true });
 }
 
 /** Mounts carousels and demo actions. Returns a function that releases listeners and timers. */

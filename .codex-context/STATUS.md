@@ -2,6 +2,7 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- A revisão verificou 30 variantes de Indicadores de carregamento e 26 de Barras de progresso no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. Desmontar uma operação pendente limpa o aviso de espera e restaura a barra de exportação ao valor inicial. [Evidência das duas famílias](../docs/design/paridade-carregamento-e-progresso.md)
 - A revisão verificou 28 variantes de Barra de navegação e 14 de Grupos de itens no catálogo e nos HTMLs sem rede. As oito auditorias axe passaram. A busca reconhece destinos sem acento. Os detalhes do protocolo começam recolhidos e recebem o foco ao abrir. [Evidência das duas famílias](../docs/design/paridade-barra-de-navegacao-e-grupos-de-itens.md)
 - Passaram a suíte completa `test:design:offline` com 132 downloads sem rede e oito larguras, os 25 testes automatizados, o teste de navegador, o build de 135 rotas e a inspeção de vínculos em 660 HTMLs estáticos.
 - A revisão verificou 12 variantes de Painel lateral e 23 de Paginação e caminho de navegação no catálogo e nos HTMLs sem rede. As 12 auditorias axe passaram. A apresentação responsiva do painel transfere o foco entre o cabeçalho integrado e o disparador da sobreposição. [Evidência das duas famílias](../docs/design/paridade-painel-lateral-e-paginacao.md)
