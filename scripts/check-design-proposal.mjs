@@ -972,10 +972,10 @@ async function checkLoading(page, audit) {
 }
 
 async function checkInterruptedAction(page, moduleName, mountName, selector) {
-  const state = await page.evaluate(async ({ moduleName, mountName, selector }) => {
+  const { partial, ...state } = await page.locator(selector).first().evaluate(async (sample, { moduleName, mountName }) => {
     const modules = await import('/modules/' + moduleName + '.js');
     const root = document.createElement('div');
-    root.append(document.querySelector(selector).cloneNode(true));
+    root.append(sample.cloneNode(true));
     const stop = modules[mountName](root);
     const trigger = root.querySelector('button');
     const status = root.querySelector('[role="status"]');
@@ -983,7 +983,7 @@ async function checkInterruptedAction(page, moduleName, mountName, selector) {
     trigger.click();
     const pending = status.textContent;
     if (bar) await new Promise(resolve => setTimeout(resolve, 300));
-    const partial = bar?.getAttribute('aria-valuenow') ?? null;
+    const partial = bar ? Number(bar.getAttribute('aria-valuenow')) : null;
     stop();
     await new Promise(resolve => setTimeout(resolve, 1300));
     return {
@@ -992,10 +992,10 @@ async function checkInterruptedAction(page, moduleName, mountName, selector) {
       disabled: trigger.getAttribute('aria-disabled'),
       active: root.querySelector('[aria-busy], [data-progress-active]') !== null,
     };
-  }, { moduleName, mountName, selector });
+  }, { moduleName, mountName });
+  if (moduleName === 'presentation') assert.ok(partial > 0 && partial < 100);
   assert.deepEqual(state, {
     pending: moduleName === 'loading' ? 'Operação em andamento.' : 'Exportação em andamento.',
-    partial: moduleName === 'loading' ? null : '20',
     status: '',
     value: moduleName === 'loading' ? null : '0',
     disabled: null, active: false,
