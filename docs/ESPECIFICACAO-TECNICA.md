@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.51 |
+| Versão do documento | 1.52 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `98e8019` e a revisão de Alertas |
+| Base inspecionada | `778b61a` e a revisão de Abas |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -190,6 +190,8 @@ Depois de `npm run sites:build`, `npm run test:catalog-links` confere o inventá
 A suíte de design executa os cenários de Diálogos modais no catálogo e no HTML autônomo. Enquanto o diálogo estiver na camada modal, a folha de feedback bloqueia a rolagem da página. O próprio diálogo e suas regiões roláveis continuam disponíveis. A suíte verifica a rolagem interna, o retorno de foco e a restauração da rolagem da página. [Evidência dos diálogos](design/paridade-dialogos-modais.md)
 
 A mesma suíte verifica as 19 variantes de Alertas nas duas formas de entrega. Ela cobre papéis de cor, ícones, títulos, descarte, restauração, detalhes acionáveis e validação pelo resumo de erros. [Evidência de Alertas](design/paridade-alertas.md)
+
+A cobertura de Abas reúne 30 variantes no catálogo e no HTML autônomo. Os testes percorrem a seleção, o foco e os painéis, verificam os filtros de seleção múltipla e conferem a igualdade das larguras na grade justificada ao quebrar linha. [Evidência de Abas](design/paridade-abas.md)
 
 Cada registro de teste deve incluir versão, rota/variante, modo, estado, direção, viewport, método, resultado e artefato quando aplicável. Separar casos executados, não aplicáveis justificados, bloqueados e não executados. Auditoria automatizada de acessibilidade é evidência parcial. O gate do produto verifica paridade e qualidade do Nexus UI. O gate de consumidores calcula aderência ao contrato publicado.
 

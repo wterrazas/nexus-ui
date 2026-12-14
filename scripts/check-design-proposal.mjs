@@ -3207,6 +3207,83 @@ async function checkAlerts(page, audit) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 }
 
+async function checkTabs(page, rtl = false) {
+  const lists = [
+    ['Áreas do projeto', ['Resumo', 'Produção (3)', 'Arquivos (2)']],
+    ['Perspectivas da operação', ['Visão geral', 'Atividade', 'Relatórios']],
+    ['Período do relatório', ['Semana', 'Mês', 'Ano']],
+    ['Acompanhamento da operação', ['Visão geral', 'Tarefas (4)', 'Faturas Pendente', 'Comentários Novo']],
+    ['Preferências', ['Perfil', 'Segurança', 'Notificações', 'Cobrança']],
+    ['Arquivos por tipo', ['Todos', 'Fotos', 'Vídeos', 'Documentos']],
+    ['Agrupar faturas por situação', ['Pago', 'Enviado', 'Vencido', 'Rascunho']],
+  ];
+
+  for (const [label, names] of lists) {
+    const list = page.getByRole('tablist', { name: label, exact: true });
+    const tabs = list.getByRole('tab');
+    const vertical = label === 'Preferências';
+    const next = vertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
+    const previous = vertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+    const first = tabs.first();
+    const last = tabs.nth(names.length - 1);
+    const panels = list.locator('..').locator('[role="tabpanel"]');
+    await expect(tabs).toHaveCount(names.length + (label === 'Áreas do projeto' ? 1 : 0));
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await first.focus();
+    for (const [index, name] of names.entries()) {
+      const tab = list.getByRole('tab', { name, exact: true });
+      if (index) await page.keyboard.press(next);
+      await expect(tab).toBeFocused();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(list.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
+      const panel = panels.nth(index);
+      await expect(tab).toHaveAttribute('aria-controls', await panel.getAttribute('id'));
+      await expect(panel).toHaveAccessibleName(name);
+      await expect(panels.filter({ visible: true })).toHaveCount(1);
+      await expect(panel).toBeVisible();
+    }
+    await page.keyboard.press(next);
+    await expect(first).toBeFocused();
+    await page.keyboard.press(previous);
+    await expect(last).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(last).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panels.nth(names.length - 1)).toBeFocused();
+    await first.click();
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+  }
+
+  const disabled = page.getByRole('tab', { name: 'Chat', exact: true });
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveAttribute('aria-selected', 'false');
+  await expect(page.locator('#tabs-project-panel-3')).toBeHidden();
+
+  const justified = page.getByRole('tablist', { name: 'Agrupar faturas por situação' });
+  const widths = await justified.getByRole('tab').evaluateAll(tabs => tabs.map(tab => tab.getBoundingClientRect().width));
+  assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, 'As abas justificadas devem ter a mesma largura.');
+
+  const group = page.getByRole('group', { name: 'Situação das faturas' });
+  const total = group.getByRole('status');
+  await expect(total).toHaveText('11 faturas nos status selecionados.');
+  for (const [name, checked, expected] of [
+    ['Pago (7)', false, '4 faturas'],
+    ['Enviado (4)', false, '0 faturas'],
+    ['Rascunho (1)', true, '1 fatura'],
+    ['Vencido (2)', true, '3 faturas'],
+    ['Enviado (4)', true, '7 faturas'],
+    ['Pago (7)', true, '14 faturas'],
+  ]) {
+    const filter = group.getByRole('checkbox', { name, exact: true });
+    await filter.press('Space');
+    await expect(filter).toBeChecked({ checked });
+    await expect(total).toHaveText(expected + ' nos status selecionados.');
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+}
+
 async function checkModalDialogs(page, audit) {
   const launcher = page.getByRole('button', { name: 'Abrir revisão do lote' });
   await launcher.focus();
@@ -3452,38 +3529,7 @@ try {
   await expect(page.locator('#exemplo-contexto h2')).toBeFocused();
 
   await open(abas.route);
-  await page.getByRole('tab', { name: 'Resumo' }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Produção (3)' })).toBeFocused();
-  await expect(page.getByRole('tabpanel', { name: 'Produção (3)' })).toBeVisible();
-  await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: 'Arquivos (2)' })).toBeFocused();
-  await expect(page.getByRole('tab', { name: 'Chat' })).toBeDisabled();
-  await page.getByRole('tab', { name: 'Atividade' }).click();
-  await expect(page.getByRole('tabpanel', { name: 'Atividade' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Perfil' }).focus();
-  await page.keyboard.press('ArrowDown');
-  await expect(page.getByRole('tab', { name: 'Segurança' })).toBeFocused();
-  await expect(page.getByRole('tabpanel', { name: 'Segurança' })).toBeVisible();
-  for (const [section, initial, next] of [
-    ['segmentos', 'Semana', 'Mês'],
-    ['contagens', 'Visão geral', 'Tarefas (4)'],
-    ['preencher', 'Todos', 'Fotos'],
-    ['justificar', 'Pago', 'Enviado'],
-  ]) {
-    const example = page.locator('#exemplo-' + section);
-    await example.getByRole('tab', { name: initial, exact: true }).focus();
-    await page.keyboard.press('ArrowRight');
-    await expect(example.getByRole('tabpanel', { name: next, exact: true })).toBeVisible();
-  }
-  const group = page.getByRole('group', { name: 'Situação das faturas' });
-  await expect(group.getByRole('status')).toHaveText('11 faturas nos status selecionados.');
-  const paid = group.getByRole('checkbox', { name: 'Pago (7)' });
-  await paid.focus();
-  await page.keyboard.press('Space');
-  await expect(paid).not.toBeChecked();
-  await group.getByText('Vencido (2)', { exact: true }).click();
-  await expect(group.getByRole('status')).toHaveText('6 faturas nos status selecionados.');
+  await checkTabs(page);
   const code = page.locator('#exemplo-abas details');
   await code.locator('summary').click();
   await code.getByRole('button', { name: 'Copiar trecho HTML' }).click();
@@ -3915,11 +3961,9 @@ try {
         await consumer.setViewportSize({ width: 320, height: 500 });
         await checkModalDialogs(consumer, audit);
       } else if (family === abas) {
-        await consumer.getByRole('tab', { name: 'Produção (3)' }).click();
-        await expect(consumer.getByRole('tabpanel', { name: 'Produção (3)' })).toBeVisible();
-        const filters = consumer.getByRole('group', { name: 'Situação das faturas' });
-        await filters.getByText('Rascunho (1)', { exact: true }).click();
-        await expect(filters.getByRole('status')).toHaveText('12 faturas nos status selecionados.');
+        await consumer.setViewportSize({ width: 430, height: 500 });
+        await checkTabs(consumer);
+        await audit(consumer);
       } else if (family === sanfona) {
         const sanfonaExample = consumer.getByRole('region', { name: 'Sanfona padrão' });
         await sanfonaExample.getByText('Triagem', { exact: true }).click();
@@ -4146,9 +4190,7 @@ try {
   await expect(page.locator('#bootstrap-sheet')).toHaveAttribute('href', '/assets/bootstrap.rtl.css');
   await audit();
   await open(abas.route);
-  await page.getByRole('tab', { name: 'Resumo' }).focus();
-  await page.keyboard.press('ArrowLeft');
-  await expect(page.getByRole('tab', { name: 'Produção (3)' })).toBeFocused();
+  await checkTabs(page, true);
   await open(notices.route);
   await page.getByRole('button', { name: 'Topo no início', exact: true }).click();
   const rtlNotice = await page.locator('[data-position="top-start"]').boundingBox();
