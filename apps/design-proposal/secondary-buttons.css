@@ -1,0 +1,12 @@
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--interactive-border);
+  --bs-btn-hover-bg: var(--subtle);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-active-bg: var(--subtle);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-disabled-color: var(--muted);
+  --bs-btn-disabled-border-color: var(--interactive-border);
+}

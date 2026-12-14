@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.68 |
+| Versão do documento | 1.69 |
 | Data | 14 de dezembro de 2026 |
-| Base inspecionada | `3df75a3` e a distribuição 0.2.0 |
+| Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
 
@@ -229,6 +229,8 @@ Cada registro de teste deve incluir versão, rota/variante, modo, estado, direç
 
 ### Descoberta e CLI
 
+O [contrato de agentes v1](agentes.md) é gerado por `governance/assets.mjs` para o servidor local e o Site. A rota `/ia` expõe o índice, os JSONs, os schemas Draft 7 e o instalador autocontido. A CI valida os schemas com Python 3 e jsonschema, instala as skills em consumidor temporário e confere as consultas com Node e o portal com Chromium.
+
 - Publicar `llms.txt`, manifests, schemas, documentação e a área de IA do portal. As skills instaláveis `nexus-ui-design-system` e `nexus-ui-audit` consultam a versão adotada, documentam seus fluxos e são verificadas em sessão limpa quando disponível. A skill de desenvolvimento preserva as regras de negócio. A de auditoria opera em leitura por padrão e corrige apenas com autorização e comparação antes/depois.
 - `nexus-ui init` identifica stack e dependências, prepara referência à versão oficial e orientações do projeto. Dry-run mostra o plano e alterações destrutivas requerem confirmação.
 - `nexus-ui audit` opera sem modelo de IA. Aceita modo fonte e renderizado, URL local ou servidor configurado, versão do contrato, rotas, estados, temas, viewports, fixtures, credenciais de teste autorizadas e saídas HTML/JSON/Markdown. Modo somente fonte produz resultado parcial. Os códigos de saída propostos são `0` para aprovado, `1` para reprovado e `2` para erro ou inconclusivo. `--min-score` abaixo de 95 pode servir ao diagnóstico e mantém a certificação corporativa condicionada ao limite oficial.
@@ -260,7 +262,7 @@ O pipeline de referência do produto instala pelo lockfile, executa análise est
 | --- | --- |
 | Implementação incremental | A direção navegável foi autorizada. 132 rotas têm os 937 exemplos e as 3.681 variantes de referência vinculados. Verificar equivalência e acessibilidade por variante antes de fechar a paridade. |
 | Build e tokens | Bootstrap 5.3.9 está fixado. A [ADR 001](adr/001-tokens-e-contratos.md) registra a geração e o empacotamento dos tokens. Documentar as demais decisões do portal e das dependências avançadas. |
-| Contratos e governança | Schema de release, skills próprias, CLI e integração GitLab ainda precisam de implementação e provas de uso. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
+| Contratos e governança | REQ-10 validado com os contratos v1 e as duas skills. Faltam a CLI de auditoria e a certificação GitLab dos consumidores. O algoritmo e os códigos de saída propostos devem ser cobertos por testes determinísticos. |
 | Identidade e acessibilidade | A marca tipográfica atual foi autorizada e a etapa com leitor de tela foi aceita pelo responsável com base na amostra registrada. O Firefox foi exercitado em Cloud com os ajustes de inicialização documentados no guia de ambiente. |
 | Consumo e desempenho | Distribuições, consumidores e limites registrados na [ADR 002](adr/002-release.md). Consolidar cobertura de linhas dos testes de navegador e acompanhar as medições em novas versões. |
 

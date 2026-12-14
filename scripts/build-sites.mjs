@@ -1,3 +1,4 @@
+import { governanceAssets } from '../governance/assets.mjs';
 import { copyFile, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,7 @@ async function copy(path, source) {
 }
 
 const destinations = new Set([
-  '/', '/andamento', '/fluxos', ...Object.values(routes), ...navigation.entries.flatMap(entry => entry.route ?? []),
+  '/', '/ia', '/andamento', '/fluxos', ...Object.values(routes), ...navigation.entries.flatMap(entry => entry.route ?? []),
 ]);
 const shell = (await readFile(resolve(root, 'apps/design-proposal/index.html'), 'utf8'))
   .replace('<html ', '<html data-static-site ');
@@ -42,7 +43,8 @@ if (!dashboard.includes('id="progress-overall"')) throw new Error('Painel estát
 const themes = ['light', 'dark'];
 const directions = ['ltr', 'rtl'];
 await Promise.all([
-  ...[...destinations].map(route => write(route.slice(1) + (route === '/' ? '' : '/') + 'index.html', route === '/andamento' ? dashboard : route === '/fluxos' ? withNavigation : shell)),
+  ...[...destinations].map(route => write(route.slice(1) + (route === '/' ? '' : '/') + 'index.html', route === '/andamento' ? dashboard : ['/fluxos', '/ia'].includes(route) ? withNavigation : shell)),
+  ...[...governanceAssets].map(([path, content]) => write(path.slice(1), content)),
   ...[...proposalAssets].map(([path, source]) => copy(path.slice(1), source)),
   ...await readdir(resolve(root, fonts)).then(names => names.filter(name => name.endsWith('.woff2'))
     .map(name => copy('assets/files/' + name, fonts + '/' + name))),

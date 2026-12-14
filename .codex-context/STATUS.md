@@ -2,6 +2,15 @@
 
 Atualização de 14 de dezembro de 2026.
 
+- [IA e agentes](../docs/agentes.md) conclui o REQ-10. O painel registra 16 de 19 marcos (84,2%) e governança registra 1 de 3 (33,3%). Faltam a CLI de auditoria, a certificação GitLab dos consumidores e a revisão restante para o aceite de paridade.
+- Os schemas Draft 7 passaram com as entradas geradas e rejeitaram dados incompletos e versões inválidas. Instalador, consultas e compatibilidade foram testados em projeto temporário com o pacote da release. A descoberta automática por um modelo em sessão interativa não foi avaliada.
+- A área de IA manteve as superfícies e a navegação do portal. A correção do contraste dos comandos passou no axe em desktop escuro e tela estreita clara RTL. Passaram também os 35 testes Node, o painel sem API e sem JavaScript, o teste de navegador, os vínculos de 660 HTMLs e os 12 cenários de release. As seis comparações visuais da release tiveram diferença zero.
+- A [revisão da Linha do tempo ampla e Orientação guiada](../docs/design/paridade-linha-do-tempo-ampla-e-orientacao-guiada.md) elevou a contagem para 30 de 132 rotas e 683 de 3.681 variantes (18,6%). Restam 2.998. O boletim registra as adaptações frente ao benchmark. Após compartilhar os tokens de botões secundários entre portal e downloads, passaram os oito cenários e 16 auditorias axe de página e estado aberto.
+
+- A suíte offline passou com 132 HTMLs sem rede, oito larguras, claro, escuro e RTL no Chromium. A validação da área de IA também passou no Firefox com `NEXUS_TEST_FIREFOX=1 node scripts/check-governance.mjs`. Os testes de contratos públicos e fluxos passaram. O job remoto do GitLab não foi executado.
+
+## Entregas anteriores
+
 - [Integração e release 0.2.0](../docs/release.md) chegou a 4 de 4 marcos. O painel registra 15 de 19 no projeto (78,9%). A paridade formal e os três marcos de governança permanecem em aberto.
 - Os pacotes local e npm foram reproduzidos em diretórios distintos com os mesmos [hashes](../release/0.2.0/SHA256SUMS). Os 12 cenários de HTML, Angular e portal passaram em Chromium e Firefox. As seis imagens de referência apresentaram diferença zero na rodada registrada. O controle negativo rejeitou a imagem trocada e o limite de 1 byte para o pacote npm.
 - O pipeline do produto roda localmente. O job GitLab remoto não foi executado. A medição de cobertura do Node não inclui a suíte de navegador. [Evidências e limites](../docs/adr/002-release.md).

@@ -1,3 +1,4 @@
+import { governanceAssets } from '../governance/assets.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
@@ -9,6 +10,7 @@ const root = new URL('../', import.meta.url);
 const downloads = new Map([...Object.values(componentFamilies), ...prototypeFamilies].map(family => [family.id, family]));
 const app = 'apps/design-proposal/';
 export const proposalAssets = new Map([
+  ['/secondary-buttons.css', app + 'secondary-buttons.css'],
   ['/proposal.css', app + 'proposal.css'],
   ['/workflows.js', app + 'workflows.js'],
   ['/proposal.js', app + 'proposal.js'],
@@ -150,10 +152,16 @@ export function createProposalServer() {
     }
     const url = new URL(request.url, 'http://localhost');
     const path = url.pathname;
+    if (governanceAssets.has(path)) {
+      const type = path.endsWith('.json') ? contentTypes.json : path.endsWith('.mjs') ? contentTypes.js : 'text/plain; charset=utf-8';
+      response.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff' })
+        .end(request.method === 'HEAD' ? undefined : governanceAssets.get(path));
+      return;
+    }
     const familyKey = path.match(/^\/exemplos\/([a-z]+(?:-[a-z]+)*)\.html$/)?.[1];
     const family = downloads.get(familyKey);
     const font = path.match(/^\/assets\/files\/(urbanist-[a-z0-9-]+\.woff2)$/)?.[1];
-    const appRoute = path === '/' || path === '/aparencia' || path === '/andamento' || path === '/fluxos' || path === '/fluxos/' ||
+    const appRoute = path === '/' || path === '/ia' || path === '/ia/' || path === '/aparencia' || path === '/andamento' || path === '/fluxos' || path === '/fluxos/' ||
       /^\/catalogo\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/?$/.test(path);
     const file = proposalAssets.get(path) ?? (font && 'node_modules/@fontsource-variable/urbanist/files/' + font) ??
       (appRoute ? app + 'index.html' : null);

@@ -2,14 +2,14 @@ const localePercent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximum
 const localeNumber = new Intl.NumberFormat('pt-BR');
 const repository = 'https://github.com/wterrazas/nexus-ui/blob/main/';
 
-const latestSources = new Set(['AV-M109', 'AV-M110', 'AV-M111']);
+const latestSources = new Set(['AV-M112', 'AV-M113']);
 
 // O teste de andamento confere a lista com os relatórios de paridade.
 export const reviewedSources = [
   'AV-M083', 'AV-M084', 'AV-M085', 'AV-M086', 'AV-M087', 'AV-M088', 'AV-M089',
   'AV-M090', 'AV-M091', 'AV-M092', 'AV-M093', 'AV-M094', 'AV-M095', 'AV-M096',
   'AV-M097', 'AV-M098', 'AV-M099', 'AV-M100', 'AV-M101', 'AV-M103', 'AV-M104',
-  'AV-M105', 'AV-M106', 'AV-M107', 'AV-M108', 'AV-M109', 'AV-M110', 'AV-M111',
+  'AV-M105', 'AV-M106', 'AV-M107', 'AV-M108', 'AV-M109', 'AV-M110', 'AV-M111', 'AV-M112', 'AV-M113',
 ];
 
 const stages = [
@@ -38,7 +38,7 @@ const stages = [
     [true, 'Referências visuais, limites de desempenho e pipeline de release verificados.'],
   ]],
   ['Governança', [
-    [false, 'Publicar contratos versionados, schemas, llms.txt e skills de adoção e auditoria.'],
+    [true, '<a href="/ia">Contratos, schemas, llms.txt e skills de adoção e auditoria.</a>'],
     [false, 'Entregar CLI de auditoria e relatórios HTML, JSON e Markdown.'],
     [false, 'Validar template GitLab com gate de 95% e cenários de certificação.'],
   ]],
@@ -107,9 +107,10 @@ export function renderProjectProgress(entries, { examples }) {
     </section>
     <section class="section-space surface demo progress-release" aria-labelledby="progress-last-title">
       <h2 id="progress-last-title">Última entrega</h2>
+      <p><a href="/ia">IA e agentes</a> reúne os contratos v1 e o instalador das duas skills.</p>
       <p><a href="${repository}docs/release.md">Integração e release 0.2.0</a> inclui os pacotes local e npm e a validação dos consumidores HTML e Angular.</p>
       <p><a href="/fluxos">Modelos e fluxos</a> reúne 62 destinos e uma fila de atendimento com dados fictícios.</p>
-      <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nas três famílias revisadas.</p>
+      <p>${localeNumber.format(latest.length)} exemplos e ${localeNumber.format(latestVariants)} variantes vinculados nas ${latestRoutes.length} famílias revisadas.</p>
       <ul>${latestRoutes.map(route => `<li><a href="${route}">${pageLabels.get(route)}</a></li>`).join('')}</ul>
       <p class="mb-0"><a href="${repository}.codex-context/ROADMAP.md">Roadmap</a> · <a href="${repository}.codex-context/STATUS.md">Validações e pendências</a></p>
     </section>`;

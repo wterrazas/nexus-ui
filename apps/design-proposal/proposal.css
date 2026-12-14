@@ -143,18 +143,6 @@ main { min-inline-size: 0; padding: 1.3rem 0 3rem; }
   --bs-btn-active-border-color: var(--primary-ink);
   --bs-btn-active-color: var(--primary-ink);
 }
-.btn-outline-secondary {
-  --bs-btn-color: var(--text);
-  --bs-btn-border-color: var(--interactive-border);
-  --bs-btn-hover-bg: var(--subtle);
-  --bs-btn-hover-color: var(--text);
-  --bs-btn-hover-border-color: var(--accent);
-  --bs-btn-active-bg: var(--subtle);
-  --bs-btn-active-color: var(--text);
-  --bs-btn-active-border-color: var(--accent);
-  --bs-btn-disabled-color: var(--muted);
-  --bs-btn-disabled-border-color: var(--interactive-border);
-}
 .btn-outline-danger {
   --bs-btn-color: #ad2437;
   --bs-btn-border-color: #ad2437;
@@ -295,10 +283,10 @@ dialog::backdrop { background: #11131ab0; }
 .demo-stack > a { justify-self: start; }
 .demo-group { display: grid; align-content: start; }
 .demo-group > .demo + .demo { border-block-start: 1px solid var(--line); }
-.demo-stack[data-layout="catalog-grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.demo-stack:is([data-layout="catalog-grid"], [data-layout="agent-guides"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .demo-stack[data-layout="catalog-grid"] > :first-child { grid-column: 1 / -1; }
 @media (max-width: 58rem) {
-  .demo-stack[data-layout="catalog-grid"] { grid-template-columns: minmax(0,1fr); }
+  .demo-stack:is([data-layout="catalog-grid"], [data-layout="agent-guides"]) { grid-template-columns: minmax(0,1fr); }
 }
 .inventory-example-link { display: inline-block; margin-block: .15rem .45rem; }
 

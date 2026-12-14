@@ -65,10 +65,11 @@ export async function renderComponentDownload(family, query, { compact = false }
   const bootstrapPath = direction === 'rtl' ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css';
   const mounts = { feedback: 'mountFeedback', patterns: 'mountPatterns', navigation: 'mountNavigation', loading: 'mountLoading', presentation: 'mountPresentation', interface: 'mountInterface', interactions: 'mountInteractions', widgets: 'mountWidgets', sequences: 'mountSequences', utilities: 'mountUtilities', forms: 'mountForms', editors: 'mountEditors', 'field-extras': 'mountFieldExtras', 'form-workflows': 'mountFormWorkflows' };
   const modules = family.modules ?? [family.module ?? 'feedback'];
-  const [bootstrap, license, tokens, ...parts] = await Promise.all([
+  const [bootstrap, license, tokens, secondaryButtons, ...parts] = await Promise.all([
     read('node_modules/bootstrap/dist/css/' + bootstrapPath),
     read('node_modules/bootstrap/LICENSE'),
     read('packages/tokens/index.css'),
+    read('apps/design-proposal/secondary-buttons.css'),
     ...modules.map(id => read('packages/' + id + '/index.css')),
     ...modules.map(id => read('packages/' + id + '/index.js')),
   ]);
@@ -105,6 +106,7 @@ export async function renderComponentDownload(family, query, { compact = false }
   ${font?.css ?? ''}
   ${icons?.css ?? ''}
   ${fontAwesome?.css ?? ''}
+  ${secondaryButtons}
   ${styles}
   main { max-inline-size: 55rem; margin-inline: auto; padding: 1.25rem; }
   main > section { padding: 1rem; margin-block-start: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--nexus-card-radius); }

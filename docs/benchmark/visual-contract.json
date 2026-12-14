@@ -402,6 +402,20 @@
       ],
       "status": "verified-in-browser",
       "details": "../design/modelos-e-fluxos.md"
+    },
+    {
+      "date": "2026-12-14",
+      "scope": [
+        "IA e agentes"
+      ],
+      "comparison": "Mantém cabeçalho, navegação e superfícies do portal. Os dois cartões passam a uma coluna na tela estreita.",
+      "verification": [
+        "Escuro LTR a 1440 px e claro RTL a 320 px",
+        "Duas verificações axe após corrigir o contraste dos comandos",
+        "Download do instalador nos dois modos"
+      ],
+      "status": "verified-in-browser",
+      "details": "../agentes.md"
     }
   ],
   "prototypeStandard": {

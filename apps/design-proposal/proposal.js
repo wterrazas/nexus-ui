@@ -36,6 +36,7 @@ function home() {
       <h1 id="home-title">Catálogo de interface</h1>
       <p>Explore componentes e padrões para produtos corporativos e experimente como eles se comportam nos fluxos de trabalho.</p>
       <a class="btn btn-outline-secondary" href="/fluxos">Modelos e fluxos</a>
+      <a class="btn btn-outline-secondary" href="/ia">IA e agentes</a>
       <a class="btn btn-outline-secondary" href="/andamento">Andamento do projeto</a>
       <a class="btn btn-primary" href="${componentFamilies.alertas.route}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
     </div>
@@ -347,6 +348,39 @@ async function start() {
   renderSearch(true);
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);
+    return;
+  }
+  if (currentPath === '/ia') {
+    pageHeader('IA e agentes', 'Consulte os componentes do Nexus UI e prepare seu projeto para trabalhar com agentes.');
+    main.insertAdjacentHTML('beforeend', `
+      <div class="demo-stack" data-layout="agent-guides">
+        <section class="surface demo">
+          <h2>Explorar a biblioteca</h2>
+          <p>Comece pelo <a href="/llms.txt">índice llms.txt</a>. Cada família aponta para uma página com exemplos.</p>
+          <ul>
+            <li><a href="/governance/v1/manifest.json">Manifesto</a> · <a href="/governance/v1/manifest.schema.json">Schema do manifesto</a></li>
+            <li><a href="/governance/v1/catalog.json">Catálogo</a> · <a href="/governance/v1/catalog.schema.json">Schema do catálogo</a></li>
+          </ul>
+          <p>Compare a versão da biblioteca no manifesto com a versão instalada antes de usar os contratos v1.</p>
+        </section>
+        <section class="surface demo text-break">
+          <h2>Escolher uma skill</h2>
+          <h3 class="h6">nexus-ui-design-system</h3>
+          <p>Crie ou adapte uma tela com os componentes do catálogo, preservando as regras do produto.</p>
+          <h3 class="h6">nexus-ui-audit</h3>
+          <p>Revise a tela em modo de leitura. Correções exigem autorização e comparação antes e depois.</p>
+        </section>
+      </div>
+      <section class="surface demo mt-3 text-break">
+        <h2>Instalar no projeto</h2>
+        <p>Baixe e revise o arquivo. Com Node.js 24, execute os comandos na pasta do arquivo e substitua ./projeto pelo caminho do consumidor.</p>
+        <a href="/governance/v1/install.mjs" download="install.mjs" class="btn btn-outline-secondary mb-3">Baixar instalador</a>
+        <ol>
+          <li>Confira o plano de instalação <code class="text-reset d-block" dir="ltr">node install.mjs --check ./projeto</code></li>
+          <li>Instale as duas skills <code class="text-reset d-block" dir="ltr">node install.mjs --install ./projeto</code></li>
+          <li>Abra uma nova sessão no projeto e solicite a skill pelo nome. Os arquivos ficam em <code class="text-reset" dir="ltr">.agents/skills</code>.</li>
+        </ol>
+      </section>`);
     return;
   }
   if (currentPath === '/fluxos') {
