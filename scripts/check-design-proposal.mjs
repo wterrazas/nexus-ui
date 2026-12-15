@@ -4793,7 +4793,7 @@ try {
   assert.match(await readFile(await download.path(), 'utf8'), /NX-202,Permissão de edição/);
   await audit();
 
-  await open(routes.dashboard);
+  await open(routes.dashboard + "?exemplos=1");
   await checkPrototypeDashboard(page);
   await expect(page.locator('#chart li')).toHaveCount(7);
   await page.getByLabel('Período', { exact: true }).selectOption('month');
@@ -4924,7 +4924,7 @@ try {
   }
   try {
     for (const family of downloadableFamilies) {
-      await open(family.route);
+      await open(family.route + (dashboardFamilies.includes(family) || family === indicatorDashboard ? "?exemplos=1" : ""));
       const [artifact] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('link', { name: 'Baixar exemplos em HTML' }).click(),
@@ -5308,14 +5308,14 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await audit();
   for (const family of dashboardFamilies) {
-    await open(family.route);
+    await open(family.route + "?exemplos=1");
     await checkDashboardExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));
     await audit();
   }
   for (const family of commerceFamilies) {
-    await open(family.route);
+    await open(family.route + (family === indicatorDashboard ? "?exemplos=1" : ""));
     await checkCommerceExamples(page, family);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, family.route);
     await page.evaluate(() => window.scrollTo(0, 0));

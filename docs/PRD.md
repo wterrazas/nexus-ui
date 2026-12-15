@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.55 |
+| Versão do documento | 1.56 |
 | Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -97,3 +97,7 @@ O briefing não fixa metas quantitativas de adoção, cronograma ou orçamento d
 ## Manutenção do PRD
 
 Revise este documento a cada incremento. Atualize-o junto da entrega sempre que escopo, requisitos, critérios de aceite, prioridades ou marcos mudarem. Registre resultados de execução e bloqueios no [estado da implementação](../.codex-context/STATUS.md).
+
+### Painéis em português
+
+As quatro visões do menu Painéis apresentam estúdio, vendas, clientes e produção na ordem do Avava. Cada visão e cada cartão devem oferecer acesso discreto ao código independente, com cópia e download sem os controles do catálogo. A paridade visual e funcional continua sujeita a revisão.

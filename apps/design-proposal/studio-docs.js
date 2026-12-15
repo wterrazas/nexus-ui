@@ -1,0 +1,104 @@
+import { studio } from './studio.js';
+
+// Only the portal imports this module. Exports are built from the renderer, never the portal DOM.
+async function embeddedStyles(view, id) {
+  const response = await fetch('/studio.css');
+  if (!response.ok) throw Error();
+  let css = await response.text();
+  for (const file of ['team-portraits.webp', 'workspace-courtyard.webp', 'world.svg']) {
+    const path = '/assets/' + file;
+    const needed =
+      file === 'world.svg'
+        ? view === 3 && (!id || id === 'mapa')
+        : file === 'workspace-courtyard.webp'
+          ? view === 1 && (!id || id === 'lancamento')
+          : true;
+    if (!needed) {
+      css = css.replaceAll('url(' + path + ')', 'none');
+      continue;
+    }
+    const data = await fetch(path);
+    if (!data.ok) throw Error();
+    const blob = await data.blob();
+    const url = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+    css = css.replaceAll(path, url);
+  }
+  return css;
+}
+
+export function displayStudio(main, view) {
+  const root = document.createElement('div');
+  main.append(root);
+  studio(root, view);
+  const modal = document.createElement('dialog');
+  modal.dataset.portalOnly = '';
+  modal.className = 'studio-source';
+  modal.setAttribute('aria-label', 'Código do exemplo');
+  modal.innerHTML =
+    '<form method="dialog"><button class="btn btn-outline-secondary">Fechar</button></form><h2></h2><p>HTML, estilos e interações independentes. Os controles de documentação ficam apenas no Nexus UI.</p><button class="btn btn-primary">Copiar código</button> <a class="btn btn-outline-secondary">Baixar HTML</a><p role="status"></p><pre tabindex="0"><code></code></pre>';
+  main.append(modal);
+  const code = modal.querySelector('code'),
+    status = modal.querySelector('[role=status]'),
+    download = modal.querySelector('a'),
+    copy = modal.querySelector('.btn-primary');
+  let pending = 0;
+  modal.onclose = () => {
+    pending++;
+    URL.revokeObjectURL(download.href);
+    code.textContent = '';
+  };
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = 'Código copiado.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      status.textContent = 'Código selecionado. Use Ctrl+C ou ⌘C.';
+    }
+  };
+  for (const parent of root.querySelectorAll('header,section')) {
+    const id = parent.dataset.key || '';
+    const label = parent.querySelector('h1,h2').textContent;
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.dataset.portalOnly = '';
+    trigger.textContent = '</>';
+    trigger.title = 'Ver código de ' + label;
+    trigger.setAttribute('aria-label', trigger.title);
+    parent.append(trigger);
+    trigger.onclick = async () => {
+      const ticket = ++pending;
+      modal.querySelector('h2').textContent = label;
+      status.textContent = 'Preparando código…';
+      copy.disabled = true;
+      download.hidden = true;
+      modal.showModal();
+      try {
+        const css = await embeddedStyles(view, id);
+        if (ticket !== pending) return;
+        const theme = document.documentElement.dataset.bsTheme;
+        const fragment = `<style>${css}</style>
+<div data-bs-theme="${theme}" dir="${document.documentElement.dir}"><div ${id ? 'data-single' : ''}></div></div>
+<script>(${studio.toString()})(document.currentScript.previousElementSibling.firstElementChild,${view},${JSON.stringify(id)});</script>`;
+        code.textContent = fragment;
+        const page = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${label}</title><body style="margin:3%;background:${theme === 'dark' ? '#111219' : '#eef1f5'}">${fragment}</body></html>`;
+        download.download = 'nexus-' + (id || 'visao-' + view) + '.html';
+        download.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+        copy.disabled = false;
+        download.hidden = false;
+        status.textContent = '';
+      } catch {
+        status.textContent = 'Não foi possível carregar os recursos. Feche e tente novamente.';
+      }
+    };
+  }
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}

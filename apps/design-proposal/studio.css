@@ -1,0 +1,572 @@
+.studio {
+  --card: #1a1f29;
+  --edge: #ffffff12;
+  --ink: #f2f4fb;
+  --soft: #adb5c6;
+  --wash: #ffffff09;
+  --accent: #98dce6;
+  --gallery: url(/assets/team-portraits.webp);
+  color: var(--ink);
+  font:
+    500 14px/1.45 'Urbanist Variable',
+    system-ui,
+    sans-serif;
+  container-type: inline-size;
+  min-width: 0;
+}
+[data-bs-theme='light'] .studio {
+  --card: #fff;
+  --ink: #121926;
+  --soft: #515d72;
+  --wash: #18203508;
+  --edge: #20283819;
+  --accent: #166272;
+}
+.studio * {
+  box-sizing: border-box;
+}
+.studio [hidden] {
+  display: none !important;
+}
+.studio header,
+.studio .line,
+.studio .tools,
+.studio .stats,
+.studio .segments,
+.studio .gauges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.studio header {
+  margin: 24px 8px 26px;
+}
+.studio h1,
+.studio h2,
+.studio h3,
+.studio p {
+  margin: 0;
+  letter-spacing: -0.025em;
+  color: inherit;
+}
+.studio h1 {
+  font-size: clamp(30px, 4.4cqw, 46px);
+  font-weight: 500;
+  line-height: 1.14;
+}
+.studio h2 {
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0 24px 14px 0;
+}
+.studio h3 {
+  font-size: 17px;
+  margin-block: 18px 6px;
+}
+.studio .tools {
+  margin-inline-start: auto;
+}
+.studio button,
+.studio select,
+.studio input:not([type='checkbox']),
+.studio summary {
+  font: inherit;
+  color: inherit;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  padding: 8px 14px;
+  cursor: pointer;
+  max-width: 100%;
+  font-size: 13px;
+}
+.studio select,
+.studio input:not([type='checkbox']) {
+  background: var(--card);
+  color: var(--ink);
+}
+.studio button:hover,
+.studio summary:hover {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.studio button:disabled {
+  opacity: 0.6;
+}
+.studio .chosen,
+.studio .solid,
+.studio .tools details:last-child summary {
+  background: var(--ink);
+  color: var(--card);
+}
+.studio small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 500;
+}
+.studio .chosen small {
+  color: inherit;
+}
+.studio .tools details {
+  position: relative;
+}
+.studio summary {
+  list-style: none;
+}
+.studio .tools details > div {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 44px;
+  z-index: 6;
+  background: var(--card);
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  width: 220px;
+  box-shadow: 0 14px 50px #0005;
+}
+.studio .tools label,
+.studio .tools details button,
+.studio dialog label {
+  display: block;
+  margin: 6px;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(14px, 2.2cqw, 24px);
+  grid-auto-flow: dense;
+}
+.studio .component-example,
+.studio dialog {
+  position: relative;
+  background: linear-gradient(138deg, var(--wash), transparent 48%), var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  min-width: 0;
+  padding: clamp(16px, 2.15cqw, 25px);
+  grid-column: span var(--span);
+  box-shadow: 0 12px 28px #0000000b;
+  overflow-wrap: anywhere;
+}
+.studio dialog {
+  position: fixed;
+  color: var(--ink);
+  width: min(420px, 94vw);
+  white-space: pre-wrap;
+}
+.studio dialog::backdrop {
+  background: #080c16aa;
+}
+.studio dialog input {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.studio .line {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--edge);
+}
+.studio .compact .line {
+  padding: 1px;
+  border: 0;
+}
+.studio .grow,
+.studio .stats > div {
+  flex: 1;
+  min-width: 35px;
+}
+.studio .stats {
+  align-items: start;
+  gap: 18px;
+  margin-block: 15px;
+}
+.studio strong {
+  display: block;
+  font-size: clamp(26px, 3.3cqw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  margin-block: 6px;
+}
+.studio .stats strong {
+  font-size: clamp(19px, 2.4cqw, 27px);
+}
+.studio .face {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-image: var(--gallery);
+  background-size: 300% 200%;
+  vertical-align: middle;
+  flex: none;
+  margin-inline-end: 4px;
+}
+.studio .face + .face {
+  margin-inline-start: -12px;
+}
+.studio .track {
+  height: 9px;
+  background: var(--edge);
+  border-radius: 20px;
+  margin: 14px 0;
+  overflow: hidden;
+  min-width: 45px;
+}
+.studio .track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.studio .plot svg {
+  width: 100%;
+  margin-top: 18px;
+  overflow: visible;
+}
+.studio .plot g:hover rect:last-child {
+  opacity: 0.1;
+}
+.studio .segments {
+  width: fit-content;
+  border-radius: 24px;
+  padding: 4px;
+  background: var(--wash);
+  margin-block: 6px 18px;
+  gap: 3px;
+}
+.studio .segments button {
+  border: 0;
+  padding: 7px 12px;
+}
+.studio .ring {
+  width: min(90%, 235px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 25px auto;
+}
+.studio .ring > div {
+  width: 76%;
+  height: 76%;
+  border-radius: 50%;
+  background: var(--card);
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.studio .sheet {
+  overflow: auto;
+  max-width: 100%;
+  margin: 14px 0;
+}
+.studio table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  color: inherit;
+  font: inherit;
+}
+.studio :is(td, th) {
+  padding: 16px 10px;
+  border-bottom: 1px solid var(--edge);
+  text-align: start;
+}
+.studio th button {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+}
+.studio tr:hover {
+  background: var(--wash);
+}
+.studio .poster {
+  background:
+    linear-gradient(#0004, #0000 35%, #080a10e8),
+    url(/assets/workspace-courtyard.webp) center/cover;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 510px;
+}
+.studio .poster h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.studio .poster strong {
+  font-size: 39px;
+}
+.studio .gauges {
+  padding: 16px 10px;
+  background: #080b11bd;
+  border-radius: 20px;
+  margin-top: 26px;
+  text-align: center;
+  justify-content: space-around;
+  font-size: 12px;
+}
+.studio .gauges .ring {
+  width: 68px;
+  margin: 0 auto 8px;
+  --card: #161c24;
+}
+.studio .gauges strong {
+  font-size: 16px;
+}
+.studio :is(.mint, .silver) {
+  --ink: #101522;
+  --soft: #324150;
+  --edge: #10152224;
+  --wash: #1015220a;
+  color: var(--ink);
+  background: linear-gradient(130deg, #c9f2f6, #89ceda);
+}
+.studio .silver {
+  background: linear-gradient(135deg, #ebedf4, #ccd1de);
+}
+.studio .mint .track {
+  height: 36px;
+  background: repeating-linear-gradient(-45deg, #12253222 0 6px, transparent 6px 12px);
+}
+.studio .mint .track i {
+  background: #101522 !important;
+}
+.studio .file {
+  font-size: 10px;
+  background: #fff9;
+  border-radius: 50%;
+  padding: 10px;
+}
+.studio .silver .line {
+  font-size: 13px;
+  gap: 5px;
+  padding-block: 22px;
+}
+.studio .silver button {
+  padding: 6px 9px;
+}
+.studio .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 20px 0;
+  text-align: center;
+}
+.studio .days button {
+  padding: 7px 0;
+  border: 0;
+}
+.studio .dim {
+  opacity: 0.65;
+}
+.studio .splitboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.studio .geo {
+  position: relative;
+  overflow: hidden;
+  background: #101521;
+  border-radius: 16px;
+  margin-block: 18px;
+  aspect-ratio: 2.25;
+}
+.studio .earth {
+  position: absolute;
+  inset: 0;
+  background: url(/assets/world.svg) center/100% 100%;
+  transition: transform 0.25s;
+}
+.studio .earth svg {
+  width: 100%;
+  height: 100%;
+}
+.studio .earth button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 9px;
+  height: 9px;
+  background: #bcfaff;
+  box-shadow: 0 0 12px #85f7ff;
+}
+.studio .zoom {
+  position: absolute;
+  inset: 10px 10px auto auto;
+  display: grid;
+  gap: 5px;
+  color: white;
+}
+.studio .zoom button {
+  background: #232938;
+  padding: 6px 11px;
+}
+.studio .fullscreen {
+  position: fixed;
+  inset: 2vh 2vw;
+  z-index: 50;
+  background: var(--card);
+  overflow: auto;
+}
+.studio:has(.fullscreen) {
+  container-type: normal;
+}
+.studio .cities,
+.studio .board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-block: 24px;
+}
+.studio .cities button {
+  border-radius: 14px;
+  padding: 16px 4px;
+}
+.studio .board {
+  grid-template-columns: repeat(5, minmax(140px, 1fr));
+  overflow: auto;
+}
+.studio .board > div,
+.studio article {
+  padding: 10px;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.studio article {
+  cursor: grab;
+  background: var(--card);
+  margin-top: 12px;
+}
+.studio article p {
+  margin-block: 12px;
+}
+.studio article select {
+  padding: 5px;
+}
+.studio .timeline .line span {
+  width: 90px;
+}
+.studio .heat {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tone) 23%, transparent);
+}
+.studio output:not(:empty) {
+  display: block;
+  margin-top: 12px;
+}
+@container (min-width:850px) {
+  .studio:not([data-single]) [data-key='lancamento'] {
+    grid-area: 1/1/4/5;
+  }
+  .studio:not([data-single]) [data-key='orcamento'] {
+    grid-area: 1/5/3/9;
+  }
+  .studio:not([data-single]) [data-key='responsavel'] {
+    grid-area: 1/9/2/13;
+  }
+  .studio:not([data-single]) [data-key='aprovacoes'] {
+    grid-area: 3/5/4/9;
+  }
+  .studio:not([data-single]) [data-key='calendario'] {
+    grid-area: 2/9/4/13;
+  }
+  .studio:not([data-single]) [data-key='lucro'] {
+    grid-row: span 2;
+  }
+}
+@container (max-width:849px) {
+  .studio .component-example {
+    grid-column: span 12;
+  }
+  .studio .mini {
+    grid-column: span 6;
+  }
+  .studio .tools {
+    margin: 0;
+  }
+}
+@container (max-width:520px) {
+  .studio .mini {
+    grid-column: span 12;
+  }
+  .studio .stats > div {
+    min-width: 42%;
+  }
+  .studio .splitboard {
+    grid-template-columns: 1fr;
+  }
+  .studio .cities {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .studio .geo {
+    aspect-ratio: 1.35;
+  }
+  .studio .zoom {
+    gap: 2px;
+    top: 3px;
+    right: 3px;
+  }
+  .studio .zoom button {
+    padding: 3px 8px;
+  }
+  .studio .line {
+    flex-wrap: wrap;
+  }
+  .studio .tools {
+    gap: 4px;
+    position: relative;
+  }
+  .studio .tools summary {
+    padding: 7px;
+  }
+  .studio .tools details {
+    position: static;
+  }
+  .studio .tools details > div {
+    inset-inline-start: 0;
+  }
+}
+.studio output:empty {
+  display: none;
+}
+.studio .poster {
+  background-color: #16181d;
+  background-image: linear-gradient(#0008, transparent 30%, #080a10f7), url(/assets/workspace-courtyard.webp);
+  background-blend-mode: normal, luminosity;
+}
+.studio .poster-body {
+  margin-top: auto;
+}
+.studio .map-info {
+  position: absolute;
+  inset: 6% auto auto 3%;
+  background: #101521cc;
+  color: #f7f9ff;
+  padding: 14px;
+  border-radius: 14px;
+  max-width: 23%;
+  pointer-events: none;
+}
+.studio .map-info small {
+  color: #c8d3de;
+}
+.studio .earth button.chosen {
+  outline: 3px solid #fff;
+}
+@container (max-width:750px) {
+  .studio .map-info {
+    display: none;
+  }
+}

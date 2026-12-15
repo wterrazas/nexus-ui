@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Painéis AV-M004 a AV-M007 com 48 cartões. Teste com `node scripts/check-studio.mjs`. Revise diferenças de imagens, gráficos, diálogos e interações com o Avava antes do aceite de paridade. Mantenha a documentação de código exclusiva do portal.
+
 1. Abra o workspace Business **Time de Desenvolvimento**, acesse [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui) e atualize a branch. Confira o `AGENTS.md`, o [STATUS.md](STATUS.md) e o [README](../README.md).
 2. Leia o [PRD](../docs/PRD.md) e a [especificação técnica](../docs/ESPECIFICACAO-TECNICA.md) para continuar o desenvolvimento e localizar os critérios de aceite. Consulte o [briefing de trabalho](../docs/project-brief.md) e o [relatório do benchmark](../docs/benchmark/report.md). Use os critérios rastreáveis e as evidências versionadas para implementar o próximo lote. Se uma revisão formal precisar consultar os anexos originais, solicite ao responsável uma cópia autorizada.
 3. A contagem semântica cobre os 132 destinos e 884 grupos. Consulte a [metodologia](../docs/benchmark/example-counting.md), a [contagem por destino](../docs/benchmark/example-route-counts.csv) e a [terceira passagem](../docs/benchmark/gap-review.md) para localizar a evidência. Ao refinar uma contagem, edite `docs/benchmark/example-review.json` e rode `npm run benchmark:examples`.

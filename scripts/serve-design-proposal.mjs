@@ -13,6 +13,10 @@ export const proposalAssets = new Map([
   ['/secondary-buttons.css', app + 'secondary-buttons.css'],
   ['/proposal.css', app + 'proposal.css'],
   ['/workflows.js', app + 'workflows.js'],
+  ['/studio.js', app + 'studio.js'],
+  ['/studio-docs.js', app + 'studio-docs.js'],
+  ['/studio.css', app + 'studio.css'],
+  ['/assets/world.svg', app + 'assets/world.svg'],
   ['/menu.js', app + 'menu.js'],
   ['/proposal.js', app + 'proposal.js'],
   ['/project-progress.js', app + 'project-progress.js'],
@@ -118,7 +122,7 @@ export const proposalAssets = new Map([
   ['/api/examples.json', 'docs/benchmark/example-inventory.json'],
 ]);
 const contentTypes = {
-  html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
+  svg: 'image/svg+xml', html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
   txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', webp: 'image/webp', webm: 'video/webm',
 };

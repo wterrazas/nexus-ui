@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.73 |
+| Versão do documento | 1.74 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
@@ -273,3 +273,9 @@ A responsabilidade por cada decisão, as exceções aprovadas e as evidências d
 ## Manutenção da especificação
 
 Revise este documento a cada incremento. Atualize-o junto da entrega quando arquitetura, APIs, contratos, dependências, distribuição, validação ou estado técnico documentado mudarem. Vincule as mudanças às evidências e aos critérios do [PRD](PRD.md).
+
+### Visões AV-M004 a AV-M007
+
+As quatro rotas usam o renderizador independente de studio.js e o CSS local de studio.css. Apenas o portal carrega studio-docs.js. Os controles marcados com `data-portal-only` são anexados depois da renderização. A exportação serializa a função com a visão e o identificador escolhidos, incorpora estilos e imagens e dispensa acesso à rede. O mapa usa contornos de domínio público do Natural Earth, escala 1:110 milhões. A demonstração mantém dados em memória. Os exemplos anteriores continuam disponíveis com `?exemplos=1` e o inventário com `?referencia=1`.
+
+Execute `node scripts/check-studio.mjs` para conferir as quatro rotas, o carregamento dos 48 cartões isolados, a cópia das visões, interações representativas e verificações automáticas de acessibilidade a 320 e 1440 px.

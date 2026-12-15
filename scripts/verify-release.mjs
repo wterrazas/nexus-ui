@@ -37,6 +37,7 @@ try {
     await readFile(resolve('release', pkg.version, 'SHA256SUMS'), 'utf8'), 'Distribuição divergente da versão registrada');
   run('node', 'scripts/check-governance.mjs');
   run('node', 'scripts/check-menu.mjs');
+  run('node', 'scripts/check-studio.mjs');
   run('node', 'scripts/check-first-paint.mjs');
   run('node', 'scripts/check-audit-cli.mjs');
   run('node', 'scripts/check-guided-parity.mjs');

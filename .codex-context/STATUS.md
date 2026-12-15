@@ -1,5 +1,7 @@
 # Estado atual
 
+Painéis AV-M004 a AV-M007 com 48 cartões. Teste com `node scripts/check-studio.mjs`. Revise diferenças de imagens, gráficos, diálogos e interações com o Avava antes do aceite de paridade. Mantenha a documentação de código exclusiva do portal.
+
 Atualização de 15 de dezembro de 2026.
 
 - O portal aplica o tema salvo antes da primeira pintura. O destaque de página ativa e grupo pai usa a faixa e o ícone ciano dos anexos em claro e escuro. O teste `node scripts/check-first-paint.mjs` bloqueou o módulo principal em Chromium e Firefox e conferiu as cinco combinações por navegador. Passaram também o menu, o painel e os testes Node.

@@ -317,6 +317,20 @@ async function start() {
     }
     return;
   }
+  if (/^AV-M00[4-7]$/.test(entry?.source) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
+    const view = Number(entry.source.slice(-1)) - 3;
+    const title = 'Visão geral ' + view;
+    breadcrumbs(title, entry);
+    document.title = title + ' · Nexus UI';
+    const sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = '/studio.css';
+    const ready = new Promise((resolve, reject) => { sheet.onload = resolve; sheet.onerror = reject; });
+    document.head.append(sheet);
+    const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready]);
+    displayStudio(main, view);
+    return;
+  }
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);
   const family = [...Object.values(componentFamilies), ...prototypeFamilies].find(item => item.route === currentPath);
   if ((sample || family) && (!showReference || !entry)) {
