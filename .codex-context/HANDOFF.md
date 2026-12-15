@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Gráficos com ApexCharts local, licença e biblioteca incorporadas às cópias. Conferir os períodos e o cronograma com `node scripts/check-studio.mjs`. Há valores de demonstração estimados em regiões e períodos secundários.
+
 Painéis AV-M004 a AV-M007 com 48 cartões. Teste com `node scripts/check-studio.mjs`. Revise diferenças de imagens, gráficos, diálogos e interações com o Avava antes do aceite de paridade. Mantenha a documentação de código exclusiva do portal.
 
 1. Abra o workspace Business **Time de Desenvolvimento**, acesse [wterrazas/nexus-ui](https://github.com/wterrazas/nexus-ui) e atualize a branch. Confira o `AGENTS.md`, o [STATUS.md](STATUS.md) e o [README](../README.md).

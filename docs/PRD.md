@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.56 |
+| Versão do documento | 1.57 |
 | Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -101,3 +101,5 @@ Revise este documento a cada incremento. Atualize-o junto da entrega sempre que 
 ### Painéis em português
 
 As quatro visões do menu Painéis apresentam estúdio, vendas, clientes e produção na ordem do Avava. Cada visão e cada cartão devem oferecer acesso discreto ao código independente, com cópia e download sem os controles do catálogo. A paridade visual e funcional continua sujeita a revisão.
+
+Os gráficos dos painéis devem mostrar o período, os nomes e os valores das séries sob o ponteiro. A indicação acompanha o período selecionado e desaparece quando o ponteiro sai da área do gráfico. O cronograma mostra intervalo, categoria, andamento e percentual de cada projeto em foco ou sob o ponteiro. As interações devem funcionar nos temas claro e escuro e no exemplo independente.

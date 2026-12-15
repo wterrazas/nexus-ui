@@ -327,7 +327,11 @@ async function start() {
     sheet.href = '/studio.css';
     const ready = new Promise((resolve, reject) => { sheet.onload = resolve; sheet.onerror = reject; });
     document.head.append(sheet);
-    const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready]);
+    const charts = document.createElement('script');
+    charts.src = '/apexcharts.min.js';
+    const loaded = new Promise((resolve, reject) => { charts.onload = resolve; charts.onerror = reject; });
+    document.head.append(charts);
+    const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready, loaded]);
     displayStudio(main, view);
     return;
   }

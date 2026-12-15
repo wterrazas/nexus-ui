@@ -42,38 +42,210 @@ export function studio(root, view, only = '') {
     let sum = 0;
     return `<div class="ring" style="background:conic-gradient(${values.map((v, i) => palette[i] + ' ' + sum + '% ' + (sum += v) + '%').join(',')})"><div>${name}<strong>${val}</strong></div></div>`;
   };
-  const chart = (
-    values,
-    type = 'line',
-    secondary = [],
-    labels = 'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez',
-  ) => {
-    const width = 500 / values.length;
-    const series = (vs, c) => {
-      const points = vs.map((v, i) => [width * (i + 0.5), 196 - v * 1.78]);
-      let d = 'M' + points[0];
-      points.slice(1).forEach(([x, y], i) => {
-        const m = x - width / 2;
-        d += ' C' + m + ',' + points[i][1] + ' ' + m + ',' + y + ' ' + x + ',' + y;
-      });
-      return `<path fill="none" stroke="${c}" stroke-width="2.6" d="${d}"/>`;
-    };
-    return `<div class="plot"><svg viewBox="0 0 500 220" role="img" aria-label="Evolução por período: ${values.join(', ')}">
-      ${items(5, (i) => '<path d="M0 ' + (i * 44 + 18) + 'h500" stroke="currentColor" opacity=".09" stroke-dasharray="3 3"/>')}
-      ${type === 'line' ? series(values, color(0)) + (secondary.length ? series(secondary, 'currentColor') : '') : ''}
-      ${values
-        .map(
-          (
-            v,
-            i,
-          ) => `<g transform="translate(${width * (i + 0.5)},0)"><title>${labels.split(' ')[i]} · ${v} ${secondary[i] ? ' / ' + secondary[i] : ''}</title>
-      ${type === 'bar' ? [v, secondary[i]].map((a, k) => (a ? `<rect x="${k ? 1 : -width * 0.3}" y="${196 - a * 1.78}" width="${width * 0.27}" height="${a * 1.78}" rx="4" fill="${k ? 'currentColor' : color(0)}"/>` : '')).join('') : ''}
-      <text y="214" text-anchor="middle" fill="currentColor" font-size="11">${labels.split(' ')[i]}</text><rect x="${-width / 2}" width="${width}" height="196" fill="currentColor" opacity="0"/></g>`,
-        )
-        .join('')}</svg></div>`;
+  const months = 'Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez'.split(' ');
+  const fiscal = [...months.slice(10), ...months.slice(0, 10)];
+  const quarters = ['T1', 'T2', 'T3', 'T4'];
+  const plots = [];
+  const plot = (spec) => {
+    const index = plots.push(spec) - 1;
+    return `<div dir="ltr" class="plot" data-chart="${index}" role="img" aria-label="${spec.names.map((name, i) => name + ' ' + spec.values[i]).join('. ')}"></div>`;
   };
-  const trend = [18, 30, 24, 48, 41, 55, 51, 70, 64, 80, 76, 97],
-    prior = [8, 15, 22, 16, 30, 24, 40, 36, 46, 41, 51, 56];
+  const revenue = (i) =>
+    plot({
+      names: ['Este ano', 'Ano anterior'],
+      labels: [months, Array.from({ length: 12 }, (_, k) => 'S' + (40 + k)), quarters][i],
+      values: [
+        [
+          [28, 34, 31, 42, 39, 47, 44, 52, 49, 58, 61, null],
+          [24, 26, 29, 27, 33, 31, 36, 34, 37, 40, 43, 46],
+        ],
+        [
+          [8, 9, 11, 10, 13, 12, 15, 14, 17, 16, 18, 21],
+          [6, 8, 7, 9, 10, 9, 11, 12, 11, 13, 14, 15],
+        ],
+        [
+          [93, 128, 145, 119],
+          [79, 91, 107, 89],
+        ],
+      ][i],
+      axis: [
+        [20, 70, 5],
+        [5, 25, 4],
+        [60, 160, 5],
+      ][i],
+      height: 300,
+    });
+  const regionData = [
+    [38, 42, 48, 54.4],
+    [25, 28, 32, 36.3],
+    [12.4, 15.8, 18.3, 21.6],
+    [6, 6.6, 7.4, 8.6],
+    [3, 3.4, 3.6, 4.2],
+  ];
+  const regionPlot = (i) =>
+    plot({
+      names: [regions[i]],
+      labels: quarters,
+      values: [regionData[i]],
+      type: 'bar',
+      height: 208,
+      axis: [
+        [0, 60, 3],
+        [0, 40, 4],
+        [0, 30, 3],
+        [0, 10, 5],
+        [0, 5, 5],
+      ][i],
+    });
+  const activeCharts = new Map();
+  function drawCharts(reset = false) {
+    for (const [el, instance] of activeCharts) {
+      if (reset || !root.contains(el) || !el.offsetWidth) {
+        instance.destroy();
+        activeCharts.delete(el);
+      }
+    }
+    for (const el of all('[data-chart]')) {
+      if (!el.offsetWidth || activeCharts.has(el)) continue;
+      const dark = root.closest('[data-bs-theme]')?.dataset.bsTheme !== 'light';
+      const ink = dark ? '#f2f3f7' : '#232734',
+        muted = dark ? '#a4acbc' : '#586174';
+      const {
+        names,
+        labels,
+        values,
+        axis,
+        height = 280,
+        type = 'area',
+        count = false,
+        spark = false,
+        mixed = false,
+        donut = false,
+        center,
+      } = plots[el.dataset.chart];
+      const format = (v) =>
+        v == null
+          ? '—'
+          : (count ? '' : '$') + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (count ? '' : 'k');
+      const palette = [dark ? '#96dce6' : '#308c9f', ink, '#b5a4ee', '#f8b356'];
+      const options = {
+        chart: {
+          type: donut ? 'donut' : type,
+          height,
+          background: 'transparent',
+          foreColor: muted,
+          fontFamily: '"Urbanist Variable",system-ui,sans-serif',
+          toolbar: { show: false },
+          zoom: { enabled: false },
+          sparkline: { enabled: spark || donut },
+          parentHeightOffset: 0,
+          animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 420 },
+        },
+        colors: palette,
+        theme: { mode: dark ? 'dark' : 'light' },
+        series: donut
+          ? values
+          : values.map((data, i) => ({
+              name: names[i],
+              data,
+              ...(mixed ? { type: i < 2 ? 'column' : 'line' } : {}),
+            })),
+        labels: donut ? names : labels,
+        dataLabels: { enabled: false },
+        legend: {
+          markers: { radius: 12, width: 10, height: 10 },
+          show: (count && !spark) || mixed,
+          position: 'top',
+          horizontalAlign: 'left',
+        },
+        stroke: {
+          curve: 'smooth',
+          width: donut ? 0 : mixed ? [0, 0, 2.5, 2] : type === 'bar' ? 0 : 2.5,
+          dashArray: mixed ? [0, 0, 0, 5] : 0,
+        },
+        fill:
+          type === 'area' && !donut
+            ? {
+                type: 'gradient',
+                gradient: { opacityFrom: 0.32, opacityTo: 0.03, stops: [0, 100], shadeIntensity: 0 },
+              }
+            : { opacity: mixed ? [0.85, 0.85, 1, 1] : donut ? 1 : 0.85 },
+        grid: { borderColor: dark ? '#ffffff12' : '#151b281a', strokeDashArray: 4 },
+        markers: { size: 0, hover: { size: 4 }, strokeWidth: 0 },
+        xaxis: {
+          categories: labels || [],
+          axisBorder: { show: false },
+          axisTicks: { show: false },
+          labels: { hideOverlappingLabels: true, rotate: 0 },
+          tooltip: { enabled: !spark },
+          crosshairs: { width: count || mixed ? 1 : 'tickWidth', stroke: { color: muted, dashArray: 3 } },
+        },
+        yaxis: {
+          ...(axis ? { min: axis[0], max: axis[1], tickAmount: axis[2] } : {}),
+          labels: { formatter: format },
+        },
+        tooltip: {
+          theme: dark ? 'dark' : 'light',
+          shared: true,
+          intersect: false,
+          y: { formatter: donut ? (v) => v + (center.unit || '') : format },
+        },
+        plotOptions: {
+          bar: { columnWidth: '58%', borderRadius: 5, borderRadiusApplication: 'end' },
+          pie: {
+            donut: {
+              size: '72%',
+              labels: {
+                show: true,
+                name: { show: true, color: muted },
+                value: { show: true, color: ink, formatter: (v) => v + (center?.unit || '') },
+                total: { show: true, label: center?.label, formatter: () => center?.value },
+              },
+            },
+          },
+        },
+      };
+      const instance = new window.ApexCharts(el, options);
+      activeCharts.set(el, instance);
+      instance.render();
+    }
+  }
+  function comparison(i) {
+    const [income, cost, previous] = [
+      [
+        [32, 38, 35, 44, 41, 48, 52, 46, 55, 58, 51, 62],
+        [21, 24, 22, 27, 26, 29, 31, 30, 33, 34, 32, 36],
+        [28, 31, 30, 36, 35, 40, 43, 41, 46, 47, 45, 52],
+      ],
+      [
+        [8.2, 9.6, 7.4, 11.2, 12.8, 5.1, 3.4],
+        [5.1, 5.6, 4.9, 6.2, 6.8, 3.2, 2.1],
+        [7.4, 8.1, 7.9, 9.6, 10.9, 4.8, 3.1],
+      ],
+      [
+        [310, 280, 390, 470, 562],
+        [220, 205, 260, 300, 345],
+        [265, 310, 280, 390, 470],
+      ],
+    ][i];
+    return plot({
+      mixed: true,
+      type: 'line',
+      labels: [
+        months,
+        ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+        ['2022', '2023', '2024', '2025', '2026'],
+      ][i],
+      names: ['Receita', 'Despesas', 'Lucro', 'Ano anterior'],
+      values: [income, cost, income.map((v, k) => +(v - cost[k]).toFixed(1)), previous],
+      axis: [
+        [0, 80, 4],
+        [0, 15, 3],
+        [0, 600, 6],
+      ][i],
+      height: 380,
+    });
+  }
   const scaled = (arr, i) => arr.map((v) => Math.round(v * (1 - i * 0.13)));
   function card(id, title, span, body, kind = '') {
     cards.push({ id, title, span, body, kind });
@@ -166,18 +338,20 @@ export function studio(root, view, only = '') {
       8,
       tabs(
         'Ano|Semanas|Trimestres',
-        [12, 7, 4].map(
-          (n, i) =>
+        [0, 1, 2].map(
+          (i) =>
+            '<small>' +
+            [
+              'Faturamento deste ano em comparação ao anterior',
+              'Últimas 12 semanas em comparação ao ano anterior',
+              'Faturamento por trimestre em comparação ao ano anterior',
+            ][i] +
+            '</small>' +
             stats(
-              ['Atual', ['$485 mil', '$82 mil', '$169 mil'][i]],
-              ['Anterior', ['$366 mil', '$63 mil', '$144 mil'][i]],
+              ['Este ano', i === 1 ? '$164 mil' : '$485 mil'],
+              ['Ano anterior', i === 1 ? '$125 mil' : '$366 mil'],
             ) +
-            chart(
-              trend.slice(-n),
-              'line',
-              prior.slice(-n),
-              ['Jan Fev Mar Abr Mai Jun Jul Ago Set Out Nov Dez', 'S1 S2 S3 S4 S5 S6 S7', 'T1 T2 T3 T4'][i],
-            ),
+            revenue(i),
         ),
       ),
     );
@@ -185,8 +359,13 @@ export function studio(root, view, only = '') {
       'servicos',
       'Receita por serviço',
       4,
-      ring('46%', 'Identidade visual', [46, 31, 23], [color(0), '#f0f1f8', color(1)]) +
-        metrics(['Identidade', 'Embalagens', 'Digital'], [46, 31, 23]),
+      plot({
+        donut: true,
+        names: ['Identidade visual', 'Embalagens', 'Web e digital'],
+        values: [46, 31, 23],
+        center: { label: 'Identidade visual', value: '46%', unit: '%' },
+        height: 246,
+      }) + metrics(['Identidade', 'Embalagens', 'Digital'], [46, 31, 23]),
     );
     card(
       'faturas',
@@ -255,18 +434,37 @@ export function studio(root, view, only = '') {
       6,
       tabs(
         '12M|6M|30D',
-        [12, 6, 5].map(
-          (n, i) =>
-            stat('Outubro de 2026', ['$148.200', '$128.700', '$32.200'][i], '↗ 27,8%') +
+        [0, 1, 2].map(
+          (i) =>
+            stat(
+              i === 2 ? 'Hoje' : 'Outubro de 2026',
+              i === 2 ? '$5.400' : '$148.200',
+              i === 2
+                ? '↘ 10% · −$600 em relação ao dia anterior'
+                : '↗ 27,8% · +$32.200 em relação ao mês anterior',
+            ) +
             stats(['Receita', '$244 mil'], ['Custos', '$96 mil'], ['Margem', '60,6%']) +
-            chart(
-              trend.slice(-n),
-              'line',
-              [],
-              ['Nov Dez Jan Fev Mar Abr Mai Jun Jul Ago Set Out', 'Mai Jun Jul Ago Set Out', '1 8 15 22 30'][
-                i
+            plot({
+              names: [i === 2 ? 'Lucro diário' : 'Lucro líquido'],
+              labels:
+                i === 2
+                  ? Array.from({ length: 30 }, (_, j) => (j < 15 ? 16 + j + ' Nov' : j - 14 + ' Dez'))
+                  : fiscal.slice(i ? 6 : 0),
+              values: [
+                i === 2
+                  ? [
+                      3.1, 4.2, 3.8, 4.9, 5.6, 2.4, 1.9, 4.4, 5.1, 4.7, 5.8, 6.2, 2.8, 2.1, 5.3, 5.9, 4.8,
+                      6.4, 6.9, 3, 2.6, 5.7, 6.1, 5.2, 6.6, 7.1, 3.4, 2.9, 6, 5.4,
+                    ]
+                  : [62, 71, 66, 84, 79, 92, 104, 98, 112, 121, 116, 148.2].slice(i ? 6 : 0),
               ],
-            ),
+              axis: [
+                [60, 160, 5],
+                [90, 150, 6],
+                [1, 8, 7],
+              ][i],
+              height: 235,
+            }),
         ),
       ),
     );
@@ -283,10 +481,11 @@ export function studio(root, view, only = '') {
         [1, 0, 2].map(
           (i) =>
             stats(
-              ['Receita', ['$562 mil', '$32 mil', '$2,4 mi'][i]],
-              ['Custos', ['$345 mil', '$18 mil', '$1,5 mi'][i]],
-              ['Lucro', ['$217 mil', '$14 mil', '$900 mil'][i]],
-            ) + chart(scaled(trend, i), 'bar', scaled(prior, i)),
+              ['Receita', ['$562 mil', '$57,7 mil', '$2,01 mi'][i]],
+              ['Despesas', ['$345 mil', '$33,9 mil', '$1,33 mi'][i]],
+              ['Lucro', ['$217 mil', '$23,8 mil', '$682 mil'][i]],
+              ['Margem', ['39%', '41%', '34%'][i]],
+            ) + comparison(i),
         ),
         1,
       ),
@@ -307,8 +506,13 @@ export function studio(root, view, only = '') {
       'origem',
       'Origem dos clientes',
       4,
-      ring(94, 'Novos clientes', [38, 26, 21, 15]) +
-        metrics(['Indicações', 'Site', 'Redes sociais', 'Anúncios'], [38, 26, 21, 15]),
+      plot({
+        donut: true,
+        names: ['Indicações', 'Site', 'Redes sociais', 'Anúncios'],
+        values: [36, 24, 20, 14],
+        center: { label: 'Novos clientes', value: 94 },
+        height: 250,
+      }) + metrics(['Indicações', 'Site', 'Redes sociais', 'Anúncios'], [38, 26, 21, 15]),
     );
     card(
       'funil',
@@ -386,7 +590,7 @@ export function studio(root, view, only = '') {
       'Receita por região',
       12,
       tabs(
-        'Receita|Crescimento|Meta',
+        'Receita|Crescimento|Diferença da meta',
         [0, 1, 2].map(
           (k) =>
             '<div class="splitboard"><div>' +
@@ -395,15 +599,15 @@ export function studio(root, view, only = '') {
                 row(
                   button(x, 'region'),
                   [
-                    '$' + [182, 130, 68, 28, 14][i] + ' mil',
-                    [14, 9, 31, 6, 2][i] + '%',
-                    [72, 55, 84, 68, 31][i] + '%',
+                    '$' + [182.4, 121.3, 68.1, 28.6, 14.2][i] + ' mil',
+                    [14, 9, 31, 6, -2][i] + '%',
+                    [2, -1, 11, -2, -7][i] + '%',
                   ][k],
                 ),
               )
               .join('') +
             '</div><div data-region>Ásia-Pacífico' +
-            chart([32, 46, 62, 74], 'bar', [], 'T1 T2 T3 T4') +
+            regionPlot(2) +
             '</div></div>',
         ),
       ),
@@ -425,18 +629,40 @@ export function studio(root, view, only = '') {
     [79, 49],
     [85, 29],
   ];
-  const clients = Array.from({ length: 59 }, (_, i) => ({
-    name: names[i % 20] + ['', ' Studio', ' Design'][Math.floor(i / 20)],
-    country: countries[i % 14],
-    status: i < 50 ? 'Ativo' : i < 55 ? 'Integração' : 'Em risco',
-    revenue: 72 - i,
+  const clients = Array.from({ length: 20 }, (_, i) => ({
+    name: [
+      'Nova',
+      'Lume',
+      'Orbit',
+      'Kiln',
+      'Mira',
+      'Juno',
+      'Brisa',
+      'Atelier',
+      ...names.filter(
+        (x) => !['Nova', 'Lume', 'Orbit', 'Kiln', 'Mira', 'Juno', 'Brisa', 'Atelier'].includes(x),
+      ),
+    ][i],
+    country: countries[[0, 1, 0, 0, 1, 0, 4, 3, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 0][i]],
+    manager: [4, 5, 2, 3, 0, 1, 2, 1][i] ?? i % 6,
+    days: [1, 5, 9, 4, 6, 5, 3, 2][i] ?? i + 2,
+    status: i < 13 ? 'Ativo' : i < 16 ? 'Integração' : 'Em risco',
+    revenue: [188, 142, 140, 121, 117, 104, 97, 96][i] ?? 118 - i * 4,
   }));
   if (view === 3) {
     card(
       'clientes',
       'Clientes',
       3,
-      stat('↗ 44% desde março', 59, '5 novos · 54 recorrentes') + chart(trend),
+      stat('↗ 44% desde março', 59, '5 novos · 54 recorrentes') +
+        plot({
+          names: ['Clientes'],
+          values: [[41, 44, 43, 47, 50, 52, 55, 59]],
+          labels: fiscal.slice(-8),
+          spark: true,
+          count: true,
+          height: 74,
+        }),
     );
     card(
       'paises',
@@ -499,7 +725,17 @@ export function studio(root, view, only = '') {
               ['Recorrentes', n === 12 ? 99 : 54],
               ['Participação', '77%'],
             ) +
-            chart(prior.slice(-n), 'bar', trend.slice(-n), n === 6 ? 'Jul Ago Set Out Nov Dez' : undefined),
+            plot({
+              type: 'bar',
+              names: ['Novos', 'Recorrentes'],
+              values: [
+                [1, 2, 1, 3, 2, 3, 2, 2, 4, 3, 3, 4].slice(-n),
+                [6, 7, 5, 8, 7, 9, 8, 7, 10, 9, 11, 12].slice(-n),
+              ],
+              labels: fiscal.slice(-n),
+              count: true,
+              axis: [0, 12, 6],
+            }),
         ),
       ),
     );
@@ -579,7 +815,41 @@ export function studio(root, view, only = '') {
     );
   }
   const columns = list('Resumo|Conceito|Design|Revisão|Entregue');
-  const tasks = names.slice(0, 10).map((name, i) => ({ name, stage: [2, 3, 2, 1, 3, 2, 0, 0, 4, 4][i] }));
+  const jobsTimeline = [
+    ['Direção de marca', 1, 0, 35, 'Em dia', 72, 0],
+    ['Sistema de embalagens', 3, 7, 35, 'Em revisão', 54, 1],
+    ['Lançamento de campanha', 2, 3, 27, 'Em risco', 38, 4],
+    ['Redesign do site', 2, 14, 49, 'Início', 12, 2],
+    ['Sistema tipográfico', 1, 10, 31, 'Em dia', 81, 0],
+    ['Interface do app', 2, 17, 50, 'Em dia', 30, 0],
+    ['Fotos do produto', 3, 21, 31, 'Agendado', 0, 2],
+    ['Identidade', 1, 17, 51, 'Início', 5, 2],
+  ];
+  const dateLabel = (d) =>
+    new Date(2026, 8, 28 + d)
+      .toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
+      .replace(' de ', ' ');
+  const timeline = (k) =>
+    '<div class="timeline"><div class="schedule">' +
+    jobsTimeline
+      .map(([project, kind, start, end, status, pct, tone], i) => {
+        if (k && k !== kind) return '';
+        const label = names[i] + ' — ' + project;
+        const dates = dateLabel(start) + ' → ' + dateLabel(end);
+        const info =
+          ['', 'Marca', 'Digital', 'Produção'][kind] + ' · ' + status + ' · ' + pct + '% concluído';
+        return `<div><span>${label}</span><div class="lane"><button type="button" data-op="detail" aria-label="${label}, ${dates}, ${info}" style="background:${color(tone)};width:${((end - start) * 100) / 56}%;margin-left:${(start * 100) / 56}%"><span role="tooltip"><b>${label}</b><br>${dates}<br>${info}</span></button></div></div>`;
+      })
+      .join('') +
+    '<div><span></span><div class="ticks"><i>Hoje · 18 out.</i>' +
+    [3, 10, 18, 26, 34, 41, 49].map((d) => '<span>' + dateLabel(d) + '</span>').join('') +
+    '</div></div></div></div><small>Em dia · Em revisão · Em risco · Início ou agendado</small>';
+  const tasks = [...names.slice(0, 8), 'Pique', 'Mira'].map((name, i) => ({
+    name,
+    stage: [2, 3, 2, 1, 3, 2, 0, 0, 4, 4][i],
+    project: jobsTimeline[i]?.[0] || (i === 8 ? 'Kit social' : 'Projeto editorial'),
+    due: i < 8 ? dateLabel(jobsTimeline[i][3]) : 'Concluído',
+  }));
   const projects = names
     .slice(0, 10)
     .map((x, i) => [
@@ -597,25 +867,7 @@ export function studio(root, view, only = '') {
       'cronograma',
       'Cronograma de projetos',
       12,
-      tabs(
-        'Todos|Marca|Digital|Produção',
-        [0, 1, 2, 3].map(
-          (k) =>
-            '<div class="timeline">' +
-            names
-              .slice(0, 8)
-              .map((x, i) =>
-                !k || i % 3 === k - 1
-                  ? row(
-                      '<span>' + x + '</span>',
-                      `<div class="grow"><button type="button" data-op="detail" aria-label="Projeto ${x}" title="${x} · ${[24, 20, 17, 25, 15, 25, 7, 21][i]} dias" style="height:21px;display:block;background:${color(i % 4)};width:${[66, 53, 45, 66, 40, 65, 19, 51][i]}%;margin-inline-start:${[0, 13, 6, 25, 19, 33, 40, 46][i]}%"></button></div>`,
-                    )
-                  : '',
-              )
-              .join('') +
-            '<small>28 set · 1 out · 8 out · 16 out · 24 out · 1 nov · 8 nov · 16 nov</small></div>',
-        ),
-      ),
+      tabs('Todos|Marca|Digital|Produção', [0, 1, 2, 3].map(timeline)),
     );
     card(
       'etapas',
@@ -638,8 +890,13 @@ export function studio(root, view, only = '') {
         'Semana|Mês',
         [75, 81].map(
           (n) =>
-            ring(n + '%', 'Faturável', [n, 8, 10, 82 - n]) +
-            metrics(['Clientes', 'Propostas', 'Interno', 'Administração'], [n, 8, 10, 82 - n]),
+            plot({
+              donut: true,
+              names: ['Clientes', 'Propostas', 'Interno', 'Administração'],
+              values: n === 75 ? [162, 18, 22, 14] : [648, 58, 55, 39],
+              center: { label: 'Faturável', value: n + '%', unit: 'h' },
+              height: 245,
+            }) + metrics(['Clientes', 'Propostas', 'Interno', 'Administração'], n === 75 ? [75, 8, 10, 6] : [81, 7, 7, 5]),
         ),
       ),
     );
@@ -857,7 +1114,7 @@ export function studio(root, view, only = '') {
           tasks
             .map((t, j) =>
               t.stage === i
-                ? `<article draggable="true" data-task="${j}"><b></b><p>${avatar(j)} ${22 + j} out</p><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
+                ? `<article draggable="true" data-task="${j}"><b></b><p>${t.project || ''}</p><p>${avatar(j)} ${t.due || ''}</p><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
                 : '',
             )
             .join('') +
@@ -914,14 +1171,14 @@ export function studio(root, view, only = '') {
     );
     $('[data-directory]').innerHTML =
       table(
-        'Cliente|Gerente|Estado|País|Receita',
+        'Cliente|Gerente|Estado|Último contato|Receita',
         matches
           .slice(page * 8, page * 8 + 8)
           .map((c, i) => [
             '<label><input type="checkbox"> <b></b></label>',
-            avatar(i) + team[i % 6],
+            avatar(c.manager ?? 0) + team[c.manager ?? 0],
             c.status,
-            c.country,
+            c.days === 1 ? 'Ontem' : c.days ? 'Há ' + c.days + ' dias' : 'Hoje',
             '$' + c.revenue + ' mil',
           ]),
       ) +
@@ -997,9 +1254,15 @@ export function studio(root, view, only = '') {
       e.preventDefault();
       zoom(e.deltaY > 0 ? -0.25 : 0.25);
     };
-  root.onkeydown = (e) => {
-    if (e.key === 'Escape') $('.fullscreen')?.classList.remove('fullscreen');
-  };
+  drawCharts();
+  const themeNode = root.closest('[data-bs-theme]');
+  if (themeNode)
+    new MutationObserver(() => drawCharts(true)).observe(themeNode, {
+      attributes: true,
+      attributeFilter: ['data-bs-theme'],
+    });
+  root.addEventListener('click', () => requestAnimationFrame(() => drawCharts()));
+  root.addEventListener('change', () => requestAnimationFrame(() => drawCharts()));
   root.addEventListener(
     'toggle',
     (e) => {
@@ -1010,6 +1273,19 @@ export function studio(root, view, only = '') {
     },
     true,
   );
+  root.onpointermove = (event) => {
+    const lane = event.target.closest('.lane button');
+    if (!lane) return;
+    const tip = $('[role=tooltip]', lane);
+    const rect = lane.getBoundingClientRect();
+    const bounds = lane.closest('.schedule').getBoundingClientRect();
+    const x =
+      event.clientX + tip.offsetWidth + 20 < bounds.right
+        ? event.clientX + 12
+        : event.clientX - tip.offsetWidth - 12;
+    tip.style.left = x - rect.left + 'px';
+    tip.style.transform = 'translateY(-50%)';
+  };
   root.onclick = (e) => {
     if (!e.target.closest('.tools')) all('.tools details').forEach((d) => (d.open = false));
     const b = e.target.closest('button[data-op]');
@@ -1084,27 +1360,44 @@ export function studio(root, view, only = '') {
       };
       const target = by(destinations[text]) || s || by('calendario');
       const extra = {
-        'Novo cliente': '<label>País<select>' + countries.map(c => '<option>' + c + '</option>').join('') + '</select></label>',
-        'Registrar pagamento': '<label>Valor ($)<input type="number" min="0.01" step="0.01" required></label>',
-        'Registrar horas': '<label>Horas<input type="number" min="0.25" step="0.25" max="24" required></label>',
+        'Novo cliente':
+          '<label>País<select>' +
+          countries.map((c) => '<option>' + c + '</option>').join('') +
+          '</select></label>',
+        'Registrar pagamento':
+          '<label>Valor ($)<input type="number" min="0.01" step="0.01" required></label>',
+        'Registrar horas':
+          '<label>Horas<input type="number" min="0.25" step="0.25" max="24" required></label>',
         'Agendar chamada': '<label>Horário<input type="time" required value="15:00"></label>',
-        'Novo projeto': '<label>Etapa<select>' + columns.map(c => '<option>' + c + '</option>').join('') + '</select></label>',
+        'Novo projeto':
+          '<label>Etapa<select>' +
+          columns.map((c) => '<option>' + c + '</option>').join('') +
+          '</select></label>',
       };
       open(
         text,
         '<label>Nome ou descrição<input required maxlength="70"></label>' +
-        (extra[text] || '') +
-        '<label>Data<input type="date" required value="2026-12-15"></label><button value="save">Salvar</button>',
+          (extra[text] || '') +
+          '<label>Data<input type="date" required value="2026-12-15"></label><button value="save">Salvar</button>',
       );
       dialog.onclose = () => {
         dialog.onclose = null;
         if (dialog.returnValue !== 'save') return;
         const value = $('input', modal).value;
         if (text === 'Novo projeto') {
-          tasks.push({ name: value, stage: $('select', modal).selectedIndex });
+          tasks.push({
+            name: value,
+            due: $('input[type=date]', modal).value,
+            stage: $('select', modal).selectedIndex,
+          });
           board();
         } else if (text === 'Novo cliente' && by('diretorio')) {
-          clients.unshift({ name: value, country: $('select', modal).value, status: 'Integração', revenue: 0 });
+          clients.unshift({
+            name: value,
+            country: $('select', modal).value,
+            status: 'Integração',
+            revenue: 0,
+          });
           const directoryCard = by('diretorio');
           $('select', directoryCard).selectedIndex = 0;
           $('input[type=search]', directoryCard).value = '';
@@ -1117,7 +1410,7 @@ export function studio(root, view, only = '') {
           by('prazos').append(el);
         } else {
           const el = document.createElement('p');
-          const fields = all('input,select', modal).map(field => field.value);
+          const fields = all('input,select', modal).map((field) => field.value);
           el.textContent = [text, ...fields].join(' · ');
           target.append(el);
         }
@@ -1142,6 +1435,11 @@ export function studio(root, view, only = '') {
         if (b.previousElementSibling.classList.contains('chosen')) b.previousElementSibling.click();
         dialog.close();
       };
+    }
+    if (op === 'detail' && b.closest('.lane')) {
+      open($('b', b).textContent, '<p></p>');
+      $('p', modal).textContent = b.getAttribute('aria-label');
+      return;
     }
     if (op === 'contact' || op === 'detail') {
       open($('h2', s).textContent, '<p></p>');
@@ -1186,8 +1484,7 @@ export function studio(root, view, only = '') {
       if (op === 'checkin') b.parentNode.remove();
     }
     if (op === 'region')
-      $('[data-region]', b.closest('.pane')).innerHTML =
-        text + chart(scaled([32, 46, 62, 74], regions.indexOf(text)), 'bar', [], 'T1 T2 T3 T4');
+      $('[data-region]', b.closest('.pane')).innerHTML = text + regionPlot(regions.indexOf(text));
     if (op === 'nps') $('strong', s).textContent = b.parentNode.lastChild.textContent;
     if (op === 'duration' || op === 'city') {
       if (op === 'duration') select();

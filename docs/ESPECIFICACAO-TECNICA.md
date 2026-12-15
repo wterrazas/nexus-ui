@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.74 |
+| Versão do documento | 1.75 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
@@ -279,3 +279,5 @@ Revise este documento a cada incremento. Atualize-o junto da entrega quando arqu
 As quatro rotas usam o renderizador independente de studio.js e o CSS local de studio.css. Apenas o portal carrega studio-docs.js. Os controles marcados com `data-portal-only` são anexados depois da renderização. A exportação serializa a função com a visão e o identificador escolhidos, incorpora estilos e imagens e dispensa acesso à rede. O mapa usa contornos de domínio público do Natural Earth, escala 1:110 milhões. A demonstração mantém dados em memória. Os exemplos anteriores continuam disponíveis com `?exemplos=1` e o inventário com `?referencia=1`.
 
 Execute `node scripts/check-studio.mjs` para conferir as quatro rotas, o carregamento dos 48 cartões isolados, a cópia das visões, interações representativas e verificações automáticas de acessibilidade a 320 e 1440 px.
+
+As visões carregam ApexCharts 3.54.1 (MIT) a partir dos arquivos locais do portal. O exportador incorpora a biblioteca e sua licença aos exemplos com gráficos. O portal redesenha as séries após a troca de tema, período ou região. O teste de ponteiro em Chromium verifica agosto no relatório de receita e na comparação de vendas, junho em clientes e o projeto Halden no cronograma. A verificação por amostra não atesta paridade integral dos dados ou dos fluxos.

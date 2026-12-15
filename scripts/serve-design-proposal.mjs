@@ -14,6 +14,8 @@ export const proposalAssets = new Map([
   ['/proposal.css', app + 'proposal.css'],
   ['/workflows.js', app + 'workflows.js'],
   ['/studio.js', app + 'studio.js'],
+  ['/apexcharts.min.js', 'node_modules/apexcharts/dist/apexcharts.min.js'],
+  ['/apex-license.txt', 'node_modules/apexcharts/LICENSE'],
   ['/studio-docs.js', app + 'studio-docs.js'],
   ['/studio.css', app + 'studio.css'],
   ['/assets/world.svg', app + 'assets/world.svg'],
@@ -185,7 +187,7 @@ export function createProposalServer() {
         return;
       }
       const data = await readFile(new URL(file, root));
-      const extension = file.split('.').at(-1);
+      const extension = path === '/apex-license.txt' ? 'txt' : file.split('.').at(-1);
       if (extension === 'webm' && writeVideoRange(request, response, data)) return;
       response.writeHead(200, {
         'Content-Type': contentTypes[extension],

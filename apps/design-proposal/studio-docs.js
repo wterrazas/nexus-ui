@@ -83,9 +83,22 @@ export function displayStudio(main, view) {
       modal.showModal();
       try {
         const css = await embeddedStyles(view, id);
+        let bundle = '';
+        if (parent === root.querySelector('header') || parent.querySelector('[data-chart]')) {
+          const [lib, license] = await Promise.all(
+            ['/apexcharts.min.js', '/apex-license.txt'].map(async (path) => {
+              const response = await fetch(path);
+              if (!response.ok) throw Error();
+              return response.text();
+            }),
+          );
+          bundle = `<script>/*! ${license} */
+${lib.replace(/<\/script/gi, '<\\/script')}
+</script>`;
+        }
         if (ticket !== pending) return;
         const theme = document.documentElement.dataset.bsTheme;
-        const fragment = `<style>${css}</style>
+        const fragment = `${bundle}<style>${css}</style>
 <div data-bs-theme="${theme}" dir="${document.documentElement.dir}"><div ${id ? 'data-single' : ''}></div></div>
 <script>(${studio.toString()})(document.currentScript.previousElementSibling.firstElementChild,${view},${JSON.stringify(id)});</script>`;
         code.textContent = fragment;

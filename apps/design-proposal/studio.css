@@ -221,14 +221,6 @@
   height: 100%;
   border-radius: inherit;
 }
-.studio .plot svg {
-  width: 100%;
-  margin-top: 18px;
-  overflow: visible;
-}
-.studio .plot g:hover rect:last-child {
-  opacity: 0.1;
-}
 .studio .segments {
   width: fit-content;
   border-radius: 24px;
@@ -569,4 +561,118 @@
   .studio .map-info {
     display: none;
   }
+}
+.studio .plot {
+  min-width: 0;
+  width: 100%;
+  margin-top: 15px;
+  color: var(--soft);
+}
+.studio .plot .apexcharts-tooltip,
+.studio .plot .apexcharts-xaxistooltip {
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--ink);
+}
+.studio .plot .apexcharts-tooltip {
+  border-radius: 13px;
+  box-shadow: 0 14px 35px #0004;
+}
+.studio .plot .apexcharts-tooltip .apexcharts-tooltip-title {
+  color: var(--soft);
+  background: transparent;
+  border-bottom: 1px solid var(--edge);
+}
+.studio .plot .apexcharts-tooltip-series-group {
+  padding: 3px 10px;
+}
+.studio .plot .apexcharts-tooltip-marker {
+  width: 12px;
+  height: 12px;
+}
+.studio .plot .apexcharts-tooltip-text-y-value {
+  font-weight: 700;
+}
+.studio .plot .apexcharts-legend-text {
+  color: var(--soft) !important;
+}
+.studio .timeline {
+  overflow: auto;
+  padding-block: 16px;
+}
+.studio .schedule {
+  min-width: 690px;
+}
+.studio .schedule > div {
+  display: grid;
+  grid-template-columns: 182px 1fr;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--soft);
+  align-items: center;
+  text-align: right;
+}
+.studio .lane {
+  position: relative;
+  height: 39px;
+  border-top: 1px dashed var(--edge);
+  display: flex;
+  align-items: center;
+}
+.studio .lane:after {
+  content: '';
+  position: absolute;
+  left: 35.714%;
+  height: 40px;
+  background: #ffb553;
+  width: 1px;
+  pointer-events: none;
+}
+.studio .lane button {
+  height: 22px;
+  border: 2px solid #91dce7;
+  border-radius: 0 8px 8px 0;
+  position: relative;
+  opacity: 0.86;
+}
+.studio .lane button:is(:hover, :focus-visible) {
+  opacity: 1;
+  filter: brightness(1.06);
+  z-index: 4;
+}
+.studio .lane [role='tooltip'] {
+  display: none;
+  position: absolute;
+  pointer-events: none;
+  width: max-content;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 13px;
+  text-align: left;
+  padding: 10px 15px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  box-shadow: 0 12px 30px #0005;
+  color: var(--ink);
+}
+.studio .lane button:is(:hover, :focus-visible) [role='tooltip'] {
+  display: block;
+}
+.studio .ticks {
+  display: flex;
+  justify-content: space-around;
+  position: relative;
+  padding-top: 10px;
+}
+.studio .ticks i {
+  position: absolute;
+  bottom: 100%;
+  left: 35.714%;
+  background: #ffb553;
+  color: #10131b;
+  transform: translateX(-50%);
+  writing-mode: vertical-rl;
+  padding: 4px;
+  pointer-events: none;
 }
