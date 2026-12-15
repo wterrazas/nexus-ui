@@ -36,6 +36,7 @@ try {
   assert.equal(await readFile(resolve(out, 'SHA256SUMS'), 'utf8'),
     await readFile(resolve('release', pkg.version, 'SHA256SUMS'), 'utf8'), 'Distribuição divergente da versão registrada');
   run('node', 'scripts/check-governance.mjs');
+  run('node', 'scripts/check-menu.mjs');
   run('node', 'scripts/check-audit-cli.mjs');
   run('node', 'scripts/check-guided-parity.mjs');
   npm('test:contracts');

@@ -1,6 +1,8 @@
 # Estado atual
 
-Atualização de 14 de dezembro de 2026.
+Atualização de 15 de dezembro de 2026.
+
+- Nova lateral em português após inspeção do Avava em Chromium. O teste `node scripts/check-menu.mjs` confere os 132 links em ordem, seis seções, 17 submenus, ícones, busca, teclado, recolhimento e navegação móvel. A revisão altera a navegação e preserva as páginas. Somente as referências visuais do portal mudaram. Próxima prioridade definida pelo responsável é revisar uma página por vez.
 
 - **18 de 19 marcos (94,7%)**. A governança chegou a 3 de 3. O único marco em aberto é a revisão restante e o aceite formal de paridade. A contagem detalhada segue em 30 de 132 rotas e 683 de 3.681 variantes (18,6%). Restam 2.998 variantes.
 - O [template de consumidores](../docs/gitlab-consumidores.md) fixa a CLI na revisão `564b393`. Os comandos dos dois jobs foram reproduzidos localmente com um projeto temporário, checkout limpo do GitHub, npm ci e Chromium com as bibliotecas de sistema já instaladas. Com revisão sintética, a execução produziu os três relatórios e aprovou 62/62 verificações. A revisão vencida impediu a aprovação com 96,5% e a negativa reprovou com a mesma nota. O teste de fronteira reprovou a fração inferior a 95% mesmo quando exibida como 95,00%. O runner GitLab e a configuração real de merge não foram testados.

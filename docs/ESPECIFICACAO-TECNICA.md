@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.71 |
-| Data | 14 de dezembro de 2026 |
+| Versão do documento | 1.72 |
+| Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
@@ -130,7 +130,7 @@ A rota `/andamento` usa os manifestos locais para calcular cobertura e uma lista
 | `/api/navigation.json`, `/api/examples.json` | JSON estático servido aos módulos da prévia. O índice de exemplos é carregado quando a ficha de referência precisa dele. |
 | `/exemplos/<família>.html?tema=dark&direcao=rtl` | Download HTML das famílias implementadas. Tema e direção têm valores limitados aos suportados. O arquivo inclui CSS e JavaScript locais da mesma fonte e funciona offline. |
 
-O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group`, `page` e `shortcut`, com `id`, `label`, `parent` quando aplicável e `route` nas entradas navegáveis. `source` conecta a entrada à referência e `keywords` acrescenta sinônimos. Atualmente o índice resolve atalhos e busca por rótulos, sinônimos, categorias e referência. O menu do portal segue a ordem, os agrupamentos e os estados do protótipo. O menu único lista as 132 rotas canônicas uma vez cada e reutiliza o mesmo renderizador de grupos com ícone e contagem em todos os níveis. Os grupos ancestrais abrem ao acessar uma página diretamente. A busca também dá acesso às rotas e aos atalhos. As páginas de referência visual reutilizam a moldura e a renderização de cartões do catálogo. [Padrão visual obrigatório](design/padrao-visual-nexus.md) O portal de destino precisa expor cada entrada funcional, incluindo atalhos, ampliar a busca para variantes e acrescentar as áreas documentais do PRD.
+O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group`, `page` e `shortcut`, com `id`, `label`, `parent` quando aplicável e `route` nas entradas navegáveis. `source` conecta a entrada à referência e `keywords` acrescenta sinônimos. Atualmente o índice resolve atalhos e busca por rótulos, sinônimos, categorias e referência. A lateral em [menu.js](../apps/design-proposal/menu.js) reproduz a ordem dos IDs AV-M, com seis seções independentes, 17 grupos e destinos diretos. A busca lateral percorre os rótulos traduzidos e os seus grupos. O diálogo de busca geral conserva sinônimos do catálogo. O menu único lista as 132 rotas canônicas uma vez cada e reutiliza o mesmo renderizador de grupos com ícone e contagem em todos os níveis. Os grupos ancestrais abrem ao acessar uma página diretamente. A busca também dá acesso às rotas e aos atalhos. As páginas de referência visual reutilizam a moldura e a renderização de cartões do catálogo. [Padrão visual obrigatório](design/padrao-visual-nexus.md) O portal de destino precisa expor cada entrada funcional, incluindo atalhos, ampliar a busca para variantes e acrescentar as áreas documentais do PRD.
 
 O [manifesto de exemplos v1](benchmark/example-inventory.json) vincula cada `reference` e suas `variants[]` a uma `plannedRoute`. Quando existe entrega vinculada, registra `implementation`, `snippet`, `test` e `implementedVariants`. `npm run benchmark:examples` valida vínculos e gera JSON, CSV e contagens. Uma variante com vínculo indica que há implementação associada. O aceite de equivalência exige também evidência funcional, atributos aplicáveis, acessibilidade e revisão do escopo. [Metodologia](benchmark/example-counting.md) · [Matriz de cobertura](benchmark/coverage-matrix.csv)
 

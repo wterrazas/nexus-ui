@@ -13,6 +13,7 @@ export const proposalAssets = new Map([
   ['/secondary-buttons.css', app + 'secondary-buttons.css'],
   ['/proposal.css', app + 'proposal.css'],
   ['/workflows.js', app + 'workflows.js'],
+  ['/menu.js', app + 'menu.js'],
   ['/proposal.js', app + 'proposal.js'],
   ['/project-progress.js', app + 'project-progress.js'],
   ['/samples.js', app + 'samples.js'],

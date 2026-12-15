@@ -1,0 +1,48 @@
+import { chromium } from '@playwright/test';
+import { once } from 'node:events';
+import assert from 'node:assert/strict';
+import { createProposalServer } from './serve-design-proposal.mjs';
+import manifest from '../docs/design/catalog-navigation.json' with { type: 'json' };
+const server = createProposalServer().listen(0,'127.0.0.1');
+await once(server,'listening');
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({viewport:{width:1440,height:946}});
+  page.setDefaultTimeout(3500);
+  page.on('pageerror', e=>console.log(e.message));
+  await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});
+  const nav=page.locator('#catalog-nav');
+  await page.locator('.sidebar').screenshot({path:'/tmp/menu.png'});
+  const pages = manifest.entries.filter(e=>e.type==='page').sort((a,b)=>a.source.localeCompare(b.source));
+  assert.deepEqual(await nav.locator('a').evaluateAll(items=>items.map(a=>a.pathname)),pages.map(e=>e.route));
+  assert.deepEqual(await nav.locator('.rail-branch .rail-count').allTextContents(), '4 10 2 10 16 4 6 3 5 19 13 3 10 3 3 5 6'.split(' '));
+  assert.ok(await nav.locator('.rail-icon').evaluateAll(items=>items.every(i=>getComputedStyle(i,'::before').content!=='none')));
+  await nav.locator('.menu-section>summary').first().press('Enter');
+  assert.equal(await nav.locator('.menu-section[open]').count(),5);
+  await nav.locator('.menu-section>summary').first().press('Enter');
+  assert.deepEqual(await nav.locator('.menu-section>summary small').allTextContents(),['2','6','7','4','6','2']);
+  assert.equal(await nav.locator('.rail-branch[open]').count(),1);
+  await nav.getByText('Comércio eletrônico').click();
+  assert.equal(await nav.locator('.rail-branch[open]').count(),2);
+  await page.locator('#rail-toggle').click();
+  assert.equal((await page.locator('.sidebar').boundingBox()).width,78);
+  await page.locator('#rail-toggle').click();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('botoes');
+  assert.equal(await page.locator('.menu-results a:visible').count(),2);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('.menu-results .selected').innerText().then(s=>s.startsWith('Caixas')),true);
+  await page.locator('#sidebar-search').press('Escape');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#toggle-menu').click();
+  await nav.getByText('Interface do usuário').click();
+  await nav.getByText('Botões',{exact:true}).click();
+  await page.getByRole('heading',{name:'Botões',exact:true}).first().waitFor();
+  await page.setViewportSize({width:1440,height:900});
+  await nav.locator('a[aria-current]').waitFor();
+  assert.equal(await nav.locator('a[aria-current]').innerText(),'Botões');
+  console.log('Menu validado');
+} finally {
+  await browser.close();
+  server.close();
+}

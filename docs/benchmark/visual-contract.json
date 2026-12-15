@@ -56,14 +56,14 @@
       "scope": "Menu desktop",
       "reference": "../design/padrao-visual-nexus.md",
       "expected": {
-        "width": 310,
+        "width": 320,
         "sections": [
-          "Visão geral",
-          "Fundamentos",
+          "Relatórios gerais",
+          "Aplicativos",
+          "Páginas",
           "Componentes",
           "Formulários e tabelas",
-          "Gráficos e dados",
-          "Aplicações e modelos"
+          "Gráficos e mapas"
         ]
       }
     },

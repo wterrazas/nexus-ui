@@ -3,8 +3,8 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.54 |
-| Data | 14 de dezembro de 2026 |
+| Versão do documento | 1.55 |
+| Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
 
@@ -42,7 +42,7 @@ Os ambientes de demonstração usam mocks locais e dados sintéticos. Integraç�
 | Exemplos de referência | 937 |
 | Variantes de referência | 3.681 |
 
-Os seis grupos são **Relatórios**, **Aplicações**, **Modelos de página**, **Componentes**, **Formulários e tabelas** e **Visualização de dados**. Preserve as entradas de menu com a profundidade funcional observada, inclusive atalhos que compartilham um destino. Cada página precisa apresentar o mesmo número de exemplos da base e mapear individualmente suas variantes de conteúdo, cor, tamanho, estado, configuração e comportamento. Grupos explicativos e capturas em viewports ou temas diferentes têm rastreio próprio. Complementos corporativos são identificados separadamente. Bloqueios técnicos ou de licença exigem evidência, alternativa original e aceite do responsável para o item específico. [Navegação](design/navigation.md) · [Metodologia e contagens](benchmark/example-counting.md)
+A lateral contém exclusivamente os destinos enviados pelo responsável, na ordem de **Relatórios gerais**, **Aplicativos**, **Páginas**, **Componentes**, **Formulários e tabelas** e **Gráficos e mapas**. As 132 páginas conservam suas URLs. O conteúdo será revisto uma página por vez. Cada página precisa apresentar o mesmo número de exemplos da base e mapear individualmente suas variantes de conteúdo, cor, tamanho, estado, configuração e comportamento. Grupos explicativos e capturas em viewports ou temas diferentes têm rastreio próprio. Complementos corporativos são identificados separadamente. Bloqueios técnicos ou de licença exigem evidência, alternativa original e aceite do responsável para o item específico. [Navegação](design/navigation.md) · [Metodologia e contagens](benchmark/example-counting.md)
 
 As famílias incluem ações e seleção, formulários, navegação, modais e conteúdo expansível, feedback e status, superfícies, busca, tabelas, gráficos, ícones, mapas, utilitários, widgets, padrões e templates. Tabelas simples e avançadas têm prioridade para fluxos operacionais e cobrem busca, filtros, ordenação, seleção, paginação, agrupamento, edição e exportação conforme as variantes aplicáveis. Gráficos oferecem leitura alternativa acessível.
 

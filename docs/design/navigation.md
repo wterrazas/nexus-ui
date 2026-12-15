@@ -1,6 +1,8 @@
-# Arquitetura de informação proposta
+# Navegação do Nexus UI
 
-O [manifesto de navegação](catalog-navigation.json) associa as 158 entradas do benchmark a identificadores semânticos e rótulos em português. São 23 agrupadores, 132 páginas planejadas e três atalhos que apontam para páginas canônicas. Cada nó contém o identificador de origem `AV-M…` para permitir a revisão pelo [inventário AVAVA](../benchmark/menu-inventory.csv). Os IDs e as URLs estão em proposta. Os destinos serão implementados após o aceite da direção visual.
+A lateral de 15 de dezembro de 2026 usa a sequência do inventário AVAVA e os rótulos em português de [menu.js](../../apps/design-proposal/menu.js). O painel permanece em /andamento. A busca local usa Ctrl+K, setas, Enter e Escape. A marca e as fotos são do Nexus. Ações de agenda e saída levam às respectivas demonstrações. O menu não inicia reuniões nem encerra sessões reais.
+
+O [manifesto de navegação](catalog-navigation.json) associa as 158 entradas do benchmark a identificadores semânticos e rótulos em português. São 23 agrupadores, 132 páginas planejadas e três atalhos que apontam para páginas canônicas. Cada nó contém o identificador de origem `AV-M…` para permitir a revisão pelo [inventário AVAVA](../benchmark/menu-inventory.csv). Os IDs e as URLs foram preservados.
 
 Os seis grupos cobrem relatórios, aplicações, modelos de página, componentes, formulários e tabelas e visualização de dados. A distinção entre formulários em etapas e modelos de fluxos completos aparece nos caminhos. Entradas como conta de um usuário e conta pessoal permanecem independentes. O portal deve expor cada grupo e seus filhos pelo menu, pela busca e pelo caminho de navegação.
 

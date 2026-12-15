@@ -1564,20 +1564,20 @@ async function checkPrototypeRail(page) {
   const menuRoutes = await navigation.locator('a').evaluateAll(links => links.map(link => link.getAttribute('href')).sort());
   assert.deepEqual(menuRoutes, canonicalRoutes);
   await expect(navigation.locator('summary').filter({ hasText: 'Catálogo completo' })).toHaveCount(0);
-  await expect(navigation.locator('summary:not(:has(> .rail-icon))')).toHaveCount(0);
-  const models = navigation.locator('summary').filter({ hasText: 'Modelos de página' });
+  await expect(navigation.locator('.rail-branch summary:not(:has(> .rail-icon))')).toHaveCount(0);
+  const models = navigation.locator('summary').filter({ hasText: 'Comércio eletrônico' });
   await models.press('Enter');
   await expect(models.locator('..')).toHaveAttribute('open', '');
   await expect(navigation.locator('summary').filter({ hasText: 'Autenticação' })).toBeVisible();
   await models.press('Enter');
 
-  await expect(navigation.locator('.rail-branch summary').filter({ hasText: 'Datatables' })).toBeVisible();
+  await expect(navigation.locator('.rail-branch summary').filter({ hasText: 'Tabelas de dados' })).toBeVisible();
   const collapse = page.getByRole('button', { name: 'Recolher menu' });
   const rail = page.locator('.sidebar');
   assert.equal(Math.round((await rail.boundingBox()).width), rules['prototype-rail'].expected.width);
   await collapse.press('Enter');
   await expect(workspace).toHaveAttribute('data-rail-collapsed', '');
-  await expect(navigation).toBeHidden();
+  await expect(navigation.locator('.menu-label').first()).toBeHidden();
   await page.getByRole('button', { name: 'Expandir menu' }).press('Enter');
   await expect(navigation).toBeVisible();
 }
@@ -4708,6 +4708,9 @@ try {
   const searchLauncher = page.getByRole('button', { name: 'Buscar no catálogo' }).first();
   await searchLauncher.focus();
   await page.keyboard.press('Control+k');
+  await expect(page.locator('#sidebar-search')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await searchLauncher.click();
   const searchBox = page.getByRole('searchbox');
   await expect(searchBox).toBeFocused();
   const duringTyping = await searchBox.evaluate(input => {
@@ -4722,7 +4725,7 @@ try {
   await expect(page.locator('#search-status')).toHaveText('Resultados exibidos: 1');
   await page.keyboard.press('Escape');
   await expect(searchLauncher).toBeFocused();
-  await page.keyboard.press('Control+k');
+  await searchLauncher.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveValue('');
   await page.getByRole('searchbox').fill('caixa de dialogo');

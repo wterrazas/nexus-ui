@@ -1,3 +1,4 @@
+import { mountMenu } from '/menu.js';
 import { renderProjectProgress } from '/project-progress.js';
 import { createCatalog, createExampleIndex } from '/modules/catalog.js';
 import { createAppearance } from '/modules/appearance.js';
@@ -79,7 +80,13 @@ function openSearch() {
   search.focus();
 }
 document.querySelector('#open-search').addEventListener('click', openSearch);
-document.querySelector('#sidebar-search').addEventListener('click', openSearch);
+sidebar.addEventListener('click', event => {
+  if (event.target.closest('summary') && document.querySelector('[data-rail-collapsed]') && matchMedia('(min-width: 62.01rem)').matches) {
+    document.querySelector('#rail-toggle').click();
+    event.preventDefault();
+    event.target.closest('details').open = true;
+  }
+});
 document.querySelector('#rail-toggle').addEventListener('click', event => {
   const button = event.currentTarget;
   const collapsed = document.querySelector('.workspace').toggleAttribute('data-rail-collapsed');
@@ -98,7 +105,9 @@ document.addEventListener('keydown', event => {
   if (shortcut && !event.defaultPrevented && !event.isComposing &&
       !event.target.closest('input, textarea, select, [contenteditable]') && !document.querySelector('dialog:modal')) {
     event.preventDefault();
-    openSearch();
+    const field = document.querySelector('#sidebar-search');
+    if (field.getClientRects().length) { field.focus(); field.select(); }
+    else openSearch();
   }
 });
 function link(label, path) {
@@ -151,97 +160,6 @@ document.querySelector('#search-form').addEventListener('submit', event => {
 
 const showReference = new URLSearchParams(location.search).has('referencia');
 const currentPath = location.pathname.replace(/\/$/, '') || '/';
-const formBase = '/catalogo/formularios-e-tabelas';
-const graphBase = '/catalogo/visualizacao/graficos';
-const railSections = [
-  ['Visão geral', [['Dashboard', '⌂', [['Visão geral', routes.dashboard]], 'relatorios.paineis', 'Outros painéis'], ['Operações comerciais', '▥', [], 'relatorios.comercio']]],
-  ['Fundamentos', [['Identidade visual', '◇', [['Tipografia', componentFamilies.tipografia.route]]]]],
-  ['Componentes', [
-    ['Interface', '⊙', [['Botões', routes.buttons], ['Badges e alertas', componentFamilies.alertas.route]], 'componentes.interface', 'Mais componentes'],
-    ['Formulários', '▤', [['Campos e seleção', formBase + '/campos/entradas']], 'formularios-e-tabelas.campos', 'Outros campos'],
-    ['Painéis de conteúdo', '▣', [], 'componentes.paineis-de-conteudo'],
-    ['Interações avançadas', '↔', [], 'componentes.interacoes'],
-    ['Ícones', '◇', [], 'componentes.icones'],
-  ]],
-  ['Formulários e tabelas', [
-    ['Tabelas', '▦', [['Tabelas básicas', formBase + '/tabelas']]],
-    ['Datatables', '⊞', [['Básica', componentFamilies['tabelas-interativas-basicas'].route], ['Avançada', routes.table], ['Agrupamento', formBase + '/tabelas-interativas/agrupamento'],
-      ['Editável', formBase + '/tabelas-interativas/edicao']], 'formularios-e-tabelas.tabelas-interativas'],
-    ['Layouts de formulário', '▤', [], 'formularios-e-tabelas.layouts'],
-    ['Formulário em etapas', '⇥', [], 'formularios-e-tabelas.formulario-em-etapas'],
-    ['Validação', '✓', [['Validação de formulário', routes.form]]],
-  ]],
-  ['Gráficos e dados', [['Gráficos', '◴', [['Linhas e áreas', graphBase + '/linhas-e-areas'], ['Barras e colunas', graphBase + '/barras'],
-    ['Pizza e donut', graphBase + '/setores'], ['Radar e dispersão', graphBase + '/radar'],
-    ['Mistos e sparklines', graphBase + '/combinados']], 'visualizacao.graficos', 'Outros gráficos'], ['Mapas', '◎', [['Mapas', '/catalogo/visualizacao/mapas']]]]],
-  ['Aplicações e modelos', [['Aplicações', '⊞', [], 'aplicacoes'], ['Modelos de página', '▤', [], 'paginas']]],
-];
-const featuredRoutes = new Set(railSections.flatMap(([, groups]) => groups.flatMap(([, , links]) => links.map(([, route]) => route))));
-
-function railItem(element) {
-  const item = document.createElement('li');
-  item.append(element);
-  return item;
-}
-
-function railBranch(label, glyph, list, expanded = false) {
-  if (!list.children.length) return null;
-  const details = document.createElement('details');
-  details.className = 'rail-branch';
-  details.open = expanded || Boolean(list.querySelector('[aria-current="page"]'));
-  const summary = document.createElement('summary');
-  const icon = document.createElement('span');
-  icon.className = 'rail-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.textContent = glyph;
-  const name = document.createElement('span');
-  name.textContent = label;
-  const count = document.createElement('span');
-  count.className = 'rail-count';
-  count.setAttribute('aria-hidden', 'true');
-  count.textContent = String(list.querySelectorAll('a').length);
-  summary.append(icon, name, count);
-  details.append(summary, list);
-  return details;
-}
-
-function railChildren(parentId) {
-  const list = document.createElement('ul');
-  if (!parentId) return list;
-  for (const entry of catalog.children(parentId)) {
-    if (entry.type === 'shortcut' || featuredRoutes.has(entry.route)) continue;
-    const element = entry.type === 'group'
-      ? railBranch(entry.label, '▤', railChildren(entry.id))
-      : link(entry.label, entry.route);
-    if (element) list.append(railItem(element));
-  }
-  return list;
-}
-
-function renderRail() {
-  for (const [heading, groups] of railSections) {
-    const section = document.createElement('section');
-    section.className = 'rail-section';
-    const title = document.createElement('p');
-    title.textContent = heading;
-    title.className = 'rail-section-name';
-    section.append(title);
-    for (const [label, glyph, links, parentId, subgroup] of groups) {
-      const children = railChildren(parentId);
-      const list = subgroup ? document.createElement('ul') : children;
-      list.prepend(...links.map(([text, path]) => railItem(link(text, path))));
-      if (subgroup) {
-        const branch = railBranch(subgroup, glyph, children);
-        if (branch) list.append(railItem(branch));
-      }
-      const branch = railBranch(label, glyph, list, ['Dashboard', 'Interface', 'Formulários'].includes(label));
-      if (branch) section.append(branch);
-    }
-    sidebar.append(section);
-  }
-  revealActiveRailLink();
-}
-
 function revealActiveRailLink() {
   const active = sidebar.querySelector('[aria-current="page"]');
   if (active && sidebar.clientHeight) {
@@ -344,7 +262,8 @@ async function start() {
   const navigation = embedded ? JSON.parse(embedded.textContent) : await loadJson('/api/navigation.json');
   catalog = createCatalog(navigation);
   const entry = catalog.resolve(currentPath);
-  renderRail();
+  mountMenu(sidebar, navigation.entries, currentPath);
+  revealActiveRailLink();
   renderSearch(true);
   if (currentPath === '/') {
     breadcrumbs('Catálogo', entry);
@@ -390,7 +309,7 @@ async function start() {
     return;
   }
   if (currentPath === '/andamento') {
-    document.querySelector('#progress-link').setAttribute('aria-current', 'page');
+
     breadcrumbs('Andamento do projeto');
     document.title = 'Andamento do projeto · Nexus UI';
     if (!embedded) {
