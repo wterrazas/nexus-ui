@@ -3,7 +3,7 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.57 |
+| Versão do documento | 1.58 |
 | Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
@@ -103,3 +103,9 @@ Revise este documento a cada incremento. Atualize-o junto da entrega sempre que 
 As quatro visões do menu Painéis apresentam estúdio, vendas, clientes e produção na ordem do Avava. Cada visão e cada cartão devem oferecer acesso discreto ao código independente, com cópia e download sem os controles do catálogo. A paridade visual e funcional continua sujeita a revisão.
 
 Os gráficos dos painéis devem mostrar o período, os nomes e os valores das séries sob o ponteiro. A indicação acompanha o período selecionado e desaparece quando o ponteiro sai da área do gráfico. O cronograma mostra intervalo, categoria, andamento e percentual de cada projeto em foco ou sob o ponteiro. As interações devem funcionar nos temas claro e escuro e no exemplo independente.
+
+### Ações relacionadas nas quatro visões
+
+Ao salvar, os nove formulários de Adicionar devem atualizar os cartões da própria visão. Cancelar preserva os registros. Tarefas entram na fila, recebimentos alteram os saldos e cadastros entram nas listas correspondentes. Chamadas e contatos atualizam agenda ou retenção. Um projeto alimenta cronograma, briefing e rentabilidade. Horas atualizam semana e mês, e prazos entram no dia escolhido. A demonstração usa dados em memória, sem envio a terceiros.
+
+As ações de fatura devem alterar o saldo em aberto e oferecer consulta e download. Os três arquivos de exemplo das aprovações devem poder ser baixados no portal e no HTML autônomo.

@@ -1,12 +1,12 @@
 // This renderer is serialized into the standalone examples. Keep dependencies local.
-export function studio(root, view, only = '') {
+export function studio(root, view, only = '', attachments = []) {
   const $ = (sel, parent = root) => parent.querySelector(sel);
   const all = (sel, parent = root) => [...parent.querySelectorAll(sel)];
   const list = (s) => s.split('|');
   const names = list(
     'Atelier|Lume|Nova|Halden|Forma|Orbit|Kiln|Tessel|Mira|Pique|Vale|Sable|Marlow|Ferro|Juno|Brisa|Zeno|Duna|Alba|Sol',
   );
-  const team = list('Olivia Lane|Alex Reyes|Leo Park|Sara Ortiz|Jon Reyes|Ana Pati');
+  const team = list('Olivia Lane|Alex Reyes|Leo Park|Sara Ortiz|Jon Reyes|Ana Petit');
   const regions = list('América do Norte|Europa|Ásia-Pacífico|Oriente Médio|América Latina');
   const cards = [];
   const colors = ['#90d2dd', '#c4b0fa', '#faad64', '#63d8a0', '#ff8f75', '#ccd1de'];
@@ -246,7 +246,8 @@ export function studio(root, view, only = '') {
       height: 380,
     });
   }
-  const scaled = (arr, i) => arr.map((v) => Math.round(v * (1 - i * 0.13)));
+  const money = (v) => '$' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+
   function card(id, title, span, body, kind = '') {
     cards.push({ id, title, span, body, kind });
   }
@@ -267,7 +268,7 @@ export function studio(root, view, only = '') {
     'Produção e equipe',
   ][view];
   const countries = list(
-    'Estados Unidos|Reino Unido|Alemanha|França|Emirados Árabes|Brasil|Austrália|Japão|Canadá|Índia|México|Portugal|Singapura|Coreia do Sul',
+    'Estados Unidos|Reino Unido|Alemanha|França|Emirados Árabes|Brasil|Austrália|Japão|Canadá|Cazaquistão|México|Países Baixos|Singapura|Turquia',
   );
   const metrics = (labels, values) =>
     labels
@@ -278,14 +279,14 @@ export function studio(root, view, only = '') {
       'lancamento',
       'Projeto atual',
       4,
-      `<div class="poster-body"><strong>Lançamento de produto</strong>Estratégia · Design · Entrega<div class="gauges">${['Entrega', 'Capacidade', 'Orçamento'].map((label, i) => `<div>${ring([87, 72, 64][i] + '%', '', [[87, 72, 64][i], 100 - [87, 72, 64][i]], ['#9adfe7', '#ffffff20'])}${label}</div>`).join('')}</div></div>`,
+      `<span class="badge-state">Em dia</span><div class="poster-body"><strong>Lançamento de produto</strong>Estratégia · Design · Entrega<div class="gauges">${['Entrega', 'Capacidade', 'Orçamento'].map((label, i) => `<div>${ring([87, 72, 64][i] + '%', '', [[87, 72, 64][i], 100 - [87, 72, 64][i]], ['#9adfe7', '#ffffff20'])}${label}<small>${['Em dia', 'Este mês', 'Usado'][i]}</small></div>`).join('')}</div></div>`,
       'poster',
     );
     card(
       'orcamento',
       'Orçamento da campanha',
       4,
-      stat('Total', '$48 mil', 'Atelier · Direção de marca') +
+      stat('Total', '$48 mil', 'Atelier · Direção de marca · No plano') +
         bar(64) +
         stats(['Gasto', '$30,7 mil'], ['Disponível', '$17,3 mil']),
       'mint',
@@ -295,11 +296,12 @@ export function studio(root, view, only = '') {
       'Arquivos e aprovações',
       4,
       '<small data-approved>0 / 3 aprovados</small>' +
+        button('Ver todos', 'files') +
         ['Manual da marca', 'Resumo da campanha', 'Biblioteca de ativos']
           .map((name, i) =>
             row(
-              '<span class="file">' + ['PDF', 'DOC', 'ZIP'][i] + '</span>',
-              `<div class="grow">${name}<small>${['12,4', '8,1', '284'][i]} MB</small></div>`,
+              '<span class="file">' + ['PDF', 'DOCX', 'ZIP'][i] + '</span>',
+              `<div class="grow">${name}<small>${['12,4', '8,1', '284'][i]} MB · ${['3 nov', '1 nov', '26 out'][i]}</small></div>`,
               button('Aprovar', 'approve'),
               button('···', 'file'),
             ),
@@ -311,7 +313,7 @@ export function studio(root, view, only = '') {
       'responsavel',
       'Responsável pelo projeto',
       4,
-      row(avatar(1), '<div>Alex Reyes<small>Diretor criativo</small></div>', button('◯', 'contact')),
+      row(avatar(1), '<div>Alex Reyes<small>Diretor criativo</small></div>', button('✉', 'contact')),
     );
     card(
       'calendario',
@@ -324,7 +326,8 @@ export function studio(root, view, only = '') {
       'relatorio',
       'Relatório do estúdio',
       12,
-      button('Atualizar', 'refresh') +
+      '<small>Este mês · Todos os projetos · Variação sobre o mês anterior</small>' +
+        button('Atualizar', 'refresh') +
         stats(
           ['Receita', '$412.600', '↗ 18%'],
           ['Novos projetos', '24', '↗ 9%'],
@@ -365,61 +368,32 @@ export function studio(root, view, only = '') {
         values: [46, 31, 23],
         center: { label: 'Identidade visual', value: '46%', unit: '%' },
         height: 246,
-      }) + metrics(['Identidade', 'Embalagens', 'Digital'], [46, 31, 23]),
+      }) +
+        list('Identidade visual|Embalagens|Web e digital')
+          .map((x, i) =>
+            row(
+              '<span style="color:' + [color(0), 'var(--ink)', color(1)][i] + '">●</span>',
+              x,
+              [46, 31, 23][i] + '%',
+            ),
+          )
+          .join(''),
     );
-    card(
-      'faturas',
-      'Faturas recentes',
-      8,
-      table(
-        'Cliente|Fatura|Valor|Data|Estado|Ações',
-        names
-          .slice(0, 4)
-          .map((x, i) => [
-            x,
-            'INV-' + (1042 - i),
-            ['$12.800', '$48.000', '$9.500', '$21.300'][i],
-            [30, 21, 15, 6][i] + ' out',
-            i === 1 ? 'Pendente' : 'Pago',
-            button('···', 'detail'),
-          ]),
-      ) + button('Ver todas', 'detail'),
-    );
+    card('faturas', 'Faturas recentes', 8, '<div data-bills></div>');
     card(
       'atividade',
       'Atividade da equipe',
       4,
       [
-        'Alex enviou o manual da marca',
-        'Jon marcou Nova em risco',
-        'Ana enviou duas fotos',
-        'Olivia enviou a fatura INV-1042',
+        'Alex Reyes enviou o manual da marca v3',
+        'Jon Reyes marcou Nova em risco',
+        'Ana Petit adicionou 12 fotos à biblioteca',
+        'Olivia Lane enviou a fatura INV-1042',
       ]
         .map((s, i) => row('• ' + s, '<small>' + [14, 12, 11, 9][i] + ':20</small>'))
         .join('') + button('Mostrar tudo', 'detail'),
     );
-    card(
-      'projetos',
-      'Principais projetos',
-      8,
-      tabs(
-        '1|2',
-        [0, 6].map((offset) =>
-          table(
-            'Projeto|Equipe|Progresso|Estado|Ações',
-            names
-              .slice(offset, offset + 6)
-              .map((x, i) => [
-                x,
-                avatar(i) + avatar(i + 1),
-                bar([87, 54, 38, 12, 77, 93][i], i),
-                ['Em dia', 'Em revisão', 'Em risco', 'Início', 'Em dia', 'Entregue'][i],
-                button('···', 'detail'),
-              ]),
-          ),
-        ),
-      ),
-    );
+    card('projetos', 'Principais projetos', 8, '<div data-top></div>');
     card(
       'notas',
       'Notas diárias',
@@ -468,10 +442,10 @@ export function studio(root, view, only = '') {
         ),
       ),
     );
-    kpi('ticket', 'Valor médio', '$8.420', '↗ 6% · meta de $10 mil', 84, 2);
-    kpi('conversao', 'Conversão', '7,6%', '↗ 1,2 ponto', 76, 3);
-    kpi('clientes', 'Novos clientes', '94', '↗ 23,7% · meta de 100', 94, 1);
-    kpi('despesas', 'Despesas', '$96.400', '↘ 3% · 60% do orçamento', 60, 0);
+    kpi('ticket', 'Valor médio', '$8.420', '↗ 6% sobre $7.940 em set. · 84% de $10 mil', 84, 2);
+    kpi('conversao', 'Conversão', '7,6%', '↗ 1,2 ponto sobre 6,4% em set. · 76% de 10%', 76, 3);
+    kpi('clientes', 'Novos clientes', '94', '↗ 23,7% sobre 76 em set. · 94% de 100', 94, 1);
+    kpi('despesas', 'Despesas', '$96.400', '↘ 3% sobre $99.400 em set. · 61% do orçamento', 61, 0);
     card(
       'comparativo',
       'Receita e despesas',
@@ -485,23 +459,20 @@ export function studio(root, view, only = '') {
               ['Despesas', ['$345 mil', '$33,9 mil', '$1,33 mi'][i]],
               ['Lucro', ['$217 mil', '$23,8 mil', '$682 mil'][i]],
               ['Margem', ['39%', '41%', '34%'][i]],
-            ) + comparison(i),
+            ) +
+            comparison(i) +
+            (i === 0
+              ? stats(
+                  ['Melhor mês', 'Dez · $62 mil'],
+                  ['Margem média', '39%'],
+                  ['Sobre 2024', '↑ 18,6% · +$88 mil'],
+                )
+              : ''),
         ),
         1,
       ),
     );
-    card(
-      'meta',
-      'Meta mensal',
-      4,
-      stat('18 de outubro', '60%', '$48.250 de $80.000') +
-        bar(60) +
-        tabs(
-          'Atual|Anterior|Lento',
-          ['$83.350', '$78.600', '$66.200'].map((x) => stat('Previsão de fechamento', x)),
-        ) +
-        metrics(['1–7 out', '8–14 out', '15–21 out', '22–28 out'], [24, 23, 21, 20]),
-    );
+    card('meta', 'Meta mensal', 4, button('Editar', 'goal') + '<div data-goal></div>');
     card(
       'origem',
       'Origem dos clientes',
@@ -512,7 +483,11 @@ export function studio(root, view, only = '') {
         values: [36, 24, 20, 14],
         center: { label: 'Novos clientes', value: 94 },
         height: 250,
-      }) + metrics(['Indicações', 'Site', 'Redes sociais', 'Anúncios'], [38, 26, 21, 15]),
+      }) +
+        list('Indicações|Site|Redes sociais|Anúncios')
+          .map((x, i) => row(x, [36, 24, 20, 14][i], [38, 26, 21, 15][i] + '%', '↑ ' + [4, 2, 6, 1][i]))
+          .join('') +
+        button('Detalhes', 'sources'),
     );
     card(
       'funil',
@@ -520,37 +495,11 @@ export function studio(root, view, only = '') {
       8,
       tabs(
         '30D|90D|Ano',
-        [1, 0, 2].map(
-          (i) =>
-            metrics(['Contatos', 'Reuniões', 'Propostas', 'Vendas'], scaled([100, 39, 17, 8], i)) +
-            stats(['Vendas', [94, 31, 276][i]], ['Taxa', '7,6%'], ['Ciclo', '19 dias']),
-        ),
+        [1, 0, 2].map((i) => funnel(i)),
         1,
       ),
     );
-    card(
-      'saude-clientes',
-      'Principais clientes',
-      12,
-      tabs(
-        'Todos|Saudáveis|Atenção|Em risco',
-        [0, 1, 2, 3].map((k) =>
-          table(
-            'Cliente|Saúde|Receita|Próxima ação|Responsável|Estado',
-            list('Northwind|Bluepeak|Harbor|Vertex|Lumen|Oakline')
-              .map((x, i) => [
-                x,
-                bar([92, 88, 74, 48, 85, 66][i], i),
-                ['$84.200', '$61.750', '$47.300', '$39.900', '$32.600', '$21.480'][i],
-                ['Renovação', 'Proposta', 'Retorno', 'Escalar', 'Início', 'Arquivos'][i],
-                avatar(i),
-                button('Concluir', 'done'),
-              ])
-              .filter((_, i) => !k || [1, 1, 2, 3, 1, 2][i] === k),
-          ),
-        ),
-      ),
-    );
+    card('saude-clientes', 'Principais clientes', 12, '<div data-accounts></div>');
     card(
       'capacidade',
       'Carga da equipe',
@@ -561,29 +510,7 @@ export function studio(root, view, only = '') {
       'pagamentos',
       'Pagamentos recentes',
       6,
-      tabs(
-        '48 horas|7 dias',
-        [6, 9].map((n) =>
-          tabs(
-            'Todos|Pagos|Vencidos|Saídas',
-            [0, 1, 2, 3].map((k) =>
-              names
-                .slice(0, n)
-                .map((x, i) =>
-                  !k || k === [1, 1, 2, 1, 1, 3][i % 6]
-                    ? row(
-                        avatar(i),
-                        x,
-                        ['Pago', 'Pago', 'Vencido', 'Pago', 'Pago', 'Saída'][i % 6],
-                        '$' + (12400 - 900 * i),
-                      )
-                    : '',
-                )
-                .join(''),
-            ),
-          ),
-        ),
-      ) + button('Enviar lembrete', 'remind'),
+      '<div data-payments></div>' + button('Enviar lembrete', 'remind'),
     );
     card(
       'regioes',
@@ -598,6 +525,7 @@ export function studio(root, view, only = '') {
               .map((x, i) =>
                 row(
                   button(x, 'region'),
+                  '<small>' + [41, 28, 15, 6, 4][i] + ' clientes · ' + [44, 29, 16, 7, 4][i] + '%</small>',
                   [
                     '$' + [182.4, 121.3, 68.1, 28.6, 14.2][i] + ' mil',
                     [14, 9, 31, 6, -2][i] + '%',
@@ -606,7 +534,8 @@ export function studio(root, view, only = '') {
                 ),
               )
               .join('') +
-            '</div><div data-region>Ásia-Pacífico' +
+            '</div><div data-region>' +
+            regionSummary(2) +
             regionPlot(2) +
             '</div></div>',
         ),
@@ -623,11 +552,11 @@ export function studio(root, view, only = '') {
     [87, 64],
     [89, 30],
     [20, 18],
-    [72, 39],
+    [70, 24],
     [22, 37],
-    [47, 28],
+    [51, 19],
     [79, 49],
-    [85, 29],
+    [58, 27],
   ];
   const clients = Array.from({ length: 20 }, (_, i) => ({
     name: [
@@ -654,7 +583,7 @@ export function studio(root, view, only = '') {
       'clientes',
       'Clientes',
       3,
-      stat('↗ 44% desde março', 59, '5 novos · 54 recorrentes') +
+      stat('↗ 44% desde março', 59, 'Outubro · ao vivo · 5 novos · 54 recorrentes') +
         plot({
           names: ['Clientes'],
           values: [[41, 44, 43, 47, 50, 52, 55, 59]],
@@ -668,28 +597,32 @@ export function studio(root, view, only = '') {
       'paises',
       'Países',
       3,
-      '<strong>14</strong>' + regions.map((x, i) => row(x, [2, 5, 4, 1, 2][i])).join(''),
+      '<strong>14</strong>' +
+        [1, 2, 0, 4, 3].map((i) => row(regions[i], [2, 5, 4, 1, 2][i])).join('') +
+        '<small>Novos · Emirados Árabes e Cazaquistão</small>',
       'compact',
     );
     card(
       'valor-medio',
       'Média por cliente',
       3,
-      stat('↗ 14%', '$43,5 mil', '97% da meta de $45 mil') + bar(97),
+      stat('↗ 14%', '$43,5 mil', 'Outubro · 97% da meta de $45 mil') + bar(97),
     );
     card(
       'retencao',
       'Retenção',
       3,
-      stat('↘ 1 ponto', '92%', '4 clientes em risco') +
+      stat('↘ 1 ponto', '92%', '3 pontos abaixo da meta · 4 clientes em risco') +
         items(4, avatar) +
-        button('Contatar todos', 'remind'),
+        button('Contatar todos', 'all-risk'),
     );
     card(
       'mapa',
       'Clientes pelo mundo',
       12,
-      button('Fluxos', 'flows', 'chosen') +
+      '<small>Selecione um país para filtrar o diretório. Use +/− ou Ctrl/⌘ e rolagem para ampliar.</small>' +
+        button('Mundo', 'world') +
+        button('Fluxos', 'flows', 'chosen') +
         button('Receita', 'metric', 'chosen') +
         button('Clientes', 'metric') +
         button('Crescimento', 'metric') +
@@ -706,53 +639,60 @@ export function studio(root, view, only = '') {
           list('Hotelaria|Moda|Tecnologia|Alimentação|Varejo|Cultura')
             .map(
               (label, i) =>
-                `<details><summary>${label} · ${k ? '$' + [612, 520, 420, 385, 340, 293][i] + ' mil' : [14, 12, 11, 9, 8, 5][i]}</summary>${names.slice(i, i + 3).join(' · ')}</details>${bar([94, 80, 74, 60, 52, 33][i], i)}`,
+                `<details><summary>${label} · ${k ? '$' + [612, 520, 420, 385, 340, 293][i] + ' mil' : [14, 12, 11, 9, 8, 5][i]} · ${[24, 20, 19, 15, 14, 8][i]}% · ${['+15', '+9', '+24', '+6', '−3', '+11'][i]}%</summary>${names.slice(i, i + 3).join(' · ')}</details>${bar([94, 80, 74, 60, 52, 33][i], i)}`,
             )
             .join(''),
         ),
-      ),
+      ) + '<small>Maior crescimento · Tecnologia +24% em um ano</small>',
     );
     card(
       'comparacao',
       'Novos e recorrentes',
       7,
-      tabs(
-        '12 meses|6 meses',
-        [12, 6].map(
-          (n) =>
-            stats(
-              ['Novos', n === 12 ? 30 : 17],
-              ['Recorrentes', n === 12 ? 99 : 54],
-              ['Participação', '77%'],
-            ) +
-            plot({
-              type: 'bar',
-              names: ['Novos', 'Recorrentes'],
-              values: [
-                [1, 2, 1, 3, 2, 3, 2, 2, 4, 3, 3, 4].slice(-n),
-                [6, 7, 5, 8, 7, 9, 8, 7, 10, 9, 11, 12].slice(-n),
-              ],
-              labels: fiscal.slice(-n),
-              count: true,
-              axis: [0, 12, 6],
-            }),
+      button('Comparar com ano anterior', 'compare') +
+        '<small data-yoy hidden>Novos +43% · Recorrentes +39% · Participação estável</small>' +
+        tabs(
+          '12 meses|6 meses',
+          [12, 6].map(
+            (n) =>
+              stats(
+                ['Novos', n === 12 ? 30 : 18],
+                ['Recorrentes', n === 12 ? 99 : 57],
+                ['Participação', '77%'],
+              ) +
+              plot({
+                type: 'bar',
+                names: ['Novos', 'Recorrentes'],
+                values: [
+                  [1, 2, 1, 3, 2, 3, 2, 2, 4, 3, 3, 4].slice(-n),
+                  [6, 7, 5, 8, 7, 9, 8, 7, 10, 9, 11, 12].slice(-n),
+                ],
+                labels: fiscal.slice(-n),
+                count: true,
+                axis: [0, 12, 6],
+              }),
+          ),
         ),
-      ),
     );
     card(
       'satisfacao',
       'Satisfação dos clientes',
       5,
-      stat('NPS · últimos 90 dias', '62', '86 respostas') +
+      stat(
+        'NPS · últimos 90 dias',
+        '62',
+        '186 respostas · 70% promotores · 8% detratores · +4 pontos em seis meses',
+      ) +
         regions
           .map((r, i) =>
             row(
               button(r, 'nps'),
-              '<div class="grow">' + bar([68, 71, 54, 59, 41][i], 3) + '</div>',
-              [68, 71, 54, 59, 41][i],
+              '<div class="grow">' + bar([68, 71, 59, 54, 41][i], 3) + '</div>',
+              [68, 71, 59, 54, 41][i],
             ),
           )
-          .join(''),
+          .join('') +
+        '<div data-nps>Promotores 70% · Neutros 22% · Detratores 8%</div>',
     );
     card(
       'agenda',
@@ -773,48 +713,35 @@ export function studio(root, view, only = '') {
             ),
           )
           .join('') +
-        '</div><p data-zone></p>' +
+        '</div><div class="segments">' +
+        ['15:00', '16:00', '17:00'].map((x, i) => button(x, 'slot', i ? '' : 'chosen')).join('') +
+        ' </div><p data-zone></p>' +
         button('Agendar chamada', 'new', 'solid'),
     );
     card(
       'proximas',
       'Próximas chamadas',
       6,
-      ['Nova · Revisão', 'Lume · Impressão', 'Tessel · Início', 'Kiln + Nova · Preparação']
-        .map((x, i) =>
-          row(
-            ['15:30', '11:00', '10:00', '17:00'][i],
-            x,
-            button(i ? 'Lembrar' : 'Entrar', i ? 'remind' : 'detail'),
-          ),
-        )
-        .join('') + button('Sincronizar calendário', 'ics'),
+      '<div data-calls></div>' + button('Sincronizar calendário', 'ics'),
     );
-    card(
-      'acompanhamento',
-      'Monitoramento da retenção',
-      6,
-      stat('Receita em risco', '$155 mil') +
-        bar(100, 4) +
-        names
-          .slice(10, 14)
-          .map((x, i) => row(avatar(i), x, 'Há ' + (32 + i) + ' dias', button('Contatar', 'checkin')))
-          .join(''),
-    );
+    card('acompanhamento', 'Monitoramento da retenção', 6, '<div data-risk></div>');
     card(
       'diretorio',
       'Diretório de clientes',
       12,
       '<input type="search" placeholder="Buscar clientes…" aria-label="Buscar clientes"><select aria-label="País"><option value="">Todos os países</option>' +
         countries.map((c) => '<option>' + c + '</option>').join('') +
+        '</select><select aria-label="Região" data-area><option value="">Todas as regiões</option>' +
+        regions.map((x) => '<option>' + x + '</option>').join('') +
         '</select><div>' +
         list('Todos|Ativo|Integração|Em risco')
           .map((x, i) => button(x, 'status', i ? '' : 'chosen'))
           .join('') +
-        '</div><div data-directory></div>',
+        '</div><small data-summary></small><div data-directory></div>' +
+        button('Exportar selecionados', 'batch'),
     );
   }
-  const columns = list('Resumo|Conceito|Design|Revisão|Entregue');
+  const columns = list('Briefing|Conceito|Design|Revisão|Entregue');
   const jobsTimeline = [
     ['Direção de marca', 1, 0, 35, 'Em dia', 72, 0],
     ['Sistema de embalagens', 3, 7, 35, 'Em revisão', 54, 1],
@@ -834,11 +761,11 @@ export function studio(root, view, only = '') {
     jobsTimeline
       .map(([project, kind, start, end, status, pct, tone], i) => {
         if (k && k !== kind) return '';
-        const label = names[i] + ' — ' + project;
+        const label = (jobsTimeline[i][7] || names[i]) + ' — ' + project;
         const dates = dateLabel(start) + ' → ' + dateLabel(end);
         const info =
           ['', 'Marca', 'Digital', 'Produção'][kind] + ' · ' + status + ' · ' + pct + '% concluído';
-        return `<div><span>${label}</span><div class="lane"><button type="button" data-op="detail" aria-label="${label}, ${dates}, ${info}" style="background:${color(tone)};width:${((end - start) * 100) / 56}%;margin-left:${(start * 100) / 56}%"><span role="tooltip"><b>${label}</b><br>${dates}<br>${info}</span></button></div></div>`;
+        return `<div><span>${label}</span><div class="lane"><button type="button" data-op="detail" aria-label="${label}, ${dates}, ${info}" style="background:${color(tone)};width:${((end - start) * 100) / Math.max(56, ...jobsTimeline.map((x) => x[3]))}%;margin-left:${(start * 100) / Math.max(56, ...jobsTimeline.map((x) => x[3]))}%"><span role="tooltip"><b>${label}</b><br>${dates}<br>${info}</span></button></div></div>`;
       })
       .join('') +
     '<div><span></span><div class="ticks"><i>Hoje · 18 out.</i>' +
@@ -850,19 +777,23 @@ export function studio(root, view, only = '') {
     project: jobsTimeline[i]?.[0] || (i === 8 ? 'Kit social' : 'Projeto editorial'),
     due: i < 8 ? dateLabel(jobsTimeline[i][3]) : 'Concluído',
   }));
-  const projects = names
-    .slice(0, 10)
-    .map((x, i) => [
-      x,
-      [52, 22, 40, 48, 32, 64, 18, 28, 24, 22][i],
-      [72, 41, 93, 84, 66, 9, 5, 30, 65, 80][i],
-      [-7, -8, -6, 8, 7, 9, 10, 11, 14, 15][i],
-    ]);
+  const projects = [
+    ['Nova', 52, 47, 61],
+    ['Mira', 26, 28, 28],
+    ['Lume', 36, 29, 38],
+    ['Atelier', 48, 31, 44],
+    ['Halden', 40, 6, 37],
+    ['Orbit', 64, 21, 58],
+    ['Tessel', 30, 1, 27],
+    ['Kiln', 18, 2, 16],
+    ['Forma', 22, 15, 19],
+    ['Pique', 14, 12, 12],
+  ];
   if (view === 4) {
-    kpi('quantidade', 'Projetos ativos', '12', '↗ 5 desde março', 80, 0);
-    kpi('prazo', 'Entregas no prazo', '87%', '13 de 15 marcos em dia', 87, 3);
-    kpi('ocupacao', 'Utilização', '82%', 'Meta de 80% · 2 acima', 82, 2);
-    kpi('revisoes', 'Revisões por projeto', '2,4', 'Média antes da aprovação', 60, 1);
+    kpi('quantidade', 'Projetos ativos', '12', '↗ 5 desde março · 3 começam este mês', 80, 0);
+    kpi('prazo', 'Entregas no prazo', '87%', '↑ 9 pontos desde março · 13 de 15 marcos em dia', 87, 3);
+    kpi('ocupacao', 'Utilização', '82%', '↑ 12 pontos desde março · Meta de 80% · 2 acima', 82, 2);
+    kpi('revisoes', 'Revisões por projeto', '2,4', '↓ 0,7 desde março · Média antes da aprovação', 60, 1);
     card(
       'cronograma',
       'Cronograma de projetos',
@@ -873,7 +804,7 @@ export function studio(root, view, only = '') {
       'etapas',
       'Etapas dos projetos',
       12,
-      '<small>Arraste um cartão para mudar de etapa ou use o seletor.</small><div class="board"></div>',
+      '<small>Arraste um cartão para mudar de etapa ou use o seletor.</small><small data-pipeline></small><div class="board"></div>',
     );
     card(
       'capacidade',
@@ -882,54 +813,46 @@ export function studio(root, view, only = '') {
       '<small>Horas reservadas em uma semana de 40h</small><div data-heat></div>' +
         button('Reequilibrar', 'balance'),
     );
-    card(
-      'tempo',
-      'Controle de tempo',
-      4,
-      tabs(
-        'Semana|Mês',
-        [75, 81].map(
-          (n) =>
-            plot({
-              donut: true,
-              names: ['Clientes', 'Propostas', 'Interno', 'Administração'],
-              values: n === 75 ? [162, 18, 22, 14] : [648, 58, 55, 39],
-              center: { label: 'Faturável', value: n + '%', unit: 'h' },
-              height: 245,
-            }) + metrics(['Clientes', 'Propostas', 'Interno', 'Administração'], n === 75 ? [75, 8, 10, 6] : [81, 7, 7, 5]),
-        ),
-      ),
-    );
+    card('tempo', 'Controle de tempo', 4, '<div data-hours></div>');
     card(
       'espera',
       'Aguardando clientes',
       4,
-      names
-        .slice(0, 5)
-        .map((x, i) => row(avatar(i), x + ' · ' + (5 - i) + 'd', button('Lembrar', 'remind')))
-        .join(''),
-    );
-    card(
-      'prazos',
-      'Prazos da semana',
-      4,
-      '<small data-count>0 de 6 concluídos</small>' +
-        names
-          .slice(0, 6)
+      '<small>Arquivos enviados para aprovação · 2 há pelo menos 4 dias</small>' +
+        list('Facas de embalagem|Amostra tipográfica|Manual da marca v3|Visual da campanha|Esboço da página')
           .map((x, i) =>
             row(
-              `<label><input type="checkbox"> ${12 + i} dez · ${x}</label>`,
-              ['Design', 'Impressão', 'Revisão'][i % 3],
+              avatar([5, 1, 1, 4, 2][i]),
+              '<div class="grow">' +
+                x +
+                '<small>' +
+                ['Lume', 'Forma', 'Atelier', 'Nova', 'Halden'][i] +
+                ' · ' +
+                team[[5, 1, 1, 4, 2][i]] +
+                '</small></div>',
+              '<span class="rounds" role="img" aria-label="Rodadas de revisão">' +
+                [0, 1, 2]
+                  .map((j) => '<i class="' + (j < [2, 1, 2, 1, 1][i] ? 'filled' : '') + '"></i>')
+                  .join('') +
+                '</span>',
+              ['5d', '4d', '2d', '1d', 'Hoje'][i],
+              button('Lembrar', 'remind'),
             ),
           )
           .join(''),
     );
     card(
+      'prazos',
+      'Prazos da semana',
+      4,
+      '<small data-count>0 de 6 concluídos</small>' + '<div data-deadlines></div>',
+    );
+    card(
       'margem',
       'Rentabilidade dos projetos',
       12,
-      '<label><input type="checkbox"> Apenas estouros</label><select aria-label="Ordem"><option>Menor margem</option><option>Maior margem</option><option>Maior orçamento</option></select>' +
-        stats(['Orçamento', '$350 mil'], ['Gasto', '$192 mil'], ['Previsão', '$340 mil'], ['Margem', '3%']) +
+      '<label><input type="checkbox"> Apenas estouros</label><select aria-label="Ordem"><option>Menor margem</option><option>Maior estouro</option><option>Maior orçamento</option></select>' +
+        '<div data-totals></div>' +
         '<div data-margin></div>',
     );
   }
@@ -1008,9 +931,9 @@ export function studio(root, view, only = '') {
     balanced = false,
     drag = null;
   let notes = [
-    'Retorno do cliente|A direção B foi aprovada. Finalizar os arquivos e enviar até sexta-feira.',
-    'Impressão da Lume|Confirmar a prova de cor antes de liberar a tiragem.',
-    'Retrospectiva|Reunir a equipe para revisar as próximas entregas.',
+    'Retorno do cliente|<small>Há 20 min · Alex Reyes</small>A direção B foi aprovada. Finalizar os arquivos e enviar até sexta-feira.',
+    'Impressão da Lume|<small>Há 3 h · Ana Petit</small>Enviar as facas finais até terça ao meio-dia. Usar sangria de 3 mm em todos os painéis.',
+    'Retrospectiva|<small>Ontem · Olivia Lane</small>Reunir a equipe para revisar as próximas entregas.',
   ];
   function calendar() {
     const c = by('calendario');
@@ -1035,7 +958,10 @@ export function studio(root, view, only = '') {
       '</div>';
     $('[data-day]', c).textContent =
       date.toLocaleDateString('pt-BR') +
-      (date.getDate() === 15 ? ' · Revisão de direção criativa às 15:00' : ' · Agenda disponível');
+      (reviews.get(date.toDateString()) ||
+        (y === 2026 && m === 11 && date.getDate() === 15
+          ? ' · Revisão de direção criativa às 15:00'
+          : ' · Agenda disponível'));
   }
   function showNote() {
     if (!by('notas')) return;
@@ -1051,62 +977,942 @@ export function studio(root, view, only = '') {
         button('Dispensar', 'dismiss')
       : 'Sem notas';
   }
-  let assignments = [-1, -1, -1, -1];
-  const jobs = ['Texto · 6h', 'API · 8h', 'Oficina · 4h', 'Ícones · 5h'];
-  function work() {
-    if (!$('[data-work]')) return;
-    $('[data-work]').innerHTML =
-      jobs
-        .map((x, i) =>
+  const escapeHTML = (value) =>
+    String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  const reviews = new Map();
+  const bills = list('Lume Studio|Atelier|Nova Agency|Halden & Co').map((name, i) => ({
+    name,
+    id: 'INV-' + (1042 - i),
+    amount: [12800, 48000, 9500, 21300][i],
+    date: [30, 21, 15, 6][i] + ' out 2026',
+    paid: i !== 1,
+  }));
+  function invoices() {
+    if (!$('[data-bills]')) return;
+    $('[data-bills]').innerHTML =
+      '<small>Em aberto · ' +
+      money(sum(bills.filter((x) => !x.paid).map((x) => x.amount))) +
+      '</small>' +
+      table(
+        'Cliente|Fatura|Valor|Data|Estado|Ações',
+        bills.map((x, i) => [
+          avatar(i) + x.name,
+          x.id,
+          money(x.amount),
+          x.date,
+          x.paid ? 'Pago' : 'Pendente',
+          button('···', 'bill-' + i).replace('<button', '<button aria-label="Ações de ' + x.id + '"'),
+        ]),
+      ) +
+      button('Ver todas', 'all-bills');
+  }
+  const topNames = list('Atelier|Lume|Nova|Halden|Forma|Kiln|Orbit|Sable|Mira|Vale|Ondo|Pique');
+  const topDescriptions = list(
+    'Direção de marca|Sistema de embalagens|Lançamento da campanha|Redesign do site|Sistema tipográfico|Fotos de produto|Interface do app|Estratégia|Editorial|Site institucional|Identidade|Kit social',
+  );
+  const archived = new Set();
+  function topProjects() {
+    if (!$('[data-top]')) return;
+    const rows = topNames
+      .map((x, i) => [
+        x + '<small>' + topDescriptions[i] + '</small>',
+        avatar(i) + avatar(i + 1),
+        bar([87, 54, 38, 12, 71, 93, 30, 41, 100, 63, 22, 100][i], i),
+        ['Em dia', 'Em revisão', 'Em risco', 'Início', 'Em dia', 'Entregue'][i % 6],
+        button('···', 'project-' + i).replace('<button', '<button aria-label="Ações de ' + x + '"'),
+      ])
+      .filter((_, i) => !archived.has(i));
+    const heading = 'Projeto|Equipe|Progresso|Estado|Ações';
+    $('[data-top]').innerHTML =
+      '<small>' +
+      rows.length +
+      ' projetos</small>' +
+      button('Todos os projetos', 'all-projects') +
+      (rows.length > 6
+        ? tabs(
+            '1|2',
+            [0, 6].map(
+              (i) =>
+                table(heading, rows.slice(i, i + 6)) +
+                '<small>Exibindo ' +
+                (i + 1) +
+                '–' +
+                Math.min(rows.length, i + 6) +
+                ' de ' +
+                rows.length +
+                '</small>',
+            ),
+          )
+        : table(heading, rows));
+  }
+  let target = 80000;
+  function goal() {
+    if (!$('[data-goal]')) return;
+    const pct = Math.round((48250 / target) * 100);
+    $('[data-goal]').innerHTML =
+      stat('Outubro · dia 18 de 31', pct + '%', '$48.250 de ' + money(target)) +
+      bar(pct) +
+      tabs(
+        'Atual|Mês anterior|Lento',
+        [83350, 78600, 66200].map((v) =>
+          stat(
+            'Previsão de fechamento',
+            money(v),
+            Math.round((v / target) * 100) +
+              '% · ' +
+              (target <= 48250
+                ? 'Meta atingida'
+                : v >= target
+                  ? 'Meta em ' + Math.ceil((target * 31) / v) + ' out'
+                  : 'Abaixo da meta'),
+          ),
+        ),
+      ) +
+      ['1–7', '8–14', '15–21', '22–28', '29–31']
+        .map((x, i) => row(x + ' out', money([19800, 19300, 17200, 18800, 8000][i])))
+        .join('');
+  }
+  function funnel(i) {
+    const values = [
+      [1240, 486, 212, 94],
+      [410, 161, 70, 31],
+      [3620, 1412, 632, 276],
+    ][i];
+    return (
+      list('Contatos|Reuniões|Propostas|Vendas')
+        .map((x, k) =>
           row(
             x,
-            '<select aria-label="' +
-              x +
-              '"><option>Sem responsável</option>' +
-              team
-                .slice(0, 5)
-                .map((t, j) => '<option ' + (j === assignments[i] ? 'selected' : '') + '>' + t + '</option>')
-                .join('') +
-              '</select>',
+            '<div class="grow">' +
+              bar((values[k] / values[0]) * 100, k) +
+              (k
+                ? '<small>−' +
+                  (values[k - 1] - values[k]) +
+                  ' · ' +
+                  ['', 'Sem resposta', 'Orçamento', 'Concorrência'][k] +
+                  ' · ' +
+                  Math.round((values[k] * 100) / values[k - 1]) +
+                  '% avançam (ref. ' +
+                  (k === 1 ? 35 : 40) +
+                  '%)</small>'
+                : '') +
+              '</div>',
+            values[k] +
+              ' · ' +
+              ((100 * values[k]) / values[0]).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) +
+              '%',
           ),
         )
         .join('') +
-      team
-        .slice(0, 5)
-        .map((x, i) => {
-          const n =
-            [93, 78, 65, 48, 30][i] +
-            assignments.reduce((sum, j, k) => sum + (i === j ? [15, 20, 10, 12][k] : 0), 0);
-          return row(avatar(i), x, '<div class="grow">' + bar(n, n > 90 ? 4 : 3) + '</div>', n + '%');
-        })
+      stats(
+        ['Ganho', money(Math.round(values[3] * 8.42)) + ' mil'],
+        ['Ticket médio', '$8.420'],
+        ['Ciclo', '19 dias'],
+      )
+    );
+  }
+  function regionSummary(i) {
+    return (
+      '<small>Região fixada</small><h3>' +
+      regions[i] +
+      '</h3>' +
+      row('Receita', money([182.4, 121.3, 68.1, 28.6, 14.2][i]) + ' mil') +
+      row('Crescimento', [14, 9, 31, 6, -2][i] + '% · ' + [2, -1, 11, -2, -7][i] + ' pontos da meta') +
+      row('Margem', [38, 37, 44, 34, 33][i] + '%') +
+      row(
+        'Principal cliente',
+        ['Northwind Group', 'Harbor & Co.', 'Bluepeak Labs', 'Vertex Retail', 'Oakline Studio'][i],
+      )
+    );
+  }
+  const companies = list(
+    'Northwind Group|Bluepeak Labs|Harbor & Co.|Vertex Retail|Lumen Health|Oakline Studio',
+  );
+  const sectors = list('Tecnologia|Varejo|Finanças|Saúde|Logística|Imóveis|Mídia');
+  const accounts = companies.map((name, i) => ({
+    name,
+    sector: sectors[[4, 0, 2, 1, 3, 5][i]],
+    score: [92, 88, 74, 48, 85, 66][i],
+    amount: [84200, 61750, 47300, 39900, 32600, 21480][i],
+    action: [
+      'Renovação · sex',
+      'Enviar proposta',
+      'Retorno · seg',
+      'Escalar hoje',
+      'Início · qua',
+      'Coletar arquivos',
+    ][i],
+    last: ['há 2 h', 'hoje', 'ontem', 'há 9 dias', 'há 3 h', 'hoje'][i],
+  }));
+  function health(index = 0) {
+    if (!$('[data-accounts]')) return;
+    const groups = [
+      accounts,
+      accounts.filter((c) => c.score >= 80),
+      accounts.filter((c) => c.score >= 60 && c.score < 80),
+      accounts.filter((c) => c.score < 60),
+    ];
+    $('[data-accounts]').innerHTML =
+      '<small>Saúde média ' +
+      Math.round(sum(accounts.map((x) => x.score)) / accounts.length) +
+      '/100 · ' +
+      groups[3].length +
+      ' em risco · ' +
+      accounts.filter((x) => !x.done).length +
+      ' ações</small>' +
+      tabs(
+        list('Todos|Saudáveis|Atenção|Em risco')
+          .map((x, i) => x + ' ' + groups[i].length)
+          .join('|'),
+        groups.map((g) =>
+          table(
+            'Cliente|Saúde|Receita|Próxima ação|Responsável|Estado',
+            g.map((c) => [
+              escapeHTML(c.name) + '<small>' + c.sector + ' · ' + c.last + '</small>',
+              c.score + bar(c.score, c.score < 60 ? 4 : 0),
+              money(c.amount),
+              c.action,
+              avatar(accounts.indexOf(c)),
+              button(c.done ? 'Concluído' : 'Concluir', 'finish-' + accounts.indexOf(c)),
+            ]),
+          ),
+        ),
+        index,
+      );
+  }
+  const payments = [
+    [0, 12400, '10:24 · Transferência', 0],
+    [4, 4850, '08:10 · Cartão ·· 4821', 0],
+    [3, 7200, 'INV-1039 · 12 out', 0, true],
+    [1, 9300, '17:42 · Transferência', 1],
+    [2, 3600, '11:15 · Cartão ·· 1190', 1],
+    [-1, -1180, '09:00 · Débito automático', 1],
+    [5, 4200, '14:00 · Cartão', 3],
+    [0, 8500, '15:30 · Transferência', 5],
+  ];
+  function paymentList() {
+    if (!$('[data-payments]')) return;
+    const net = (rows) => money(sum(rows.map((r) => (r[4] ? 0 : r[1]))));
+    $('[data-payments]').innerHTML = tabs(
+      '48 horas|7 dias',
+      [2, 7].map((limit) => {
+        const group = payments.filter((r) => r[3] < limit);
+        return (
+          '<small>' +
+          group.length +
+          ' transações · Líquido ' +
+          net(group) +
+          '</small>' +
+          tabs(
+            'Todos|Pagos|Vencidos|Saídas',
+            [0, 1, 2, 3].map(
+              (k) =>
+                [...new Set(group.map((r) => r[3]))]
+                  .map((day) => {
+                    const rows = group.filter(
+                      (r) => r[3] === day && (!k || k === (r[4] ? 2 : r[1] < 0 ? 3 : 1)),
+                    );
+                    return rows.length
+                      ? '<small>' +
+                          (['Hoje', 'Ontem'][day] || 'Há ' + day + ' dias') +
+                          ' · ' +
+                          net(rows) +
+                          '</small>' +
+                          rows
+                            .map(([i, v, m, d, late]) =>
+                              row(
+                                avatar(i + 1),
+                                '<div class="grow">' +
+                                  escapeHTML(companies[i] || 'Licenças de software') +
+                                  '<small>' +
+                                  m +
+                                  '</small></div>',
+                                late ? 'Vencido' : v < 0 ? 'Saída' : 'Pago',
+                                money(v),
+                              ),
+                            )
+                            .join('')
+                      : '';
+                  })
+                  .join('') || 'Sem transações',
+            ),
+          )
+        );
+      }),
+    );
+  }
+  const jobs = [
+    ['Texto da página', 6],
+    ['Integração da API', 8],
+    ['Oficina', 4],
+    ['Ícones', 5],
+  ];
+  let selectedJob = -1,
+    assignments = jobs.map(() => -1);
+  function loads() {
+    return [93, 78, 65, 48, 30].map(
+      (v, i) => v + sum(jobs.map((job, k) => (assignments[k] === i ? job[1] * 2.5 : 0))),
+    );
+  }
+  function work() {
+    if (!$('[data-work]')) return;
+    const load = loads(),
+      hours = 125 + sum(jobs.map((job, i) => (assignments[i] < 0 ? 0 : job[1])));
+    $('[data-work]').innerHTML =
+      '<small>' +
+      hours +
+      ' de 200 h reservadas · ' +
+      assignments.filter((i) => i < 0).length +
+      ' sem responsável</small>' +
+      jobs
+        .map(([name, h], i) =>
+          assignments[i] < 0
+            ? button(escapeHTML(name) + ' · ' + h + 'h', 'job-' + i, i === selectedJob ? 'chosen' : '')
+            : '',
+        )
+        .join('') +
+      load
+        .map((v, i) =>
+          row(
+            avatar(i),
+            team[i],
+            '<div class="grow">' +
+              bar(v, v > 90 ? 4 : 3) +
+              jobs
+                .map(([name], j) => (assignments[j] === i ? '<small>' + escapeHTML(name) + '</small>' : ''))
+                .join('') +
+              '</div>',
+            Math.round(v) + '%',
+            button('Atribuir', 'give-' + i),
+          ),
+        )
+        .join('') +
+      '<small>' +
+      (200 - hours) +
+      ' h disponíveis</small>';
+  }
+  const industry = list('Tecnologia|Moda|Hotelaria|Alimentação|Varejo|Cultura');
+  const cities = list('Nova York|Londres|Berlim|Dubai|Singapura|São Paulo');
+  const cityCountries = [0, 1, 2, 4, 12, 5];
+  const areas = [0, 1, 1, 1, 3, 4, 2, 2, 0, 2, 4, 1, 2, 3];
+  const riskNames = ['Vale', 'Sable', 'Marlow', 'Ferro'];
+  const riskAmounts = [39, 31, 41, 44];
+  const riskCountries = [13, 10, 8, 5];
+  const atRisk = clients.slice(-4);
+  clients.forEach((c, i) => {
+    if (i >= 16)
+      Object.assign(c, {
+        name: riskNames[i - 16],
+        revenue: riskAmounts[i - 16],
+        days: [46, 38, 33, 31][i - 16],
+        manager: [4, 5, 4, 3][i - 16],
+        country: countries[riskCountries[i - 16]],
+      });
+    else if (i >= 8) c.name = ['Forma', 'Tessel', 'Pique', 'Halden', 'Ondo', 'Duna', 'Alba', 'Sol'][i - 8];
+    c.sector = industry[[0, 4, 0, 3, 5, 1, 2, 1][i] ?? i % 6];
+    c.city = [
+      'Nova York',
+      'Londres',
+      'São Francisco',
+      'São Francisco',
+      'Londres',
+      'Nova York',
+      'Dubai',
+      'Paris',
+      'Berlim',
+      'São Paulo',
+      'Sydney',
+      'Tóquio',
+      'Toronto',
+      'Almaty',
+      'Cidade do México',
+      'Amsterdã',
+      'Istambul',
+      'Cidade do México',
+      'Toronto',
+      'São Paulo',
+    ][i];
+  });
+  const territory = countries.map((country, i) => ({
+    country,
+    clients: [15, 8, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2][i],
+    revenue: [730, 384, 211, 176, 164, 145, 139, 118, 110, 96, 87, 78, 70, 62][i],
+    growth: [35, 28, 22, 34, 42, 30, 48, 29, 40, 39, 28, 54, 26, 35][i],
+  }));
+  function geography(index = -1) {
+    if (!by('mapa')) return;
+    const metric = all('[data-op=metric]').indexOf($('[data-op=metric].chosen'));
+    const key = ['revenue', 'clients', 'growth'][metric];
+    const value = (c) => [money(c.revenue) + ' mil', c.clients + ' clientes', c.growth + '%'][metric];
+    const entry = territory[index];
+    const title = entry?.country || 'Mundo';
+    const label = ['Receita', 'Clientes', 'Crescimento'][metric];
+    const total = entry
+      ? value(entry)
+      : [
+          money(+(sum(territory.map((c) => c.revenue)) / 1000).toFixed(2)) + ' mi',
+          sum(territory.map((c) => c.clients)) + ' clientes',
+          '44%',
+        ][metric];
+    $('.map-info').innerHTML =
+      '<small>' +
+      title +
+      ' · ' +
+      label +
+      '</small><strong>' +
+      total +
+      '</strong>' +
+      (entry
+        ? '<small>' +
+          entry.clients +
+          ' clientes · ' +
+          money(entry.revenue) +
+          ' mil · +' +
+          entry.growth +
+          '%</small>'
+        : [...territory]
+            .sort((a, b) => b[key] - a[key])
+            .slice(0, 5)
+            .map((c) => '<small>' + c.country + ' · ' + value(c) + '</small>')
+            .join(''));
+    $('[data-country]').textContent = title + ' · ' + total + ' · Natural Earth';
+    all('[data-op=country]').forEach((pin, i) => {
+      pin.style.width = pin.style.height =
+        8 + 10 * Math.sqrt(territory[i][key] / Math.max(...territory.map((t) => t[key]))) + 'px';
+      pin.classList.toggle('chosen', i === index);
+      pin.setAttribute('aria-label', pin.title + ' · ' + value(territory[i]));
+    });
+  }
+  geography();
+  const selectedClients = new Set();
+  function retention() {
+    const risk = atRisk.filter((c) => !c.result);
+    if ($('[data-risk]'))
+      $('[data-risk]').innerHTML =
+        stat('Receita em risco', money(sum(risk.map((c) => c.revenue))) + ' mil', 'de $155 mil') +
+        bar(sum(risk.map((c) => c.revenue)) / 1.55, 4) +
+        risk
+          .map((c) =>
+            row(
+              avatar(c.manager),
+              '<div class="grow">' +
+                c.name +
+                '<small>' +
+                c.city +
+                ' · ' +
+                team[c.manager] +
+                ' · ' +
+                c.days +
+                ' dias · ' +
+                money(c.revenue) +
+                ' mil/ano</small></div>',
+              button('Contatar', 'risk-' + atRisk.indexOf(c)),
+            ),
+          )
+          .join('') +
+        (risk.length ? '' : 'Todos os contatos registrados.');
+    const r = by('retencao');
+    if (r) {
+      $('strong', r).nextElementSibling.textContent =
+        '3 pontos abaixo da meta · ' + risk.length + ' em risco';
+      $('[data-op=all-risk]', r).disabled = !risk.length;
+    }
+  }
+  function checkin(c, result) {
+    c.result = result;
+    if (result !== 'Adiado por 7 dias') {
+      c.status = 'Ativo';
+      c.days = 0;
+    }
+    retention();
+    directory();
+  }
+  const participants = list('Nova|Lume|Kiln|Ferro|Brisa|Tessel|Ondo|Pique');
+  const zones = list(
+    'America/New_York|Europe/London|America/Los_Angeles|America/Sao_Paulo|Asia/Dubai|Asia/Singapore|Asia/Tokyo|Australia/Sydney',
+  );
+  const local = (zone, when = new Date()) =>
+    new Intl.DateTimeFormat('pt-BR', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(when);
+  function berlin(day, time) {
+    const utc = new Date('2026-10-' + day + 'T' + time + ':00Z');
+    return new Date(+utc - 7200000);
+  }
+  function localTimes(names, time, day) {
+    return names
+      .map((name) => {
+        const index = participants.indexOf(name);
+        return (
+          ['NYC', 'LON', 'SFO', 'SAO', 'DXB', 'SIN', 'TYO', 'SYD'][index] +
+          ' ' +
+          local(zones[index], berlin(day, time))
+        );
+      })
+      .join(' · ');
+  }
+  const calls = [
+    [[0], 'Revisão da campanha', '15:30', 60, 18],
+    [[1], 'Aprovação da impressão', '11:00', 60, 19],
+    [[5], 'Início do projeto', '10:00', 30, 21],
+    [[2, 0], 'Balanço da sessão', '17:00', 60, 21],
+  ].map(([ids, topic, time, duration, day]) => ({
+    people: ids.map((i) => participants[i]),
+    topic,
+    time,
+    duration,
+    day,
+  }));
+  function upcoming() {
+    if (!$('[data-calls]')) return;
+    calls.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
+    $('[data-calls]').innerHTML =
+      '<small>' +
+      calls.length +
+      ' agendadas · Horário de Berlim</small>' +
+      calls
+        .map(
+          (c, i) =>
+            (calls[i - 1]?.day === c.day
+              ? ''
+              : '<h3>' + ({ 18: 'Hoje', 19: 'Amanhã' }[c.day] || c.day + ' out') + '</h3>') +
+            row(
+              c.time + '<small>' + c.duration + ' min</small>',
+              '<div class="grow">' +
+                c.people.join(' + ') +
+                ' · ' +
+                escapeHTML(c.topic) +
+                '<small>' +
+                localTimes(c.people, c.time, c.day) +
+                '</small></div>',
+              button(c.reminder ? 'Programado' : i ? 'Lembrar' : 'Entrar', 'call-' + i),
+            ),
+        )
         .join('');
+  }
+  function planner() {
+    if (!$('[data-zone]')) return;
+    const length = $('[data-op=duration].chosen').textContent === '1 hora' ? 60 : 30;
+    all('[data-op=slot]').forEach(
+      (b, i) =>
+        (b.textContent =
+          15 + i + ':00–' + (15 + i + (length === 60 ? 1 : 0)) + (length === 60 ? ':00' : ':30')),
+    );
+    const time = $('[data-op=slot].chosen').textContent.slice(0, 5);
+    const people = all('[data-op=city].chosen').map((b) => b.firstChild.textContent);
+    $('[data-zone]').textContent =
+      'Berlim · ' + local('Europe/Berlin') + ' · ' + localTimes(people, time, 18);
+    all('[data-op=city]').forEach(
+      (b, i) =>
+        (b.lastElementChild.textContent =
+          b.lastElementChild.textContent.split(' · ')[0] + ' · ' + local(zones[i])),
+    );
+    $('[data-op=new]', by('agenda')).disabled = !people.length;
+  }
+  if (by('agenda')) {
+    const timer = setInterval(() => {
+      if (root.isConnected) planner();
+      else clearInterval(timer);
+    }, 30000);
+  }
+  const categories = list('Clientes|Propostas|Interno|Administração');
+  const logged = [
+    [162, 18, 22, 14],
+    [648, 58, 55, 39],
+  ];
+  function hours() {
+    const host = $('[data-hours]');
+    if (!host) return;
+    const active = $('.chosen', host)?.textContent === 'Mês' ? 1 : 0;
+    host.innerHTML = tabs(
+      'Semana|Mês',
+      logged.map((values) => {
+        const total = sum(values),
+          pct = values.map((v) => Math.round((100 * v) / total));
+        return (
+          '<small>' +
+          total +
+          ' h registradas por 6 pessoas</small>' +
+          plot({
+            donut: true,
+            names: categories,
+            values: [...values],
+            center: { label: 'Faturável', value: pct[0] + '%', unit: 'h' },
+            height: 245,
+          }) +
+          categories
+            .map((c, i) =>
+              row(
+                c + '<small>' + (i ? 'Não faturável' : 'Faturável') + '</small>',
+                values[i] + 'h',
+                pct[i] + '%',
+              ),
+            )
+            .join('') +
+          '<small>Meta faturável 75% · ' +
+          pct[0] +
+          '%</small>' +
+          bar(pct[0])
+        );
+      }),
+      active,
+    );
+  }
+  const days = list('Segunda|Terça|Quarta|Quinta|Sexta');
+  const deadlines = [
+    [0, 'Nova', 'Revisão do visual', 'Cliente'],
+    [1, 'Lume', 'Aprovação de impressão', 'Produção'],
+    [2, 'Forma', 'Amostra tipográfica', 'Marca'],
+    [3, 'Orbit', 'Demonstração', 'Digital'],
+    [3, 'Tessel', 'Início do projeto', 'Marca'],
+    [4, 'Atelier', 'Arquivos finais', 'Marca'],
+  ];
+  function renderDeadlines() {
+    if (!$('[data-deadlines]')) return;
+    deadlines.sort((a, b) => a[0] - b[0]);
+    $('[data-deadlines]').innerHTML = deadlines
+      .map(([d, c, t, k, checked]) =>
+        row(
+          '<label><input type="checkbox" ' +
+            (checked ? 'checked' : '') +
+            '> ' +
+            days[d] +
+            ' · ' +
+            (12 + d) +
+            ' out<small>' +
+            escapeHTML(c) +
+            ' · ' +
+            escapeHTML(t) +
+            '</small></label>',
+          k,
+        ),
+      )
+      .join('');
+    countDeadlines();
+  }
+  function countDeadlines() {
+    const boxes = all('[data-deadlines] input');
+    boxes.forEach((box, i) => (deadlines[i][4] = box.checked));
+    $('[data-count]').textContent =
+      boxes.filter((x) => x.checked).length + ' de ' + boxes.length + ' concluídos';
   }
   function heat() {
     if (!$('[data-heat]')) return;
-    $('[data-heat]').innerHTML = table(
-      'Pessoa|S40|S41|S42|S43|S44|S45|S46|S47',
-      team.map((x, i) => [
-        avatar(i) + x,
-        ...Array.from({ length: 8 }, (_, j) => {
-          const v =
-            balanced && j === 2
-              ? [84, 86, 89, 87, 80, 86][i]
-              : j === 2
-                ? [104, 84, 108, 88, 68, 60][i]
-                : 48 + ((i * 19 + j * 11 + 30) % 64);
-          return (
-            '<span class="heat" style="--tone:' +
-            color(v > 100 ? 4 : v > 85 ? 2 : v > 60 ? 3 : 0) +
-            '">' +
-            v +
-            '%</span>'
-          );
-        }),
+    const matrix = [
+      [78, 92, 104, 96, 88, 70, 64, 50],
+      [70, 74, 80, 86, 90, 84, 72, 60],
+      [96, 110, 118, 102, 94, 80, 72, 66],
+      [60, 72, 88, 94, 100, 92, 76, 58],
+      [84, 90, 86, 98, 108, 96, 82, 70],
+      [40, 52, 70, 92, 88, 64, 48, 40],
+    ];
+    if (balanced) [98, 84, 98, 94, 88, 84].forEach((v, i) => (matrix[i][2] = v));
+    const rows = matrix.map((values, i) => [
+      avatar([1, 0, 4, 5, 2, 3][i]) +
+        team[[1, 0, 4, 5, 2, 3][i]] +
+        '<small>' +
+        [
+          'Design de marca',
+          'Gerência',
+          'Liderança digital',
+          'Design de marca',
+          'Desenvolvimento',
+          'Produção',
+        ][i] +
+        '</small>',
+      ...values.map(
+        (v) =>
+          '<span class="heat" style="--tone:' +
+          color(v > 100 ? 4 : v > 85 ? 2 : v >= 60 ? 3 : 0) +
+          '">' +
+          v +
+          '%</span>',
+      ),
+    ]);
+    rows.push(['Média', ...matrix[0].map((_, j) => Math.round(sum(matrix.map((r) => r[j])) / 6) + '%')]);
+    $('[data-heat]').innerHTML =
+      '<small>Menos de 60% · 60–85% · 85–100% · Acima de 100%</small>' +
+      table('Pessoa|S40|S41|S42|S43|S44|S45|S46|S47', rows) +
+      '<small>S42 · ' +
+      (balanced ? 'Carga redistribuída' : 'Alex e Jon acima da capacidade') +
+      '</small>';
+  }
+  function margins() {
+    const s = by('margem');
+    if (!s) return;
+    const k = $('select', s).selectedIndex;
+    const margin = (x) => Math.round((100 * (x[1] - x[3])) / x[1]);
+    const total = [1, 2, 3].map((i) => sum(projects.map((x) => x[i])));
+    $('[data-totals]').innerHTML = stats(
+      ['Orçamento', money(total[0]) + ' mil'],
+      ['Gasto', money(total[1]) + ' mil'],
+      ['Previsão', money(total[2]) + ' mil'],
+      ['Margem', Math.round((100 * (total[0] - total[2])) / total[0]) + '%'],
+    );
+    const rows = projects
+      .filter((x) => !$('input', s).checked || margin(x) < 0)
+      .sort((a, b) => (k === 2 ? b[1] - a[1] : k ? b[3] - b[1] - a[3] + a[1] : margin(a) - margin(b)));
+    $('[data-margin]').innerHTML = table(
+      'Projeto|Orçamento|Gasto até agora|Previsão|Margem',
+      rows.map((x) => [
+        x[0] + '<small>' + (x[4] || tasks.find((t) => t.name === x[0])?.project || '') + '</small>',
+        money(x[1]) + ' mil',
+        bar((x[2] / x[1]) * 100, margin(x) < 0 ? 4 : 0) + money(x[2]) + ' mil',
+        money(x[3]) + ' mil',
+        margin(x) + '%',
       ]),
     );
   }
+  function edit(title, fields, save, description = '') {
+    open(
+      title,
+      '<small>' +
+        description +
+        '</small>' +
+        fields
+          .map(([label, type, initial]) => {
+            const control = Array.isArray(type)
+              ? '<select required>' +
+                type
+                  .map(
+                    (v) => '<option ' + (v === initial ? 'selected' : '') + '>' + escapeHTML(v) + '</option>',
+                  )
+                  .join('') +
+                '</select>'
+              : '<input required maxlength="80" type="' +
+                (type || 'text') +
+                '" ' +
+                (type === 'number' ? 'min="0.01" max="1000000000" step="0.01"' : '') +
+                ' value="' +
+                escapeHTML(initial ?? '') +
+                '">';
+            return '<label>' + label + control + '</label>';
+          })
+          .join('') +
+        '<button value="cancel" formnovalidate>Cancelar</button> <button class="solid" value="save">Salvar</button>',
+    );
+    dialog.onclose = () => {
+      dialog.onclose = null;
+      if (dialog.returnValue !== 'save') return;
+      const values = all('input,select', modal).map((x) =>
+        x.type === 'number' ? x.valueAsNumber : x.value.trim(),
+      );
+      save(...values);
+      drawCharts();
+    };
+  }
+  function addRecord(text, source) {
+    if (view === 1) {
+      edit(
+        'Agendar revisão',
+        [
+          ['Assunto', 'text', 'Direção criativa'],
+          ['Data', 'date', date.toLocaleDateString('sv-SE')],
+          ['Hora', 'time', '15:00'],
+        ],
+        (title, day, time) => {
+          date = new Date(day + 'T12:00:00');
+          reviews.set(date.toDateString(), ' · ' + title + ' às ' + time);
+          calendar();
+        },
+      );
+      return;
+    }
+    if (text === 'Nova tarefa')
+      edit(
+        text,
+        [['Tarefa'], ['Horas', 'number', 4]],
+        (name, h) => {
+          jobs.push([name, h]);
+          assignments.push(-1);
+          selectedJob = jobs.length - 1;
+          work();
+        },
+        'A tarefa entra na fila sem responsável.',
+      );
+    if (text === 'Novo cliente' && view === 2)
+      edit(
+        text,
+        [['Empresa'], ['Setor', sectors], ['Receita do trimestre ($)', 'number']],
+        (name, sector, amount) => {
+          accounts.unshift({ name, sector, amount, score: 80, action: 'Integração', last: 'hoje' });
+          companies.push(name);
+          health();
+        },
+        'A empresa aparece nos principais clientes.',
+      );
+    if (text === 'Registrar pagamento')
+      edit(
+        text,
+        [
+          ['Cliente', companies],
+          ['Valor ($)', 'number'],
+          ['Método', ['Transferência', 'Cartão', 'Débito automático']],
+        ],
+        (name, value, method) => {
+          payments.unshift([companies.indexOf(name), value, local('Europe/Berlin') + ' · ' + method, 0]);
+          paymentList();
+        },
+        'O pagamento entra no saldo de hoje.',
+      );
+    if (text === 'Novo cliente' && view === 3)
+      edit(
+        text,
+        [
+          ['Empresa'],
+          ['Setor', industry],
+          ['Cidade', cities],
+          ['Gerente', team],
+          ['Receita anual ($ mil)', 'number'],
+        ],
+        (name, sector, city, manager, revenue) => {
+          clients.unshift({
+            name,
+            sector,
+            city,
+            country: countries[cityCountries[cities.indexOf(city)]],
+            manager: team.indexOf(manager),
+            revenue,
+            days: 0,
+            status: 'Integração',
+          });
+          const t = territory[cityCountries[cities.indexOf(city)]];
+          t.clients++;
+          t.revenue += revenue;
+          if (by('clientes')) $('strong', by('clientes')).textContent = sum(territory.map((c) => c.clients));
+          geography();
+          clearFilters();
+          directory();
+        },
+        'O cliente entra no diretório em integração.',
+      );
+    if (text === 'Agendar chamada') {
+      const group =
+        source === by('agenda') ? all('[data-op=city].chosen').map((x) => x.firstChild.textContent) : [];
+      const choice = group.join(' + ');
+      edit(
+        text,
+        [
+          ['Cliente', choice ? [...new Set([choice, ...participants])] : participants],
+          ['Assunto'],
+          ['Horário em Berlim', 'time', $('[data-op=slot].chosen')?.textContent.slice(0, 5) || '15:00'],
+          ['Duração', ['30 min', '1 hora'], $('[data-op=duration].chosen')?.textContent],
+        ],
+        (who, topic, time, length) => {
+          calls.push({
+            people: who.split(' + '),
+            topic,
+            time,
+            duration: length === '1 hora' ? 60 : 30,
+            day: 18,
+          });
+          upcoming();
+          if (source) say(source, 'Chamada agendada · ' + time);
+        },
+        'A chamada aparece nas próximas chamadas.',
+      );
+    }
+    if (text === 'Registrar contato')
+      edit(
+        text,
+        [
+          ['Cliente', riskNames],
+          ['Resultado', ['E-mail enviado', 'Chamada agendada', 'Adiado por 7 dias']],
+        ],
+        (name, result) =>
+          checkin(
+            atRisk.find((c) => c.name === name),
+            result,
+          ),
+      );
+    if (text === 'Novo projeto') {
+      const kinds = ['Marca', 'Digital', 'Produção'],
+        starts = ['19 out', '26 out', '2 nov'],
+        lengths = Array.from({ length: 6 }, (_, i) => i + 1 + ' sem.');
+      edit(
+        text,
+        [
+          ['Cliente'],
+          ['Projeto'],
+          ['Equipe', kinds],
+          ['Início', starts],
+          ['Duração', lengths],
+          ['Orçamento ($ mil)', 'number'],
+        ],
+        (client, project, kind, day, duration, budget) => {
+          const start = 21 + 7 * starts.indexOf(day),
+            end = start + 7 * (1 + lengths.indexOf(duration));
+          const name = escapeHTML(client),
+            description = escapeHTML(project);
+          jobsTimeline.push([description, kinds.indexOf(kind) + 1, start, end, 'Agendado', 0, 2, name]);
+          tasks.push({ name: client, stage: 0, project: description, due: dateLabel(end) });
+          projects.push([name, budget, 0, budget, description]);
+          all('.pane', by('cronograma')).forEach((pane, i) => (pane.innerHTML = timeline(i)));
+          $('[data-op=tab]', by('cronograma')).click();
+          $('strong', by('quantidade')).textContent = jobsTimeline.length + 4;
+          $('input', by('margem')).checked = false;
+          board();
+          margins();
+        },
+        'O projeto aparece no cronograma, no briefing e na rentabilidade.',
+      );
+    }
+    if (text === 'Registrar horas')
+      edit(
+        text,
+        [
+          ['Categoria', categories],
+          ['Horas', 'number'],
+        ],
+        (category, h) => {
+          logged.forEach((values) => (values[categories.indexOf(category)] += h));
+          hours();
+        },
+        'As horas entram na semana e no mês.',
+      );
+    if (text === 'Adicionar prazo')
+      edit(
+        text,
+        [['Dia', days], ['Cliente', [...new Set(tasks.map((t) => t.name))]], ['Tarefa']],
+        (day, client, task) => {
+          deadlines.push([days.indexOf(day), client, task, 'Projeto']);
+          renderDeadlines();
+        },
+        'O prazo será incluído na semana de 12 a 16 de outubro.',
+      );
+  }
+  function clearFilters(country = '') {
+    const host = by('diretorio');
+    if (!host) return;
+    $('select', host).value = country;
+    $('[data-area]', host).value = '';
+    $('input[type=search]', host).value = '';
+    all('[data-op=status]', host).forEach((b, i) => b.classList.toggle('chosen', !i));
+    page = 0;
+  }
+  function listDialog(title, lines) {
+    open(title, lines.map((x) => '<p>' + escapeHTML(x) + '</p>').join(''));
+  }
+  function actionsDialog(title, options) {
+    open(title, options.map(([label], i) => button(label, 'option' + i)).join(''));
+    all('button', modal).forEach(
+      (btn, i) =>
+        (btn.onclick = () => {
+          dialog.close();
+          options[i][1]();
+        }),
+    );
+  }
+  const billText = (x) => [x.id, x.name, money(x.amount), x.date, x.paid ? 'Pago' : 'Pendente'].join(' · ');
+
   function board() {
     if (!$('.board')) return;
+    $('[data-pipeline]').textContent =
+      tasks.length + ' projetos · ' + tasks.filter((t) => t.stage !== 4).length + ' em andamento';
     $('.board').innerHTML = columns
       .map(
         (name, i) =>
@@ -1114,7 +1920,7 @@ export function studio(root, view, only = '') {
           tasks
             .map((t, j) =>
               t.stage === i
-                ? `<article draggable="true" data-task="${j}"><b></b><p>${t.project || ''}</p><p>${avatar(j)} ${t.due || ''}</p><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
+                ? `<article draggable="true" data-task="${j}"><b></b><p>${t.project || ''}${t.name === 'Nova' ? ' · Em risco' : ''}</p><p>${avatar(j)} ${t.due || ''}</p><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
                 : '',
             )
             .join('') +
@@ -1139,35 +1945,26 @@ export function studio(root, view, only = '') {
     }
     drag = null;
   };
-  function margins() {
-    const s = by('margem');
-    if (!s) return;
-    const k = $('select', s).selectedIndex;
-    const rows = projects
-      .filter((x) => !$('input', s).checked || x[3] < 0)
-      .sort((a, b) => (k === 2 ? b[1] - a[1] : (a[3] - b[3]) * (k ? -1 : 1)));
-    $('[data-margin]').innerHTML = table(
-      'Projeto|Orçamento|Gasto até agora|Previsão|Margem',
-      rows.map(([x, b, v, m]) => [
-        x,
-        '$' + b + ' mil',
-        bar(v, m < 0 ? 4 : 0),
-        '$' + (b * (1 - m / 100)).toFixed(1) + ' mil',
-        m + '%',
-      ]),
-    );
-  }
+
   function directory() {
     const s = by('diretorio');
     if (!s) return;
     const state = $('.chosen[data-op=status]', s).textContent;
+    const area = $('[data-area]', s).value;
+    $('[data-summary]', s).textContent =
+      clients.length +
+      ' clientes · ' +
+      ['Ativo', 'Integração', 'Em risco']
+        .map((status) => status + ' ' + clients.filter((c) => c.status === status).length)
+        .join(' · ');
     const country = $('select', s).value,
       query = $('input[type=search]', s).value.toLowerCase();
     const matches = clients.filter(
       (c) =>
+        (!area || regions[areas[countries.indexOf(c.country)]] === area) &&
         (!country || c.country === country) &&
         (state === 'Todos' || c.status === state) &&
-        c.name.toLowerCase().includes(query),
+        [c.name, c.sector, c.city].join(' ').toLowerCase().includes(query),
     );
     $('[data-directory]').innerHTML =
       table(
@@ -1175,7 +1972,15 @@ export function studio(root, view, only = '') {
         matches
           .slice(page * 8, page * 8 + 8)
           .map((c, i) => [
-            '<label><input type="checkbox"> <b></b></label>',
+            '<label><input type="checkbox" data-client="' +
+              clients.indexOf(c) +
+              '" ' +
+              (selectedClients.has(c) ? 'checked' : '') +
+              '> <b></b><small>' +
+              c.sector +
+              ' · ' +
+              c.city +
+              '</small></label>',
             avatar(c.manager ?? 0) + team[c.manager ?? 0],
             c.status,
             c.days === 1 ? 'Ontem' : c.days ? 'Há ' + c.days + ' dias' : 'Hoje',
@@ -1188,24 +1993,15 @@ export function studio(root, view, only = '') {
       ' clientes</small>';
     all('tbody b', s).forEach((el, i) => (el.textContent = matches[page * 8 + i].name));
   }
-  function planner() {
-    if (!$('[data-zone]')) return;
-    const participants = all('[data-op=city].chosen');
-    const duration = $('[data-op=duration].chosen').textContent === '1 hora' ? '16:00' : '15:30';
-    $('[data-zone]').textContent =
-      'Berlim 15:00–' +
-      duration +
-      ' · ' +
-      participants
-        .map(
-          (b) =>
-            b.lastChild.textContent +
-            ' ' +
-            [9, 14, 6, 11, 18, 22, 23, 1][all('[data-op=city]').indexOf(b)] +
-            ':00',
-        )
-        .join(' · ');
-  }
+  invoices();
+  topProjects();
+  goal();
+  health();
+  paymentList();
+  retention();
+  upcoming();
+  hours();
+  renderDeadlines();
   calendar();
   showNote();
   work();
@@ -1228,10 +2024,7 @@ export function studio(root, view, only = '') {
         .filter((c) => c.dataset.bucket === el.dataset.group)
         .forEach((c) => (c.hidden = !el.checked));
     if (!s) return;
-    if (el.closest('[data-work]')) {
-      assignments[all('select', s).indexOf(el)] = el.selectedIndex - 1;
-      work();
-    }
+
     if (el.closest('[data-task]')) {
       tasks[el.closest('[data-task]').dataset.task].stage = el.selectedIndex;
       board();
@@ -1241,8 +2034,12 @@ export function studio(root, view, only = '') {
       page = 0;
       directory();
     }
-    if (s === by('prazos'))
-      $('[data-count]').textContent = all('input:checked', s).length + ' de 6 concluídos';
+    if (el.hasAttribute('data-client')) {
+      const client = clients[el.dataset.client];
+      if (el.checked) selectedClients.add(client);
+      else selectedClients.delete(client);
+    }
+    if (s === by('prazos')) countDeadlines();
   };
   function zoom(delta) {
     scale = delta ? Math.max(1, Math.min(3, scale + delta)) : 1;
@@ -1251,6 +2048,7 @@ export function studio(root, view, only = '') {
   }
   if ($('.geo'))
     $('.geo').onwheel = (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       zoom(e.deltaY > 0 ? -0.25 : 0.25);
     };
@@ -1325,9 +2123,23 @@ export function studio(root, view, only = '') {
       const id = op.slice(4);
       const rows =
         id === 'mapa'
-          ? countries.map((c) => [c, clients.filter((x) => x.country === c).length])
+          ? [
+              ['País', 'Clientes', 'Receita (mil)', 'Crescimento (%)'],
+              ...territory.map((c) => Object.values(c)),
+            ]
           : id === 'diretorio'
-            ? clients.map((c) => Object.values(c))
+            ? [
+                ['Cliente', 'Setor', 'Cidade', 'País', 'Gerente', 'Estado', 'Receita (mil)'],
+                ...clients.map((c) => [
+                  c.name,
+                  c.sector,
+                  c.city,
+                  c.country,
+                  team[c.manager],
+                  c.status,
+                  c.revenue,
+                ]),
+              ]
             : all('tr,.line', by(id))
                 .filter((el) => el.offsetWidth)
                 .map((el) => [...el.children].map((x) => x.innerText));
@@ -1349,73 +2161,115 @@ export function studio(root, view, only = '') {
           .join('\n'),
       );
     }
-    if (op === 'new') {
-      const destinations = {
-        'Novo cliente': 'saude-clientes',
-        'Registrar pagamento': 'pagamentos',
-        'Agendar chamada': 'agenda',
-        'Registrar contato': 'diretorio',
-        'Registrar horas': 'tempo',
-        'Nova tarefa': 'capacidade',
-      };
-      const target = by(destinations[text]) || s || by('calendario');
-      const extra = {
-        'Novo cliente':
-          '<label>País<select>' +
-          countries.map((c) => '<option>' + c + '</option>').join('') +
-          '</select></label>',
-        'Registrar pagamento':
-          '<label>Valor ($)<input type="number" min="0.01" step="0.01" required></label>',
-        'Registrar horas':
-          '<label>Horas<input type="number" min="0.25" step="0.25" max="24" required></label>',
-        'Agendar chamada': '<label>Horário<input type="time" required value="15:00"></label>',
-        'Novo projeto':
-          '<label>Etapa<select>' +
-          columns.map((c) => '<option>' + c + '</option>').join('') +
-          '</select></label>',
-      };
-      open(
-        text,
-        '<label>Nome ou descrição<input required maxlength="70"></label>' +
-          (extra[text] || '') +
-          '<label>Data<input type="date" required value="2026-12-15"></label><button value="save">Salvar</button>',
-      );
-      dialog.onclose = () => {
-        dialog.onclose = null;
-        if (dialog.returnValue !== 'save') return;
-        const value = $('input', modal).value;
-        if (text === 'Novo projeto') {
-          tasks.push({
-            name: value,
-            due: $('input[type=date]', modal).value,
-            stage: $('select', modal).selectedIndex,
-          });
-          board();
-        } else if (text === 'Novo cliente' && by('diretorio')) {
-          clients.unshift({
-            name: value,
-            country: $('select', modal).value,
-            status: 'Integração',
-            revenue: 0,
-          });
-          const directoryCard = by('diretorio');
-          $('select', directoryCard).selectedIndex = 0;
-          $('input[type=search]', directoryCard).value = '';
-          $('[data-op=status]', directoryCard).click();
-          page = 0;
-          directory();
-        } else if (text === 'Adicionar prazo' && by('prazos')) {
-          const el = document.createElement('p');
-          el.textContent = value + ' · ' + $('input[type=date]', modal).value;
-          by('prazos').append(el);
-        } else {
-          const el = document.createElement('p');
-          const fields = all('input,select', modal).map((field) => field.value);
-          el.textContent = [text, ...fields].join(' · ');
-          target.append(el);
-        }
-      };
+    const idx = Number(op.split('-').at(-1));
+    if (op === 'new') addRecord(text, s);
+    if (op.startsWith('bill-')) {
+      const x = bills[idx];
+      actionsDialog(x.id, [
+        ['Ver fatura', () => listDialog(x.id, [billText(x)])],
+        [
+          x.paid ? 'Marcar como pendente' : 'Marcar como paga',
+          () => {
+            x.paid = !x.paid;
+            invoices();
+          },
+        ],
+        ...(!x.paid ? [['Enviar lembrete', () => say(s, 'Lembrete registrado · ' + x.id)]] : []),
+        ['Baixar', () => download(x.id + '.txt', billText(x))],
+      ]);
     }
+    if (op === 'all-bills') listDialog('Faturas', bills.map(billText));
+    if (op === 'files')
+      listDialog(
+        'Arquivos',
+        all('.grow', s).map((el) => el.innerText),
+      );
+    if (op === 'all-projects')
+      listDialog(
+        'Projetos',
+        topNames.map((x, i) => x + ' · ' + topDescriptions[i] + (archived.has(i) ? ' · Arquivado' : '')),
+      );
+    if (op.startsWith('project-'))
+      actionsDialog(topNames[idx], [
+        ['Ver projeto', () => listDialog(topNames[idx], [topDescriptions[idx], b.closest('tr').innerText])],
+        [
+          'Arquivar',
+          () => {
+            archived.add(idx);
+            topProjects();
+            say(s, topNames[idx] + ' arquivado');
+          },
+        ],
+      ]);
+    if (op === 'goal')
+      edit('Editar meta', [['Meta mensal ($)', 'number', target]], (value) => {
+        target = value;
+        goal();
+      });
+    if (op === 'sources')
+      listDialog('Origem dos clientes', [
+        'Indicações · 36 (38%)',
+        'Site · 24 (26%)',
+        'Redes sociais · 20 (21%)',
+        'Anúncios · 14 (15%)',
+      ]);
+    if (op.startsWith('finish-')) {
+      const current = accounts[idx];
+      current.done = !current.done;
+      health(all('[data-op=tab]', s).indexOf($('.chosen', s)));
+    }
+    if (op.startsWith('job-')) {
+      selectedJob = idx;
+      work();
+    }
+    if (op.startsWith('give-')) {
+      if (selectedJob < 0) say(s, 'Selecione uma tarefa primeiro.');
+      else {
+        assignments[selectedJob] = idx;
+        selectedJob = -1;
+        work();
+        say(s, 'Tarefa atribuída a ' + team[idx]);
+      }
+    }
+    if (op === 'assign' || op === 'reset') {
+      selectedJob = -1;
+      assignments.forEach((v, i) => {
+        if (op === 'reset') assignments[i] = -1;
+        else if (v < 0) {
+          const load = loads();
+          assignments[i] = load.indexOf(Math.min(...load));
+        }
+      });
+      work();
+    }
+    if (op === 'compare') {
+      $('[data-yoy]', s).hidden = !b.classList.toggle('chosen');
+    }
+    if (op === 'all-risk' || op.startsWith('risk-')) {
+      const group = op === 'all-risk' ? atRisk.filter((c) => !c.result) : [atRisk[idx]];
+      actionsDialog(
+        group.map((c) => c.name).join(', '),
+        ['Enviar e-mail', 'Agendar chamada', 'Adiar 7 dias'].map((label, j) => [
+          label,
+          () => {
+            for (const c of group) checkin(c, ['E-mail enviado', 'Chamada agendada', 'Adiado por 7 dias'][j]);
+            say(s, label + ' · ' + group.length + ' registro(s) na demonstração');
+          },
+        ]),
+      );
+    }
+    if (op.startsWith('call-')) {
+      if (!idx) listDialog('Sala de demonstração', [calls[idx].topic, calls[idx].people.join(', ')]);
+      else {
+        calls[idx].reminder = !calls[idx].reminder;
+        upcoming();
+      }
+    }
+    if (op === 'batch') {
+      if (!selectedClients.size) say(s, 'Selecione pelo menos um cliente.');
+      else download('clientes.json', JSON.stringify([...selectedClients], null, 2));
+    }
+
     if (op === 'approve') {
       b.textContent = b.classList.toggle('chosen') ? 'Aprovado' : 'Aprovar';
       const n = all('.chosen', s).length;
@@ -1428,9 +2282,18 @@ export function studio(root, view, only = '') {
         name,
         button('Baixar', 'save') + button('Copiar link', 'link') + button('Revogar aprovação', 'undo'),
       );
-      $('[data-op=save]', modal).onclick = () => download('arquivo.txt', name);
+      const file = attachments[all('[data-op=file]', s).indexOf(b)];
+      $('[data-op=save]', modal).onclick = () => {
+        const link = document.createElement('a');
+        link.download = file.name;
+        link.href = file.url;
+        link.click();
+      };
       $('[data-op=link]', modal).onclick = () =>
-        navigator.clipboard.writeText(location.href.split('#')[0] + '#' + s.id);
+        navigator.clipboard
+          .writeText(new URL(file.url, location.href).href)
+          .then(() => dialog.close())
+          .catch(() => say(s, 'Não foi possível copiar o link.'));
       $('[data-op=undo]', modal).onclick = () => {
         if (b.previousElementSibling.classList.contains('chosen')) b.previousElementSibling.click();
         dialog.close();
@@ -1441,12 +2304,20 @@ export function studio(root, view, only = '') {
       $('p', modal).textContent = b.getAttribute('aria-label');
       return;
     }
-    if (op === 'contact' || op === 'detail') {
+    if (op === 'contact') {
+      listDialog('Alex Reyes', ['Diretor criativo', 'alex.reyes@nexus.invalid']);
+      return;
+    }
+    if (op === 'detail' && s === by('notas')) {
+      open('Notas diárias', notes.map((x) => '<p>' + x.replace('|', ' · ') + '</p>').join(''));
+      return;
+    }
+    if (op === 'detail') {
       open($('h2', s).textContent, '<p></p>');
       $('p', modal).textContent = (b.closest('tr') || s).innerText;
     }
     if (op === 'refresh') {
-      $('strong', s).textContent = '$' + (412600 + Math.floor(Math.random() * 1000)).toLocaleString('pt-BR');
+      $('strong', s).textContent = money(412600);
       say(s, 'Atualizado agora');
     }
     if (op === 'back' || op === 'forward') {
@@ -1474,28 +2345,60 @@ export function studio(root, view, only = '') {
         say(s, '');
       };
     }
-    if (op === 'assign' || op === 'reset') {
-      assignments = op === 'assign' ? [3, 4, 2, 4] : [-1, -1, -1, -1];
-      work();
-    }
-    if (op === 'done' || op === 'remind' || op === 'checkin') {
-      b.textContent = op === 'done' ? 'Concluído' : 'Registrado';
+    if (op === 'remind') {
+      b.textContent = 'Lembrete registrado';
       b.disabled = true;
-      if (op === 'checkin') b.parentNode.remove();
     }
     if (op === 'region')
-      $('[data-region]', b.closest('.pane')).innerHTML = text + regionPlot(regions.indexOf(text));
-    if (op === 'nps') $('strong', s).textContent = b.parentNode.lastChild.textContent;
-    if (op === 'duration' || op === 'city') {
-      if (op === 'duration') select();
+      $('[data-region]', b.closest('.pane')).innerHTML =
+        regionSummary(regions.indexOf(text)) + regionPlot(regions.indexOf(text));
+    if (op === 'nps') {
+      select();
+      const i = regions.indexOf(text);
+      $('strong', s).textContent = [68, 71, 59, 54, 41][i];
+      $('[data-nps]').textContent =
+        text +
+        ' · ' +
+        ['+8', '+5', '−2', '+6', '−6'][i] +
+        ' pontos · Promotores ' +
+        [75, 78, 67, 64, 55][i] +
+        '% · Neutros ' +
+        [18, 15, 25, 26, 31][i] +
+        '% · Detratores ' +
+        [7, 7, 8, 10, 14][i] +
+        '%';
+    }
+    if (op === 'slot' || op === 'duration' || op === 'city') {
+      if (op === 'slot' || op === 'duration') select();
       else b.classList.toggle('chosen');
       planner();
     }
-    if (op === 'ics')
+    if (op === 'ics') {
+      const stamp = (d) => d.toISOString().replace(/[-:]/g, '').replace('.000Z', 'Z');
+      const events = calls.map((c, i) => {
+        const start = berlin(c.day, c.time);
+        return [
+          'BEGIN:VEVENT',
+          'UID:studio-' + i + '@nexus.invalid',
+          'DTSTAMP:' + stamp(new Date()),
+          'DTSTART:' + stamp(start),
+          'DTEND:' + stamp(new Date(+start + c.duration * 60000)),
+          'SUMMARY:' + c.people.join(' + ') + ' · ' + c.topic.replace(/([,;\\])/g, '\\$1'),
+          'END:VEVENT',
+        ];
+      });
       download(
         'chamadas.ics',
-        'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:nova@nexus.invalid\r\nDTSTART:20261215T143000Z\r\nSUMMARY:Revisão Nova\r\nEND:VEVENT\r\nEND:VCALENDAR',
+        [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Nexus UI//Agenda//PT',
+          ...events.flat(),
+          'END:VCALENDAR',
+          '',
+        ].join('\r\n'),
       );
+    }
     if (op === 'status') {
       select();
       page = 0;
@@ -1508,28 +2411,22 @@ export function studio(root, view, only = '') {
     if (op === 'flows') $('.earth svg').toggleAttribute('hidden', !b.classList.toggle('chosen'));
     if (op === 'metric') {
       select();
-      const k = all('[data-op=metric]').indexOf(b);
-      $('.map-info small').textContent = text;
-      $('.map-info strong').textContent = ['$2,57 mi', '59', '44%'][k];
-      all('[data-op=country]').forEach((pin, i) => {
-        const value = [14 - i, clients.filter((c) => c.country === pin.title).length * 4, (i * 7) % 13][k];
-        pin.style.width = pin.style.height = 8 + value * 0.65 + 'px';
-      });
-      $('[data-country]').textContent = [
-        'Receita mundial · $2,57 milhões',
-        '59 clientes · 14 países',
-        'Crescimento · 44%',
-      ][all('[data-op=metric]').indexOf(b)];
+      geography(all('[data-op=country]').indexOf($('[data-op=country].chosen')));
+    }
+    if (op === 'world') {
+      geography();
+      zoom(0);
+      clearFilters();
+      directory();
     }
     if (op === 'zoom') zoom(text === '+' ? 0.25 : text === '−' ? -0.25 : 0);
     if (op === 'full') s.classList.toggle('fullscreen');
     if (op === 'country') {
       select();
-      $('[data-country]').textContent =
-        b.title + ' · ' + clients.filter((c) => c.country === b.title).length + ' clientes';
+      geography(all('[data-op=country]').indexOf(b));
       $('.earth').style.transformOrigin = b.style.left + ' ' + b.style.top;
       if (by('diretorio')) {
-        $('select', by('diretorio')).value = b.title;
+        clearFilters(b.title);
         page = 0;
         directory();
       }

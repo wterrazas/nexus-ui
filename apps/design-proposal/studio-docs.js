@@ -17,24 +17,28 @@ async function embeddedStyles(view, id) {
       css = css.replaceAll('url(' + path + ')', 'none');
       continue;
     }
-    const data = await fetch(path);
-    if (!data.ok) throw Error();
-    const blob = await data.blob();
-    const url = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+    const url = await dataURL(path);
     css = css.replaceAll(path, url);
   }
   return css;
 }
 
+async function dataURL(path) {
+  const data = await fetch(path);
+  if (!data.ok) throw Error();
+  const blob = await data.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+const files = ['manual.pdf', 'campanha.docx', 'ativos.zip'].map((name) => ({ name, url: '/assets/' + name }));
 export function displayStudio(main, view) {
   const root = document.createElement('div');
   main.append(root);
-  studio(root, view);
+  studio(root, view, '', files);
   const modal = document.createElement('dialog');
   modal.dataset.portalOnly = '';
   modal.className = 'studio-source';
@@ -96,11 +100,17 @@ export function displayStudio(main, view) {
 ${lib.replace(/<\/script/gi, '<\\/script')}
 </script>`;
         }
+        const attachments =
+          view === 1 && (!id || id === 'aprovacoes')
+            ? await Promise.all(
+                files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })),
+              )
+            : [];
         if (ticket !== pending) return;
         const theme = document.documentElement.dataset.bsTheme;
         const fragment = `${bundle}<style>${css}</style>
 <div data-bs-theme="${theme}" dir="${document.documentElement.dir}"><div ${id ? 'data-single' : ''}></div></div>
-<script>(${studio.toString()})(document.currentScript.previousElementSibling.firstElementChild,${view},${JSON.stringify(id)});</script>`;
+<script>(${studio.toString()})(document.currentScript.previousElementSibling.firstElementChild,${view},${JSON.stringify(id)},${JSON.stringify(attachments)});</script>`;
         code.textContent = fragment;
         const page = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${label}</title><body style="margin:3%;background:${theme === 'dark' ? '#111219' : '#eef1f5'}">${fragment}</body></html>`;
         download.download = 'nexus-' + (id || 'visao-' + view) + '.html';

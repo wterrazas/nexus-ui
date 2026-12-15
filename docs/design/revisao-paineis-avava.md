@@ -1,5 +1,70 @@
 # Revisão dos quatro painéis do Nexus UI
 
+## Atualização após as correções das quatro visões
+
+A tabela original ao final documenta a versão 1fbf274. Os campos de Adicionar foram revistos nas três visões que usam esse menu. O cadastro de projeto passou a alimentar cronograma, briefing e rentabilidade. O controle de tempo soma o lançamento à semana e ao mês. O quadro de etapas mantém o seletor por teclado além do arraste.
+
+No estúdio foram revistas as faturas, as ações por linha, as aprovações, a agenda, o relatório, as notas e as informações dos projetos. Os três anexos são exemplos próprios do Nexus. Em vendas, foram revistos metas, funil, contas, carga, pagamentos, fontes e regiões. Em clientes, foram revistos os filtros geográficos, os relógios, a satisfação, o diretório e a agenda. Em produção, foram revistos prazos, capacidade, rentabilidade e arquivos em espera.
+
+Continuam sujeitos a comparação as fotos e os retratos próprios, os dados estimados de séries secundárias, os detalhes de diálogos e as ações externas simuladas. Não houve aceite formal de paridade.
+
+## Medição após as correções
+
+No Chromium a 1440 × 960 px, com tema escuro e movimento reduzido, nenhum dos 48 cartões atingiu uma diferença de 40 px de altura em relação à referência inicial. Antes eram 29. Medição em pixels após carregar os painéis, sem cadastros adicionais. A comparação não mede a posição de cada controle nem comprova paridade funcional.
+
+| Visão | Cartão | Avava | Nexus | Diferença absoluta |
+| --- | --- | ---: | ---: | ---: |
+| 1 | lancamento | 743 | 764 | 21 |
+| 1 | orcamento | 300 | 318 | 18 |
+| 1 | aprovacoes | 419 | 423 | 4 |
+| 1 | responsavel | 118 | 127 | 9 |
+| 1 | calendario | 601 | 614 | 13 |
+| 1 | relatorio | 192 | 200 | 8 |
+| 1 | receita | 486 | 493 | 7 |
+| 1 | servicos | 486 | 493 | 7 |
+| 1 | faturas | 373 | 383 | 10 |
+| 1 | atividade | 373 | 383 | 10 |
+| 1 | projetos | 625 | 615 | 10 |
+| 1 | notas | 625 | 615 | 10 |
+| 2 | lucro | 480 | 483 | 3 |
+| 2 | ticket | 225 | 230 | 5 |
+| 2 | conversao | 225 | 230 | 5 |
+| 2 | clientes | 207 | 230 | 23 |
+| 2 | despesas | 207 | 230 | 23 |
+| 2 | comparativo | 714 | 704 | 10 |
+| 2 | meta | 714 | 704 | 10 |
+| 2 | origem | 518 | 555 | 37 |
+| 2 | funil | 518 | 555 | 37 |
+| 2 | saude-clientes | 632 | 619 | 13 |
+| 2 | capacidade | 695 | 691 | 4 |
+| 2 | pagamentos | 695 | 691 | 4 |
+| 2 | regioes | 512 | 511 | 1 |
+| 3 | clientes | 269 | 297 | 28 |
+| 3 | paises | 269 | 297 | 28 |
+| 3 | valor-medio | 269 | 297 | 28 |
+| 3 | retencao | 269 | 297 | 28 |
+| 3 | mapa | 609 | 612 | 3 |
+| 3 | setores | 565 | 567 | 2 |
+| 3 | comparacao | 565 | 567 | 2 |
+| 3 | satisfacao | 506 | 509 | 3 |
+| 3 | agenda | 506 | 509 | 3 |
+| 3 | proximas | 523 | 534 | 11 |
+| 3 | acompanhamento | 523 | 534 | 11 |
+| 3 | diretorio | 830 | 848 | 18 |
+| 4 | quantidade | 170 | 178 | 8 |
+| 4 | prazo | 170 | 178 | 8 |
+| 4 | ocupacao | 170 | 178 | 8 |
+| 4 | revisoes | 170 | 178 | 8 |
+| 4 | cronograma | 533 | 532 | 1 |
+| 4 | etapas | 484 | 502 | 18 |
+| 4 | capacidade | 658 | 664 | 6 |
+| 4 | tempo | 1056 | 1056 | 0 |
+| 4 | espera | 1056 | 1056 | 0 |
+| 4 | prazos | 1056 | 1056 | 0 |
+| 4 | margem | 946 | 934 | 12 |
+
+## Levantamento inicial
+
 Em 15 de dezembro de 2026, comparei a implementação de `1fbf274` com as quatro páginas públicas do Avava em Chromium a 1440 × 960 px. Comparei o conteúdo renderizado, os controles e a altura dos 48 cartões. Em 29 deles, a altura diferiu em pelo menos 40 px. A altura ajuda a localizar diferenças de composição e inclui efeitos da tradução, das fontes e da largura disponível. Não mede sozinha a paridade. O português, a marca Nexus e o acesso exclusivo do catálogo ao código são intencionais.
 
 Testei por amostragem o ponteiro sobre gráficos, a aprovação de arquivo, o avanço de notas e a abertura das ações da fatura INV-1042. Abri os nove formulários abaixo nos dois sistemas e comparei campos e descrições. Verifiquei no código do Nexus como as ações atualizam os dados. Não submeti cadastros ao Avava. Os efeitos esperados abaixo seguem os textos dos diálogos. A revisão não cobre todas as combinações de filtros, gestos móveis, foco, exports e mudanças de estado.

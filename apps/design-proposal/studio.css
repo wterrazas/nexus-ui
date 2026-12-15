@@ -676,3 +676,308 @@
   padding: 4px;
   pointer-events: none;
 }
+.studio dialog select {
+  display: block;
+  width: 100%;
+  margin: 4px 0 12px;
+}
+.studio dialog button {
+  margin: 4px;
+}
+.studio dialog p {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.studio .badge-state {
+  align-self: flex-start;
+  background: #111920aa;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.studio .poster small {
+  color: white;
+}
+.studio [data-work] button,
+.studio [data-risk] button,
+.studio [data-payments] .line,
+.studio [data-calls] button {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.studio [data-work] .line,
+.studio [data-deadlines] .line,
+.studio [data-calls] .line {
+  flex-wrap: wrap;
+}
+.studio [data-deadlines] label:has(:checked) {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+.studio [data-key='servicos'] .line,
+.studio [data-key='origem'] .line {
+  padding-block: 8px;
+}
+.studio [data-key='diretorio'] select,
+.studio [data-key='diretorio'] input {
+  margin-bottom: 8px;
+}
+.studio [data-key='diretorio'] [data-summary] {
+  margin: 14px 0;
+}
+.studio [data-key='etapas'] article {
+  padding: 10px;
+}
+.studio [data-key='etapas'] article p {
+  margin: 5px 0;
+}
+.studio [data-task] select {
+  font-size: 12px;
+}
+.studio [data-key='receita'] .stats,
+.studio [data-key='comparativo'] .stats {
+  margin-block: 10px;
+}
+.studio [data-key='comparativo'] .stats:last-child strong {
+  font-size: 16px;
+}
+.studio [data-key='retencao'] button {
+  margin-block: 12px;
+}
+.studio [data-key='paises'] .line {
+  padding-block: 4px;
+}
+.studio [data-key='pagamentos'] .line {
+  gap: 6px;
+}
+.studio [data-key='mapa'] .map-info {
+  pointer-events: none;
+}
+.studio [data-key='aprovacoes'] .line {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.studio [data-key='aprovacoes'] button {
+  padding: 7px 9px;
+}
+.studio .line > * {
+  min-width: 0;
+}
+.studio .line .grow {
+  flex: 1;
+}
+.studio .lane button {
+  max-width: 100%;
+}
+@container (max-width:520px) {
+  .studio .line {
+    flex-wrap: wrap;
+  }
+  .studio .line .grow {
+    min-width: 95px;
+  }
+}
+@container (min-width:850px) {
+  .studio [data-key='relatorio'] [data-op='refresh'],
+  .studio [data-key='faturas'] [data-op='all-bills'],
+  .studio [data-key='atividade'] [data-op='detail'],
+  .studio [data-key='projetos'] [data-op='all-projects'] {
+    position: absolute;
+    inset-inline-end: 50px;
+    top: 16px;
+  }
+  .studio [data-key='relatorio'] .stats {
+    margin-bottom: 0;
+  }
+  .studio [data-key='responsavel'] .line {
+    padding-block: 2px;
+  }
+  .studio [data-key='aprovacoes'] .line {
+    padding-block: 26px;
+  }
+  .studio [data-key='orcamento'] .stats {
+    margin-block: 6px;
+  }
+  .studio :is(td, th) {
+    padding: 10px 8px;
+  }
+  .studio td button {
+    padding: 5px 8px;
+  }
+  .studio [data-key='margem'] td .track,
+  .studio [data-key='saude-clientes'] td .track {
+    margin-block: 8px;
+  }
+  .studio [data-key='receita'] .segments,
+  .studio [data-key='lucro'] .segments,
+  .studio [data-key='regioes'] .segments {
+    position: absolute;
+    top: 12px;
+    inset-inline-end: 46px;
+  }
+  .studio [data-key='lucro'] .stats {
+    margin-block: 6px;
+  }
+  .studio [data-key='lucro'] .plot {
+    margin-top: 0;
+  }
+  .studio [data-key='lucro'] .pane > div:first-child strong {
+    margin: 0;
+  }
+  .studio [data-key='servicos'] .line {
+    padding-block: 6px;
+  }
+  .studio[data-view='4'] .mini {
+    padding-block: 14px;
+  }
+  .studio[data-view='4'] .mini h2 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .studio[data-view='4'] .mini strong {
+    margin: 0;
+  }
+  .studio[data-view='4'] .mini .track {
+    margin-bottom: 0;
+  }
+  .studio .board article {
+    position: relative;
+    padding: 8px;
+  }
+  .studio .board article p {
+    margin: 2px 0;
+  }
+  .studio .board article .face {
+    width: 22px;
+    height: 22px;
+  }
+  .studio .board article select {
+    opacity: 0;
+    position: absolute;
+    inset-inline-end: 2px;
+    bottom: 4px;
+    max-width: 85%;
+  }
+  .studio .board article:is(:hover, :focus-within) select {
+    opacity: 1;
+  }
+  .studio [data-key='espera'] .line,
+  .studio [data-key='prazos'] .line {
+    padding-block: 28px;
+  }
+  .studio [data-key='tempo'] .line {
+    padding-block: 22px;
+  }
+  .studio [data-key='tempo'] .ring {
+    margin-block: 42px;
+  }
+  .studio [data-key='regioes'] .splitboard {
+    margin-top: 24px;
+  }
+  .studio [data-region] .line {
+    padding-block: 6px;
+  }
+  .studio[data-view='2'] [data-key='capacidade'] .line,
+  .studio [data-key='pagamentos'] .line {
+    padding-block: 13px;
+  }
+  .studio [data-key='retencao'] button {
+    margin: 4px;
+  }
+  .studio [data-key='paises'] .line {
+    padding-block: 2px;
+  }
+  .studio [data-key='clientes'] .plot {
+    margin-top: 4px;
+  }
+  .studio [data-key='clientes'] strong,
+  .studio [data-key='valor-medio'] strong {
+    margin-block: 3px;
+  }
+}
+.studio .rounds {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.studio .rounds i {
+  width: 7px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--edge);
+}
+.studio .rounds .filled {
+  background: var(--accent);
+}
+.studio [data-key='espera'] .line {
+  gap: 6px;
+}
+.studio [data-key='espera'] .line button {
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.studio [data-key='espera'] .line .face {
+  width: 28px;
+  height: 28px;
+}
+.studio [data-key='espera'] .line .grow {
+  min-width: 70px;
+}
+.studio [data-key='espera'] .line {
+  flex-wrap: wrap;
+}
+@container (min-width:850px) {
+  .studio [data-top] td {
+    padding-block: 12px;
+  }
+  .studio [data-key='capacidade'] [data-heat] td {
+    padding-block: 7px;
+  }
+  .studio [data-key='satisfacao'] .line {
+    padding-block: 10px;
+  }
+  .studio [data-key='agenda'] .cities button {
+    padding-block: 11px;
+  }
+  .studio [data-key='etapas'] .board {
+    margin-block: 14px;
+  }
+  .studio [data-key='pagamentos'] .line {
+    padding-block: 15px;
+  }
+  .studio [data-key='mapa'] .geo {
+    aspect-ratio: 2.43;
+  }
+  .studio [data-key='setores'] .track {
+    margin-block: 11px;
+  }
+  .studio [data-key='comparacao'] [data-op='compare'] {
+    position: absolute;
+    right: 49px;
+    top: 16px;
+  }
+  .studio [data-key='tempo'] .line {
+    padding-block: 27px;
+  }
+  .studio [data-key='espera'] .line {
+    padding-block: 31px;
+  }
+}
+/* Keep the approval list, weekly calendar and time summary aligned on wide dashboards. */
+@container (min-width: 990px) {
+  .studio:not([data-single]) [data-key='espera'] {
+    min-height: clamp(860px, 99.44cqw, 1056px);
+    display: flex;
+    flex-direction: column;
+  }
+  .studio:not([data-single]) [data-key='espera'] .line {
+    flex: 1;
+  }
+  .studio [data-key='comparativo'] .plot {
+    margin-block: 32px 20px;
+  }
+  .studio [data-key='origem'] [data-op='sources'] {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 46px;
+  }
+}

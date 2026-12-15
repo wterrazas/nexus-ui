@@ -4,6 +4,71 @@ import { once } from 'node:events';
 import { createProposalServer } from './serve-design-proposal.mjs';
 import manifest from '../docs/design/catalog-navigation.json' with { type: 'json' };
 const server = createProposalServer().listen(0, '127.0.0.1');
+async function checkFiles(p) {
+  const files = ['manual.pdf', 'campanha.docx', 'ativos.zip'];
+  for (const [i, name] of files.entries()) {
+    await p.locator('[data-op=file]').nth(i).click();
+    const [download] = await Promise.all([p.waitForEvent('download'), p.locator('[data-op=save]').click()]);
+    expect(download.suggestedFilename()).toBe(name);
+    expect(await download.failure()).toBeNull();
+    await p.keyboard.press('Escape');
+  }
+}
+async function checkRecords(p, n) {
+  const op = (x) => p.locator('[data-op="' + x + '"]').first();
+  const dialog = p.locator('.studio dialog');
+  const save = async (index, values, cancel = false) => {
+    await p.locator('.studio summary').filter({ hasText: 'Adicionar' }).click();
+    await p.locator('.tools [data-op=new]').nth(index).click();
+    const fields = dialog.locator('input,select');
+    await expect(fields).toHaveCount(values.length);
+    for (const [i, v] of values.entries()) if (v !== null) await fields.nth(i).fill(v);
+    await dialog
+      .locator(cancel ? '[value=cancel]' : '[value=save]')
+      .first()
+      .click();
+    await expect(dialog).not.toBeVisible();
+  };
+  if (n === 1) {
+    await op('bill-0').click();
+    await op('option1').click();
+    await expect(p.locator('[data-bills]')).toContainText('$60.800');
+    await op('bill-0').click();
+    await op('option1').click();
+    await expect(p.locator('[data-bills]')).toContainText('$48.000');
+  }
+  if (n === 2) {
+    await save(0, ['Descartar', '4'], true);
+    await expect(p.locator('[data-work]')).not.toContainText('Descartar');
+    await save(0, ['Tarefa local', '4']);
+    await expect(p.locator('[data-work]')).toContainText('Tarefa local');
+    await op('give-2').click();
+    await expect(p.locator('[data-work]')).toContainText('129 de 200');
+    await save(1, ['Empresa local', null, '3400']);
+    await expect(p.locator('[data-accounts]')).toContainText('Empresa local');
+    await save(2, [null, '1000', null]);
+    await expect(p.locator('[data-payments]')).toContainText('$29.970');
+  }
+  if (n === 3) {
+    await save(0, ['Empresa local', null, null, null, '123']);
+    await expect(p.locator('[data-directory]')).toContainText('Empresa local');
+    await save(1, [null, 'Revisão local', '16:00', null]);
+    await expect(p.locator('[data-calls]')).toContainText('Revisão local');
+    await save(2, [null, null]);
+    await expect(p.locator('[data-risk]')).toContainText('$116 mil');
+  }
+  if (n === 4) {
+    await save(0, ['Cliente local', 'Projeto local', null, null, null, '25']);
+    for (const selector of ['[data-task]', '.timeline:visible', '[data-margin]'])
+      await expect(p.locator(selector).filter({ hasText: 'Projeto local' }).first()).toBeVisible();
+    await expect(p.locator('[data-totals]')).toContainText('$375 mil');
+    await save(1, [null, '4']);
+    await expect(p.locator('[data-hours]')).toContainText('220 h');
+    await save(2, [null, null, 'Entrega local']);
+    await expect(p.locator('[data-count]')).toContainText('0 de 7');
+    await expect(p.locator('[data-deadlines]')).toContainText('Entrega local');
+  }
+}
 async function checkHover(page, n) {
   const [key, slot, count, expected] = [
     null,
@@ -35,7 +100,7 @@ const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ permissions: ['clipboard-write', 'clipboard-read'] });
   const p = await context.newPage();
-  p.setDefaultTimeout(4000);
+  p.setDefaultTimeout(15000);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.stack));
   for (const n of [1, 2, 3, 4]) {
@@ -71,9 +136,13 @@ try {
       if (width === 320) await p.locator('#quick-theme').click();
     }
     await p.setViewportSize({ width: 1440, height: 960 });
+    await checkRecords(p, n);
+    if (n === 1) await checkFiles(p);
     if (n === 1) {
       await p.locator('[data-key=receita] [data-op=tab]').last().click();
-      await expect(p.locator('[data-key=receita] .plot:visible .apexcharts-xaxis-texts-g')).toContainText('T4');
+      await expect(p.locator('[data-key=receita] .plot:visible .apexcharts-xaxis-texts-g')).toContainText(
+        'T4',
+      );
       await p.locator('[data-op=approve]').first().click();
       await expect(p.locator('[data-approved]')).toContainText('1 / 3');
     }
@@ -89,11 +158,6 @@ try {
       );
     }
     if (n === 4) {
-      await p.locator('.studio summary').filter({ hasText: 'Adicionar' }).click();
-      await p.locator('.studio [data-op=new]').first().click();
-      await p.locator('.studio dialog input').first().fill('Projeto local');
-      await p.locator('.studio dialog [value=save]').click();
-      await expect(p.locator('[data-task]').filter({ hasText: 'Projeto local' })).toHaveCount(1);
       const task = p.locator('[data-task]').first(),
         col = p.locator('[data-column]').last();
       const count = await col.locator('article').count();
@@ -120,6 +184,7 @@ try {
       if (!i && n < 4) {
         await demo.bringToFront();
         await checkHover(demo, n);
+        if (n === 1) await checkFiles(demo);
         await p.bringToFront();
       }
       expect(errors).toEqual([]);

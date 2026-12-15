@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.75 |
+| Versão do documento | 1.76 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
@@ -281,3 +281,9 @@ As quatro rotas usam o renderizador independente de studio.js e o CSS local de s
 Execute `node scripts/check-studio.mjs` para conferir as quatro rotas, o carregamento dos 48 cartões isolados, a cópia das visões, interações representativas e verificações automáticas de acessibilidade a 320 e 1440 px.
 
 As visões carregam ApexCharts 3.54.1 (MIT) a partir dos arquivos locais do portal. O exportador incorpora a biblioteca e sua licença aos exemplos com gráficos. O portal redesenha as séries após a troca de tema, período ou região. O teste de ponteiro em Chromium verifica agosto no relatório de receita e na comparação de vendas, junho em clientes e o projeto Halden no cronograma. A verificação por amostra não atesta paridade integral dos dados ou dos fluxos.
+
+### Estado e arquivos dos painéis
+
+Cada execução de `studio` mantém seus registros em memória, com escopo por instância. O mesmo renderizador executa no catálogo e no HTML copiado. A navegação que recarrega o documento restaura os dados de demonstração. A agenda usa datas de referência de outubro para chamadas e dezembro para o calendário do estúdio. Os relógios dos participantes usam fusos IANA. Nenhum lembrete, contato ou convite é enviado.
+
+Os anexos fictícios manual.pdf, campanha.docx e ativos.zip são servidos localmente. O exportador converte esses arquivos em URLs de dados apenas para a visão do estúdio e o cartão de aprovações. Os arquivos são amostras reduzidas e preservam os tamanhos ilustrativos da interface de referência. O teste `scripts/check-studio.mjs` cobre a alteração e a reversão do saldo, os nove cadastros, cancelamento de tarefa e downloads, além das verificações anteriores.

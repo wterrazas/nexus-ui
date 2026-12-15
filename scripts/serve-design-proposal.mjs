@@ -18,6 +18,9 @@ export const proposalAssets = new Map([
   ['/apex-license.txt', 'node_modules/apexcharts/LICENSE'],
   ['/studio-docs.js', app + 'studio-docs.js'],
   ['/studio.css', app + 'studio.css'],
+  ['/assets/manual.pdf', app + 'assets/manual.pdf'],
+  ['/assets/campanha.docx', app + 'assets/campanha.docx'],
+  ['/assets/ativos.zip', app + 'assets/ativos.zip'],
   ['/assets/world.svg', app + 'assets/world.svg'],
   ['/menu.js', app + 'menu.js'],
   ['/proposal.js', app + 'proposal.js'],
@@ -124,6 +127,7 @@ export const proposalAssets = new Map([
   ['/api/examples.json', 'docs/benchmark/example-inventory.json'],
 ]);
 const contentTypes = {
+  pdf:'application/pdf', zip:'application/zip', docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   svg: 'image/svg+xml', html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8',
   js: 'text/javascript; charset=utf-8', json: 'application/json; charset=utf-8',
   txt: 'text/plain; charset=utf-8', woff2: 'font/woff2', webp: 'image/webp', webm: 'video/webm',

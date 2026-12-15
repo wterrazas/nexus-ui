@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+As quatro visões compartilham registros em memória dentro de cada página. Os nove formulários, ações de fatura e arquivos de demonstração têm testes em scripts/check-studio.mjs. Veja a [revisão atualizada](../docs/design/revisao-paineis-avava.md) antes de retomar a comparação.
+
 Gráficos com ApexCharts local, licença e biblioteca incorporadas às cópias. Conferir os períodos e o cronograma com `node scripts/check-studio.mjs`. Há valores de demonstração estimados em regiões e períodos secundários.
 
 Painéis AV-M004 a AV-M007 com 48 cartões. Teste com `node scripts/check-studio.mjs`. Revise diferenças de imagens, gráficos, diálogos e interações com o Avava antes do aceite de paridade. Mantenha a documentação de código exclusiva do portal.

@@ -1,5 +1,7 @@
 # Estado atual
 
+Revisão das visões 1 a 4 em 15 de dezembro. Passaram npm test (7 testes), npm run test:browser, node scripts/check-studio.mjs e npm run sites:build. O Chromium verificou 48 exemplos isolados, quatro páginas copiadas, nove formulários, downloads de PDF, DOCX e ZIP e ações de fatura. Em 320 px com direção RTL e tema claro, as quatro páginas mantiveram 320 px de largura. A [medição de altura](../docs/design/revisao-paineis-avava.md) após o ajuste final de CSS compara 48 cartões em desktop. Faltam aceite formal e verificação exaustiva de paridade.
+
 Gráficos com ApexCharts local, licença e biblioteca incorporadas às cópias. Conferir os períodos e o cronograma com `node scripts/check-studio.mjs`. Há valores de demonstração estimados em regiões e períodos secundários.
 
 Painéis AV-M004 a AV-M007 com 48 cartões. Teste com `node scripts/check-studio.mjs`. Revise diferenças de imagens, gráficos, diálogos e interações com o Avava antes do aceite de paridade. Mantenha a documentação de código exclusiva do portal.
