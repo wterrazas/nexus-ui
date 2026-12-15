@@ -490,10 +490,39 @@ dialog::backdrop { background: #11131ab0; }
 .menu-label {flex:1}
 .rail-count {font-size:12px;font-weight:700;border-radius:30px;height:22px;width:auto;min-width:22px;padding-inline:6px;color:var(--glow);border-color:#86d4df55;background:#86d4df1c}
 .menu-section>a .rail-count {margin-inline-end:36px}
-#catalog-nav :is(.rail-branch:has(a[aria-current])>summary,.menu-section>a[aria-current]) {background:linear-gradient(110deg,#92d7e21c,var(--wash));color:var(--bright);font-weight:750;box-shadow:inset 1px 1px var(--edge),0 5px 18px #88d9ea14}
-#catalog-nav :is(.rail-branch:has(a[aria-current])>summary,.menu-section>a[aria-current]):before {content:"";position:absolute;inset-inline-start:-14px;height:30px;width:3px;border-radius:2px;background:var(--glow);box-shadow:0 0 15px var(--glow)}
-#catalog-nav :is(.rail-branch:has(a[aria-current])>summary,.menu-section>a[aria-current]) :is(.rail-icon,.rail-count) {background:linear-gradient(120deg,#c0edf2,#83d1dc);color:#101921}
-#catalog-nav .rail-branch:has(a[aria-current]) .rail-icon {box-shadow:0 0 20px #93def265}
+#catalog-nav :is(.rail-branch:has(a[aria-current]) > summary, .menu-section > a[aria-current]) {
+  --selection: #1c222e;
+  --marker: #98e2ed;
+  color: #f6f8fc;
+  background: linear-gradient(105deg, #a1e0e828, transparent 32%), var(--selection);
+  box-shadow: inset 1px 1px #afe9f24a, 0 4px 20px #89dae51a;
+  font-weight: 750;
+  border-radius: 16px;
+}
+[data-bs-theme="light"] #catalog-nav :is(.rail-branch:has(a[aria-current]) > summary, .menu-section > a[aria-current]) {
+  --selection: #f4f7f9;
+  --marker: #81d5e2;
+  color: #11131a;
+  box-shadow: inset 1px 1px #97d9e452, 0 4px 18px #97d9e41c;
+  font-weight: 650;
+}
+#catalog-nav :is(.rail-branch:has(a[aria-current]) > summary, .menu-section > a[aria-current])::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -14px;
+  height: 30px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--marker);
+  box-shadow: 0 0 15px var(--marker);
+}
+#catalog-nav :is(.rail-branch:has(a[aria-current]) > summary, .menu-section > a[aria-current]) :is(.rail-icon, .rail-count) {
+  background: linear-gradient(120deg, #c0edf2, #83d1dc);
+  color: #101921;
+}
+#catalog-nav :is(.rail-branch:has(a[aria-current]) > summary, .menu-section > a[aria-current]) .rail-icon {
+  box-shadow: 0 0 20px #93def265;
+}
 .rail-branch>div {border-radius:22px;border:1px solid var(--edge);background:linear-gradient(155deg,#90cddb16,transparent 45%),var(--wash);box-shadow:inset 0 1px var(--edge);overflow:hidden}
 #catalog-nav .rail-branch a {font-size:15px;padding-inline:22px 14px;gap:21px;border-radius:16px;min-height:45.8px}
 #catalog-nav .rail-branch a:before {content:"";background:currentColor;width:3px;height:3px;border-radius:50%;opacity:.8;flex:none}

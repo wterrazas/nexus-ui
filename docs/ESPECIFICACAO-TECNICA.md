@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.72 |
+| Versão do documento | 1.73 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
@@ -66,6 +66,8 @@ O módulo `nexus-ui/interface` exporta `mountInterface(root)` e a folha `nexus-u
 O módulo `nexus-ui/interactions` exporta `mountInteractions(root)` e `nexus-ui/interactions.css`. Os bloqueios usam `inert`, `readOnly` ou diálogo nativo conforme o alvo. A movimentação usa arraste nativo e controles acionáveis por teclado e toque, com alterações no DOM, foco e status acessível. O download de avatares incorpora os retratos fictícios do catálogo. [Contratos de avatares, bloqueio e movimento](design/avatares-bloqueio-e-movimento.md)
 
 O módulo `nexus-ui/widgets` exporta `mountWidgets(root)` e `nexus-ui/widgets.css`. Os exemplos usam vídeo local, Fullscreen, diálogos nativos, regiões roláveis focalizáveis e controles nativos de avaliação. O servidor de prévia aceita intervalos de bytes do WebM para busca por posição. O download incorpora a mídia demonstrativa. [Contratos de mídia, rolagem e avaliações](design/midia-rolagem-e-avaliacoes.md)
+
+O portal resolve a preferência de tema e direção em um script síncrono no cabeçalho, antes do CSS. O atributo inicial segue a chave `nexus-ui:appearance:v1` e o tema padrão escuro em caso de armazenamento inválido. O módulo de aparência assume a sincronização após o carregamento.
 
 Na API de aparência, preferência explícita persistida prevalece sobre o padrão do consumidor. Em `system`, `prefers-color-scheme` determina o tema efetivo, com fallback claro. LTR é a direção padrão. O módulo aplica `data-bs-theme` e `dir`, usa a chave `nexus-ui:appearance:v1` por padrão e aceita namespace de aplicação. Dados inválidos são ignorados e armazenamento indisponível usa memória. `reset()` limpa a escolha explícita e a sincronização por eventos atualiza as abas. O portal adota escuro como padrão inicial, mantém o modo seguir o sistema como escolha e seleciona a folha Bootstrap RTL quando necessário. A integração final deve aplicar aparência cedo, respeitar CSP e preservar o estado da tela ao alternar.
 

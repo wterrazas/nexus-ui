@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nexus UI</title>
+  <script>
+    // Apply the saved preference before any stylesheet or deferred module.
+    try {
+      const { mode, direction } = JSON.parse(localStorage.getItem('nexus-ui:appearance:v1')) ?? {};
+      const root = document.documentElement;
+      if (mode === 'light' || (mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) {
+        root.dataset.bsTheme = 'light';
+      }
+      if (direction === 'rtl') root.dir = 'rtl';
+    } catch { /* Storage unavailable or malformed. Keep the portal defaults. */ }
+  </script>
+  <style>
+    html[data-bs-theme="light"] { color-scheme: light; background: var(--canvas, #eef1f5); }
+    html[data-bs-theme="dark"] { color-scheme: dark; background: var(--canvas, #111219); }
+  </style>
   <link rel="stylesheet" id="bootstrap-sheet" href="/assets/bootstrap.css">
   <link rel="stylesheet" href="/assets/urbanist.css">
   <link rel="stylesheet" href="/assets/tokens.css">

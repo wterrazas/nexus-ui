@@ -2,6 +2,7 @@
 
 Atualização de 15 de dezembro de 2026.
 
+- O portal aplica o tema salvo antes da primeira pintura. O destaque de página ativa e grupo pai usa a faixa e o ícone ciano dos anexos em claro e escuro. O teste `node scripts/check-first-paint.mjs` bloqueou o módulo principal em Chromium e Firefox e conferiu as cinco combinações por navegador. Passaram também o menu, o painel e os testes Node.
 - Nova lateral em português após inspeção do Avava em Chromium. O teste `node scripts/check-menu.mjs` confere os 132 links em ordem, seis seções, 17 submenus, ícones, busca, teclado, recolhimento e navegação móvel. A revisão altera a navegação e preserva as páginas. Somente as referências visuais do portal mudaram. Próxima prioridade definida pelo responsável é revisar uma página por vez.
 
 - **18 de 19 marcos (94,7%)**. A governança chegou a 3 de 3. O único marco em aberto é a revisão restante e o aceite formal de paridade. A contagem detalhada segue em 30 de 132 rotas e 683 de 3.681 variantes (18,6%). Restam 2.998 variantes.
