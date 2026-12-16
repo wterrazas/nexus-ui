@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.63 |
+| Versão do documento | 1.64 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Visão geral 4
+
+A Visão geral 4 apresenta a produção e a equipe em 11 cartões em português. O usuário pode filtrar o cronograma, consultar datas e progresso, mover projetos entre etapas, conferir a capacidade semanal e comparar horas faturáveis. O filtro de gastos acima do orçamento preserva os totais gerais. Os lembretes e as sugestões de reequilíbrio são simulações locais.
 
 ## Visão geral 3
 

@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.81 |
+| Versão do documento | 1.82 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Visão geral 4
+
+AV-M007 usa o renderizador serializável de studio.js e estilos de studio.css. A duração e o número de linhas do cronograma controlam a posição do marcador de hoje. Arrastar um cartão ou mudar seu seletor altera a etapa e atualiza o contador. S42 permanece inalterada ao solicitar reequilíbrio. O gráfico mensal usa 910 horas e o semanal 216 horas. A barra de rentabilidade usa o maior valor entre orçamento e previsão como escala. O teste check-studio cobre as interações e a exportação isolada.
 
 ## Visão geral 3
 

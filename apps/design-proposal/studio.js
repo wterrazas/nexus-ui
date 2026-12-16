@@ -9,10 +9,9 @@ export function studio(root, view, only = '', attachments = [], portal) {
   const team = list('Olivia Lane|Alex Reyes|Leo Park|Sara Ortiz|Jon Reyes|Ana Petit');
   const regions = list('América do Norte|Europa|Ásia-Pacífico|Oriente Médio|América Latina');
   const cards = [];
-  const colors =
-    view === 2
-      ? ['#98dce7', '#b7a7f6', '#f8b556', '#5ed497', '#f88969', '#ccd1de']
-      : ['#90d2dd', '#c4b0fa', '#faad64', '#63d8a0', '#ff8f75', '#ccd1de'];
+  const colors = [2, 4].includes(view)
+    ? ['#98dce7', '#b7a7f6', '#f8b556', '#5ed497', '#f88969', '#ccd1de']
+    : ['#90d2dd', '#c4b0fa', '#faad64', '#63d8a0', '#ff8f75', '#ccd1de'];
   const color = (i) => colors[i % 6];
   const items = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
   const avatar = (i) =>
@@ -149,7 +148,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
           parentHeightOffset: 0,
           animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 420 },
         },
-        colors: view === 2 && donut ? colors : palette,
+        colors: [2, 4].includes(view) && donut ? colors : palette,
         theme: { mode: dark ? 'dark' : 'light' },
         series: donut
           ? values
@@ -269,8 +268,6 @@ export function studio(root, view, only = '', attachments = [], portal) {
   function card(id, title, span, body, kind = '') {
     cards.push({ id, title, span, body, kind });
   }
-  const kpi = (id, title, value, info, n, i) =>
-    card(id, title, 3, `<strong>${value}</strong><small>${info}</small>${bar(n, i)}`, 'mini');
   const actions = [
     [],
     [],
@@ -907,14 +904,14 @@ export function studio(root, view, only = '', attachments = [], portal) {
         button('Exportar selecionados', 'batch'),
     );
   }
-  const columns = list('Briefing|Conceito|Design|Revisão|Entregue');
+  const columns = list('Escopo|Conceito|Criação|Revisão|Entregue');
   const jobsTimeline = [
     ['Direção de marca', 1, 0, 35, 'Em dia', 72, 0],
     ['Sistema de embalagens', 3, 7, 35, 'Em revisão', 54, 1],
     ['Lançamento de campanha', 2, 3, 27, 'Em risco', 38, 4],
-    ['Redesign do site', 2, 14, 49, 'Início', 12, 2],
+    ['Renovação do site', 2, 14, 49, 'Início', 12, 2],
     ['Sistema tipográfico', 1, 10, 31, 'Em dia', 81, 0],
-    ['Interface do app', 2, 17, 50, 'Em dia', 30, 0],
+    ['Interface do aplicativo', 2, 17, 50, 'Em dia', 30, 0],
     ['Fotos do produto', 3, 21, 31, 'Agendado', 0, 2],
     ['Identidade', 1, 17, 51, 'Início', 5, 2],
   ];
@@ -922,21 +919,31 @@ export function studio(root, view, only = '', attachments = [], portal) {
     new Date(2026, 8, 28 + d)
       .toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
       .replace(' de ', ' ');
-  const timeline = (k) =>
-    '<div class="timeline"><div class="schedule">' +
-    jobsTimeline
-      .map(([project, kind, start, end, status, pct, tone], i) => {
-        if (k && k !== kind) return '';
-        const label = (jobsTimeline[i][7] || names[i]) + ' — ' + project;
-        const dates = dateLabel(start) + ' → ' + dateLabel(end);
-        const info =
-          ['', 'Marca', 'Digital', 'Produção'][kind] + ' · ' + status + ' · ' + pct + '% concluído';
-        return `<div><span>${label}</span><div class="lane"><button type="button" data-op="detail" aria-label="${label}, ${dates}, ${info}" style="background:${color(tone)};width:${((end - start) * 100) / Math.max(56, ...jobsTimeline.map((x) => x[3]))}%;margin-left:${(start * 100) / Math.max(56, ...jobsTimeline.map((x) => x[3]))}%"><span role="tooltip"><b>${label}</b><br>${dates}<br>${info}</span></button></div></div>`;
-      })
-      .join('') +
-    '<div><span></span><div class="ticks"><i>Hoje · 18 out.</i>' +
-    [3, 10, 18, 26, 34, 41, 49].map((d) => '<span>' + dateLabel(d) + '</span>').join('') +
-    '</div></div></div></div><small>Em dia · Em revisão · Em risco · Início ou agendado</small>';
+  const timeline = (k) => {
+    const duration = Math.max(56, ...jobsTimeline.map((x) => x[3]));
+    return (
+      `<div class="timeline"><div class="schedule" style="--today:${2000 / duration}%;--rows:${jobsTimeline.filter((x) => !k || x[1] === k).length}">` +
+      jobsTimeline
+        .map(([project, kind, start, end, status, pct, tone], i) => {
+          if (k && k !== kind) return '';
+          const label = (jobsTimeline[i][7] || names[i]) + ' — ' + project;
+          const dates = dateLabel(start) + ' → ' + dateLabel(end);
+          const info =
+            ['', 'Marca', 'Digital', 'Produção'][kind] + ' · ' + status + ' · ' + pct + '% concluído';
+          return `<div><span>${label}</span><div class="lane"><button type="button" data-op="detail" aria-label="${label}, ${dates}, ${info}" style="--lane:${color(tone)};background:var(--lane);width:${((end - start) * 100) / duration}%;margin-left:${(start * 100) / duration}%"><span role="tooltip"><b>${label}</b><br>${dates}<br>${info}</span></button></div></div>`;
+        })
+        .join('') +
+      '<div><span></span><div class="ticks"><i>Hoje · 18 out.</i>' +
+      [3, 10, 18, 26, 34, 41, 49, ...(duration > 56 ? [56, 63, 70].filter((d) => d < duration) : [])]
+        .map((d) => `<span style="left:${(100 * d) / duration}%">${dateLabel(d)}</span>`)
+        .join('') +
+      '</div></div></div></div><small class="production-key">' +
+      ['Em dia', 'Em revisão', 'Em risco', 'Início ou agendado']
+        .map((label, i) => dot([0, 1, 4, 2][i]) + label)
+        .join('　') +
+      '</small>'
+    );
+  };
   const tasks = [...names.slice(0, 8), 'Pique', 'Mira'].map((name, i) => ({
     name,
     stage: [2, 3, 2, 1, 3, 2, 0, 0, 4, 4][i],
@@ -956,21 +963,59 @@ export function studio(root, view, only = '', attachments = [], portal) {
     ['Pique', 14, 12, 12],
   ];
   if (view === 4) {
-    kpi('quantidade', 'Projetos ativos', '12', '↗ 5 desde março · 3 começam este mês', 80, 0);
-    kpi('prazo', 'Entregas no prazo', '87%', '↑ 9 pontos desde março · 13 de 15 marcos em dia', 87, 3);
-    kpi('ocupacao', 'Utilização', '82%', '↑ 12 pontos desde março · Meta de 80% · 2 acima', 82, 2);
-    kpi('revisoes', 'Revisões por projeto', '2,4', '↓ 0,7 desde março · Média antes da aprovação', 60, 1);
+    const indicator = (id, title, value, change, caption, path) =>
+      card(
+        id,
+        title,
+        3,
+        glyph(path) +
+          `<strong>${value}</strong><small class=good>${change} vs mar</small><small>${caption}</small>`,
+        'mini',
+      );
+    indicator(
+      'quantidade',
+      'Projetos ativos',
+      '12',
+      '↑ 5',
+      '3 começam neste mês',
+      'M2 20V5h8l2 3h8v3M2 20l3-9h17l-3 9z',
+    );
+    indicator(
+      'prazo',
+      'Entregas no prazo',
+      '87%',
+      '↑ 9 pontos',
+      '13 de 15 marcos no prazo',
+      'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 12l3 3 5-6',
+    );
+    indicator(
+      'ocupacao',
+      'Utilização',
+      '82%',
+      '↑ 12 pontos',
+      'Meta de 80% · 2 pessoas acima',
+      'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 5v7h6',
+    );
+    indicator(
+      'revisoes',
+      'Revisões por projeto',
+      '2,4',
+      '↓ 0,7',
+      'Média de rodadas até a aprovação',
+      'M3 3v5h6M3 8a10 10 0 0 1 17-2M21 21v-5h-6m6 0a10 10 0 0 1-17 2',
+    );
     card(
       'cronograma',
       'Cronograma de projetos',
       12,
-      tabs('Todos|Marca|Digital|Produção', [0, 1, 2, 3].map(timeline)),
+      '<small>28 set – 22 nov · hoje, 18 out</small>' +
+        tabs('Todos|Marca|Digital|Produção', [0, 1, 2, 3].map(timeline)),
     );
     card(
       'etapas',
       'Etapas dos projetos',
       12,
-      '<small>Arraste um cartão para mudar de etapa ou use o seletor.</small><small data-pipeline></small><div class="board"></div>',
+      '<small>Arraste um cartão para mudar de etapa.</small><small data-pipeline></small><div class="board"></div>',
     );
     card(
       'capacidade',
@@ -984,7 +1029,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'espera',
       'Aguardando clientes',
       4,
-      '<small>Arquivos enviados para aprovação · 2 há pelo menos 4 dias</small>' +
+      '<small>Arquivos para aprovação · rodadas de revisão</small>' +
+        badge('2 há 4 dias ou mais', 'warn') +
         list('Facas de embalagem|Amostra tipográfica|Manual da marca v3|Visual da campanha|Esboço da página')
           .map((x, i) =>
             row(
@@ -998,10 +1044,10 @@ export function studio(root, view, only = '', attachments = [], portal) {
                 '</small></div>',
               '<span class="rounds" role="img" aria-label="Rodadas de revisão">' +
                 [0, 1, 2]
-                  .map((j) => '<i class="' + (j < [2, 1, 2, 1, 1][i] ? 'filled' : '') + '"></i>')
+                  .map((j) => '<i class="' + (j < [3, 2, 2, 1, 1][i] ? 'filled' : '') + '"></i>')
                   .join('') +
                 '</span>',
-              ['5d', '4d', '2d', '1d', 'Hoje'][i],
+              badge(['5d', '4d', '2d', '1d', 'Hoje'][i], i < 2 ? 'bad' : i === 2 ? 'warn' : 'neutral'),
               button('Lembrar', 'remind'),
             ),
           )
@@ -1011,15 +1057,22 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'prazos',
       'Prazos da semana',
       4,
-      '<small data-count>0 de 6 concluídos</small>' + '<div data-deadlines></div>',
+      '<small>12 a 16 out · marque para concluir</small><small class="stag info" data-count>0 de 6 concluídos</small>' +
+        '<div data-deadlines></div>',
     );
     card(
       'margem',
       'Rentabilidade dos projetos',
       12,
-      '<label><input type="checkbox"> Apenas estouros</label><select aria-label="Ordem"><option>Menor margem</option><option>Maior estouro</option><option>Maior orçamento</option></select>' +
+      '<small>Orçamento, gastos e previsão na conclusão</small><div class=margin-controls><label><input type="checkbox" role="switch"> Acima do orçamento</label><select aria-label="Ordem"><option>Menor margem</option><option>Maior estouro</option><option>Maior orçamento</option></select></div>' +
         '<div data-totals></div>' +
-        '<div data-margin></div>',
+        '<div data-margin></div><small class=production-key>' +
+        dot(0) +
+        'Gasto　' +
+        dot(5) +
+        'Previsão até a conclusão　' +
+        dot(4) +
+        'Acima do orçamento</small>',
     );
   }
   const buckets = new Map();
@@ -1031,7 +1084,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
   }
   const menu = (title, html) =>
     '<details><summary>' +
-    ([2, 3].includes(view)
+    ([2, 3, 4].includes(view)
       ? glyph(
           {
             Cartões: 'M3 5h18l-7 8v6l-4 2v-8z',
@@ -1128,7 +1181,6 @@ export function studio(root, view, only = '', attachments = [], portal) {
     note = 0,
     scale = 1,
     page = 0,
-    balanced = false,
     drag = null;
   let notes = [
     'Retorno do cliente|<small>Há 20 min · Alex Reyes</small>O cliente aprovou a direção B. Refine os detalhes, prepare os arquivos finais e confirme a data de entrega até sexta-feira.',
@@ -1216,7 +1268,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
   }
   const topNames = list('Atelier|Lume|Nova|Halden|Forma|Kiln|Orbit|Sable|Mira|Vale|Ondo|Pique');
   const topDescriptions = list(
-    'Direção de marca|Sistema de embalagens|Lançamento da campanha|Redesign do site|Sistema tipográfico|Fotos de produto|Interface do app|Estratégia|Editorial|Site institucional|Identidade|Kit social',
+    'Direção de marca|Sistema de embalagens|Lançamento da campanha|Renovação do site|Sistema tipográfico|Fotos de produto|Interface do aplicativo|Estratégia|Editorial|Site institucional|Identidade|Kit social',
   );
   const archived = new Set();
   function topProjects() {
@@ -1836,14 +1888,14 @@ export function studio(root, view, only = '', attachments = [], portal) {
   const categories = list('Clientes|Propostas|Interno|Administração');
   const logged = [
     [162, 18, 22, 14],
-    [648, 58, 55, 39],
+    [684, 72, 96, 58],
   ];
   function hours() {
     const host = $('[data-hours]');
     if (!host) return;
     const active = $('.chosen', host)?.textContent === 'Mês' ? 1 : 0;
     host.innerHTML = tabs(
-      'Semana|Mês',
+      'Esta semana|Mês',
       logged.map((values) => {
         const total = sum(values),
           pct = values.map((v) => Math.round((100 * v) / total));
@@ -1856,21 +1908,22 @@ export function studio(root, view, only = '', attachments = [], portal) {
             names: categories,
             values: [...values],
             center: { label: 'Faturável', value: pct[0] + '%', unit: 'h' },
-            height: 245,
+            height: 200,
           }) +
           categories
             .map((c, i) =>
               row(
-                c + '<small>' + (i ? 'Não faturável' : 'Faturável') + '</small>',
+                dot(i),
+                '<div class=grow>' + c + '<small>' + (i ? 'Não faturável' : 'Faturável') + '</small></div>',
                 values[i] + 'h',
-                pct[i] + '%',
+                '<small>' + pct[i] + '%</small>',
               ),
             )
             .join('') +
-          '<small>Meta faturável 75% · ' +
+          '<div class=goal-label>Meta faturável de 75%<span>' +
           pct[0] +
-          '%</small>' +
-          bar(pct[0])
+          '%</span></div>' +
+          bar(pct[0], pct[0] >= 75 ? 3 : 2)
         );
       }),
       active,
@@ -1889,20 +1942,10 @@ export function studio(root, view, only = '', attachments = [], portal) {
     if (!$('[data-deadlines]')) return;
     deadlines.sort((a, b) => a[0] - b[0]);
     $('[data-deadlines]').innerHTML = deadlines
-      .map(([d, c, t, k, checked]) =>
+      .map(([d, c, t, k, checked], i) =>
         row(
-          '<label><input type="checkbox" ' +
-            (checked ? 'checked' : '') +
-            '> ' +
-            days[d] +
-            ' · ' +
-            (12 + d) +
-            ' out<small>' +
-            escapeHTML(c) +
-            ' · ' +
-            escapeHTML(t) +
-            '</small></label>',
-          k,
+          `<span class=day-num><small>${days[d].slice(0, 3)}</small>${12 + d}</span><label class=grow><input type=checkbox ${checked ? 'checked' : ''}><span>${escapeHTML(c)} · ${escapeHTML(t)}</span></label>`,
+          badge(k, ['warn', 'info', 'info', 'purple', 'neutral', 'good'][i] || 'info'),
         ),
       )
       .join('');
@@ -1914,6 +1957,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
     $('[data-count]').textContent =
       boxes.filter((x) => x.checked).length + ' de ' + boxes.length + ' concluídos';
   }
+  let balanceTimer;
   function heat() {
     if (!$('[data-heat]')) return;
     const matrix = [
@@ -1924,36 +1968,31 @@ export function studio(root, view, only = '', attachments = [], portal) {
       [84, 90, 86, 98, 108, 96, 82, 70],
       [40, 52, 70, 92, 88, 64, 48, 40],
     ];
-    if (balanced) [98, 84, 98, 94, 88, 84].forEach((v, i) => (matrix[i][2] = v));
+    const chip = (text, v) => badge(text, v > 100 ? 'bad' : v > 85 ? 'warn' : v >= 60 ? 'info' : 'neutral');
+    const people = [1, 0, 4, 5, 2, 3];
+    const roles = list(
+      'Designer de marca|Gerente do estúdio|Líder digital|Designer de marca|Desenvolvedor|Produtora',
+    );
     const rows = matrix.map((values, i) => [
-      avatar([1, 0, 4, 5, 2, 3][i]) +
-        team[[1, 0, 4, 5, 2, 3][i]] +
-        '<small>' +
-        [
-          'Design de marca',
-          'Gerência',
-          'Liderança digital',
-          'Design de marca',
-          'Desenvolvimento',
-          'Produção',
-        ][i] +
-        '</small>',
-      ...values.map(
-        (v) =>
-          '<span class="heat" style="--tone:' +
-          color(v > 100 ? 4 : v > 85 ? 2 : v >= 60 ? 3 : 0) +
-          '">' +
-          v +
-          '%</span>',
-      ),
+      `<div class=identity>${avatar(people[i])}<div>${team[people[i]]}<small>${roles[i]}</small></div></div>`,
+      ...values.map((v) => chip(v + '%', v)),
     ]);
-    rows.push(['Média', ...matrix[0].map((_, j) => Math.round(sum(matrix.map((r) => r[j])) / 6) + '%')]);
+    rows.push([
+      'Média da equipe',
+      ...matrix[0].map((_, j) => {
+        const v = Math.round(sum(matrix.map((r) => r[j])) / 6);
+        return chip(v + '%', v);
+      }),
+    ]);
     $('[data-heat]').innerHTML =
-      '<small>Menos de 60% · 60–85% · 85–100% · Acima de 100%</small>' +
+      '<div class=heat-key>' +
+      chip('&lt;60', 50) +
+      chip('60–85', 70) +
+      chip('85–100', 95) +
+      chip('Acima', 101) +
+      '</div>' +
       table('Pessoa|S40|S41|S42|S43|S44|S45|S46|S47', rows) +
-      '<small>S42 · ' +
-      (balanced ? 'Carga redistribuída' : 'Alex e Jon acima da capacidade') +
-      '</small>';
+      '<div class=heat-note>⚠ Esta semana (S42) · Alex e Jon acima da capacidade</div>';
   }
   function margins() {
     const s = by('margem');
@@ -1962,23 +2001,34 @@ export function studio(root, view, only = '', attachments = [], portal) {
     const margin = (x) => Math.round((100 * (x[1] - x[3])) / x[1]);
     const total = [1, 2, 3].map((i) => sum(projects.map((x) => x[i])));
     $('[data-totals]').innerHTML = stats(
-      ['Orçamento', money(total[0]) + ' mil'],
-      ['Gasto', money(total[1]) + ' mil'],
+      ['Orçamento total', money(total[0]) + ' mil'],
+      ['Gasto até agora', money(total[1]) + ' mil'],
       ['Previsão', money(total[2]) + ' mil'],
-      ['Margem', Math.round((100 * (total[0] - total[2])) / total[0]) + '%'],
+      ['Margem média', Math.round((100 * (total[0] - total[2])) / total[0]) + '%'],
     );
     const rows = projects
       .filter((x) => !$('input', s).checked || margin(x) < 0)
       .sort((a, b) => (k === 2 ? b[1] - a[1] : k ? b[3] - b[1] - a[3] + a[1] : margin(a) - margin(b)));
     $('[data-margin]').innerHTML = table(
-      'Projeto|Orçamento|Gasto até agora|Previsão|Margem',
-      rows.map((x) => [
-        x[0] + '<small>' + (x[4] || tasks.find((t) => t.name === x[0])?.project || '') + '</small>',
-        money(x[1]) + ' mil',
-        bar((x[2] / x[1]) * 100, margin(x) < 0 ? 4 : 0) + money(x[2]) + ' mil',
-        money(x[3]) + ' mil',
-        margin(x) + '%',
-      ]),
+      'Projeto|Orçamento|Gasto · Previsão|Previsão|Margem',
+      rows.map((x) => {
+        const i = tasks.findIndex((t) => t.name === x[0]);
+        const job = jobsTimeline[i];
+        const info = x[5]
+          ? x[5] + ' · Agendado'
+          : job
+            ? ['', 'Marca', 'Digital', 'Produção'][job[1]] + ' · ' + job[4]
+            : 'Marca · Entregue';
+        const scale = Math.max(x[1], x[3]);
+        const pct = margin(x);
+        return [
+          x[0] + ' — ' + (x[4] || tasks[i]?.project || '') + '<small>' + info + '</small>',
+          money(x[1]) + ' mil',
+          `<div class=track><i style="width:${(100 * x[2]) / scale}%;background:${color(0)}"></i><i style="width:${(100 * (x[3] - x[2])) / scale}%;background:${pct < 0 ? color(4) : '#bfd4db'}"></i></div><small>${money(x[2])} mil gastos</small>`,
+          money(x[3]) + ' mil',
+          badge((pct > 0 ? '+' : '') + pct + '%', pct < 0 ? 'bad' : 'good'),
+        ];
+      }),
     );
   }
   function edit(title, fields, save, description = '') {
@@ -2165,7 +2215,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
             description = escapeHTML(project);
           jobsTimeline.push([description, kinds.indexOf(kind) + 1, start, end, 'Agendado', 0, 2, name]);
           tasks.push({ name: client, stage: 0, project: description, due: dateLabel(end) });
-          projects.push([name, budget, 0, budget, description]);
+          projects.push([name, budget, 0, budget, description, kind]);
           all('.pane', by('cronograma')).forEach((pane, i) => (pane.innerHTML = timeline(i)));
           $('[data-op=tab]', by('cronograma')).click();
           $('strong', by('quantidade')).textContent = jobsTimeline.length + 4;
@@ -2173,7 +2223,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
           board();
           margins();
         },
-        'O projeto aparece no cronograma, no briefing e na rentabilidade.',
+        'O projeto aparece no cronograma, na etapa de escopo e na rentabilidade.',
       );
     }
     if (text === 'Registrar horas')
@@ -2224,6 +2274,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
   }
   const billText = (x) => [x.id, x.name, money(x.amount), x.date, x.paid ? 'Pago' : 'Pendente'].join(' · ');
 
+  const owners = [[1, 0], [3, 0], [4, 2], [2, 0], [1], [2, 4, 1], [3], [0, 5], [3, 0], [1]];
   function board() {
     if (!$('.board')) return;
     $('[data-pipeline]').textContent =
@@ -2231,11 +2282,11 @@ export function studio(root, view, only = '', attachments = [], portal) {
     $('.board').innerHTML = columns
       .map(
         (name, i) =>
-          `<div data-column="${i}"><small>${name} · ${tasks.filter((t) => t.stage === i).length}</small>` +
+          `<div data-column="${i}"><small>${name}<span>${tasks.filter((t) => t.stage === i).length}</span></small>` +
           tasks
             .map((t, j) =>
               t.stage === i
-                ? `<article draggable="true" data-task="${j}"><b></b><p>${t.project || ''}${t.name === 'Nova' ? ' · Em risco' : ''}</p><p>${avatar(j)} ${t.due || ''}</p><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
+                ? `<article draggable="true" data-task="${j}"><b></b> ${t.name === 'Nova' && i !== 4 ? badge('Em risco', 'bad') : ''}<p>${t.project}</p><div>${(owners[j] || [0]).map(avatar).join('')}<small>${i === 4 ? badge('Concluído') : t.due === 'Concluído' ? 'Sem data' : t.due}</small></div><select aria-label="Etapa do projeto">${columns.map((x, k) => '<option ' + (i === k ? 'selected' : '') + '>' + x + '</option>').join('')}</select></article>`
                 : '',
             )
             .join('') +
@@ -2748,7 +2799,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
       };
     }
     if (op === 'remind') {
-      b.textContent = 'Lembrete registrado';
+      b.textContent = view === 4 ? 'Lembrado' : 'Lembrete registrado';
       b.disabled = true;
     }
     if (op === 'region') {
@@ -2839,9 +2890,12 @@ export function studio(root, view, only = '', attachments = [], portal) {
       }
     }
     if (op === 'balance') {
-      balanced = !balanced;
-      b.textContent = balanced ? 'Restaurar' : 'Reequilibrar';
-      heat();
+      const note = $('.heat-note', s);
+      note.textContent = 'Sugestões de reequilíbrio enviadas para Olivia · demonstração';
+      clearTimeout(balanceTimer);
+      balanceTimer = setTimeout(() => {
+        note.textContent = '⚠ Esta semana (S42) · Alex e Jon acima da capacidade';
+      }, 3500);
     }
     if (b.closest('.tools details')) b.closest('details').open = false;
   };

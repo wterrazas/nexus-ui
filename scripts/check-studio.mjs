@@ -175,6 +175,26 @@ try {
       await expect(p.locator('[data-op=series-2]:visible')).toHaveAttribute('aria-pressed', 'false');
       await select('comparativo', 'Lucro');
     }
+    if (n === 4) {
+      const card = (key) => p.locator('[data-key="' + key + '"]');
+      const choose = async (key, name) => card(key).getByRole('button', { name, exact: true }).click();
+      await choose('cronograma', 'Digital');
+      await expect(p.locator('.lane:visible')).toHaveCount(3);
+      await choose('cronograma', 'Todos');
+      await choose('tempo', 'Mês');
+      await expect(p.locator('[data-hours] .pane:visible')).toContainText('910 h');
+      await choose('tempo', 'Esta semana');
+      await choose('capacidade', 'Reequilibrar');
+      await expect(p.locator('.heat-note')).toContainText('Olivia');
+      await expect(p.locator('[data-heat]')).toContainText('118%');
+      await card('espera').locator('button').first().click();
+      await expect(card('espera').locator('button').first()).toBeDisabled();
+      const toggle = card('margem').locator('input');
+      await toggle.check();
+      await expect(p.locator('[data-margin] tbody tr')).toHaveCount(3);
+      await expect(p.locator('[data-totals]')).toContainText('$350 mil');
+      await toggle.uncheck();
+    }
     await checkRecords(p, n);
     if (n === 1) await checkFiles(p);
     if (n === 1) {

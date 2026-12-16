@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+A Visão geral 4 usa AV-M007 em /catalogo/relatorios/paineis/painel-de-indicadores. Preservar o seletor de etapa acessível além do arraste e o cálculo do cronograma ao incluir um projeto. Reequilibrar simula a confirmação observada no Avava e não altera a matriz de capacidade.
+
 Visão geral 3 usa AV-M006 na rota /catalogo/relatorios/paineis/painel-de-projetos. Preservar os atributos data-land de world.svg e as coordenadas dos marcadores na projeção Robinson. O mapa é incorporado ao exportar AV-M006/mapa. Verificar os 12 cartões com node scripts/check-studio.mjs.
 
 Para a Visão geral 2, use AV-M005 e as 13 chaves de studio.js. Confira o tema claro com 1.518 px de conteúdo, o escuro, RTL e o modo estreito. A demonstração de distribuição automática reproduz as 151 h observadas no Avava, embora as 4 tarefas somem 23 h e o estado inicial mostre 125 h. A atribuição manual soma as horas de cada tarefa.
