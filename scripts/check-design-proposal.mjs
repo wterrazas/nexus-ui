@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
@@ -4740,11 +4740,8 @@ try {
   await page.getByRole('button', { name: 'Salvar alteração' }).click();
   await expect(page.locator('main [role="status"]').first()).toHaveText('Alteração salva.');
   await expect(page.getByRole('button', { name: 'Indisponível' })).toBeDisabled();
-  const buttonSource = page.locator('#exemplo-solidos .component-source');
-  await buttonSource.locator('summary').press('Enter');
-  await buttonSource.getByRole('button', { name: 'Copiar trecho HTML' }).click();
-  await expect(buttonSource.getByRole('status')).toHaveText('Trecho HTML copiado.');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /<button/);
+  await expect(page.locator('.component-source')).toHaveCount(0);
+  await expect(page.locator('[data-nexus-component]').first()).toBeAttached();
   await audit();
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await expect(page.getByRole('heading', { name: 'Exemplos e variantes de referência' })).toBeVisible();
@@ -4756,11 +4753,8 @@ try {
   await audit();
   await open(tipografia.route);
   await checkTypography(page);
-  const typeSource = page.locator('#exemplo-codigo .component-source');
-  await typeSource.locator('summary').press('Enter');
-  await typeSource.getByRole('button', { name: 'Copiar trecho HTML' }).click();
-  await expect(typeSource.getByRole('status')).toHaveText('Trecho HTML copiado.');
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /<pre tabindex="0"/);
+  await expect(page.locator('.component-source')).toHaveCount(0);
+  await expect(page.locator('[data-nexus-component]').first()).toBeAttached();
   await audit();
 
   await open(routes.form);
@@ -4812,10 +4806,8 @@ try {
 
   await open(abas.route);
   await checkTabs(page);
-  const code = page.locator('#exemplo-abas details');
-  await code.locator('summary').click();
-  await code.getByRole('button', { name: 'Copiar trecho HTML' }).click();
-  await expect(code.getByRole('status')).toHaveText('Trecho HTML copiado.');
+  await expect(page.locator('.component-source')).toHaveCount(0);
+  await expect(page.locator('[data-nexus-component]').first()).toBeAttached();
   await audit();
 
   await open(sanfona.route);
@@ -4852,10 +4844,8 @@ try {
   await open(carrossel.route);
   await checkCarouselVariants(page, audit);
   await checkCarouselMountWithFocus(page);
-  const source = page.locator('#exemplo-legendas details.component-source');
-  await source.locator('summary').press('Enter');
-  await source.getByRole('button', { name: 'Copiar trecho HTML' }).click();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /data-nexus-carousel/);
+  await expect(page.locator('.component-source')).toHaveCount(0);
+  await expect(page.locator('[data-nexus-component]').first()).toBeAttached();
   await page.getByRole('link', { name: 'Ver exemplos e variantes de referência' }).click();
   await expect(page.getByText('5 exemplos e 16 variantes.')).toBeVisible();
   await page.getByRole('link', { name: 'Abrir demonstração' }).first().click();
@@ -4925,14 +4915,12 @@ try {
   try {
     for (const family of downloadableFamilies) {
       await open(family.route + (dashboardFamilies.includes(family) || family === indicatorDashboard ? "?exemplos=1" : ""));
-      const [artifact] = await Promise.all([
-        page.waitForEvent('download'),
-        page.getByRole('link', { name: 'Baixar exemplos em HTML' }).click(),
-      ]);
       const filename = 'nexus-' + family.id + '.html';
-      assert.equal(artifact.suggestedFilename(), filename);
       const file = join(downloadsDirectory, filename);
-      await artifact.saveAs(file);
+      const url=await page.locator('[data-nexus-template]').getAttribute('data-nexus-template');
+      const response=await page.request.get(origin+url);
+      assert.ok(response.ok());
+      await writeFile(file,await response.body());
       artifacts.set('/' + filename, file);
       const consumer = await standalone.newPage();
       consumer.setDefaultTimeout(10_000);

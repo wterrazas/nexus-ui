@@ -30,22 +30,25 @@ try {
     const count = await p.locator('.apps section').count();
     console.log(i, route.label, count);
     expect(count).toBe([3, 3, 2, 2, 7, 2][i]);
-    await expect(p.locator('.apps [data-portal-only]')).toHaveCount(count + 1);
+    await expect(
+      p.locator('.studio[data-nexus-component],.studio section[data-nexus-component]'),
+    ).toHaveCount(count + 1);
     if (process.env.APP_CAPTURE) await p.locator('.apps').screenshot({ path: '/tmp/nx' + i + '.jpg' });
     const demo = await browser.newPage();
     demo.on('pageerror', (e) => errors.push(e.message));
     await p.bringToFront();
-    for (const [j, trigger] of (await p.locator('.apps [data-portal-only]').all()).entries()) {
-      await trigger.click();
-      const copy = p.locator('.studio-source .btn-primary');
-      await expect(copy).toBeEnabled();
-      if (!j) await copy.click();
-      const code = j
-        ? await p.locator('.studio-source code').textContent()
-        : await p.evaluate(() => navigator.clipboard.readText());
-      expect(code.includes('data-portal-only')).toBe(false);
-      await demo.setContent(code);
-      await expect(demo.locator('.apps section')).toHaveCount(j ? 1 : count);
+    await expect(p.locator('.studio-source,[data-portal-only]')).toHaveCount(0);
+    const keys = await p
+      .locator('.studio section')
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
+    for (const [i, key] of ['', ...keys].entries()) {
+      const fragment = await p.evaluate(
+        async (id) => (await import('/studio-docs.js')).exportComponent(id),
+        key,
+      );
+      expect(fragment.includes('data-portal-only')).toBe(false);
+      await demo.setContent(fragment);
+      await expect(demo.locator('.apps section')).toHaveCount(i ? 1 : count);
       expect(errors).toEqual([]);
       await p.keyboard.press('Escape');
     }

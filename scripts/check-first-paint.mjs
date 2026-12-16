@@ -33,7 +33,7 @@ try {
           await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
           assert.equal(await page.locator('html').getAttribute('data-bs-theme'), expected);
           assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor),
-            expected === 'light' ? 'rgb(238, 241, 245)' : 'rgb(17, 18, 25)');
+            expected === 'light' ? 'rgb(231, 236, 242)' : 'rgb(17, 18, 25)');
         } finally { gate.resolve(); }
         const active = page.locator('#catalog-nav .menu-section > a[aria-current]');
         await active.waitFor();

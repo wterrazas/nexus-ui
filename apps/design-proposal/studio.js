@@ -1,5 +1,5 @@
 // This renderer is serialized into the standalone examples. Keep dependencies local.
-export function studio(root, view, only = '', attachments = []) {
+export function studio(root, view, only = '', attachments = [], portal) {
   const $ = (sel, parent = root) => parent.querySelector(sel);
   const all = (sel, parent = root) => [...parent.querySelectorAll(sel)];
   const list = (s) => s.split('|');
@@ -127,7 +127,12 @@ export function studio(root, view, only = '', attachments = []) {
         v == null
           ? '—'
           : (count ? '' : '$') + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (count ? '' : 'k');
-      const palette = [dark ? '#96dce6' : '#308c9f', ink, '#b5a4ee', '#f8b356'];
+      const palette = [
+        dark || view === 1 ? '#95dce7' : '#308c9f',
+        view === 1 && !dark ? '#1b2433' : ink,
+        '#b5a4ee',
+        '#f8b356',
+      ];
       const options = {
         chart: {
           type: donut ? 'donut' : type,
@@ -279,14 +284,16 @@ export function studio(root, view, only = '', attachments = []) {
       'lancamento',
       'Projeto atual',
       4,
-      `<span class="badge-state">Em dia</span><div class="poster-body"><strong>Lançamento de produto</strong>Estratégia · Design · Entrega<div class="gauges">${['Entrega', 'Capacidade', 'Orçamento'].map((label, i) => `<div>${ring([87, 72, 64][i] + '%', '', [[87, 72, 64][i], 100 - [87, 72, 64][i]], ['#9adfe7', '#ffffff20'])}${label}<small>${['Em dia', 'Este mês', 'Usado'][i]}</small></div>`).join('')}</div></div>`,
+      `<span class="badge-state">Em dia</span><button class="round" aria-label="Abrir projeto" data-op="launch"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button><div class="poster-body"><strong>Lançamento de produto</strong>Estratégia · Design · Entrega<div class="gauges">${['Entrega', 'Capacidade', 'Orçamento'].map((label, i) => `<div>${ring([87, 72, 64][i] + '%', '', [[87, 72, 64][i], 100 - [87, 72, 64][i]], ['#9adfe7', '#ffffff20'])}${label}<small>${['Em dia', 'Este mês', 'Usado'][i]}</small></div>`).join('')}</div></div>`,
       'poster',
     );
     card(
       'orcamento',
       'Orçamento da campanha',
       4,
-      stat('Total', '$48 mil', 'Atelier · Direção de marca · No plano') +
+      '<div class="budget-head"><span aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h16M3 5v14h18V8H3m13 5h1"/></svg></span>' +
+        stat('Total', '$48 mil') +
+        '<button aria-label="Ver faturas" data-op="budget"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div><p>Atelier · Direção de marca <b>No plano</b></p>' +
         bar(64) +
         stats(['Gasto', '$30,7 mil'], ['Disponível', '$17,3 mil']),
       'mint',
@@ -296,14 +303,14 @@ export function studio(root, view, only = '', attachments = []) {
       'Arquivos e aprovações',
       4,
       '<small data-approved>0 / 3 aprovados</small>' +
-        button('Ver todos', 'files') +
+        button('Ver todos →', 'files') +
         ['Manual da marca', 'Resumo da campanha', 'Biblioteca de ativos']
           .map((name, i) =>
             row(
               '<span class="file">' + ['PDF', 'DOCX', 'ZIP'][i] + '</span>',
               `<div class="grow">${name}<small>${['12,4', '8,1', '284'][i]} MB · ${['3 nov', '1 nov', '26 out'][i]}</small></div>`,
               button('Aprovar', 'approve'),
-              button('···', 'file'),
+              button('···', 'file').replace('<button', '<button aria-label="Ações de ' + name + '"'),
             ),
           )
           .join(''),
@@ -313,26 +320,37 @@ export function studio(root, view, only = '', attachments = []) {
       'responsavel',
       'Responsável pelo projeto',
       4,
-      row(avatar(1), '<div>Alex Reyes<small>Diretor criativo</small></div>', button('✉', 'contact')),
+      row(
+        avatar(1),
+        '<div>Alex Reyes<small>Diretor criativo</small></div>',
+        button(
+          '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16a9 9 0 1 1 5 4L3 21Z"/></svg>',
+          'contact',
+          'round',
+        ).replace('<button', '<button aria-label="Conversar com Alex"'),
+      ),
     );
     card(
       'calendario',
       'Dezembro de 2026',
       4,
       '<div data-calendar></div><small>AGENDA</small><p data-day>Revisão de direção criativa · 15:00</p>' +
-        button('Agendar revisão', 'new', 'solid'),
+        button('Agendar revisão →', 'new', 'solid'),
     );
     card(
       'relatorio',
       'Relatório do estúdio',
       12,
-      '<small>Este mês · Todos os projetos · Variação sobre o mês anterior</small>' +
-        button('Atualizar', 'refresh') +
+      '<small>Este mês · Todos os projetos</small>' +
+        button(
+          '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5"/></svg> Atualizar',
+          'refresh',
+        ) +
         stats(
-          ['Receita', '$412.600', '↗ 18%'],
-          ['Novos projetos', '24', '↗ 9%'],
-          ['Horas faturáveis', '1.436h', '↘ 4%'],
-          ['Clientes ativos', '38', '↗ 41%'],
+          ['Receita', '$412.600', '↗ 18% em relação ao mês anterior'],
+          ['Novos projetos', '24', '↗ 9% em relação ao mês anterior'],
+          ['Horas faturáveis', '1.436h', '↘ 4% em relação ao mês anterior'],
+          ['Clientes ativos', '38', '↗ 41% em relação ao mês anterior'],
         ),
     );
     card(
@@ -390,15 +408,20 @@ export function studio(root, view, only = '', attachments = []) {
         'Ana Petit adicionou 12 fotos à biblioteca',
         'Olivia Lane enviou a fatura INV-1042',
       ]
-        .map((s, i) => row('• ' + s, '<small>' + [14, 12, 11, 9][i] + ':20</small>'))
-        .join('') + button('Mostrar tudo', 'detail'),
+        .map((s, i) =>
+          row('<span>' + s + '</span><small>' + ['14:02', '12:40', '11:15', '09:30'][i] + '</small>'),
+        )
+        .join('') + button('Mostrar tudo →', 'detail'),
     );
     card('projetos', 'Principais projetos', 8, '<div data-top></div>');
     card(
       'notas',
       'Notas diárias',
       4,
-      '<div data-note></div>' + button('‹', 'prev') + button('›', 'next') + button('Abrir notas', 'detail'),
+      '<div data-note></div>' +
+        button('‹', 'prev') +
+        button('›', 'next') +
+        button('Abrir notas', 'detail', 'solid'),
     );
   }
   if (view === 2) {
@@ -873,10 +896,10 @@ export function studio(root, view, only = '', attachments = []) {
   root.innerHTML =
     (only
       ? ''
-      : `<header><h1>${header}</h1><small>${view === 1 ? '14 a 19 de dezembro de 2026' : 'Visão geral ' + view + ' · Dezembro de 2026'}</small>
+      : `<header><h1>${header}</h1><small>${view === 1 ? 'Seg, 14 dez – Sáb, 19 dez 2026' : 'Visão geral ' + view + ' · Dezembro de 2026'}</small>
     <div class="tools">${
       view === 1
-        ? '<small>● 10 projetos ativos</small><small data-total>● 3 aprovações</small>' +
+        ? '<button data-op="launch">10 projetos ativos</button><button data-op="goto-files" data-total>3 aprovações</button>' +
           button('Revisão às 15:00', 'new', 'solid')
         : menu(
             'Cartões',
@@ -911,12 +934,33 @@ export function studio(root, view, only = '', attachments = []) {
     modal = $('dialog form div');
   const by = (id) => $('[data-key="' + id + '"]');
   const say = (s, msg) => ($('output', s).textContent = msg);
+  let anchor;
   const open = (title, body) => {
+    dialog.classList.remove('action-list');
+    dialog.style.removeProperty('left');
+    dialog.style.removeProperty('top');
     modal.innerHTML = '<h2></h2>' + body;
     $('h2', modal).textContent = title;
     dialog.returnValue = '';
-    dialog.showModal();
+    if (
+      view === 1 &&
+      anchor?.matches('[data-op=file],[data-op^="bill-"],[data-op^="project-"]') &&
+      body.startsWith('<button')
+    ) {
+      const rect = anchor.getBoundingClientRect();
+      dialog.classList.add('action-list');
+      dialog.showModal();
+      dialog.style.left =
+        Math.max(8, Math.min(innerWidth - dialog.offsetWidth - 8, rect.right - dialog.offsetWidth)) + 'px';
+      dialog.style.top =
+        (rect.bottom + dialog.offsetHeight + 10 < innerHeight
+          ? rect.bottom + 5
+          : Math.max(6, rect.top - dialog.offsetHeight - 5)) + 'px';
+    } else dialog.showModal();
   };
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog && dialog.classList.contains('action-list')) dialog.close();
+  });
   const download = (name, content) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
@@ -924,14 +968,14 @@ export function studio(root, view, only = '', attachments = []) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  let date = new Date(2026, 11, 15),
+  let date = new Date(2026, 11, 16),
     note = 0,
     scale = 1,
     page = 0,
     balanced = false,
     drag = null;
   let notes = [
-    'Retorno do cliente|<small>Há 20 min · Alex Reyes</small>A direção B foi aprovada. Finalizar os arquivos e enviar até sexta-feira.',
+    'Retorno do cliente|<small>Há 20 min · Alex Reyes</small>O cliente aprovou a direção B. Refine os detalhes, prepare os arquivos finais e confirme a data de entrega até sexta-feira.',
     'Impressão da Lume|<small>Há 3 h · Ana Petit</small>Enviar as facas finais até terça ao meio-dia. Usar sangria de 3 mm em todos os painéis.',
     'Retrospectiva|<small>Ontem · Olivia Lane</small>Reunir a equipe para revisar as próximas entregas.',
   ];
@@ -943,8 +987,8 @@ export function studio(root, view, only = '', attachments = []) {
       offset = (new Date(y, m, 1).getDay() + 6) % 7;
     $('h2', c).textContent = date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
     $('[data-calendar]', c).innerHTML =
-      button('‹', 'back') +
-      button('›', 'forward') +
+      button('‹', 'back').replace('<button', '<button aria-label="Mês anterior"') +
+      button('›', 'forward').replace('<button', '<button aria-label="Próximo mês"') +
       '<div class="days">' +
       [...'STQQSSD'].map((d) => '<small>' + d + '</small>').join('') +
       items(42, (i) => {
@@ -956,12 +1000,14 @@ export function studio(root, view, only = '', attachments = []) {
         );
       }) +
       '</div>';
+    const today = y === 2026 && m === 11 && date.getDate() === 16;
+    $('.days .chosen', c)?.setAttribute('aria-current', 'date');
+    $('[data-calendar]', c).nextElementSibling.textContent =
+      'AGENDA · ' + (today ? 'HOJE' : date.toLocaleDateString('pt-BR'));
     $('[data-day]', c).textContent =
-      date.toLocaleDateString('pt-BR') +
-      (reviews.get(date.toDateString()) ||
-        (y === 2026 && m === 11 && date.getDate() === 15
-          ? ' · Revisão de direção criativa às 15:00'
-          : ' · Agenda disponível'));
+      reviews.get(date.toDateString()) || (today ? 'Revisão de direção criativa' : 'Agenda disponível');
+    if (today && !reviews.has(date.toDateString()))
+      $('[data-day]', c).insertAdjacentHTML('beforeend', '<small>15:00 – 16:00 · Alex, Olivia, Jon</small>');
   }
   function showNote() {
     if (!by('notas')) return;
@@ -974,7 +1020,7 @@ export function studio(root, view, only = '', attachments = []) {
         '</small><h3>' +
         notes[note].replace('|', '</h3><p>') +
         '</p>' +
-        button('Dispensar', 'dismiss')
+        button('×  Dispensar', 'dismiss')
       : 'Sem notas';
   }
   const escapeHTML = (value) =>
@@ -1002,15 +1048,15 @@ export function studio(root, view, only = '', attachments = []) {
       table(
         'Cliente|Fatura|Valor|Data|Estado|Ações',
         bills.map((x, i) => [
-          avatar(i) + x.name,
+          '<span class="initial tone' + i + '">' + ['LS', 'AT', 'NA', 'HC'][i] + '</span>' + x.name,
           x.id,
           money(x.amount),
           x.date,
-          x.paid ? 'Pago' : 'Pendente',
+          '<span class="state tone' + (x.paid ? 0 : 1) + '">' + (x.paid ? 'Pago' : 'Pendente') + '</span>',
           button('···', 'bill-' + i).replace('<button', '<button aria-label="Ações de ' + x.id + '"'),
         ]),
       ) +
-      button('Ver todas', 'all-bills');
+      button('Ver todas →', 'all-bills');
   }
   const topNames = list('Atelier|Lume|Nova|Halden|Forma|Kiln|Orbit|Sable|Mira|Vale|Ondo|Pique');
   const topDescriptions = list(
@@ -1019,12 +1065,22 @@ export function studio(root, view, only = '', attachments = []) {
   const archived = new Set();
   function topProjects() {
     if (!$('[data-top]')) return;
+    const progress = [87, 54, 38, 12, 71, 93, 30, 41, 100, 63, 22, 100];
     const rows = topNames
       .map((x, i) => [
         x + '<small>' + topDescriptions[i] + '</small>',
-        avatar(i) + avatar(i + 1),
-        bar([87, 54, 38, 12, 71, 93, 30, 41, 100, 63, 22, 100][i], i),
-        ['Em dia', 'Em revisão', 'Em risco', 'Início', 'Em dia', 'Entregue'][i % 6],
+        avatar(i) + avatar(i + 1) + ([0, 2].includes(i) ? avatar(i + 2) : ''),
+        '<div class="progress-cell">' +
+          bar(progress[i], [0, 1, 4, 5, 0, 3][i % 6]) +
+          '<small>' +
+          progress[i] +
+          '%</small>' +
+          '</div>',
+        '<span class="state tone' +
+          [0, 2, 3, 4, 0, 5][i % 6] +
+          '">' +
+          ['Em dia', 'Em revisão', 'Em risco', 'Início', 'Em dia', 'Entregue'][i % 6] +
+          '</span>',
         button('···', 'project-' + i).replace('<button', '<button aria-label="Ações de ' + x + '"'),
       ])
       .filter((_, i) => !archived.has(i));
@@ -1033,7 +1089,7 @@ export function studio(root, view, only = '', attachments = []) {
       '<small>' +
       rows.length +
       ' projetos</small>' +
-      button('Todos os projetos', 'all-projects') +
+      button('Todos os projetos →', 'all-projects') +
       (rows.length > 6
         ? tabs(
             '1|2',
@@ -1050,6 +1106,18 @@ export function studio(root, view, only = '', attachments = []) {
             ),
           )
         : table(heading, rows));
+    const pages = $('[data-top] .segments');
+    if (pages) {
+      pages.insertAdjacentHTML(
+        'afterbegin',
+        button('‹', 'page-back').replace('<button', '<button aria-label="Página anterior"'),
+      );
+      pages.insertAdjacentHTML(
+        'beforeend',
+        button('›', 'page-next').replace('<button', '<button aria-label="Próxima página"'),
+      );
+      pages.firstElementChild.disabled = true;
+    }
   }
   let target = 80000;
   function goal() {
@@ -2088,16 +2156,44 @@ export function studio(root, view, only = '', attachments = []) {
     if (!e.target.closest('.tools')) all('.tools details').forEach((d) => (d.open = false));
     const b = e.target.closest('button[data-op]');
     if (!b) return;
+    anchor = b;
     const op = b.dataset.op,
       s = b.closest('section'),
       text = b.textContent;
     const select = () => {
       all('[data-op="' + op + '"]', s).forEach((x) => x.classList.toggle('chosen', x === b));
     };
+    if (view === 1) {
+      if (op === 'goto-files') by('aprovacoes')?.scrollIntoView({ behavior: 'smooth' });
+      if (op === 'page-back' || op === 'page-next')
+        all('[data-op=tab]', b.parentNode)[op === 'page-next' ? 1 : 0].click();
+      const destination = {
+        launch: 'relatorios/comercio/grade-de-projetos',
+        budget: 'paginas/faturas/lista',
+        new: 'aplicacoes/agenda',
+        files: 'aplicacoes/arquivos',
+        contact: 'aplicacoes/conversas',
+        'all-bills': 'paginas/faturas/lista',
+        'all-projects': 'relatorios/comercio/grade-de-projetos',
+        detail: s === by('atividade') ? 'aplicacoes/conversas' : null,
+      }[op];
+      if (portal && destination) {
+        location.assign('/catalogo/' + destination);
+        return;
+      }
+      if (!portal && ['launch', 'budget'].includes(op))
+        listDialog(op === 'launch' ? 'Projeto atual' : 'Orçamento da campanha', [
+          op === 'launch' ? 'Lançamento de produto · 87%' : '$48 mil · 64% usado',
+        ]);
+    }
     if (op === 'tab') {
-      const buttons = [...b.parentNode.children],
+      const buttons = all('[data-op=tab]', b.parentNode),
         idx = buttons.indexOf(b);
       buttons.forEach((x) => x.classList.toggle('chosen', x === b));
+      if (s === by('projetos') && view === 1) {
+        b.parentNode.firstElementChild.disabled = idx === 0;
+        b.parentNode.lastElementChild.disabled = idx === 1;
+      }
       all(':scope > .pane', b.parentNode.parentNode).forEach((p, i) => (p.hidden = i !== idx));
     }
     if (op === 'sort') {
@@ -2166,7 +2262,13 @@ export function studio(root, view, only = '', attachments = []) {
     if (op.startsWith('bill-')) {
       const x = bills[idx];
       actionsDialog(x.id, [
-        ['Ver fatura', () => listDialog(x.id, [billText(x)])],
+        [
+          'Ver fatura',
+          () =>
+            portal
+              ? location.assign('/catalogo/paginas/faturas/visualizar')
+              : listDialog(x.id, [billText(x)]),
+        ],
         [
           x.paid ? 'Marcar como pendente' : 'Marcar como paga',
           () => {
@@ -2191,7 +2293,13 @@ export function studio(root, view, only = '', attachments = []) {
       );
     if (op.startsWith('project-'))
       actionsDialog(topNames[idx], [
-        ['Ver projeto', () => listDialog(topNames[idx], [topDescriptions[idx], b.closest('tr').innerText])],
+        [
+          'Ver projeto',
+          () =>
+            portal
+              ? location.assign('/catalogo/relatorios/comercio/grade-de-projetos')
+              : listDialog(topNames[idx], [topDescriptions[idx], b.closest('tr').innerText]),
+        ],
         [
           'Arquivar',
           () => {
@@ -2274,13 +2382,15 @@ export function studio(root, view, only = '', attachments = []) {
       b.textContent = b.classList.toggle('chosen') ? 'Aprovado' : 'Aprovar';
       const n = all('.chosen', s).length;
       $('[data-approved]').textContent = n + ' / 3 aprovados';
-      if ($('[data-total]')) $('[data-total]').textContent = '● ' + (3 - n) + ' aprovações';
+      if ($('[data-total]')) $('[data-total]').textContent = 3 - n + (n === 2 ? ' aprovação' : ' aprovações');
     }
     if (op === 'file') {
       const name = $('.grow', b.parentNode).innerText;
       open(
         name,
-        button('Baixar', 'save') + button('Copiar link', 'link') + button('Revogar aprovação', 'undo'),
+        button('Baixar', 'save') +
+          button('Copiar link', 'link') +
+          (b.previousElementSibling.classList.contains('chosen') ? button('Revogar aprovação', 'undo') : ''),
       );
       const file = attachments[all('[data-op=file]', s).indexOf(b)];
       $('[data-op=save]', modal).onclick = () => {
@@ -2294,10 +2404,11 @@ export function studio(root, view, only = '', attachments = []) {
           .writeText(new URL(file.url, location.href).href)
           .then(() => dialog.close())
           .catch(() => say(s, 'Não foi possível copiar o link.'));
-      $('[data-op=undo]', modal).onclick = () => {
-        if (b.previousElementSibling.classList.contains('chosen')) b.previousElementSibling.click();
-        dialog.close();
-      };
+      if ($('[data-op=undo]', modal))
+        $('[data-op=undo]', modal).onclick = () => {
+          if (b.previousElementSibling.classList.contains('chosen')) b.previousElementSibling.click();
+          dialog.close();
+        };
     }
     if (op === 'detail' && b.closest('.lane')) {
       open($('b', b).textContent, '<p></p>');
@@ -2318,7 +2429,8 @@ export function studio(root, view, only = '', attachments = []) {
     }
     if (op === 'refresh') {
       $('strong', s).textContent = money(412600);
-      say(s, 'Atualizado agora');
+      say(s, 'Relatório atualizado');
+      setTimeout(() => say(s, ''), 3000);
     }
     if (op === 'back' || op === 'forward') {
       date.setDate(1);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import pkg from '../package.json' with { type: 'json' };
 import contracts from '../packages/contracts.json' with { type: 'json' };
+import navigation from '../docs/design/catalog-navigation.json' with { type: 'json' };
 import inventory from '../docs/benchmark/example-inventory.json' with { type: 'json' };
 import { componentFamilies } from '../apps/design-proposal/component-examples.js';
 import { prototypeFamilies } from '../apps/design-proposal/prototype-examples.js';
@@ -64,8 +65,26 @@ for (const name of skills) {
   files[name + '/references/manifest.json'] = json(manifest);
   files[name + '/references/catalog.json'] = json(catalog);
 }
+// Keep the public component IDs in sync with navigation and the mounted renderers.
+const reuse = navigation.entries.filter(entry => entry.type === 'page').map(entry => {
+  const family = components.find(item => item.documentation === entry.route);
+  const source = [...Object.values(componentFamilies), ...prototypeFamilies].find(item=>item.id===family.id);
+  const view = Number(entry.source.slice(-3));
+  const interactive = (view >= 4 && view <= 7) || (view >= 9 && view <= 18) || (view >= 20 && view <= 25);
+  return {
+    route: entry.route, title: entry.label, family: family.id,
+    ...(interactive ? { renderer: view <= 7 ? 'studio.js' : view <= 18 ? 'shop.js' : 'apps.js', module: '/studio-docs.js', method: 'exportComponent' } : {}),
+    components: source.examples.map(example => {
+      const key = example.id;
+      return { id: (interactive ? entry.source : family.id) + '/' + key, key, title: example.title, demo: family.documentation+'#exemplo-'+key, ...(!interactive ? { html: '/exemplos/'+family.id+'.html' } : {}) };
+    }),
+  };
+});
 const index = [
   '# Nexus UI ' + pkg.version, '', '> Componentes para sistemas internos. Consulte o contrato antes de editar.', '',
+  '## Reutilização fiel', '- [Índice das páginas e componentes](/governance/v1/reuse.json)',
+  'Identifique data-nexus-component na rota. Quando houver module, execute no navegador da página const html = await (await import("/studio-docs.js")).exportComponent(key). Para a página inteira use a chave vazia. Preserve o HTML, estilos, fontes, licenças e interações.',
+  'Nas demais rotas, abra o HTML indicado e use a seção #exemplo-<key> com seus módulos e tokens. Não inclua a interface do catálogo.', '',
   '## Recursos', '- [Instruções e skills](/ia)', '- [Manifesto](' + base + 'manifest.json' + ')',
   '- [Catálogo](' + manifest.catalog + ')',
   '- [Schema do manifesto](' + base + 'manifest.schema.json)',
@@ -74,6 +93,7 @@ const index = [
   '## Componentes', ...components.map(item => '- [' + item.title + '](' + item.documentation + ') — ' + item.id), '',
 ];
 export const governanceAssets = new Map([
+  [base + 'reuse.json', json(reuse)],
   ['/llms.txt', index.join('\n')],
   [base + 'manifest.json', json(manifest)], [base + 'catalog.json', json(catalog)],
   [base + 'manifest.schema.json', json(manifestSchema)], [base + 'catalog.schema.json', json(catalogSchema)],

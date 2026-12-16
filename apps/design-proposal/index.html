@@ -16,7 +16,7 @@
     } catch { /* Storage unavailable or malformed. Keep the portal defaults. */ }
   </script>
   <style>
-    html[data-bs-theme="light"] { color-scheme: light; background: var(--canvas, #eef1f5); }
+    html[data-bs-theme="light"] { color-scheme: light; background: #e7ecf2; }
     html[data-bs-theme="dark"] { color-scheme: dark; background: var(--canvas, #111219); }
   </style>
   <link rel="stylesheet" id="bootstrap-sheet" href="/assets/bootstrap.css">
@@ -46,7 +46,7 @@
 <body>
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
   <div class="workspace">
-    <aside class="sidebar" aria-label="Navegação do catálogo">
+    <aside data-nexus-component="shell/sidebar" class="sidebar" aria-label="Navegação do catálogo">
       <div class="brand-row">
         <a class="brand" href="/">
           <span class="brand-mark" aria-hidden="true"><i></i></span><span class="brand-word">Nexus<small>Design System</small></span><span class="visually-hidden">Início</span>
@@ -62,13 +62,30 @@
       </div>
     </aside>
     <div class="work-area">
-      <header class="topbar">
+      <header class="topbar" data-nexus-component="shell/topbar">
         <nav id="breadcrumb" class="breadcrumbs" aria-label="Caminho da página"></nav>
         <div class="top-actions">
-          <button class="btn top-icon" type="button" id="open-search" aria-label="Buscar no catálogo" aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">⌕</span></button>
-          <a class="btn top-appearance" href="/aparencia">Aparência</a>
-          <button class="btn top-icon" type="button" id="quick-theme" aria-label="Alternar tema" title="Alternar tema"><span aria-hidden="true">☼</span></button>
+          <button class="btn top-icon" type="button" id="open-search" aria-label="Buscar no catálogo" aria-keyshortcuts="Control+K Meta+K"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15.5 15.5 20 20"/></svg></button>
+          <button class="btn top-profile" popovertarget="account-menu" aria-label="Olá, Olivia. Menu do perfil"><span class="portrait"></span><span>Olá, Olivia</span></button>
+          <div popover id="account-menu" class="top-panel">
+            <strong>Olivia Lane</strong><small>Gerente do estúdio</small>
+            <a href="/catalogo/paginas/usuarios/perfil">Meu perfil</a>
+            <a href="/catalogo/paginas/usuarios/conta">Minha conta</a>
+            <a href="/catalogo/paginas/area-pessoal/alterar-senha">Alterar senha</a>
+            <a href="/catalogo/paginas/area-pessoal/perguntas-frequentes">Ajuda</a>
+            <a href="/catalogo/paginas/autenticacao/entrar">Sair</a>
+          </div>
+          <button class="btn top-icon" type="button" id="quick-theme" aria-label="Alternar tema" title="Alternar tema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
           <button class="btn top-icon top-direction" type="button" id="quick-direction" aria-label="RTL, alternar direção de leitura" title="Alternar direção de leitura">RTL</button>
+          <button class="btn top-icon" id="alerts-toggle" popovertarget="studio-alerts" aria-label="Notificações, 2 novas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0v5l2 3H4l2-3ZM10 21q2 2 4 0"/></svg></button>
+          <div popover class="top-panel" id="studio-alerts">
+            <strong>Notificações</strong> <small aria-live="polite">2 novas</small>
+            <button data-unread>Alex Reyes · 14:02<br>Enviou o manual da marca v3 para o Atelier. Confira as páginas de tipografia antes da revisão das 15:00.</button>
+            <button data-unread>Jon Reyes · 12:40<br>Marcou Nova em risco. A campanha aguarda aprovação das imagens pelo cliente.</button>
+            <a href="/catalogo/aplicacoes/arquivos">Ana Petit · 11:15<br>Adicionou 12 fotos da Kiln à biblioteca.</a>
+            <a href="/catalogo/aplicacoes/conversas">Sara Ortiz · 10:05<br>A gráfica da Lume confirmou a entrega para terça-feira.</a>
+            <button id="mark-alerts">Marcar todas como lidas</button>
+          </div>
         </div>
       </header>
       <main id="conteudo" tabindex="-1"><noscript>Ative o JavaScript para navegar pelo catálogo.</noscript></main>

@@ -4,7 +4,16 @@ import { studio } from './studio.js';
 async function embeddedStyles(view, id) {
   const response = await fetch('/studio.css');
   if (!response.ok) throw Error();
-  let css = await response.text();
+  const font = await dataURL('/assets/files/urbanist-latin-wght-normal.woff2');
+  const license = await fetch('/assets/urbanist-license.txt');
+  if (!license.ok) throw Error('Licença Urbanist indisponível');
+  let css =
+    '/*! ' +
+    (await license.text()) +
+    ' */\n@font-face{font-family:"Urbanist Variable";font-weight:100 900;src:url(' +
+    font +
+    ') format("woff2")}\n' +
+    (await response.text());
   if (view >= 9) {
     const extra = await fetch(view >= 20 ? '/apps.css' : '/shop.css');
     if (!extra.ok) throw Error();
@@ -26,7 +35,10 @@ async function embeddedStyles(view, id) {
     const url = await dataURL(path);
     css = css.replaceAll(path, url);
   }
-  return css;
+  const portrait = '/assets/project-lead.webp';
+  return view === 1 && (!id || id === 'lancamento')
+    ? css.replaceAll(portrait, await dataURL(portrait))
+    : css.replaceAll('url(' + portrait + ')', 'none');
 }
 
 async function dataURL(path) {
@@ -41,101 +53,52 @@ async function dataURL(path) {
   });
 }
 const files = ['manual.pdf', 'campanha.docx', 'ativos.zip'].map((name) => ({ name, url: '/assets/' + name }));
+const instances = new WeakMap();
 export function displayStudio(main, view, renderer = studio) {
   const root = document.createElement('div');
   main.append(root);
-
-  const modal = document.createElement('dialog');
-  modal.dataset.portalOnly = '';
-  modal.className = 'studio-source';
-  modal.setAttribute('aria-label', 'Código do exemplo');
-  modal.innerHTML =
-    '<form method="dialog"><button class="btn btn-outline-secondary">Fechar</button></form><h2></h2><p>HTML, estilos e interações independentes. Os controles de documentação ficam apenas no Nexus UI.</p><button class="btn btn-primary">Copiar código</button> <a class="btn btn-outline-secondary">Baixar HTML</a><p role="status"></p><pre tabindex="0"><code></code></pre>';
-  main.append(modal);
-  const code = modal.querySelector('code'),
-    status = modal.querySelector('[role=status]'),
-    download = modal.querySelector('a'),
-    copy = modal.querySelector('.btn-primary');
-  let pending = 0;
-  modal.onclose = () => {
-    pending++;
-    URL.revokeObjectURL(download.href);
-    code.textContent = '';
+  instances.set(root, { view, renderer });
+  const identify = () => {
+    root.dataset.nexusComponent = 'AV-M' + String(view < 9 ? view + 3 : view).padStart(3, '0');
+    for (const card of root.querySelectorAll('section[data-key]'))
+      card.dataset.nexusComponent = root.dataset.nexusComponent + '/' + card.dataset.key;
   };
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(code.textContent);
-      status.textContent = 'Código copiado.';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(code);
-      getSelection().removeAllRanges();
-      getSelection().addRange(range);
-      status.textContent = 'Código selecionado. Use Ctrl+C ou ⌘C.';
-    }
-  };
-  function decorate() {
-    for (const parent of root.querySelectorAll('header,section')) {
-      if (parent.querySelector(':scope > [data-portal-only]')) continue;
-      const id = parent.dataset.key || '';
-      const label = parent.querySelector('h1,h2').textContent;
-      const trigger = document.createElement('button');
-      trigger.type = 'button';
-      trigger.dataset.portalOnly = '';
-      trigger.textContent = '</>';
-      trigger.title = 'Ver código de ' + label;
-      trigger.setAttribute('aria-label', trigger.title);
-      parent.append(trigger);
-      trigger.onclick = async () => {
-        const ticket = ++pending;
-        modal.querySelector('h2').textContent = label;
-        status.textContent = 'Preparando código…';
-        copy.disabled = true;
-        download.hidden = true;
-        modal.showModal();
-        try {
-          const css = await embeddedStyles(view, id);
-          let bundle = '';
-          if (
-            view < 20 &&
-            (view >= 9 || parent === root.querySelector('header') || parent.querySelector('[data-chart]'))
-          ) {
-            const [lib, license] = await Promise.all(
-              ['/apexcharts.min.js', '/apex-license.txt'].map(async (path) => {
-                const response = await fetch(path);
-                if (!response.ok) throw Error();
-                return response.text();
-              }),
-            );
-            bundle = `<script>/*! ${license} */
+  renderer(root, view, '', files, identify);
+  identify();
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}
+// Export initial states only. Never serialize the user's DOM, messages or uploads.
+export async function exportComponent(id = '', root = document.querySelector('.studio')) {
+  const { view, renderer } = instances.get(root);
+  const parent = id
+    ? [...root.querySelectorAll('section[data-key]')].find((x) => x.dataset.key === id)
+    : root.querySelector('header');
+  if (!parent) throw new RangeError('Componente desconhecido');
+  const css = await embeddedStyles(view, id);
+  let bundle = '';
+  if (
+    view < 20 &&
+    (view >= 9 || parent === root.querySelector('header') || parent.querySelector('[data-chart]'))
+  ) {
+    const [lib, license] = await Promise.all(
+      ['/apexcharts.min.js', '/apex-license.txt'].map(async (path) => {
+        const response = await fetch(path);
+        if (!response.ok) throw Error();
+        return response.text();
+      }),
+    );
+    bundle = `<script>/*! ${license} */
 ${lib.replace(/<\/script/gi, '<\\/script')}
 </script>`;
-          }
-          const attachments =
-            view === 1 && (!id || id === 'aprovacoes')
-              ? await Promise.all(
-                  files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })),
-                )
-              : [];
-          if (ticket !== pending) return;
-          const theme = document.documentElement.dataset.bsTheme;
-          const fragment = `${bundle}<style>${css}</style>
+  }
+  const attachments =
+    view === 1 && (!id || id === 'aprovacoes')
+      ? await Promise.all(files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })))
+      : [];
+
+  const theme = document.documentElement.dataset.bsTheme;
+  const fragment = `${bundle}<style>${css}</style>
 <div data-bs-theme="${theme}" dir="${document.documentElement.dir}"><div ${id ? 'data-single' : ''}></div></div>
 <script>(${renderer.toString()})(document.currentScript.previousElementSibling.firstElementChild,${view},${JSON.stringify(id)},${JSON.stringify(attachments)});</script>`;
-          code.textContent = fragment;
-          const page = `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${label.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</title><body style="margin:3%;background:${theme === 'dark' ? '#111219' : '#eef1f5'}">${fragment}</body></html>`;
-          download.download = 'nexus-' + (id || 'visao-' + view) + '.html';
-          download.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
-          copy.disabled = false;
-          download.hidden = false;
-          status.textContent = '';
-        } catch {
-          status.textContent = 'Não foi possível carregar os recursos. Feche e tente novamente.';
-        }
-      };
-    }
-  }
-  renderer(root, view, '', files, decorate);
-  decorate();
-  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  return fragment;
 }

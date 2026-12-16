@@ -9,6 +9,19 @@ description: Use ao criar ou adaptar telas de um projeto consumidor com componen
 3. Use apenas exports, funções e tokens declarados. Reaproveite o HTML do exemplo com dados fictícios, preserve regras de negócio, permissões e validações. Monte uma vez por raiz e descarte antes de remontar.
 4. Teste teclado, foco, tema claro e escuro, RTL, tela estreita e testes do consumidor. Informe arquivos, IDs, resultado e limitações.
 
-### Painéis do catálogo
+### Reutilização fiel em qualquer rota
 
-Nos quatro painéis, nas dez páginas de comércio eletrônico e nas seis aplicações, use o trecho independente do cartão ou da visão. Exclua a camada de documentação de qualquer aplicação consumidora. Nunca importe studio-docs.js nem reproduza elementos [data-portal-only], o diálogo de código ou seus controles de cópia e download. Preserve as exportações de dados do próprio painel. Substitua os dados fictícios e as ações simuladas pela integração do produto.
+Quando o solicitante citar uma tela ou componente do Nexus UI, procure a rota, o título e a chave em `/governance/v1/reuse.json` na versão publicada ou em `dist/governance/v1/reuse.json` após o build. Confira o atributo `data-nexus-component` na demonstração. Para a barra superior, consulte o elemento `.topbar` de `apps/design-proposal/index.html`, os estilos de `proposal.css` e os eventos de `proposal.js`.
+
+Se tiver acesso ao repositório com as dependências instaladas, execute `node scripts/export-component.mjs AV-M004/receita receita.html light ltr`, substituindo o ID pelo valor encontrado. O arquivo de saída deve ser novo.
+
+Nas rotas com `module`, abra a rota no navegador, aguarde a seção e execute no contexto dessa página, por exemplo para `AV-M004/receita` na Visão geral 1.
+
+```js
+const { exportComponent } = await import('/studio-docs.js');
+const fragment = await exportComponent('receita');
+```
+
+Use a chave vazia para exportar a página inteira. Salve o fragmento como HTML executável, preservando estilos, fontes, recursos, scripts e licenças. Não use innerHTML para executar scripts. A função é uma ferramenta de extração do portal. Não importe o módulo de documentação no produto de destino. As ações que navegam pelo catálogo precisam das rotas equivalentes do consumidor.
+
+Para as demais famílias use o arquivo `html` do índice e a seção `#exemplo-<key>` com seus módulos, tokens e dependências. Preserve as exportações de dados da aplicação. Substitua dados fictícios e ações simuladas pela integração do produto. Compare o resultado com a demonstração na mesma largura e teste os estados interativos antes de declarar equivalência.

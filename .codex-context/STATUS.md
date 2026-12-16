@@ -1,5 +1,7 @@
 # Estado atual
 
+Visão geral 1 e barra superior revisadas com base nos prints e interações do Avava. Medições no Chromium de 489 × 640 px para o projeto, 489 × 299 px para o orçamento e 489 × 316 px para as aprovações. Passaram check-studio, check-shop, check-apps, check-menu, check-governance, test:browser, test:catalog-links e check-first-paint em Chromium e Firefox para a primeira pintura. As 20 telas interativas e seus 150 cartões foram executados isoladamente. Conferidos 943 identificadores em 132 rotas. Exportação local de AV-M004/receita e botoes/solidos validada offline. O aceite integral de paridade segue aberto.
+
 Aplicações AV-M020 a AV-M025. Comparação com as seis páginas públicas registrada em [Aplicações](../docs/benchmark/aplicacoes.md). Passaram `node scripts/check-apps.mjs` com seis páginas, 19 cartões, fluxos, tema claro, RTL e tela estreita, `npm test`, `npm run test:browser`, `npm run test:catalog-links` e `npm run sites:build`. As demonstrações são locais. Paridade integral ainda em revisão.
 
 Comércio eletrônico de AV-M009 a AV-M018. As dez rotas têm 83 cartões e dez exportações de página. Em Chromium, `node scripts/check-shop.mjs` executou os 93 trechos sem os controles do portal, conferiu a troca de tema, RTL a 360 px, os tooltips e fluxos de cadastro, prévia, projeto, reembolso, aprovação de vendedor, repasse e moderação. Comparação visual em desktop escuro com as dez páginas do Avava. Fotos, textos, séries, operações financeiras e dados são de demonstração. A revisão de paridade integral permanece aberta.

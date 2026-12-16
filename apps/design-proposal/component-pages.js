@@ -14,19 +14,8 @@ import { mountInterface } from '/modules/interface.js';
 import { mountPresentation } from '/modules/presentation.js';
 
 export function renderComponents(root, family, preferences, actions) {
-  const download = document.createElement('a');
-  download.className = 'btn btn-outline-secondary align-self-start';
-  download.textContent = 'Baixar exemplos em HTML';
-  download.download = 'nexus-' + family.id + '.html';
-  const updateDownload = ({ theme, direction }) => {
-    const path = family.id + '.html';
-    download.href = document.documentElement.hasAttribute('data-static-site')
-      ? '/exemplos/' + theme + '/' + direction + '/' + path
-      : '/exemplos/' + path + '?tema=' + theme + '&direcao=' + direction;
-  };
-  updateDownload(preferences.getState());
-  preferences.subscribe(updateDownload);
-  (actions ?? root).append(download);
+  root.dataset.nexusFamily=family.id;
+  root.dataset.nexusTemplate='/exemplos/'+family.id+'.html';
   if (family.layout || family.groups) root.dataset.layout = family.layout ?? 'catalog-grid';
   const sections = new Map();
 
@@ -40,27 +29,13 @@ export function renderComponents(root, family, preferences, actions) {
       <h2>${example.title}</h2>
       <p>${example.description}</p>
       <div class="${family.wrapper ?? 'nexus-feedback'}">${example.markup}</div>
-      <details class="component-source">
-        <summary title="Ver código HTML"><span aria-hidden="true">&lt;/&gt;</span><span class="visually-hidden">Ver código HTML</span></summary>
-        <button class="btn btn-outline-secondary" type="button">Copiar trecho HTML</button>
-        <pre tabindex="0" role="region" aria-label="Trecho HTML"><code></code></pre>
-        <p role="status"></p>
-      </details>`;
+      `;
+    section.dataset.nexusComponent=family.id+'/'+example.id;
     if (family.id === 'botoes' && example.id === 'so-icone') {
       section.dataset.compact = '';
       section.querySelector('h2').classList.add('visually-hidden');
       section.querySelector('p').classList.add('visually-hidden');
     }
-    section.querySelector('.component-source code').textContent = example.markup.trim();
-    section.querySelector('.component-source button').addEventListener('click', async () => {
-      const status = section.querySelector('.component-source [role="status"]');
-      try {
-        await navigator.clipboard.writeText(example.markup.trim());
-        status.textContent = 'Trecho HTML copiado.';
-      } catch {
-        status.textContent = 'Selecione o trecho para copiá-lo manualmente.';
-      }
-    });
     sections.set(example.id, section);
   }
   const groups = family.groups ?? family.examples.map(example => [example.id]);

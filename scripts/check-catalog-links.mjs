@@ -10,6 +10,7 @@ import { createProposalServer } from './serve-design-proposal.mjs';
 
 const output = resolve(process.argv[2] ?? 'dist');
 const { entries } = JSON.parse(await readFile(resolve(output, 'api/navigation.json'), 'utf8'));
+const reuse = JSON.parse(await readFile(resolve(output, 'governance/v1/reuse.json'), 'utf8'));
 const { examples } = JSON.parse(await readFile(resolve(output, 'api/examples.json'), 'utf8'));
 const routes = entries.filter(entry => entry.type === 'page').map(entry => entry.route);
 const families = [...Object.values(componentFamilies), ...prototypeFamilies];
@@ -96,6 +97,10 @@ try {
         await catalog.goto(origin + family.route, { waitUntil: 'domcontentloaded' });
         const cards = catalog.locator('main .component-example[id]');
         await cards.first().waitFor({ state: 'attached' });
+        const metadata = reuse.find(item => item.route === family.route);
+        assert.equal(await catalog.locator('.component-source,.studio-source,[data-portal-only]').count(), 0);
+        const ids = await cards.evaluateAll(nodes => nodes.map(node => node.dataset.nexusComponent));
+        assert.deepEqual(ids.sort(), metadata.components.map(item=>item.id).sort(), family.route);
         const anchors = await cards.evaluateAll(sections => sections.map(section => section.id));
         assertAnchors(anchors, implementations.map(link => link.split('#')[1]), family.route);
       })(),

@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+O usuário retirou a exigência de mostrar código em todas as telas. Mantenha os identificadores de componentes, o índice `/governance/v1/reuse.json`, o exportador `scripts/export-component.mjs` e a skill de consumo sincronizados. A foto principal e os retratos são demonstrativos. A comparação visual da Visão geral 1 usa largura de conteúdo de 1.518 px.
+
 Aplicações AV-M020 a AV-M025 em `apps/design-proposal/apps.js`. Rode `node scripts/check-apps.mjs`. As seis demonstrações usam estado local de página. Não pressupor integração real entre aplicativos. O comparativo com a referência está em `docs/benchmark/aplicacoes.md`.
 
 Comércio eletrônico AV-M009 a AV-M018 em `apps/design-proposal/shop.js`. Rode `node scripts/check-shop.mjs` e confira as dez rotas nos temas claro e escuro. Use outra aba independente para reiniciar os registros. As fotos são próprias, os dados e as operações são simulados. A paridade integral continua sujeita a revisão.

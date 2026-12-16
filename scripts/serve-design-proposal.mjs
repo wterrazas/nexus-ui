@@ -110,6 +110,7 @@ export const proposalAssets = new Map([
   ['/assets/presentation.css', 'packages/presentation/index.css'],
   ['/modules/presentation.js', 'packages/presentation/index.js'],
   ['/workspace-examples.js', app + 'workspace-examples.js'],
+  ['/assets/project-lead.webp', app + 'assets/project-lead.webp'],
   ['/assets/workspace-courtyard.webp', app + 'assets/workspace-courtyard.webp'],
   ['/assets/loading.css', 'packages/loading/index.css'],
   ['/modules/loading.js', 'packages/loading/index.js'],
@@ -124,6 +125,7 @@ export const proposalAssets = new Map([
   ['/modules/feedback.js', 'packages/feedback/index.js'],
   ['/assets/bootstrap.css', 'node_modules/bootstrap/dist/css/bootstrap.min.css'],
   ['/assets/bootstrap.rtl.css', 'node_modules/bootstrap/dist/css/bootstrap.rtl.min.css'],
+  ['/assets/urbanist-license.txt', 'node_modules/@fontsource-variable/urbanist/LICENSE'],
   ['/assets/urbanist.css', 'node_modules/@fontsource-variable/urbanist/index.css'],
   ['/modules/catalog.js', 'packages/catalog/index.js'],
   ['/modules/appearance.js', 'packages/appearance/index.js'],
@@ -195,7 +197,7 @@ export function createProposalServer() {
         return;
       }
       const data = await readFile(new URL(file, root));
-      const extension = path === '/apex-license.txt' ? 'txt' : file.split('.').at(-1);
+      const extension = path.endsWith('-license.txt') ? 'txt' : file.split('.').at(-1);
       if (extension === 'webm' && writeVideoRange(request, response, data)) return;
       response.writeHead(200, {
         'Content-Type': contentTypes[extension],

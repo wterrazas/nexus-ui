@@ -981,3 +981,645 @@
     inset-inline-end: 46px;
   }
 }
+/* Visão geral 1 */
+.studio[data-view='1'] {
+  --navy: #1b2433;
+  --sky: #98dce7;
+  font-size: 15px;
+}
+.studio[data-view='1'] header {
+  gap: 22px;
+  margin: 16px 8px 26px;
+}
+.studio[data-view='1'] header small {
+  font-size: 15px;
+}
+.studio[data-view='1'] header .tools button:not(.solid):before {
+  content: '';
+  display: inline-block;
+  background: var(--sky);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-inline-end: 8px;
+}
+.studio[data-view='1'] header .tools [data-total]:before {
+  background: #faba56 !important;
+}
+.studio[data-view='1'] .component-example {
+  border-radius: 26px;
+  padding: 20px 24px;
+}
+.studio[data-view='1'] h2 {
+  font-size: 20px;
+  font-weight: 550;
+  margin: 0 0 4px;
+}
+.studio[data-view='1'] .solid,
+.studio[data-view='1'] .chosen,
+.studio .round {
+  background: var(--navy);
+  color: white;
+}
+.studio .round {
+  width: 41px;
+  height: 41px;
+  border: 0;
+  font-size: 19px;
+  padding: 0;
+  border-radius: 50%;
+}
+.studio[data-view='1'] .poster {
+  background:
+    linear-gradient(#05071170, transparent 27%, #080a1299 80%),
+    url(/assets/project-lead.webp) center/cover;
+  padding: 24px;
+  justify-content: start;
+  min-height: 540px;
+}
+.studio[data-view='1'] .poster h2,
+.studio[data-view='1'] [data-key='responsavel'] h2 {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.studio[data-view='1'] .poster h2 {
+  margin-top: 11px;
+}
+.studio .poster .round {
+  position: absolute;
+  top: 24px;
+  inset-inline-end: 24px;
+}
+.studio .poster .badge-state {
+  position: absolute;
+  top: 34px;
+  inset-inline-start: 154px;
+  background: #f0f3f8;
+  color: #151b26;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.studio .poster-body > strong {
+  font-size: clamp(27px, 2.4cqw, 38px);
+  line-height: 1.12;
+}
+.studio .poster .gauges {
+  backdrop-filter: blur(14px);
+  background: #101218ad;
+  border: 1px solid #ffffff26;
+  font-size: 14px;
+  gap: 5px;
+}
+.studio .poster .gauges .ring {
+  width: 72px;
+}
+.studio .poster .gauges .ring strong {
+  font-weight: 700;
+}
+.studio[data-view='1'] .mint {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 24px;
+  background: linear-gradient(150deg, #c4f0f6, #98dce7);
+}
+.studio .budget-head {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  order: -1;
+  margin-bottom: 14px;
+}
+.studio .budget-head span,
+.studio[data-view='1'] .file {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--navy);
+  color: white;
+  flex: none;
+  border-radius: 50%;
+  font-weight: 750;
+  padding: 0;
+}
+.studio .budget-head span {
+  font-size: 21px;
+}
+.studio .budget-head button {
+  margin-inline-start: auto;
+  border: 0;
+  background: none;
+  padding: 4px 9px;
+}
+.studio .budget-head strong {
+  font-size: 26px;
+  margin: 0;
+  font-weight: 650;
+}
+.studio[data-view='1'] .mint h2 {
+  font-size: 26px;
+  margin: 0;
+}
+.studio[data-view='1'] .mint p {
+  color: #172132;
+  font-size: 14px;
+}
+.studio .mint b,
+.studio [data-approved] {
+  display: inline-block;
+  color: white;
+  background: #101521;
+  padding: 2px 8px;
+  border-radius: 14px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.studio[data-view='1'] .mint .track {
+  margin: 14px 0;
+}
+.studio[data-view='1'] .mint .stats {
+  margin: 0;
+}
+.studio[data-view='1'] .mint .stats strong {
+  font-size: 22px;
+  margin: 1px 0;
+  font-weight: 600;
+}
+.studio .mint .stats > div:last-child {
+  text-align: end;
+}
+.studio[data-view='1'] .silver h2 {
+  display: inline-block;
+  margin-inline-end: 10px;
+}
+.studio[data-view='1'] .silver .line {
+  gap: 12px;
+  padding: 12px 0;
+}
+.studio .silver .line:first-of-type {
+  margin-top: 18px;
+}
+.studio .silver .line:last-of-type {
+  border: 0;
+}
+.studio[data-view='1'] button[data-op='approve'] {
+  padding: 5px 10px;
+}
+.studio[data-view='1'] button[data-op='file'],
+.studio[data-view='1'] td button,
+.studio[data-view='1'] :is([data-op='back'], [data-op='forward'], [data-op='prev'], [data-op='next']) {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  margin-inline-start: 6px;
+}
+.studio[data-view='1'] [data-key='responsavel'] .line {
+  border: 0;
+  padding: 0;
+  gap: 12px;
+}
+.studio[data-view='1'] [data-key='responsavel'] .face {
+  width: 72px;
+  height: 72px;
+  filter: grayscale(1);
+}
+.studio[data-view='1'] [data-key='responsavel'] h2 {
+  position: absolute;
+  top: 23px;
+  inset-inline-start: 112px;
+  color: var(--soft);
+}
+.studio[data-view='1'] [data-key='responsavel'] .line > div {
+  margin-inline-end: auto;
+  font-size: 19px;
+  padding-top: 20px;
+}
+.studio[data-view='1'] [data-key='calendario'] h2:first-letter {
+  text-transform: uppercase;
+}
+.studio[data-view='1'] [data-key='calendario'] {
+  display: flex;
+  flex-direction: column;
+}
+.studio[data-view='1'] [data-calendar] {
+  margin-bottom: auto;
+}
+.studio [data-calendar] > button {
+  position: absolute;
+  top: 18px;
+  inset-inline-end: 24px;
+}
+.studio [data-calendar] > button:first-child {
+  inset-inline-end: 62px;
+}
+.studio[data-view='1'] .days {
+  gap: 6px;
+  margin: 21px 0;
+  justify-items: center;
+}
+.studio[data-view='1'] .days button {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  padding: 0;
+}
+.studio[data-view='1'] .days button:hover {
+  background: var(--wash);
+}
+.studio[data-view='1'] .days .chosen {
+  background: var(--sky);
+  color: #11161e;
+  font-weight: 700;
+}
+.studio[data-view='1'] [data-day] {
+  margin: 8px 0 16px;
+  color: inherit;
+}
+.studio[data-view='1'] [data-day] small {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.studio[data-view='1'] [data-key='calendario'] .solid {
+  font-weight: 650;
+  font-size: 15px;
+}
+.studio[data-view='1'] [data-key='relatorio'] .stats {
+  margin-top: 22px;
+}
+.studio[data-view='1'] [data-key='relatorio'] strong {
+  font-size: 32px;
+  margin: 0 0 3px;
+}
+.studio[data-view='1'] [data-key='relatorio'] .stats small:last-child {
+  color: #5ddbaa;
+}
+.studio[data-view='1'] [data-key='relatorio'] .stats > div:nth-child(3) small:last-child {
+  color: #ff927b;
+}
+[data-bs-theme='light'] .studio[data-view='1'] [data-key='relatorio'] .stats small:last-child {
+  color: #157549;
+}
+[data-bs-theme='light']
+  .studio[data-view='1']
+  [data-key='relatorio']
+  .stats
+  > div:nth-child(3)
+  small:last-child {
+  color: #b73e23;
+}
+.studio[data-view='1'] [data-key='receita'] .stats {
+  margin: 22px 0 0;
+  gap: 46px;
+}
+.studio[data-view='1'] [data-key='receita'] .stats > div {
+  flex: none;
+}
+.studio[data-view='1'] [data-key='receita'] .stats > div + div {
+  color: var(--soft);
+}
+.studio[data-view='1'] [data-key='receita'] strong {
+  margin: 0;
+}
+.studio[data-view='1'] .segments {
+  background: var(--wash);
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 26px;
+  gap: 3px;
+  width: fit-content;
+}
+.studio[data-view='1'] .segments button:not(.chosen) {
+  background: none;
+  border: none;
+}
+.studio[data-view='1'] [data-key='servicos'] {
+  text-align: center;
+}
+.studio[data-view='1'] [data-key='servicos'] h2 {
+  text-align: start;
+}
+.studio[data-view='1'] [data-key='servicos'] .line {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 6px;
+  color: var(--soft);
+  border: none;
+  font-size: 12px;
+}
+.studio[data-view='1'] [data-key='servicos'] .plot {
+  margin-top: 22px;
+}
+.studio[data-view='1'] .sheet {
+  margin: 20px -24px -14px;
+  max-width: none;
+}
+.studio[data-view='1'] :is(th, td) {
+  padding: 12px 18px;
+}
+.studio[data-view='1'] th:last-child button {
+  visibility: hidden;
+}
+.studio[data-view='1'] tr:last-child td {
+  border-bottom: none;
+}
+.studio .initial {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #98dce7;
+  color: #151b26;
+  margin-inline-end: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.studio .initial.tone1 {
+  background: #e8ecf2;
+}
+.studio .initial.tone2 {
+  background: #c2eff7;
+}
+.studio .initial.tone3 {
+  background: #abb1bd;
+}
+.studio .state {
+  color: #10583c;
+  background: #dff6e9;
+  border-radius: 16px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.studio .state.tone1 {
+  background: #fbf0dc;
+  color: #884c08;
+}
+.studio .state.tone2 {
+  background: #efedff;
+  color: #5941a6;
+}
+.studio .state.tone3 {
+  background: #ffebe7;
+  color: #a33520;
+}
+.studio .state.tone4 {
+  background: #eaecf1;
+  color: #363b42;
+}
+.studio .state.tone5 {
+  background: #ddf5f8;
+  color: #19535d;
+}
+.studio .progress-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.studio .progress-cell .track {
+  width: clamp(85px, 13cqw, 205px);
+  height: 8px;
+}
+.studio [data-top] td {
+  height: 70px;
+}
+.studio [data-top] .sheet {
+  max-height: 455px;
+  margin-bottom: 24px;
+}
+.studio [data-top] .segments {
+  position: absolute;
+  inset-inline-end: 24px;
+  bottom: 14px;
+  background: none;
+  border: 0;
+}
+.studio [data-top] .pane > small {
+  margin: 38px 0 2px;
+}
+.studio [data-key='atividade'] .line {
+  display: block;
+  position: relative;
+  border: 0;
+  padding: 6px 0 14px 20px;
+}
+.studio [data-key='atividade'] .line:first-of-type {
+  margin-top: 22px;
+}
+.studio [data-key='atividade'] .line:before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12px;
+  height: 7px;
+  width: 7px;
+  background: var(--sky);
+  border-radius: 50%;
+}
+.studio [data-key='atividade'] .line:nth-of-type(2):before {
+  background: #ff8f75;
+}
+.studio [data-key='atividade'] .line:nth-of-type(3):before {
+  background: #b9a7ef;
+}
+.studio [data-key='atividade'] .line:nth-of-type(4):before {
+  background: #5bd9a1;
+}
+.studio [data-key='atividade'] .line:not(:last-of-type):after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 3px;
+  top: 22px;
+  bottom: -8px;
+  border-inline-start: 1px solid var(--edge);
+}
+.studio [data-key='atividade'] small {
+  margin-top: 5px;
+}
+.studio [data-note] > small {
+  position: absolute;
+  top: 22px;
+  inset-inline-end: 24px;
+}
+.studio [data-note] p {
+  color: inherit;
+  line-height: 1.6;
+}
+.studio [data-note] small {
+  margin-block: 5px;
+}
+.studio [data-note] button {
+  margin: 8px 0 24px;
+}
+.studio [data-key='notas'] .solid {
+  float: inline-end;
+  padding: 5px 10px;
+}
+.studio[data-view='1']
+  :is(
+    [data-op='files'],
+    [data-op='all-bills'],
+    [data-op='all-projects'],
+    [data-op='dismiss'],
+    [data-key='atividade'] [data-op='detail']
+  ) {
+  background: none;
+  border: 0;
+  color: var(--accent);
+  padding: 4px;
+}
+.studio[data-view='1'] .silver [data-op='files'] {
+  color: #293341;
+}
+@container (min-width:850px) {
+  .studio[data-view='1']
+    :is(
+      [data-op='refresh'],
+      [data-op='all-bills'],
+      [data-op='all-projects'],
+      [data-key='atividade'] [data-op='detail'],
+      [data-key='receita'] .segments
+    ) {
+    inset-inline-end: 24px;
+    top: 19px;
+  }
+  .studio[data-view='1'] [data-key='relatorio'] {
+    min-height: 190px;
+  }
+  .studio[data-view='1'] [data-key='receita'] {
+    min-height: 484px;
+  }
+  .studio[data-view='1'] [data-key='faturas'] {
+    min-height: 364px;
+  }
+  .studio[data-view='1'] [data-key='projetos'] {
+    min-height: 623px;
+  }
+}
+@container (min-width:1280px) {
+  .studio[data-view='1']:not([data-single]) .studio-grid {
+    grid-template-rows: 117px 157px 316px;
+    gap: 25px;
+  }
+  .studio[data-view='1'] [data-op='files'] {
+    position: absolute;
+    top: 20px;
+    inset-inline-end: 20px;
+  }
+}
+@container (max-width:1100px) {
+  .studio[data-view='1'] .component-example {
+    padding-inline: 14px;
+  }
+  .studio[data-view='1'] .sheet {
+    margin-inline: -14px;
+  }
+  .studio[data-view='1'] [data-key='responsavel'] h2 {
+    position: static;
+  }
+  .studio[data-view='1'] [data-key='responsavel'] .line > div {
+    padding-top: 0;
+  }
+  .studio[data-view='1'] [data-key='responsavel'] .face {
+    width: 46px;
+    height: 46px;
+  }
+  .studio[data-view='1'] .poster .badge-state {
+    inset-inline-start: 136px;
+  }
+  .studio[data-view='1'] .gauges .ring {
+    width: 55px;
+  }
+  .studio[data-view='1'] .gauges {
+    padding-inline: 2px;
+  }
+}
+@container (max-width:550px) {
+  .studio[data-view='1'] .days {
+    gap: 1px;
+  }
+  .studio[data-view='1'] .days button {
+    width: 28px;
+  }
+  .studio[data-view='1'] .poster .badge-state {
+    position: static;
+  }
+  .studio[data-view='1'] [data-top] .segments {
+    position: static;
+  }
+  .studio[data-view='1'] [data-key='receita'] .stats {
+    gap: 14px;
+  }
+  .studio[data-view='1'] .stats strong {
+    font-size: 22px;
+  }
+  .studio[data-view='1'] .poster h2 {
+    margin-bottom: 10px;
+  }
+  .studio[data-view='1'] [data-key='calendario'] h2 {
+    font-size: 16px;
+  }
+}
+.studio[data-view='1'] dialog.action-list {
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 7px;
+  border-radius: 15px;
+  box-shadow: 0 16px 44px #0a14282a;
+}
+.studio dialog.action-list::backdrop {
+  background: transparent;
+}
+.studio dialog.action-list :is(h2, [value='cancel']) {
+  display: none;
+}
+.studio dialog.action-list button[data-op] {
+  display: block;
+  border: 0;
+  border-radius: 10px;
+  text-align: start;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+}
+.studio dialog.action-list button[data-op]:hover {
+  background: var(--wash);
+  box-shadow: none;
+}
+.studio[data-view='1'] svg {
+  vertical-align: middle;
+}
+.studio[data-view='1'] [data-op='refresh'] svg {
+  width: 14px;
+}
+.studio[data-view='1'] [data-key='relatorio'] .stats small:last-child {
+  font-family: 'Urbanist Variable', 'DejaVu Sans', sans-serif;
+}
+.studio[data-view='1'] .silver button {
+  border-color: #252d3b;
+}
+.studio[data-view='1'] .silver .chosen {
+  color: white;
+  background: #192233;
+}
+.studio[data-view='1'] .silver [data-approved] {
+  color: white;
+}
+.studio[data-view='1'] .mint .track i {
+  border-radius: 999px;
+}
+.studio[data-view='1'] [data-key='servicos'] .line span {
+  font-size: 16px;
+}
+.studio[data-view='1'] [data-key='servicos'] .line {
+  gap: 7px;
+}
+.studio[data-view='1'] .poster .badge-state {
+  font-weight: 600;
+}

@@ -18,6 +18,8 @@ quickDirection.addEventListener('click', () => preferences.setDirection(preferen
 function updateDirection({ direction, theme }) {
   bootstrap.href = direction === 'rtl' ? '/assets/bootstrap.rtl.css' : '/assets/bootstrap.css';
   quickTheme.setAttribute('aria-pressed', String(theme === 'dark'));
+  quickDirection.textContent = direction === 'rtl' ? 'LTR' : 'RTL';
+  quickDirection.setAttribute('aria-label', quickDirection.textContent + ', alternar direção de leitura');
   quickDirection.setAttribute('aria-pressed', String(direction === 'rtl'));
 }
 updateDirection(preferences.getState());
@@ -171,7 +173,8 @@ function revealActiveRailLink() {
 
 function breadcrumbs(title, entry) {
   const trail = document.querySelector('#breadcrumb');
-  const homeLink = link('Nexus', '/');
+  const homeLink = link('Estúdio', '/');
+  homeLink.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10 12 3l8 7v10h-6v-6h-4v6H4Z"/></svg>');
   const label = document.createElement('span');
   label.className = 'breadcrumb-current';
   label.textContent = title;
@@ -183,7 +186,7 @@ function breadcrumbs(title, entry) {
   const parents = entry ? catalog.breadcrumbs(entry.id).slice(0, -1) : [];
   const context = parents.at(-1);
   const group = document.createElement('span');
-  group.textContent = context?.label ?? '';
+  group.textContent = entry?.parent === 'relatorios.paineis' ? 'Painéis' : context?.label ?? '';
   trail.replaceChildren(homeLink, ...(context ? [group] : []), label);
 }
 
@@ -279,6 +282,7 @@ async function start() {
           <ul>
             <li><a href="/governance/v1/manifest.json">Manifesto</a> · <a href="/governance/v1/manifest.schema.json">Schema do manifesto</a></li>
             <li><a href="/governance/v1/catalog.json">Catálogo</a> · <a href="/governance/v1/catalog.schema.json">Schema do catálogo</a></li>
+            <li><a href="/governance/v1/reuse.json">Índice de reutilização por página e componente</a></li>
           </ul>
           <p>Compare a versão da biblioteca no manifesto com a versão instalada antes de usar os contratos v1.</p>
         </section>
@@ -406,4 +410,18 @@ start().catch(error => {
   status.setAttribute('role', 'alert');
   status.textContent = 'Não foi possível carregar o catálogo. Recarregue a página para tentar novamente.';
   main.append(status);
+});
+
+const alertsPanel = document.querySelector('#studio-alerts');
+alertsPanel.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.id === 'mark-alerts') alertsPanel.querySelectorAll('[data-unread]').forEach(item => item.removeAttribute('data-unread'));
+  else button.removeAttribute('data-unread');
+  const count = alertsPanel.querySelectorAll('[data-unread]').length;
+  const text = count === 1 ? '1 nova' : count + ' novas';
+  alertsPanel.querySelector('small').textContent = text;
+  const toggle = document.querySelector('#alerts-toggle');
+  toggle.setAttribute('aria-label','Notificações, ' + text);
+  toggle.toggleAttribute('data-read', !count);
 });

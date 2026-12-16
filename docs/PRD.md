@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.60 |
-| Data | 15 de dezembro de 2026 |
+| Versão do documento | 1.61 |
+| Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Visão geral 1 e reutilização em todo o catálogo
+
+A Visão geral 1 acompanha as capturas do Avava em português. A barra superior compartilhada reúne caminho, busca, perfil, tema, direção de leitura e notificações. Em todo o catálogo, a interface de demonstração não deve expor controles de documentação para mostrar, copiar ou baixar código. As ações de negócio permanecem. A identificação e a extração de exemplos para outros sistemas devem funcionar por contrato técnico.
 
 ## Aplicações do estúdio
 
@@ -34,7 +38,7 @@ O objetivo é permitir que uma equipe encontre a solução oficial, experimente 
 ## Escopo da entrega
 
 1. **Biblioteca universal.** Núcleo de HTML semântico, CSS, JavaScript e Bootstrap estável. Uma distribuição local sem build no consumidor e uma distribuição npm. Receitas para Angular, React, Vue, Java, .NET e PHP, com adaptadores opcionais quando justificados.
-2. **Portal e catálogo.** Navegação em pt-BR, busca local, links diretos e documentação de instalação, fundamentos, temas, componentes, padrões, acessibilidade, ferramentas, IA e governança. Cada recurso tem anatomia, variantes, estados, API, exemplos, código copiável e instruções de acessibilidade.
+2. **Portal e catálogo.** Navegação em pt-BR, busca local, links diretos e documentação de instalação, fundamentos, temas, componentes, padrões, acessibilidade, ferramentas, IA e governança. Cada recurso tem anatomia, variantes, estados, API, exemplos, código reutilizável por identificador e instruções de acessibilidade.
 3. **Templates funcionais com dados fictícios.** A base inclui quatro painéis, dez destinos de e-commerce, aplicações de e-mail, arquivos, ponto de venda, chat, posts e calendário, além de CRUD, perfis, usuários, faturamento, autenticação demonstrativa, fluxos em etapas e páginas especiais. Os complementos corporativos incluem atendimento, monitoramento, auditoria, processamento assíncrono, relatórios, layouts de aplicação e integração de consumidores.
 4. **Adoção e governança.** Contratos versionados, guia de contribuição, compatibilidade e migrações, skills próprias, CLI de auditoria e template GitLab CI/CD. Dois consumidores independentes comprovam a adoção, um em HTML/CSS/JS sem build e outro em Angular moderno.
 
@@ -108,7 +112,7 @@ Revise este documento a cada incremento. Atualize-o junto da entrega sempre que 
 
 ### Painéis em português
 
-As quatro visões do menu Painéis apresentam estúdio, vendas, clientes e produção na ordem do Avava. Cada visão e cada cartão devem oferecer acesso discreto ao código independente, com cópia e download sem os controles do catálogo. A paridade visual e funcional continua sujeita a revisão.
+As quatro visões do menu Painéis apresentam estúdio, vendas, clientes e produção na ordem do Avava. Cada visão e cada cartão devem permitir extração técnica independente por identificador. A paridade visual e funcional continua sujeita a revisão.
 
 Os gráficos dos painéis devem mostrar o período, os nomes e os valores das séries sob o ponteiro. A indicação acompanha o período selecionado e desaparece quando o ponteiro sai da área do gráfico. O cronograma mostra intervalo, categoria, andamento e percentual de cada projeto em foco ou sob o ponteiro. As interações devem funcionar nos temas claro e escuro e no exemplo independente.
 

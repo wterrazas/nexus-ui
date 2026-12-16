@@ -30,6 +30,20 @@ async function checkRecords(p, n) {
     await expect(dialog).not.toBeVisible();
   };
   if (n === 1) {
+    await p.locator('.top-profile').click();
+    await expect(p.locator('#account-menu')).toBeVisible();
+    await p.keyboard.press('Escape');
+    await p.locator('#alerts-toggle').click();
+    await p.locator('#mark-alerts').click();
+    await expect(p.locator('#studio-alerts small')).toHaveText('0 novas');
+    await p.keyboard.press('Escape');
+    await expect(p.locator('.days .chosen')).toHaveText('16');
+    await op('forward').click();
+    await expect(p.locator('#exemplo-calendario h2')).toContainText('2027');
+    await op('back').click();
+    await op('page-next').click();
+    await expect(p.locator('[data-top] .pane:visible')).toContainText('7–12');
+    await op('page-back').click();
     await op('bill-0').click();
     await op('option1').click();
     await expect(p.locator('[data-bills]')).toContainText('$60.800');
@@ -167,17 +181,15 @@ try {
     const demo = await context.newPage();
     demo.on('pageerror', (e) => errors.push(e.stack));
     await p.bringToFront();
-    for (const [i, trigger] of (await p.locator('.studio button[data-portal-only]').all()).entries()) {
-      await trigger.click();
-      const copy = p.locator('.studio-source .btn-primary');
-      await expect(copy).toBeEnabled();
-      if (!i) {
-        await copy.click();
-        await expect(p.locator('.studio-source [role=status]')).toHaveText('Código copiado.');
-      }
-      const fragment = i
-        ? await p.locator('.studio-source code').textContent()
-        : await p.evaluate(() => navigator.clipboard.readText());
+    await expect(p.locator('.studio-source,[data-portal-only]')).toHaveCount(0);
+    const keys = await p
+      .locator('.studio section')
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
+    for (const [i, key] of ['', ...keys].entries()) {
+      const fragment = await p.evaluate(
+        async (id) => (await import('/studio-docs.js')).exportComponent(id),
+        key,
+      );
       expect(fragment.includes('data-portal-only')).toBe(false);
       await demo.setContent(fragment);
       await expect(demo.locator('.studio section')).toHaveCount(i ? 1 : [12, 13, 12, 11][n - 1]);

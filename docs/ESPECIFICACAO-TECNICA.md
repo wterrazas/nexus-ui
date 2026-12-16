@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.78 |
-| Data | 15 de dezembro de 2026 |
+| Versão do documento | 1.79 |
+| Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Visão geral 1 e reutilização em todo o catálogo
+
+O arquivo `/governance/v1/reuse.json` relaciona 132 rotas a 943 identificadores `data-nexus-component`. São 937 exemplos vinculados e seis exemplos locais de tabelas e entradas. O cabeçalho e a navegação usam `shell/topbar` e `shell/sidebar`. Em 20 rotas, `exportComponent(key)` de `studio-docs.js` exporta o estado inicial da demonstração, sem serializar os dados digitados pelo usuário. As demais famílias têm modelos HTML em `/exemplos/`. Para gerar uma instância no repositório execute `node scripts/export-component.mjs AV-M004/receita receita.html light ltr`. Os parâmetros de tema e direção são opcionais. A saída requer um caminho novo. A Visão geral 1 usa a foto de demonstração `project-lead.webp`.
 
 ## Aplicações do estúdio
 
@@ -25,7 +29,7 @@ O núcleo utiliza HTML semântico, CSS Custom Properties, Bootstrap estável e J
 | Tokens e Bootstrap | [Fonte versionada](../packages/tokens/source.json) com saídas CSS e JSON para claro e escuro. Bootstrap CSS LTR/RTL 5.3.9 e Urbanist local. | Fonte estruturada e versionada que gera os formatos de distribuição. Bootstrap permanece intacto e recebe mapeamentos de tokens globais e por componente. |
 | Núcleo | [Catálogo](../packages/catalog/index.js), [aparência](../packages/appearance/index.js) [feedback](../packages/feedback/index.js) e [padrões](../packages/patterns/index.js) e [navegação](../packages/navigation/index.js) e [carregamento](../packages/loading/index.js) e [apresentação](../packages/presentation/index.js) e [interface](../packages/interface/index.js) e [interações](../packages/interactions/index.js) e [widgets](../packages/widgets/index.js) em ESM. | APIs sem dependência do portal, com markup semântico, estilos isolados, atributos, eventos, ciclo de vida, documentação e suporte a formulários e SSR quando aplicável. |
 | Portal | HTML/CSS/ESM em [apps/design-proposal](../apps/design-proposal/). Servidor de prévia em Node HTTP. | Site de documentação que importa somente os pontos de entrada oficiais, compartilha metadados com o núcleo e publica URLs diretas. |
-| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 132 famílias, com 937 exemplos e 3.681 variantes vinculados. Consumidores HTML sem build e Angular 21.2.27 em projeto npm isolado, testados no Chromium e Firefox. | Catálogo, templates e código copiável a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
+| Exemplos e consumidores | [Exemplos executáveis](../apps/design-proposal/component-examples.js) e download HTML para 132 famílias, com 937 exemplos e 3.681 variantes vinculados. Consumidores HTML sem build e Angular 21.2.27 em projeto npm isolado, testados no Chromium e Firefox. | Catálogo, templates e código reutilizável por identificador a partir das fontes compartilhadas. Consumidores independentes HTML sem build e Angular moderno instalam a distribuição. |
 | Governança | Evidência Playwright, inventário, contrato visual parcial e scripts de validação do próprio produto. | Contratos de máquina versionados, skills, CLI, relatórios e template GitLab. Esses artefatos são entregáveis da implementação. |
 
 ### Fluxo de dependências de destino
@@ -144,7 +148,7 @@ O [manifesto de navegação v1](design/catalog-navigation.json) distingue `group
 
 O [manifesto de exemplos v1](benchmark/example-inventory.json) vincula cada `reference` e suas `variants[]` a uma `plannedRoute`. Quando existe entrega vinculada, registra `implementation`, `snippet`, `test` e `implementedVariants`. `npm run benchmark:examples` valida vínculos e gera JSON, CSV e contagens. Uma variante com vínculo indica que há implementação associada. O aceite de equivalência exige também evidência funcional, atributos aplicáveis, acessibilidade e revisão do escopo. [Metodologia](benchmark/example-counting.md) · [Matriz de cobertura](benchmark/coverage-matrix.csv)
 
-O portal final deve validar unicidade, referências e links. Cada página combina finalidade, anatomia, variantes visíveis, estados, API, código, acessibilidade e referências de teste. Playgrounds complementam a galeria e expõem controles, eventos e reset. Tabelas com conteúdo bidimensional devem limitar rolagem ao contêiner, com acesso por teclado. Gráficos oferecem tabela, resumo ou alternativa de dados apropriada.
+O portal final deve validar unicidade, referências e links. Cada página combina finalidade, anatomia, variantes visíveis, estados, API, referência técnica, acessibilidade e referências de teste. Playgrounds complementam a galeria e expõem controles, eventos e reset. Tabelas com conteúdo bidimensional devem limitar rolagem ao contêiner, com acesso por teclado. Gráficos oferecem tabela, resumo ou alternativa de dados apropriada.
 
 ### 2.3 Contrato de distribuição e schemas de destino
 
@@ -284,7 +288,7 @@ Revise este documento a cada incremento. Atualize-o junto da entrega quando arqu
 
 ### Visões AV-M004 a AV-M007
 
-As quatro rotas usam o renderizador independente de studio.js e o CSS local de studio.css. Apenas o portal carrega studio-docs.js. Os controles marcados com `data-portal-only` são anexados depois da renderização. A exportação serializa a função com a visão e o identificador escolhidos, incorpora estilos e imagens e dispensa acesso à rede. O mapa usa contornos de domínio público do Natural Earth, escala 1:110 milhões. A demonstração mantém dados em memória. Os exemplos anteriores continuam disponíveis com `?exemplos=1` e o inventário com `?referencia=1`.
+As quatro rotas usam o renderizador independente de studio.js e o CSS local de studio.css. Apenas o portal carrega studio-docs.js. O portal atribui um identificador técnico depois da renderização. A exportação serializa a função com a visão e o identificador escolhidos, incorpora estilos e imagens e dispensa acesso à rede. O mapa usa contornos de domínio público do Natural Earth, escala 1:110 milhões. A demonstração mantém dados em memória. Os exemplos anteriores continuam disponíveis com `?exemplos=1` e o inventário com `?referencia=1`.
 
 Execute `node scripts/check-studio.mjs` para conferir as quatro rotas, o carregamento dos 48 cartões isolados, a cópia das visões, interações representativas e verificações automáticas de acessibilidade a 320 e 1440 px.
 
