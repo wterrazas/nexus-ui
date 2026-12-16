@@ -19,6 +19,7 @@ async function embeddedStyles(view, id) {
     if (!extra.ok) throw Error();
     css += await extra.text();
     css = css.replaceAll('/assets/catalog.webp', await dataURL('/assets/catalog.webp'));
+    if (view === 9) css = css.replaceAll('/assets/categories.webp', await dataURL('/assets/categories.webp'));
   }
   for (const file of ['team-portraits.webp', 'workspace-courtyard.webp', 'world.svg']) {
     const path = '/assets/' + file;

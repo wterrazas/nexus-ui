@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.83 |
+| Versão do documento | 1.84 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Categorias
+
+AV-M009 usa storefront e nove seções em shop.js. A árvore, os cartões, o mapa de áreas e as pendências usam db.cats na sessão. A exportação em studio-docs.js incorpora categories.webp para uso independente. O teste check-shop cobre pontuação, expansão, filtros, publicação, gráfico e reposição.
 
 ## Entrada do sistema
 

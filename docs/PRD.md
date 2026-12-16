@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.65 |
+| Versão do documento | 1.66 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Categorias
+
+Em Comércio eletrônico, Categorias reúne indicadores, árvore de grupos, edição com pontuação e prévia de busca, grade filtrável, desempenho por receita e tratamento de pendências. Manter a interface em português e distinguir pedido de reposição de estoque recebido.
 
 ## Entrada do sistema
 

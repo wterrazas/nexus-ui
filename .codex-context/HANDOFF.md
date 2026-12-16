@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Categorias usa AV-M009 em /catalogo/relatorios/comercio/categorias. Preservar as nove chaves em shop.js, o recurso local categories.webp e a exportação independente em studio-docs.js. Revalidar com node scripts/check-shop.mjs. A reposição é simulada na sessão e não altera o estoque físico.
+
 A entrada / e /index.html usam routes.dashboard, a Visão geral 1. Manter a marca e o link Estúdio apontando à raiz. A antiga apresentação do catálogo foi removida.
 
 A Visão geral 4 usa AV-M007 em /catalogo/relatorios/paineis/painel-de-indicadores. Preservar o seletor de etapa acessível além do arraste e o cálculo do cronograma ao incluir um projeto. Reequilibrar simula a confirmação observada no Avava e não altera a matriz de capacidade.

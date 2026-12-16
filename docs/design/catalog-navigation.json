@@ -60,7 +60,7 @@
     },
     {
       "id": "relatorios.comercio",
-      "label": "Operações comerciais",
+      "label": "Comércio eletrônico",
       "source": "AV-M008",
       "parent": "relatorios",
       "type": "group"

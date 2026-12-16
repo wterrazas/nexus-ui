@@ -1,5 +1,7 @@
 # Estado atual
 
+Categorias revisada pelos quatro prints e por interações na referência pública. No Chromium, os indicadores medem 127 px de altura, a árvore e o editor ocupam 876 e 619 px com 1.518 px úteis. Verificados claro e escuro, RTL a 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. As fotos geradas são demonstrativas. Não há aceite de equivalência integral.
+
 Entrada direta na Visão geral 1 validada na versão estática em / e /index.html, no retorno pela marca e nos links diretos dos painéis 1 e 2. Passaram check-menu, check-first-paint em Chromium e Firefox, test:browser, npm test, sites:build e governance/check.py.
 
 Visão geral 4 revisada nos dois temas com os cinco prints e amostras de interações no Avava. Em 1.518 px de conteúdo, o Chromium mediu 149 px nos indicadores, 531 no cronograma, 482 no quadro, 656 na capacidade, 640 nos cartões de horas, espera e prazos e 854 na rentabilidade. Conferidos o balão de Halden e RTL sem transbordamento da página em 320, 390 e 1.440 px. Passaram npm test, check-studio, test:browser, test:catalog-links, sites:build e governance/check.py. Os retratos e envios são demonstrativos. A comparação visual foi por amostragem.
