@@ -1564,7 +1564,7 @@
     font-size: 16px;
   }
 }
-.studio[data-view='1'] dialog.action-list {
+.studio dialog.action-list {
   inset: auto;
   margin: 0;
   width: max-content;
@@ -1624,7 +1624,7 @@
   font-weight: 600;
 }
 /* Visão geral 2 */
-.studio[data-view='2'] {
+.studio:is([data-view='2'], [data-view='3']) {
   --pad: 24px;
   --up: #157448;
   --down: #bb4024;
@@ -1810,6 +1810,8 @@
   & tr:last-child td {
     border: 0;
   }
+}
+.studio[data-view='2'] {
   & .mini {
     padding-block: 21px;
   }
@@ -2100,19 +2102,20 @@
     font-size: 15px;
   }
 }
-[data-bs-theme='light'] .studio[data-view='2'] {
+[data-bs-theme='light'] .studio:is([data-view='2'], [data-view='3']) {
   --ink: #12151e;
   --soft: #5d667c;
   --wash: #1820350d;
   & .component-example {
     background: linear-gradient(white, #fafbfd);
   }
-  & :is(.chosen, .solid, .tools details:last-child summary) {
+  & :is(.chosen, .solid),
+  & .tools details:last-child summary {
     background: #1b2433;
     color: white;
   }
 }
-[data-bs-theme='dark'] .studio[data-view='2'] {
+[data-bs-theme='dark'] .studio:is([data-view='2'], [data-view='3']) {
   --up: #76e6a9;
   --down: #ffab98;
   --amber: #ffd182;
@@ -2330,4 +2333,665 @@
       grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
     }
   }
+}
+/* Visão geral 3 */
+.studio[data-view='3'] {
+  --sea: #288a99;
+  --shallow: #d3e8eb;
+  & .cap,
+  & [data-calls] h3,
+  & [data-bucket='Indicadores'] h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 650;
+    color: var(--soft);
+  }
+  & [data-bucket='Indicadores'] {
+    min-height: 268px;
+    padding-top: 24px;
+  }
+  & [data-bucket='Indicadores'] strong {
+    margin: 5px 0 0;
+  }
+  & [data-bucket='Indicadores'] :is(.stag, .good, .bad),
+  & :is([data-calls], [data-risk]) > .stag {
+    position: absolute;
+    top: 22px;
+    inset-inline-end: var(--pad);
+  }
+  & [data-key='clientes'] .plot {
+    margin: 6px auto;
+    width: 95%;
+  }
+  & [data-key='paises'] strong {
+    margin-bottom: 12px;
+  }
+  & [data-key='paises'] .line {
+    border: 0;
+    padding: 2px 0;
+    color: var(--soft);
+    font-size: 13px;
+  }
+  & [data-key='paises'] > small {
+    margin-top: 8px;
+  }
+  & [data-key='valor-medio'] .line {
+    margin-top: 24px;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+  & .risk-links {
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+  }
+  & .disc {
+    color: #151e2d;
+  }
+  & .risk-links .disc {
+    margin-inline-end: -9px;
+    border: 2px solid var(--card);
+    width: 36px;
+    height: 36px;
+  }
+  & .risk-links button {
+    margin-inline-start: auto;
+  }
+  & :is(.risk-links, [data-risk], [data-calls], .call-foot) button,
+  & [data-op='compare'] {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  & .geo-tools,
+  & [data-country],
+  & .states,
+  & .slots,
+  & .call-foot,
+  & .filters,
+  & .pages,
+  & .exposure {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & .geo-tools .segments {
+    margin: 0;
+  }
+  & .geo {
+    aspect-ratio: 2.18;
+    background: #eff3f7;
+    border: 1px solid var(--edge);
+    border-radius: 20px;
+    margin: 22px 0 16px;
+  }
+  & .earth svg {
+    position: absolute;
+    inset: 0;
+  }
+  & .routes {
+    pointer-events: none;
+  }
+  & [data-land] {
+    cursor: pointer;
+    stroke: #ffffff66;
+  }
+  & [data-land]:hover,
+  & .pinned {
+    stroke: #183f50;
+    stroke-width: 2px;
+  }
+  & .earth button {
+    padding: 0;
+    height: 12px;
+    width: 12px;
+    border: 2px solid #6bc7d7;
+    background: #162434;
+    box-shadow:
+      0 0 0 2px #fff8,
+      0 0 0 3px #218c9d88;
+  }
+  & .earth button:nth-last-of-type(13) {
+    background: white;
+    box-shadow:
+      0 0 0 3px #238999,
+      0 0 0 9px #23899942;
+    border-radius: 2px;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  & .earth button:hover,
+  & .earth button.chosen {
+    outline: 4px solid #339cb5;
+    z-index: 1;
+  }
+  & .geo .map-info {
+    display: block;
+    pointer-events: auto;
+    inset: 16px auto auto 16px;
+    width: 272px;
+    max-width: 30%;
+    max-height: 90%;
+    overflow: auto;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    padding: 16px;
+    z-index: 2;
+  }
+  & .map-info strong {
+    display: inline-block;
+    margin: 4px 10px 3px 0;
+    font-size: 34px;
+  }
+  & .map-info small {
+    color: var(--soft);
+  }
+  & .map-info strong + small {
+    display: inline;
+  }
+  & .map-info [data-op^='land-'] {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    font-size: 13px;
+    border: none;
+    background: none;
+    border-radius: 4px;
+    padding: 4px 0;
+  }
+  & .map-info .track {
+    width: 100%;
+    height: 3px;
+    margin: 5px 0 0;
+  }
+  & .map-info .track i {
+    background: var(--sea) !important;
+  }
+  & .zoom {
+    inset: 16px 16px auto auto;
+    gap: 7px;
+    text-align: center;
+  }
+  & .zoom button {
+    background: var(--card);
+    color: var(--ink);
+    height: 40px;
+    width: 40px;
+    font-size: 20px;
+    border-radius: 12px;
+    padding: 0;
+  }
+  & .zoom small,
+  & .credit {
+    font-size: 11px;
+    color: #424c62;
+  }
+  & .credit {
+    position: absolute;
+    right: 16px;
+    bottom: 12px;
+  }
+  & [data-country] {
+    color: var(--soft);
+    font-size: 13px;
+  }
+  & [data-country] i {
+    width: clamp(60px, 16%, 220px);
+    height: 6px;
+    background: linear-gradient(to right, var(--shallow), var(--sea));
+    border-radius: 5px;
+  }
+  & [data-country] span,
+  & .pages small {
+    margin-inline-start: auto;
+  }
+  & button[data-op='flows'].chosen,
+  & .cities button.chosen,
+  & [data-op='nps'].chosen {
+    background: #7bd6ef14;
+    border-color: #71d8ea;
+    color: var(--ink);
+  }
+  & [data-key='setores'] details:first-of-type {
+    margin-top: 20px;
+  }
+  & [data-key='setores'] details:not(:last-child) {
+    border-bottom: 1px solid var(--edge);
+  }
+  & [data-key='setores'] summary {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    min-height: 69px;
+  }
+  & [data-key='setores'] summary span:last-child {
+    text-align: end;
+  }
+  & [data-key='setores'] .track {
+    margin: 6px 0 0;
+  }
+  & [data-key='setores'] > small,
+  & [data-key='satisfacao'] > small:last-of-type {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  & [data-key='comparacao'] .stats {
+    margin: 23px 0 8px;
+  }
+  & [data-key='comparacao'] .plot {
+    margin: 0;
+  }
+  & [data-op='compare'] {
+    position: static;
+    align-self: start;
+    margin-bottom: 8px;
+  }
+  & [data-nps] {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  & [data-nps] small {
+    margin-top: 4px;
+  }
+  & .score-ring {
+    width: 72px;
+    height: 72px;
+    flex: none;
+    border-radius: 50%;
+    background: conic-gradient(#95dce7 var(--pct), var(--edge) 0);
+    display: grid;
+    place-items: center;
+  }
+  & .score-ring b {
+    background: var(--card);
+    width: 57px;
+    height: 57px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  & [data-op='nps'] {
+    display: grid;
+    grid-template-columns: 124px 1fr 36px 36px;
+    align-items: center;
+    gap: 10px;
+    min-height: 47px;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--edge);
+    border-radius: 0;
+    text-align: end;
+    padding: 0;
+  }
+  & [data-op='nps'] span {
+    text-align: start;
+  }
+  & [data-op='nps'] i {
+    height: 8px;
+    border-radius: 5px;
+  }
+  & .cities {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 24px 0;
+  }
+  & .cities button {
+    border-radius: 16px;
+    padding: 14px 6px 14px 40px;
+    text-align: start;
+    min-height: 79px;
+    position: relative;
+    font-size: 15px;
+  }
+  & .cities button:before {
+    position: absolute;
+    left: 14px;
+    top: 19px;
+    content: '';
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1px solid var(--soft);
+    line-height: 13px;
+    font-size: 12px;
+    text-align: center;
+  }
+  & .cities button.chosen:before {
+    content: '✓';
+    background: #95dce7;
+    color: #172333;
+    border: none;
+  }
+  & .cities small {
+    margin-top: 3px;
+    color: var(--soft);
+  }
+  & .slots {
+    margin: 8px 0 16px;
+  }
+  & [data-zone] {
+    color: var(--soft);
+    font-size: 13px;
+    margin-top: 10px;
+    max-width: 72%;
+  }
+  & [data-key='agenda'] .solid {
+    align-self: end;
+    margin-top: -30px;
+    padding: 9px 16px;
+  }
+  & [data-calls] h3 {
+    margin: 21px 0 0;
+  }
+  & [data-calls] .line {
+    border: 0;
+    padding: 12px 0;
+  }
+  & [data-calls] .line + .line {
+    border-top: 1px solid var(--edge);
+  }
+  & [data-calls] .line > span {
+    width: 60px;
+  }
+  & .call-foot {
+    justify-content: space-between;
+    margin: auto calc(-1 * var(--pad)) -20px;
+    border-top: 1px solid var(--edge);
+    padding: 17px var(--pad);
+  }
+  & .exposure {
+    margin: 16px 0 0;
+    align-items: baseline;
+  }
+  & .exposure strong {
+    margin: 0;
+    margin-inline-start: auto;
+    font-size: 22px;
+  }
+  & [data-risk] > .track + small {
+    margin-bottom: 16px;
+  }
+  & [data-risk] .line {
+    min-height: 67px;
+    gap: 14px;
+    padding-block: 11px;
+  }
+  & [data-key='diretorio'] [data-summary] {
+    margin: 0 0 20px;
+  }
+  & [data-key='diretorio'] .filters :is(input, select) {
+    margin: 0;
+    border: 1px solid var(--edge);
+    height: 43px;
+    font-size: 15px;
+  }
+  & .filters input {
+    flex: 1;
+    min-width: 145px;
+  }
+  & .filters select {
+    border-radius: 12px;
+  }
+  & .states {
+    margin: 16px 0;
+  }
+  & [data-directory] .sheet {
+    margin: 0 calc(-1 * var(--pad));
+    max-width: none;
+    max-height: 574px;
+    overflow-y: scroll;
+  }
+  & [data-directory] :is(td, th) {
+    padding: 10px var(--pad);
+  }
+  & [data-directory] td {
+    height: 67px;
+  }
+  & [data-directory] td:nth-child(2) {
+    width: 35%;
+  }
+  & [data-directory] th {
+    height: 43px;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    z-index: 1;
+  }
+  & [data-directory] :is(td, th):last-child {
+    text-align: end;
+  }
+  & [data-directory] .face {
+    width: 24px;
+    height: 24px;
+  }
+  & .pages {
+    margin-top: 14px;
+    gap: 4px;
+  }
+  & .pages small {
+    margin-inline: 0 auto;
+  }
+  & .pages button {
+    padding: 4px 13px;
+    background: none;
+    border: 0;
+  }
+  & .pages button.chosen {
+    background: var(--ink);
+    color: var(--card);
+  }
+}
+[data-bs-theme='dark'] .studio[data-view='3'] {
+  --sea: #87dce7;
+  --shallow: #1f5869;
+  & .geo {
+    background: #151d28;
+  }
+  & .earth {
+    background-blend-mode: multiply;
+    background-color: #3b4759;
+  }
+  & .credit,
+  & .zoom small {
+    color: var(--soft);
+  }
+}
+@container (min-width:980px) {
+  .studio[data-view='3'] {
+    & .geo-tools,
+    & :is([data-key='setores'], [data-key='agenda'], [data-key='comparacao']) .segments {
+      position: absolute;
+      top: 18px;
+      inset-inline-end: var(--pad);
+    }
+    & [data-key='comparacao'] [data-op='compare'] {
+      position: absolute;
+      top: 24px;
+      right: auto;
+      inset-inline-end: calc(var(--pad) + 206px);
+    }
+    & [data-key='setores'] {
+      min-height: 562px;
+    }
+    & [data-key='satisfacao'] {
+      min-height: 477px;
+    }
+    & [data-key='proximas'] {
+      min-height: 521px;
+    }
+    & [data-key='diretorio'] {
+      min-height: 829px;
+    }
+  }
+}
+@container (max-width:1270px) {
+  .studio[data-view='3'] {
+    --pad: 16px;
+    & h1 {
+      font-size: 34px;
+    }
+    & .cities {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    & [data-key='comparacao'] [data-op='compare'] {
+      position: static;
+    }
+    & [data-bucket='Indicadores'] :is(.good, .bad, .stag) {
+      position: static;
+      float: right;
+    }
+    & .geo .map-info {
+      padding: 10px;
+    }
+    & .map-info strong {
+      font-size: 24px;
+    }
+    & .map-info [data-op^='land-'] {
+      font-size: 12px;
+    }
+    & [data-key='mapa'] > small {
+      max-width: 52%;
+    }
+    & [data-op='nps'] {
+      grid-template-columns: 110px 1fr 26px 26px;
+    }
+    & [data-zone] {
+      max-width: 100%;
+    }
+    & [data-key='agenda'] .solid {
+      margin-top: 8px;
+    }
+  }
+}
+@container (max-width:979px) {
+  .studio[data-view='3'] {
+    & .component-example {
+      grid-column: span 12;
+    }
+    & [data-bucket='Indicadores'] {
+      grid-column: span 6;
+    }
+    & [data-key='mapa'] > small {
+      max-width: none;
+    }
+    & .segments,
+    & .geo-tools {
+      margin: 10px 0;
+    }
+    & .geo {
+      aspect-ratio: auto;
+      height: auto;
+      padding-top: 46%;
+      overflow: hidden;
+    }
+    & .earth {
+      height: auto;
+      bottom: auto;
+      aspect-ratio: 2.18;
+      overflow: hidden;
+    }
+    & .geo .map-info {
+      position: relative;
+      inset: auto;
+      max-width: none;
+      width: auto;
+      margin: 10px;
+    }
+    & .zoom {
+      display: flex;
+      inset: auto 12px 12px auto;
+      align-items: center;
+    }
+    & .zoom button {
+      width: 28px;
+      height: 28px;
+    }
+    & .geo {
+      padding-bottom: 46px;
+    }
+    & .credit {
+      bottom: 19px;
+      left: 10px;
+      right: auto;
+    }
+  }
+}
+@container (max-width:600px) {
+  .studio[data-view='3'] {
+    & [data-bucket='Indicadores'] {
+      grid-column: span 12;
+    }
+    & :is([data-calls], [data-risk]) > .stag {
+      position: static;
+      margin-top: 8px;
+    }
+    & [data-calls] .line,
+    & [data-risk] .line {
+      flex-wrap: wrap;
+    }
+    & .cities button {
+      padding-inline-start: 26px;
+    }
+    & .cities button:before {
+      left: 5px;
+    }
+    & .geo-tools .segments button {
+      padding-inline: 6px;
+    }
+    & [data-op='nps'] {
+      grid-template-columns: 92px 1fr 24px 24px;
+    }
+    & .zoom {
+      gap: 3px;
+    }
+    & .credit {
+      display: none;
+    }
+  }
+}
+
+.studio[data-view='3'] {
+  & .map-tooltip {
+    position: absolute;
+    z-index: 3;
+    width: 190px;
+    border-radius: 14px;
+    padding: 12px 15px;
+    background: var(--card);
+    border: 1px solid var(--edge);
+    box-shadow: 0 10px 32px #1113;
+    pointer-events: none;
+    font-size: 13px;
+  }
+  & .map-tooltip .line {
+    padding-block: 4px;
+    border: none;
+  }
+  & .earth .routes {
+    pointer-events: none;
+  }
+  & [data-key='diretorio'] {
+    padding-bottom: 9px;
+  }
+  & [data-directory] .pages {
+    margin-top: 12px;
+  }
+  & .filters input[type='search'] {
+    padding-inline-start: 35px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23828a99' stroke-width='1.4'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 12px center;
+  }
+}
+[dir='rtl'] .studio[data-view='3'] .filters input[type='search'] {
+  background-position: right 12px center;
 }

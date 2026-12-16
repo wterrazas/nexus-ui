@@ -190,7 +190,28 @@ try {
       await expect(p.locator('[data-region]:visible')).toContainText('América');
     }
     if (n === 3) {
+      const op = (key) => p.locator('[data-op="' + key + '"]');
+      await op('nps').nth(1).click();
+      await expect(p.locator('[data-nps]')).toContainText('64 respostas');
+      await op('duration').last().click();
+      await expect(op('slot').first()).toHaveText('15:00–16:00');
+      await op('compare').click();
+      await expect(p.locator('[data-key=comparacao] .apexcharts-legend:visible')).toContainText(
+        'Novos · ano anterior',
+      );
+      await op('compare').click();
+      await op('page1').click();
+      await expect(p.locator('[data-directory]')).toContainText('Neon');
+      await op('metric').last().click();
+      await expect(p.locator('.map-info')).toContainText('+41%');
+      await expect(p.locator('.countries path')).toHaveCount(13);
+      await op('zoom').first().click();
+      await expect(p.locator('[data-scale]')).toHaveText('125%');
+      await op('zoom').last().click();
       const pin = p.locator('[data-op=country]').first();
+      await pin.hover();
+      // checkRecords added a US client with $123 mil of annual revenue.
+      await expect(p.locator('.map-tooltip')).toContainText('$853 mil');
       await pin.click();
       await expect(p.locator('[data-key=diretorio] select').first()).toHaveValue(
         await pin.getAttribute('title'),
@@ -218,6 +239,11 @@ try {
       expect(fragment.includes('data-portal-only')).toBe(false);
       await demo.setContent(fragment);
       await expect(demo.locator('.studio section')).toHaveCount(i ? 1 : [12, 13, 12, 11][n - 1]);
+      if (n === 3 && key === 'mapa') {
+        await expect(demo.locator('.countries path')).toHaveCount(13);
+        await demo.locator('[data-op=metric]').nth(1).click();
+        await expect(demo.locator('.map-info strong')).toHaveText('59');
+      }
       if (!i && n < 4) {
         await demo.bringToFront();
         await checkHover(demo, n);

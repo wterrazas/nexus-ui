@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.62 |
+| Versão do documento | 1.63 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Visão geral 3
+
+O painel Clientes e geografia reúne 12 cartões em português. A seleção de país filtra o diretório. O painel permite comparar clientes novos e recorrentes, consultar setores, fixar uma região na satisfação, simular chamadas em diferentes fusos e registrar contatos de retenção. Manter a reutilização individual dos componentes.
 
 ## Visão geral 2
 

@@ -131,8 +131,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
           ? '—'
           : (count ? '' : '$') + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (count ? '' : 'k');
       const palette = [
-        dark || view <= 2 ? '#95dce7' : '#308c9f',
-        view <= 2 && !dark ? '#1b2433' : ink,
+        dark || view <= 3 ? '#95dce7' : '#308c9f',
+        view <= 3 && !dark ? '#1b2433' : ink,
         '#b5a4ee',
         '#f8b356',
       ];
@@ -200,7 +200,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
         },
         plotOptions: {
           bar: {
-            columnWidth: view === 2 && !mixed ? '46%' : '58%',
+            columnWidth: (view === 2 && !mixed) || view === 3 ? '46%' : '58%',
             borderRadius: 5,
             borderRadiusApplication: 'end',
           },
@@ -667,47 +667,74 @@ export function studio(root, view, only = '', attachments = [], portal) {
     );
   }
   const coordinates = [
-    [22, 28],
-    [49, 19],
-    [53, 21],
-    [51, 24],
-    [65, 36],
-    [37, 56],
-    [87, 64],
-    [89, 30],
-    [20, 18],
-    [70, 24],
-    [22, 37],
-    [51, 19],
-    [79, 49],
-    [58, 27],
+    [31.26, 30.29],
+    [49.97, 23.08],
+    [53.15, 22.42],
+    [50.57, 24.82],
+    [64.83, 40.85],
+    [37.45, 74.1],
+    [89.49, 81.14],
+    [86.22, 33.7],
+    [30.22, 28.3],
+    [69.21, 28.57],
+    [23.12, 44.78],
+    [51.15, 22.51],
+    [78.63, 57.11],
+    [57.33, 30.08],
+    [18.55, 32.28],
   ];
-  const clients = Array.from({ length: 20 }, (_, i) => ({
-    name: [
-      'Nova',
-      'Lume',
-      'Orbit',
-      'Kiln',
-      'Mira',
-      'Juno',
-      'Brisa',
-      'Atelier',
-      ...names.filter(
-        (x) => !['Nova', 'Lume', 'Orbit', 'Kiln', 'Mira', 'Juno', 'Brisa', 'Atelier'].includes(x),
-      ),
-    ][i],
-    country: countries[[0, 1, 0, 0, 1, 0, 4, 3, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 1, 0][i]],
-    manager: [4, 5, 2, 3, 0, 1, 2, 1][i] ?? i % 6,
-    days: [1, 5, 9, 4, 6, 5, 3, 2][i] ?? i + 2,
-    status: i < 13 ? 'Ativo' : i < 16 ? 'Integração' : 'Em risco',
-    revenue: [188, 142, 140, 121, 117, 104, 97, 96][i] ?? 118 - i * 4,
+  const codes = list('EUA|RU|DE|FR|AE|BR|AU|JP|CA|KZ|MX|NL|SG|TR');
+  const industry = list('Tecnologia|Moda|Hotelaria|Alimentação e bebidas|Varejo|Cultura');
+  const clients = list(
+    'Nova|Lume|Orbit|Kiln|Mira|Juno|Brisa|Atelier|Forma|Neon|Tessel|Ondo|Quill|Pique|Halden|Atlas|Vale|Sable|Marlow|Ferro',
+  ).map((name, i) => ({
+    name,
+    city: list(
+      'Nova York|Londres|São Francisco|São Francisco|Londres|Nova York|Dubai|Paris|Berlim|Berlim|Singapura|Tóquio|Toronto|Sydney|Amsterdã|Almaty|Istambul|Cidade do México|Toronto|São Paulo',
+    )[i],
+    country: countries[[0, 1, 0, 0, 1, 0, 4, 3, 2, 2, 12, 7, 8, 6, 11, 9, 13, 10, 8, 5][i]],
+    sector: industry[[0, 4, 0, 3, 5, 1, 2, 1, 5, 2, 0, 4, 5, 3, 2, 3, 2, 1, 4, 3][i]],
+    manager: [4, 5, 2, 3, 0, 1, 2, 1, 1, 0, 0, 1, 5, 3, 0, 2, 4, 5, 4, 3][i],
+    days: [1, 5, 9, 4, 6, 5, 3, 2, 7, 4, 2, 12, 14, 8, 3, 10, 46, 38, 33, 31][i],
+    status: i >= 16 ? 'Em risco' : [10, 14, 15].includes(i) ? 'Integração' : 'Ativo',
+    revenue: [188, 142, 140, 121, 117, 104, 97, 96, 88, 77, 72, 66, 63, 58, 54, 49, 39, 31, 41, 44][i],
   }));
+  const riskInitial = (i) =>
+    `<span class=disc style="background:${['#a7aebb', '#e7ebef', '#bff0f8', '#97dce7'][i]}">${clients.slice(-4)[i].name.slice(0, 2).toUpperCase()}</span>`;
+  const npsScores = [68, 71, 59, 54, 41, 62],
+    promoters = [74, 76, 66, 62, 55, 70],
+    critics = [6, 5, 7, 8, 14, 8],
+    deltaNps = [8, 5, -2, 6, -6, 4];
+  function score(i = 5) {
+    const v = npsScores[i];
+    return `<div class=score-ring style="--pct:${v}%"><b>${v}</b></div><div>${regions[i] || 'Todas as regiões'} · ${v >= 60 ? 'Excelente' : v >= 50 ? 'Ótimo' : 'Bom'}<small>${[58, 64, 33, 17, 14, 186][i]} respostas · ${promoters[i]}% promotores · ${critics[i]}% detratores</small><small class=${deltaNps[i] > 0 ? 'good' : 'bad'}>${deltaNps[i] > 0 ? '↑' : '↓'} ${Math.abs(deltaNps[i])} pontos em 6 meses</small></div>`;
+  }
+  const compareChart = (n, prev) =>
+    plot({
+      type: 'bar',
+      names: ['Novos', 'Recorrentes', 'Novos · ano anterior', 'Recorrentes · ano anterior'].slice(
+        0,
+        prev ? 4 : 2,
+      ),
+      values: [
+        [1, 2, 1, 3, 2, 3, 2, 2, 4, 3, 3, 4],
+        [6, 7, 5, 8, 7, 9, 8, 7, 10, 9, 11, 12],
+        [1, 1, 1, 2, 1, 2, 2, 1, 3, 2, 2, 3],
+        [4, 5, 4, 6, 5, 6, 6, 5, 7, 6, 8, 9],
+      ]
+        .slice(0, prev ? 4 : 2)
+        .map((x) => x.slice(-n)),
+      labels: fiscal.slice(-n),
+      count: true,
+      axis: [0, 12, 6],
+      height: 288,
+    });
   if (view === 3) {
     card(
       'clientes',
       'Clientes',
       3,
-      stat('↗ 44% desde março', 59, 'Outubro · ao vivo · 5 novos · 54 recorrentes') +
+      stat('<span class=good>↑ 44% vs mar</span>', 59, 'Out · ao vivo · 5 novos · 54 recorrentes') +
         plot({
           names: ['Clientes'],
           values: [[41, 44, 43, 47, 50, 52, 55, 59]],
@@ -721,37 +748,44 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'paises',
       'Países',
       3,
-      '<strong>14</strong>' +
-        [1, 2, 0, 4, 3].map((i) => row(regions[i], [2, 5, 4, 1, 2][i])).join('') +
-        '<small>Novos · Emirados Árabes e Cazaquistão</small>',
+      badge('+2 novos', 'info') +
+        '<strong>14</strong>' +
+        [1, 2, 0, 4, 3].map((i) => row(regions[i], '<span>' + [2, 5, 4, 1, 2][i] + '</span>')).join('') +
+        '<small>Novos neste ano · Emirados Árabes e Cazaquistão</small>',
       'compact',
     );
     card(
       'valor-medio',
       'Média por cliente',
       3,
-      stat('↗ 14%', '$43,5 mil', 'Outubro · 97% da meta de $45 mil') + bar(97),
+      stat('<span class=good>↑ 14%</span>', '$43,5 mil', 'Outubro') +
+        row('Meta de $45 mil', '<span>97%</span>') +
+        bar(97),
     );
     card(
       'retencao',
       'Retenção',
       3,
-      stat('↘ 1 ponto', '92%', '3 pontos abaixo da meta · 4 clientes em risco') +
-        items(4, avatar) +
-        button('Contatar todos', 'all-risk'),
+      stat('<span class=bad>↓ 1%</span>', '92%', '3 pontos abaixo da meta · 4 clientes em risco') +
+        '<div class=risk-links>' +
+        items(4, riskInitial) +
+        button('Contatar todos', 'all-risk') +
+        '</div>',
     );
     card(
       'mapa',
       'Clientes pelo mundo',
       12,
       '<small>Selecione um país para filtrar o diretório. Use +/− ou Ctrl/⌘ e rolagem para ampliar.</small>' +
-        button('Mundo', 'world') +
-        button('Fluxos', 'flows', 'chosen') +
+        '<div class="geo-tools">' +
+        button('— Fluxos', 'flows', 'chosen') +
+        '<div class=segments>' +
         button('Receita', 'metric', 'chosen') +
         button('Clientes', 'metric') +
         button('Crescimento', 'metric') +
-        `<div class="geo"><div class="earth"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${coordinates.map(([x, y]) => `<path d="M53 21 Q${(53 + x) / 2} ${y / 3} ${x} ${y}" stroke="#96dfe9" fill="none" stroke-width=".22" stroke-dasharray=".6 .6"/>`).join('')}</svg>${coordinates.map(([x, y], i) => `<button type="button" title="${countries[i]}" aria-label="${countries[i]}" data-op="country" style="left:${x}%;top:${y}%"></button>`).join('')}</div>
-      <div class="map-info"><small>Receita mundial</small><strong>$2,57 mi</strong><small>59 clientes · 14 países</small></div><div class="zoom">${button('+', 'zoom') + button('−', 'zoom') + button('↺', 'zoom') + button('⛶', 'full')}</div></div><div data-country>Receita mundial · $2,57 milhões · 14 países</div>`,
+        '</div></div>' +
+        `<div class=geo><div class=earth><svg class=routes viewBox="0 0 1468 672" preserveAspectRatio="none">${coordinates.map(([x, y]) => `<path d="M780 150 Q${390 + x * 7.34} ${Math.min(145, y * 6) - 65} ${x * 14.68} ${y * 6.72}" stroke="#429fb9" opacity=".7" stroke-dasharray="3 7" fill="none"/>`).join('')}</svg>${coordinates.map(([x, y], i) => `<button type=button aria-label="${countries[i] || 'São Francisco'}" title="${countries[i] || 'Estados Unidos'}" data-op=country style="left:${x}%;top:${y}%"></button>`).join('')}</div>
+ <div class=map-info></div><div class=zoom>${button('+', 'zoom')}<small data-scale>100%</small>${button('−', 'zoom') + button('↺', 'zoom') + button('⛶', 'full')}</div><small class=credit>Natural Earth</small></div><div data-country></div>`,
     );
     card(
       'setores',
@@ -759,42 +793,39 @@ export function studio(root, view, only = '', attachments = [], portal) {
       5,
       tabs(
         'Clientes|Receita',
-        [0, 1].map((k) =>
-          list('Hotelaria|Moda|Tecnologia|Alimentação|Varejo|Cultura')
-            .map(
-              (label, i) =>
-                `<details><summary>${label} · ${k ? '$' + [612, 520, 420, 385, 340, 293][i] + ' mil' : [14, 12, 11, 9, 8, 5][i]} · ${[24, 20, 19, 15, 14, 8][i]}% · ${['+15', '+9', '+24', '+6', '−3', '+11'][i]}%</summary>${names.slice(i, i + 3).join(' · ')}</details>${bar([94, 80, 74, 60, 52, 33][i], i)}`,
-            )
-            .join(''),
+        [false, true].map(
+          (rev) =>
+            '<small>' +
+            (rev ? '$2,57 mi de receita · participação na receita' : '59 clientes · participação no total') +
+            '</small>' +
+            (rev ? [0, 1, 2, 3, 4, 5] : [2, 1, 0, 3, 4, 5])
+              .map((i) => {
+                const share = (rev ? [27, 24, 20, 12, 11, 8] : [19, 20, 24, 15, 14, 8])[i];
+                return `<details><summary><span class=grow>${industry[i]} ⌄${bar(share, i === 0 ? 1 : 0)}</span><span>${rev ? money([688, 604, 512, 298, 271, 196][i]) + ' mil' : [11, 12, 14, 9, 8, 5][i]} · ${share}%<small class=${i === 4 ? 'bad' : 'good'}>${['+24', '+9', '+15', '+6', '−3', '+11'][i]}%</small></span></summary><small class=cap>Principais clientes</small>${clients
+                  .filter((c) => c.sector === industry[i])
+                  .map((c) => row(c.name, '<span>' + money(c.revenue) + ' mil</span>'))
+                  .join('')}</details>`;
+              })
+              .join(''),
         ),
-      ) + '<small>Maior crescimento · Tecnologia +24% em um ano</small>',
+      ) + '<small>ϟ Maior crescimento anual · Tecnologia +24% · Abra um setor para ver os clientes</small>',
     );
     card(
       'comparacao',
       'Novos e recorrentes',
       7,
-      button('Comparar com ano anterior', 'compare') +
-        '<small data-yoy hidden>Novos +43% · Recorrentes +39% · Participação estável</small>' +
+      button('vs ano anterior', 'compare') +
         tabs(
           '12 meses|6 meses',
           [12, 6].map(
             (n) =>
+              '<small>Clientes com trabalhos iniciados em cada mês</small>' +
               stats(
-                ['Novos', n === 12 ? 30 : 18],
-                ['Recorrentes', n === 12 ? 99 : 57],
-                ['Participação', '77%'],
+                ['Novos', 30, '<span class=good>↑ 43% no ano</span>'],
+                ['Recorrentes', 99, '<span class=good>↑ 39% no ano</span>'],
+                ['Participação recorrente', '77%', '+0 pontos no ano'],
               ) +
-              plot({
-                type: 'bar',
-                names: ['Novos', 'Recorrentes'],
-                values: [
-                  [1, 2, 1, 3, 2, 3, 2, 2, 4, 3, 3, 4].slice(-n),
-                  [6, 7, 5, 8, 7, 9, 8, 7, 10, 9, 11, 12].slice(-n),
-                ],
-                labels: fiscal.slice(-n),
-                count: true,
-                axis: [0, 12, 6],
-              }),
+              compareChart(n, false),
           ),
         ),
     );
@@ -802,29 +833,33 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'satisfacao',
       'Satisfação dos clientes',
       5,
-      stat(
-        'NPS · últimos 90 dias',
-        '62',
-        '186 respostas · 70% promotores · 8% detratores · +4 pontos em seis meses',
-      ) +
-        regions
-          .map((r, i) =>
-            row(
-              button(r, 'nps'),
-              '<div class="grow">' + bar([68, 71, 59, 54, 41][i], 3) + '</div>',
-              [68, 71, 59, 54, 41][i],
+      '<small>Índice de recomendação por região · últimos 90 dias</small><div data-nps>' +
+        score() +
+        '</div>' +
+        [0, 1, 3, 2, 4]
+          .map((i) =>
+            button(
+              `<span>${regions[i]}</span><i style="background:linear-gradient(to right,#5cd694 ${promoters[i]}%,#8a909f ${promoters[i]}% ${100 - critics[i]}%,#fa896b ${100 - critics[i]}%)"></i>${npsScores[i]}<small class=${deltaNps[i] > 0 ? 'good' : 'bad'}>${deltaNps[i] > 0 ? '+' : ''}${deltaNps[i]}</small>`,
+              'nps',
             ),
           )
           .join('') +
-        '<div data-nps>Promotores 70% · Neutros 22% · Detratores 8%</div>',
+        '<small>' +
+        dot(3) +
+        'Promotores　' +
+        dot(5) +
+        'Neutros　' +
+        dot(4) +
+        'Detratores　 Selecione uma região · Média do setor 60%</small>',
     );
     card(
       'agenda',
       'Planejador de chamadas',
       7,
-      button('30 min', 'duration', 'chosen') +
+      '<small data-now></small><div class=segments>' +
+        button('30 min', 'duration', 'chosen') +
         button('1 hora', 'duration') +
-        '<div class="cities">' +
+        '</div><div class="cities">' +
         list('Nova|Lume|Kiln|Ferro|Brisa|Tessel|Ondo|Pique')
           .map((name, i) =>
             button(
@@ -837,7 +872,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
             ),
           )
           .join('') +
-        '</div><div class="segments">' +
+        '</div><small class=cap>Melhores horários · Berlim</small><div class=slots>' +
         ['15:00', '16:00', '17:00'].map((x, i) => button(x, 'slot', i ? '' : 'chosen')).join('') +
         ' </div><p data-zone></p>' +
         button('Agendar chamada', 'new', 'solid'),
@@ -846,22 +881,29 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'proximas',
       'Próximas chamadas',
       6,
-      '<div data-calls></div>' + button('Sincronizar calendário', 'ics'),
+      '<small>Por dia · horários locais dos participantes</small><div data-calls></div><div class=call-foot><small data-next></small>' +
+        button('↻ Sincronizar calendário', 'ics') +
+        '</div>',
     );
-    card('acompanhamento', 'Monitoramento da retenção', 6, '<div data-risk></div>');
+    card(
+      'acompanhamento',
+      'Monitoramento da retenção',
+      6,
+      '<small>Sem contato há 30 dias ou mais</small><div data-risk></div>',
+    );
     card(
       'diretorio',
       'Diretório de clientes',
       12,
-      '<input type="search" placeholder="Buscar clientes…" aria-label="Buscar clientes"><select aria-label="País"><option value="">Todos os países</option>' +
+      '<small data-summary></small><div class=filters><input type="search" placeholder="Buscar clientes…" aria-label="Buscar clientes"><select aria-label="País"><option value="">Todos os países</option>' +
         countries.map((c) => '<option>' + c + '</option>').join('') +
         '</select><select aria-label="Região" data-area><option value="">Todas as regiões</option>' +
         regions.map((x) => '<option>' + x + '</option>').join('') +
-        '</select><div>' +
+        '</select></div><div class=states>' +
         list('Todos|Ativo|Integração|Em risco')
           .map((x, i) => button(x, 'status', i ? '' : 'chosen'))
           .join('') +
-        '</div><small data-summary></small><div data-directory></div>' +
+        '</div><div data-directory></div>' +
         button('Exportar selecionados', 'batch'),
     );
   }
@@ -989,7 +1031,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
   }
   const menu = (title, html) =>
     '<details><summary>' +
-    (view === 2
+    ([2, 3].includes(view)
       ? glyph(
           {
             Cartões: 'M3 5h18l-7 8v6l-4 2v-8z',
@@ -1057,8 +1099,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
     $('h2', modal).textContent = title;
     dialog.returnValue = '';
     if (
-      view === 1 &&
-      anchor?.matches('[data-op=file],[data-op^="bill-"],[data-op^="project-"]') &&
+      ((view === 1 && anchor?.matches('[data-op=file],[data-op^="bill-"],[data-op^="project-"]')) ||
+        (view === 3 && anchor?.matches('[data-op^="risk-"]'))) &&
       body.startsWith('<button')
     ) {
       const rect = anchor.getBoundingClientRect();
@@ -1508,59 +1550,23 @@ export function studio(root, view, only = '', attachments = [], portal) {
         .join('') +
       `</div><div class=sales-foot><small>${dot(3)}Disponível　${dot(2)}Ocupado　${dot(4)}Lotado</small><small>${200 - hours}h de capacidade restante</small></div>`;
   }
-  const industry = list('Tecnologia|Moda|Hotelaria|Alimentação|Varejo|Cultura');
   const cities = list('Nova York|Londres|Berlim|Dubai|Singapura|São Paulo');
-  const cityCountries = [0, 1, 2, 4, 12, 5];
-  const areas = [0, 1, 1, 1, 3, 4, 2, 2, 0, 2, 4, 1, 2, 3];
-  const riskNames = ['Vale', 'Sable', 'Marlow', 'Ferro'];
-  const riskAmounts = [39, 31, 41, 44];
-  const riskCountries = [13, 10, 8, 5];
-  const atRisk = clients.slice(-4);
-  clients.forEach((c, i) => {
-    if (i >= 16)
-      Object.assign(c, {
-        name: riskNames[i - 16],
-        revenue: riskAmounts[i - 16],
-        days: [46, 38, 33, 31][i - 16],
-        manager: [4, 5, 4, 3][i - 16],
-        country: countries[riskCountries[i - 16]],
-      });
-    else if (i >= 8) c.name = ['Forma', 'Tessel', 'Pique', 'Halden', 'Ondo', 'Duna', 'Alba', 'Sol'][i - 8];
-    c.sector = industry[[0, 4, 0, 3, 5, 1, 2, 1][i] ?? i % 6];
-    c.city = [
-      'Nova York',
-      'Londres',
-      'São Francisco',
-      'São Francisco',
-      'Londres',
-      'Nova York',
-      'Dubai',
-      'Paris',
-      'Berlim',
-      'São Paulo',
-      'Sydney',
-      'Tóquio',
-      'Toronto',
-      'Almaty',
-      'Cidade do México',
-      'Amsterdã',
-      'Istambul',
-      'Cidade do México',
-      'Toronto',
-      'São Paulo',
-    ][i];
-  });
+  const cityCountries = [0, 1, 2, 4, 12, 5],
+    areas = [0, 1, 1, 1, 3, 4, 2, 2, 0, 2, 4, 1, 2, 3];
+  const atRisk = clients.slice(-4),
+    riskNames = atRisk.map((c) => c.name);
   const territory = countries.map((country, i) => ({
     country,
-    clients: [15, 8, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2][i],
-    revenue: [730, 384, 211, 176, 164, 145, 139, 118, 110, 96, 87, 78, 70, 62][i],
-    growth: [35, 28, 22, 34, 42, 30, 48, 29, 40, 39, 28, 54, 26, 35][i],
+    clients: [15, 8, 5, 4, 3, 3, 3, 2, 4, 2, 2, 3, 3, 2][i],
+    revenue: [730, 384, 211, 176, 164, 97, 118, 104, 146, 49, 58, 122, 139, 71][i],
+    growth: [20, 15, 31, 6, 41, 12, 11, 3, 9, 14, -4, 22, 27, -8][i],
   }));
   function geography(index = -1) {
     if (!by('mapa')) return;
     const metric = all('[data-op=metric]').indexOf($('[data-op=metric].chosen'));
     const key = ['revenue', 'clients', 'growth'][metric];
-    const value = (c) => [money(c.revenue) + ' mil', c.clients + ' clientes', c.growth + '%'][metric];
+    const value = (c) =>
+      [money(c.revenue) + ' mil', String(c.clients), (c.growth > 0 ? '+' : '') + c.growth + '%'][metric];
     const entry = territory[index];
     const title = entry?.country || 'Mundo';
     const label = ['Receita', 'Clientes', 'Crescimento'][metric];
@@ -1568,50 +1574,114 @@ export function studio(root, view, only = '', attachments = [], portal) {
       ? value(entry)
       : [
           money(+(sum(territory.map((c) => c.revenue)) / 1000).toFixed(2)) + ' mi',
-          sum(territory.map((c) => c.clients)) + ' clientes',
-          '44%',
+          sum(territory.map((c) => c.clients)),
+          '+18%',
         ][metric];
-    $('.map-info').innerHTML =
-      '<small>' +
-      title +
-      ' · ' +
-      label +
-      '</small><strong>' +
-      total +
-      '</strong>' +
-      (entry
-        ? '<small>' +
-          entry.clients +
-          ' clientes · ' +
-          money(entry.revenue) +
-          ' mil · +' +
-          entry.growth +
-          '%</small>'
-        : [...territory]
-            .sort((a, b) => b[key] - a[key])
+    const sorted = [...territory].sort((a, b) => b[key] - a[key] || a.country.localeCompare(b.country, 'pt')),
+      max = sorted[0][key];
+    $('.map-info').innerHTML = `<small class=cap>${title} · ${label}</small><strong>${total}</strong>${
+      entry
+        ? button('Voltar ao mundo', 'world') +
+          `<small>${entry.clients} clientes · ${money(entry.revenue)} mil · ${entry.growth}%</small>` +
+          clients
+            .filter((c) => c.country === title)
+            .map((c) => `<small>${escapeHTML(c.name)} · ${money(c.revenue)} mil</small>`)
+            .join('')
+        : '<small>14 países</small>' +
+          sorted
             .slice(0, 5)
-            .map((c) => '<small>' + c.country + ' · ' + value(c) + '</small>')
-            .join(''));
-    $('[data-country]').textContent = title + ' · ' + total + ' · Natural Earth';
-    all('[data-op=country]').forEach((pin, i) => {
-      pin.style.width = pin.style.height =
-        8 + 10 * Math.sqrt(territory[i][key] / Math.max(...territory.map((t) => t[key]))) + 'px';
+            .map((c) =>
+              button(
+                `<span>${c.country}</span><b>${value(c)}</b>${bar((c[key] / max) * 100)}`,
+                'land-' + territory.indexOf(c),
+              ),
+            )
+            .join('')
+    }`;
+    $('[data-country]').innerHTML =
+      `${['$0', '0', '−8%'][metric]} <i></i> ${value(sorted[0])}<span>◆　Sede do estúdio · Berlim</span>`;
+    all('[data-land]').forEach((path) => {
+      const i = Number(path.dataset.land);
+      path.style.fill = `color-mix(in srgb,var(--sea) ${Math.max(5, (territory[i][key] / max) * 100)}%,var(--shallow))`;
+      path.classList.toggle('pinned', i === index);
+    });
+    all('[data-op=country]').forEach((pin, k) => {
+      const i = k % 14;
       pin.classList.toggle('chosen', i === index);
       pin.setAttribute('aria-label', pin.title + ' · ' + value(territory[i]));
     });
   }
-  geography();
+  if (by('mapa')) {
+    geography();
+    const earth = $('.earth');
+    const mapTip = document.createElement('div');
+    mapTip.className = 'map-tooltip';
+    mapTip.role = 'tooltip';
+    mapTip.hidden = true;
+    earth.after(mapTip);
+    const pins = all('[data-op=country]', earth);
+    const showCountry = (e) => {
+      const pin = e.target.closest('[data-op=country],[data-land]');
+      mapTip.hidden = !pin;
+      if (!pin) return;
+      const i = pin.hasAttribute('data-land') ? Number(pin.dataset.land) : pins.indexOf(pin) % 14;
+      const c = territory[i];
+      mapTip.innerHTML =
+        '<b>' +
+        c.country +
+        '</b>' +
+        row('Receita', '<b>' + money(c.revenue) + ' mil</b>') +
+        row('Clientes', '<b>' + c.clients + '</b>') +
+        row('Crescimento', '<b>' + c.growth + '%</b>');
+      const area = earth.parentElement.getBoundingClientRect(),
+        r = pin.getBoundingClientRect();
+      const x = (e.clientX || r.left) - area.left,
+        y = (e.clientY || r.top) - area.top;
+      mapTip.style.left =
+        Math.max(3, x + mapTip.offsetWidth + 16 > area.width ? x - mapTip.offsetWidth - 12 : x + 12) + 'px';
+      mapTip.style.top = Math.max(0, Math.min(y - 30, area.height - mapTip.offsetHeight)) + 'px';
+    };
+    earth.onpointermove = earth.onfocusin = showCountry;
+    earth.onpointerleave = earth.onfocusout = earth.onclick = () => (mapTip.hidden = true);
+
+    for (const [i, b] of all('.zoom button').entries())
+      b.setAttribute('aria-label', ['Ampliar', 'Reduzir', 'Restaurar mapa', 'Tela cheia'][i]);
+
+    // The standalone renderer embeds the same local map as a data URL.
+    const url = getComputedStyle(earth).backgroundImage.slice(5, -2);
+    if (url)
+      fetch(url)
+        .then((r) => r.text())
+        .then((raw) => {
+          const source = new DOMParser().parseFromString(raw, 'image/svg+xml');
+          const overlay = $('.routes').cloneNode(false);
+          overlay.setAttribute('class', 'countries');
+          for (const land of source.querySelectorAll('[data-land]')) {
+            const path = document.createElementNS(overlay.namespaceURI, 'path');
+            path.setAttribute('d', land.getAttribute('d'));
+            path.dataset.land = land.dataset.land;
+
+            path.onclick = () => all('[data-op=country]')[Number(path.dataset.land)].click();
+            overlay.append(path);
+          }
+          earth.prepend(overlay);
+          geography(all('[data-op=country]').indexOf($('[data-op=country].chosen')));
+        })
+        .catch(() => earth.classList.add('pins-only'));
+  }
   const selectedClients = new Set();
   function retention() {
     const risk = atRisk.filter((c) => !c.result);
     if ($('[data-risk]'))
       $('[data-risk]').innerHTML =
-        stat('Receita em risco', money(sum(risk.map((c) => c.revenue))) + ' mil', 'de $155 mil') +
+        badge(risk.length + ' sem contato', 'bad') +
+        `<div class=exposure><small>Receita em risco</small><strong>${money(sum(risk.map((c) => c.revenue)))} mil</strong><small>de $155 mil</small></div>` +
         bar(sum(risk.map((c) => c.revenue)) / 1.55, 4) +
+        '<small>Registre o contato para retirar a receita da zona de risco.</small>' +
         risk
           .map((c) =>
             row(
-              avatar(c.manager),
+              riskInitial(atRisk.indexOf(c)),
               '<div class="grow">' +
                 c.name +
                 '<small>' +
@@ -1620,10 +1690,12 @@ export function studio(root, view, only = '', attachments = [], portal) {
                 team[c.manager] +
                 ' · ' +
                 c.days +
-                ' dias · ' +
+                ' dias · último contato por ' +
+                ['e-mail', 'chamada', 'revisão', 'fatura'][atRisk.indexOf(c)] +
+                ' · ' +
                 money(c.revenue) +
                 ' mil/ano</small></div>',
-              button('Contatar', 'risk-' + atRisk.indexOf(c)),
+              button('Contatar ⌄', 'risk-' + atRisk.indexOf(c)),
             ),
           )
           .join('') +
@@ -1632,6 +1704,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
     if (r) {
       $('strong', r).nextElementSibling.textContent =
         '3 pontos abaixo da meta · ' + risk.length + ' em risco';
+      $('.risk-links', r).innerHTML =
+        risk.map((c) => riskInitial(atRisk.indexOf(c))).join('') + button('Contatar todos', 'all-risk');
       $('[data-op=all-risk]', r).disabled = !risk.length;
     }
   }
@@ -1681,18 +1755,18 @@ export function studio(root, view, only = '', attachments = [], portal) {
   function upcoming() {
     if (!$('[data-calls]')) return;
     calls.sort((a, b) => a.day - b.day || a.time.localeCompare(b.time));
+    $('[data-next]').textContent =
+      'Próxima · ' + calls[0].people.join(' + ') + ' às ' + calls[0].time + ' · Horário de Berlim';
     $('[data-calls]').innerHTML =
-      '<small>' +
-      calls.length +
-      ' agendadas · Horário de Berlim</small>' +
+      badge(calls.length + ' agendadas', 'info') +
       calls
         .map(
           (c, i) =>
             (calls[i - 1]?.day === c.day
               ? ''
-              : '<h3>' + ({ 18: 'Hoje', 19: 'Amanhã' }[c.day] || c.day + ' out') + '</h3>') +
+              : '<h3>' + ({ 18: 'Hoje', 19: 'Amanhã' }[c.day] || 'Qua, ' + c.day) + '</h3>') +
             row(
-              c.time + '<small>' + c.duration + ' min</small>',
+              '<span>' + c.time + '<small>' + (c.duration === 60 ? '1 h' : '30 min') + '</small></span>',
               '<div class="grow">' +
                 c.people.join(' + ') +
                 ' · ' +
@@ -1700,7 +1774,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
                 '<small>' +
                 localTimes(c.people, c.time, c.day) +
                 '</small></div>',
-              button(c.reminder ? 'Programado' : i ? 'Lembrar' : 'Entrar', 'call-' + i),
+              button(c.reminder ? 'Programado' : i ? 'Lembrar' : 'Entrar', 'call-' + i, i ? '' : 'solid'),
             ),
         )
         .join('');
@@ -1708,15 +1782,44 @@ export function studio(root, view, only = '', attachments = [], portal) {
   function planner() {
     if (!$('[data-zone]')) return;
     const length = $('[data-op=duration].chosen').textContent === '1 hora' ? 60 : 30;
+    const people = all('[data-op=city].chosen').map((b) => b.firstChild.textContent);
+    const hours = Array.from({ length: 15 }, (_, i) => i + 6);
+    const clock = (h) => String(h).padStart(2, '0') + ':00';
+    const overlap = (h) =>
+      people.reduce(
+        (cost, name) => {
+          const hour = Number(local(zones[participants.indexOf(name)], berlin(18, clock(h))).slice(0, 2));
+          return cost + Math.max(0, 9 - hour, hour + length / 60 - 18) ** 2;
+        },
+        Math.max(0, 9 - h, h + length / 60 - 18) ** 2,
+      );
+    const costs = hours.map(overlap);
+    const best = hours
+      .sort((a, b) => costs[a - 6] - costs[b - 6] || a - b)
+      .slice(0, 3)
+      .sort((a, b) => a - b);
     all('[data-op=slot]').forEach(
       (b, i) =>
         (b.textContent =
-          15 + i + ':00–' + (15 + i + (length === 60 ? 1 : 0)) + (length === 60 ? ':00' : ':30')),
+          clock(best[i]) + '–' + (length === 60 ? clock(best[i] + 1) : clock(best[i]).replace(':00', ':30'))),
+    );
+    all('[data-op=city]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.classList.contains('chosen'))),
     );
     const time = $('[data-op=slot].chosen').textContent.slice(0, 5);
-    const people = all('[data-op=city].chosen').map((b) => b.firstChild.textContent);
-    $('[data-zone]').textContent =
-      'Berlim · ' + local('Europe/Berlin') + ' · ' + localTimes(people, time, 18);
+    $('[data-now]').textContent = 'Selecione um ou mais clientes · Berlim agora ' + local('Europe/Berlin');
+    $('[data-zone]').textContent = people.length
+      ? people
+          .map((name) => {
+            const i = participants.indexOf(name);
+            return (
+              all('[data-op=city]')[i].lastElementChild.textContent.split(' · ')[0] +
+              ' ' +
+              local(zones[i], berlin(18, time))
+            );
+          })
+          .join(' · ')
+      : 'Selecione um cliente';
     all('[data-op=city]').forEach(
       (b, i) =>
         (b.lastElementChild.textContent =
@@ -2158,17 +2261,25 @@ export function studio(root, view, only = '', attachments = [], portal) {
     drag = null;
   };
 
+  let order = 'revenue',
+    ascending = false;
   function directory() {
     const s = by('diretorio');
     if (!s) return;
-    const state = $('.chosen[data-op=status]', s).textContent;
+    const states = list('Todos|Ativo|Integração|Em risco');
+    const buttons = all('[data-op=status]', s);
+    const state = states[buttons.indexOf($('.chosen[data-op=status]', s))];
+    buttons.forEach(
+      (b, i) =>
+        (b.textContent = states[i] + ' ' + clients.filter((c) => !i || c.status === states[i]).length),
+    );
     const area = $('[data-area]', s).value;
     $('[data-summary]', s).textContent =
       clients.length +
-      ' clientes · ' +
-      ['Ativo', 'Integração', 'Em risco']
-        .map((status) => status + ' ' + clients.filter((c) => c.status === status).length)
-        .join(' · ');
+      ' clientes · ordenados por ' +
+      { name: 'cliente', manager: 'gerente', status: 'situação', days: 'último contato', revenue: 'receita' }[
+        order
+      ];
     const country = $('select', s).value,
       query = $('input[type=search]', s).value.toLowerCase();
     const matches = clients.filter(
@@ -2178,32 +2289,28 @@ export function studio(root, view, only = '', attachments = [], portal) {
         (state === 'Todos' || c.status === state) &&
         [c.name, c.sector, c.city].join(' ').toLowerCase().includes(query),
     );
+    const val = (c) => (order === 'manager' ? team[c.manager] : c[order]);
+    matches.sort(
+      (a, b) => String(val(a)).localeCompare(String(val(b)), 'pt', { numeric: true }) * (ascending ? 1 : -1),
+    );
+    page = Math.min(page, Math.max(0, Math.ceil(matches.length / 8) - 1));
+    const rows = matches.slice(page * 8, page * 8 + 8);
+    const keys = list('name|manager|status|days|revenue');
+    $('select', s).hidden = !country;
+    $('[data-op=batch]', s).hidden = !selectedClients.size;
     $('[data-directory]').innerHTML =
-      table(
-        'Cliente|Gerente|Estado|Último contato|Receita',
-        matches
-          .slice(page * 8, page * 8 + 8)
-          .map((c, i) => [
-            '<label><input type="checkbox" data-client="' +
-              clients.indexOf(c) +
-              '" ' +
-              (selectedClients.has(c) ? 'checked' : '') +
-              '> <b></b><small>' +
-              c.sector +
-              ' · ' +
-              c.city +
-              '</small></label>',
-            avatar(c.manager ?? 0) + team[c.manager ?? 0],
-            c.status,
-            c.days === 1 ? 'Ontem' : c.days ? 'Há ' + c.days + ' dias' : 'Hoje',
-            '$' + c.revenue + ' mil',
-          ]),
-      ) +
-      items(Math.ceil(matches.length / 8), (i) => button(i + 1, 'page' + i, page === i ? 'chosen' : '')) +
-      '<small>' +
-      matches.length +
-      ' clientes</small>';
-    all('tbody b', s).forEach((el, i) => (el.textContent = matches[page * 8 + i].name));
+      `<div class=sheet><table><thead><tr><th><input type=checkbox data-every aria-label="Selecionar página" ${rows.length && rows.every((c) => selectedClients.has(c)) ? 'checked' : ''}></th>${list(
+        'Cliente|Gerente|Situação|Último contato|Receita',
+      )
+        .map(
+          (v, i) =>
+            '<th>' +
+            button(v + (order === keys[i] ? (ascending ? ' ↑' : ' ↓') : ' ↕'), 'dir-' + keys[i]) +
+            '</th>',
+        )
+        .join(
+          '',
+        )}</tr></thead><tbody>${rows.map((c, i) => `<tr><td><input type=checkbox aria-label="Selecionar ${escapeHTML(c.name)}" data-client="${clients.indexOf(c)}" ${selectedClients.has(c) ? 'checked' : ''}></td><td><div class=identity>${initials(c.name[0], i % 4)}<div>${escapeHTML(c.name)}<small>${c.sector} · ${c.city} · ${codes[countries.indexOf(c.country)]}</small></div></div></td><td>${avatar(c.manager)} ${team[c.manager]}</td><td>${badge(c.status, c.status === 'Ativo' ? 'good' : c.status === 'Em risco' ? 'bad' : 'info')}</td><td>${c.days === 1 ? 'Ontem' : c.days ? 'Há ' + c.days + ' dias' : 'Hoje'}</td><td>${money(c.revenue)} mil</td></tr>`).join('')}</tbody></table></div><div class=pages><small>${matches.length ? 'Exibindo ' + (page * 8 + 1) + '–' + (page * 8 + rows.length) + ' de ' + matches.length : 'Nenhum cliente encontrado'}</small>${items(Math.ceil(matches.length / 8), (i) => button(i + 1, 'page' + i, page === i ? 'chosen' : ''))}</div>`;
   }
   invoices();
   topProjects();
@@ -2243,21 +2350,37 @@ export function studio(root, view, only = '', attachments = [], portal) {
     }
     if (s === by('margem')) margins();
     if (s === by('diretorio') && el.tagName === 'SELECT') {
+      if (!el.hasAttribute('data-area')) geography(countries.indexOf(el.value));
+
       page = 0;
+      directory();
+    }
+    if (el.hasAttribute('data-every')) {
+      for (const box of all('[data-client]', s)) {
+        const c = clients[box.dataset.client];
+        if (el.checked) selectedClients.add(c);
+        else selectedClients.delete(c);
+      }
       directory();
     }
     if (el.hasAttribute('data-client')) {
       const client = clients[el.dataset.client];
       if (el.checked) selectedClients.add(client);
       else selectedClients.delete(client);
+      $('[data-op=batch]', s).hidden = !selectedClients.size;
+      $('[data-every]', s).checked = all('[data-client]', s).every((x) => x.checked);
     }
     if (s === by('prazos')) countDeadlines();
   };
   function zoom(delta) {
     scale = delta ? Math.max(1, Math.min(3, scale + delta)) : 1;
+    $('[data-scale]').textContent = scale * 100 + '%';
+    all('[data-op=zoom]')[0].disabled = scale === 3;
+    all('[data-op=zoom]')[1].disabled = scale === 1;
     $('.earth').style.transform = 'scale(' + scale + ')';
     $('.earth').style.transformOrigin = delta ? $('.earth').style.transformOrigin : 'center';
   }
+  if ($('.geo')) zoom(0);
   if ($('.geo'))
     $('.geo').onwheel = (e) => {
       if (!e.ctrlKey && !e.metaKey) return;
@@ -2516,7 +2639,9 @@ export function studio(root, view, only = '', attachments = [], portal) {
       work();
     }
     if (op === 'compare') {
-      $('[data-yoy]', s).hidden = !b.classList.toggle('chosen');
+      const prev = b.classList.toggle('chosen');
+      all('.pane', s).forEach((p, i) => ($('.plot', p).outerHTML = compareChart(i ? 6 : 12, prev)));
+      drawCharts();
     }
     if (op === 'all-risk' || op.startsWith('risk-')) {
       const group = op === 'all-risk' ? atRisk.filter((c) => !c.result) : [atRisk[idx]];
@@ -2632,21 +2757,19 @@ export function studio(root, view, only = '', attachments = [], portal) {
       all('[data-region]', s).forEach((r) => (r.innerHTML = regionSummary(i) + regionPlot(i)));
     }
     if (op === 'nps') {
+      const active = b.classList.contains('chosen');
       select();
-      const i = regions.indexOf(text);
-      $('strong', s).textContent = [68, 71, 59, 54, 41][i];
-      $('[data-nps]').textContent =
-        text +
-        ' · ' +
-        ['+8', '+5', '−2', '+6', '−6'][i] +
-        ' pontos · Promotores ' +
-        [75, 78, 67, 64, 55][i] +
-        '% · Neutros ' +
-        [18, 15, 25, 26, 31][i] +
-        '% · Detratores ' +
-        [7, 7, 8, 10, 14][i] +
-        '%';
+      if (active) b.classList.remove('chosen');
+      $('[data-nps]').innerHTML = score(active ? 5 : regions.indexOf($('span', b).textContent));
     }
+    if (op.startsWith('dir-')) {
+      const field = op.slice(4);
+      ascending = order === field ? !ascending : field !== 'revenue';
+      order = field;
+      page = 0;
+      directory();
+    }
+    if (op.startsWith('land-')) all('[data-op=country]')[idx].click();
     if (op === 'slot' || op === 'duration' || op === 'city') {
       if (op === 'slot' || op === 'duration') select();
       else b.classList.toggle('chosen');
@@ -2687,7 +2810,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
       page = Number(op.slice(4));
       directory();
     }
-    if (op === 'flows') $('.earth svg').toggleAttribute('hidden', !b.classList.toggle('chosen'));
+    if (op === 'flows') $('.routes').toggleAttribute('hidden', !b.classList.toggle('chosen'));
     if (op === 'metric') {
       select();
       geography(all('[data-op=country]').indexOf($('[data-op=country].chosen')));
@@ -2698,11 +2821,16 @@ export function studio(root, view, only = '', attachments = [], portal) {
       clearFilters();
       directory();
     }
+    if (op === 'zoom' && text === '↺') {
+      geography();
+      clearFilters();
+      directory();
+    }
     if (op === 'zoom') zoom(text === '+' ? 0.25 : text === '−' ? -0.25 : 0);
-    if (op === 'full') s.classList.toggle('fullscreen');
+    if (op === 'full') b.setAttribute('aria-pressed', String(s.classList.toggle('fullscreen')));
     if (op === 'country') {
       select();
-      geography(all('[data-op=country]').indexOf(b));
+      geography(all('[data-op=country]').indexOf(b) % 14);
       $('.earth').style.transformOrigin = b.style.left + ' ' + b.style.top;
       if (by('diretorio')) {
         clearFilters(b.title);

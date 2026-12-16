@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.80 |
+| Versão do documento | 1.81 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Visão geral 3
+
+AV-M006 usa o renderizador de studio.js e os estilos de studio.css. O mapa local world.svg usa dados públicos Natural Earth 1:110m em projeção Robinson, com 13 áreas interativas e 14 países acessíveis pelos marcadores, incluindo Singapura. A mesma imagem é incorporada ao HTML exportado. O horário do estúdio usa Europe/Berlin e as reuniões de demonstração usam outubro de 2026. O diretório ordena antes de paginar e conserva a seleção de clientes. As ações não enviam mensagens externas.
 
 ## Visão geral 2
 
