@@ -984,3 +984,527 @@
     gap: 8px;
   }
 }
+.shop .product-form {
+  gap: 24px;
+  & .stack {
+    gap: 24px;
+  }
+  & header {
+    margin: 0 10px 5px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 15px;
+  }
+  & header button {
+    font-size: 15px;
+    padding: 9px 17px;
+  }
+  & section.component-example {
+    padding: 18px clamp(15px, 2.6cqw, 24px) 22px;
+    border-radius: 26px;
+    background: linear-gradient(var(--card), color-mix(in srgb, var(--card), #778ba3 3%));
+    box-shadow: 0 16px 42px #13213910;
+    color: var(--soft);
+    font-size: 13px;
+  }
+  & h2 {
+    font-size: 20px;
+    line-height: 1.3;
+    margin: 0 0 22px;
+    font-weight: 550;
+    color: var(--ink);
+  }
+  & h2:has(+ .sub) {
+    margin-bottom: 2px;
+  }
+  & .sub {
+    margin-bottom: 25px;
+  }
+  & small {
+    margin: 0;
+    font-size: 13px;
+  }
+  & .wrap {
+    gap: 16px;
+    align-items: start;
+    margin: 0 0 18px;
+  }
+  & .wrap:last-child {
+    margin-bottom: 0;
+  }
+  & .field {
+    margin: 0;
+    gap: 6px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .field :is(input:not([type='checkbox']), select, textarea),
+  & td input:not([type='checkbox']),
+  & .rich {
+    background: var(--card);
+    font-size: 15px;
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 14px;
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    cursor: text;
+  }
+  & .field select {
+    cursor: pointer;
+  }
+  & input::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  & [data-key='basico'] .wrap:first-of-type {
+    margin-bottom: 16px;
+  }
+  & [data-key='basico'] .field:has([data-f='name']) {
+    flex: 2 1 280px;
+  }
+  & .format {
+    margin: 6px 0 0;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    padding: 5px 9px;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+  }
+  & .format button {
+    background: none;
+    border: 0;
+    font-size: 15px;
+    padding: 5px 7px;
+  }
+  & .rich {
+    min-height: 144px;
+    border-radius: 0 0 12px 12px;
+    padding: 15px;
+    font-size: 16px;
+  }
+  & .rich:empty:before {
+    content: 'Materiais, caimento e cuidados. Use pelo menos 120 caracteres para ajudar na busca e na decisão de compra.';
+    color: var(--soft);
+    pointer-events: none;
+  }
+  & .length {
+    margin: 5px 0 20px;
+  }
+  & .affix,
+  & .tokens,
+  & .stepper,
+  & .statuses {
+    display: flex;
+    align-items: center;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 15px;
+  }
+  & .affix span {
+    padding-inline: 14px;
+  }
+  & .affix input:not([type='checkbox']),
+  & .stepper input:not([type='checkbox']) {
+    flex: 1;
+    border: 0;
+    border-radius: 0;
+    min-height: 41px;
+    border-inline: 1px solid var(--edge);
+  }
+  & .tokens {
+    padding: 4px 7px;
+    gap: 4px;
+    flex-wrap: wrap;
+    background: transparent;
+  }
+  & .tokens button,
+  & [data-key='previa'] .wrap button {
+    padding: 3px 10px;
+    background: var(--edge);
+    border: none;
+    color: var(--ink);
+  }
+  & .tokens button:hover {
+    text-decoration: line-through;
+  }
+  & .tokens :is(input:not([type='checkbox']), select) {
+    flex: 1;
+    min-width: 40px;
+    border: none;
+    background: transparent;
+    min-height: 26px;
+    padding: 0 3px;
+    appearance: none;
+  }
+  & .corner {
+    position: absolute;
+    inset-inline-end: 24px;
+    top: 23px;
+    padding: 5px 10px;
+  }
+  & .media {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  & .thumbs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  & .thumbs button {
+    padding: 0;
+    position: relative;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+  & .thumbs .chosen {
+    border-color: #7ed6e7;
+  }
+  & .thumbs b {
+    position: absolute;
+    top: 5px;
+    inset-inline-start: 5px;
+    background: #10121c;
+    color: white;
+    border-radius: 20px;
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+  & .thumbs button:first-child b {
+    background: white;
+    color: #121920;
+  }
+  & .shoe {
+    background-image: url(/assets/sneakers.webp);
+    background-size: 300% 300%;
+  }
+  & .selected-photo {
+    position: relative;
+  }
+  & .remove {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    background: var(--card);
+    opacity: 0;
+  }
+  & .selected-photo:is(:hover, :focus-within) .remove {
+    opacity: 1;
+  }
+  & .upload {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+    min-height: 156px;
+    font-size: 15px;
+    margin-top: 16px;
+  }
+  & .upload svg {
+    color: var(--accent);
+  }
+  & .upload input {
+    opacity: 0;
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  & .upload:focus-within {
+    outline: 2px solid var(--accent);
+  }
+  & .media .line {
+    border: none;
+    padding: 8px 0 20px;
+  }
+  & .media .field + .field,
+  & [data-key='organizacao'] .field + .field {
+    margin-top: 18px;
+  }
+  & .tick {
+    color: var(--ink);
+    font-size: 14px;
+  }
+  & .tick input {
+    margin: 0;
+    accent-color: #90dce6;
+  }
+  & .allocation {
+    height: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--edge);
+    display: flex;
+    margin: 28px 0 16px;
+  }
+  & .allocation i {
+    flex-shrink: 0;
+  }
+  & .breakdown {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  & .breakdown i {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    margin-inline-end: 6px;
+  }
+  & .sheet {
+    margin: 14px 0 0;
+  }
+  & th {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 11px;
+  }
+  & :is(td, th) {
+    padding: 11px 14px;
+  }
+  & td {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & td:nth-child(2) {
+    font: 12px monospace;
+  }
+  & td:nth-child(n + 3) {
+    width: 32%;
+  }
+  & td input:not([type='checkbox']) {
+    font-size: 13px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border-radius: 8px;
+  }
+  & .stepper,
+  & .statuses {
+    border-radius: 30px;
+  }
+  & .stepper input:not([type='checkbox']) {
+    text-align: center;
+    appearance: textfield;
+  }
+  & .stepper button,
+  & .statuses button {
+    border: 0;
+    border-radius: 0;
+    padding: 10px 16px;
+    font-size: 14px;
+    background: transparent;
+  }
+  & .statuses {
+    margin: 6px 0 15px;
+  }
+  & .statuses button {
+    flex: auto;
+    padding: 10px 6px;
+  }
+  & .statuses button + button {
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .statuses .selected {
+    background: var(--edge);
+    color: var(--ink);
+  }
+  & .shipping {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  & .shipping button {
+    flex: 1 1 150px;
+    border-radius: 16px;
+    text-align: start;
+    padding: 16px 18px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  & .shipping button:before {
+    content: '';
+    display: inline-block;
+    border-radius: 50%;
+    width: 7px;
+    height: 7px;
+    border: 4px solid var(--edge);
+    margin-inline-end: 10px;
+  }
+  & .shipping .selected {
+    background: #98dce61a;
+    border-color: #89dbe7;
+  }
+  & .shipping .selected:before {
+    border-color: #98dce6;
+    background: #1b2433;
+  }
+  & .shipping small {
+    margin: 4px 25px 0;
+  }
+  & .field textarea {
+    min-height: 64px;
+    height: 64px;
+  }
+  & .preview {
+    margin: 18px 0 0;
+    padding: 16px;
+    color: var(--ink);
+    border: 1px solid var(--edge);
+  }
+  & .preview h3 {
+    margin: 0;
+    color: #4888ec;
+    font-weight: 500;
+  }
+  & [data-key='prontidao'] h2 {
+    margin: 20px 0 44px;
+  }
+  & .meter {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: 24px;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(#5ed492 var(--score), var(--edge) 0);
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+  }
+  & .meter strong {
+    background: var(--card);
+    width: 58px;
+    border-radius: 50%;
+    line-height: 58px;
+    text-align: center;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  & [data-key='prontidao'] > small {
+    margin-bottom: 16px;
+  }
+  & [data-key='prontidao'] .line {
+    gap: 14px;
+    min-height: 48px;
+    justify-content: start;
+    font-size: 15px;
+    flex-wrap: nowrap;
+  }
+  & [data-key='prontidao'] .line span:first-child {
+    color: var(--accent);
+  }
+  & [data-key='prontidao'] .line small {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+  & [data-key='prontidao'] .line:last-child {
+    border: 0;
+  }
+  & [data-key='canais'] .tick {
+    margin: 6px 0;
+  }
+  & [data-key='canais'] input[type='checkbox'] {
+    appearance: none;
+    width: 30px;
+    height: 15px;
+    border-radius: 20px;
+    background: var(--edge);
+    padding: 2px;
+    cursor: pointer;
+  }
+  & [data-key='canais'] input:checked {
+    background: #98dce6;
+  }
+  & [data-key='canais'] input:before {
+    content: '';
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  & [data-key='canais'] input:checked:before {
+    margin-inline-start: auto;
+    background: #121926;
+  }
+  & [data-key='previa'] {
+    color: var(--ink);
+  }
+  & [data-key='previa'] :is(.corner, .photo + small) {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 0;
+  }
+  & [data-key='previa'] .photo + small {
+    margin-top: 16px;
+  }
+  & [data-key='previa'] h3 {
+    margin: 6px 0;
+    font-size: 18px;
+  }
+  & [data-key='previa'] strong {
+    font-size: 16px;
+    display: block;
+    margin-bottom: 16px;
+  }
+  & [data-key='previa'] .wrap {
+    gap: 4px;
+    margin: 6px 0 16px;
+  }
+  & [data-key='previa'] .wrap button {
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+  & [data-key='previa'] .solid {
+    width: 100%;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+[data-bs-theme='light'] .shop .product-form {
+  --soft: #5e687d;
+  --ink: #141923;
+  --wash: #1923350b;
+}
+[data-bs-theme='light'] .shop .product-form .solid {
+  background: #1b2433;
+  color: white;
+}
+@container (max-width:1120px) {
+  .shop .product-form .stack {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:740px) {
+  .shop .product-form .media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop .product-form .breakdown {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .shop .product-form .corner {
+    position: static;
+    margin-bottom: 12px;
+  }
+  .shop .product-form .thumbs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .shop .product-form .tools {
+    gap: 4px;
+  }
+  .shop .product-form header button {
+    padding: 8px;
+  }
+}

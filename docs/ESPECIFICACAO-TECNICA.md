@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.84 |
+| Versão do documento | 1.85 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Adicionar produto
+
+AV-M010 mantém dez cartões de storefront em shop.js. A galeria usa sneakers.webp com nove vistas e aceita arquivos locais. O exportador em studio-docs.js incorpora as imagens de demonstração. A margem divide o lucro pela receita sem IVA. O estoque total soma as variantes. O agendamento guarda a data na sessão de demonstração, sem serviço de publicação externa.
 
 ## Categorias
 

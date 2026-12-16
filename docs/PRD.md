@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.66 |
+| Versão do documento | 1.67 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Adicionar produto
+
+Em Comércio eletrônico, Adicionar produto reúne dados básicos, fotos, preços, variantes, estoque e envio, busca, prontidão, canais, organização e prévia da loja. Atualizar a prévia, a margem e a pontuação durante a edição. Permitir salvar um rascunho, descartar alterações e simular publicação ou agendamento.
 
 ## Categorias
 

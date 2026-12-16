@@ -75,7 +75,7 @@
     },
     {
       "id": "relatorios.comercio.novo-produto",
-      "label": "Novo produto",
+      "label": "Adicionar produto",
       "source": "AV-M010",
       "parent": "relatorios.comercio",
       "type": "page",

@@ -1098,12 +1098,16 @@ export function storefront(root, view, only = '', files = [], decorate) {
     sizes: ['38', '40', '42'],
     colors: ['Preto', 'Areia'],
     variants: {},
-    sku: 'NEW-PROD',
+    sku: '',
+    weight: 0.9,
+    length: 34,
+    width: 22,
+    height: 13,
     alert: 5,
     status: 0,
-    channels: [true, false, false],
+    channels: [true, true, false],
     collections: [false, false, false, true],
-    media: range(9).map((_, i) => ({ img: 2, alt: '', role: +!!i })),
+    media: range(9).map((_, i) => ({ img: 2, angle: i, alt: '', role: +!!i })),
     shipping: 0,
   });
   function initProduct() {
@@ -1115,7 +1119,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
           media: structuredClone(orig.media) || [{ img: orig.img, alt: orig.name, role: 0 }],
           brand: brands.indexOf(orig.brand) + 1,
           cat: orig.cat + 1,
-          status: orig.status === 0 ? 1 : 0,
+          status: orig.scheduled ? 2 : orig.status === 0 ? 1 : 0,
           sizes: [...(orig.sizes || [])],
           tags: [...(orig.tags || [])],
           plainStock: orig.stock,
@@ -1154,7 +1158,11 @@ export function storefront(root, view, only = '', files = [], decorate) {
       ['<u>U</u>', 'underline', 'Sublinhado'],
       ['• ≡', 'insertUnorderedList', 'Lista'],
       ['1 ≡', 'insertOrderedList', 'Lista numerada'],
-      ['↗', 'createLink', 'Inserir link'],
+      [
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>',
+        'createLink',
+        'Inserir link',
+      ],
       ['T×', 'removeFormat', 'Limpar formatação'],
     ];
     return (
@@ -1178,8 +1186,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
       const item = (p.variants[code] ??= { stock: 4, price: '' });
       return [
         E(s) + ' / ' + E(c),
-        E(p.sku + '-' + s + '-' + c.slice(0, 3).toUpperCase()),
-        input('vprice:' + code, item.price, p.price || 'Preço', 'number', 'min="0" step=".01"'),
+        E((p.sku || 'NEW-PROD') + '-' + s + '-' + c.slice(0, 3).toUpperCase()),
+        input('vprice:' + code, item.price, 'Mesmo preço do produto', 'number', 'min="0" step=".01"'),
         input('vstock:' + code, item.stock, 'Estoque ' + code, 'number', 'min="0"'),
       ];
     });
@@ -1194,8 +1202,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
       )
         return notice('Preencha nome, preço, categoria, canal e data quando agendado.');
       const item = {
-        ...p,
-        media: p.media.map((x) => ({ ...x })),
+        ...structuredClone(p),
+
         img: p.media[0]?.img ?? 2,
         url: p.media[0]?.url,
         price: +p.price,
@@ -1203,7 +1211,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
         brand: brands[p.brand - 1] || 'Nexus',
         status: publish && p.status !== 2 ? 0 : 1,
         stock,
-        margin: p.price ? Math.round((100 * (p.price - p.cost)) / p.price) : 0,
+        margin,
+        sku: p.sku || 'NEW-PROD',
+        scheduled: publish && p.status === 2,
         sold: p.sold || 0,
       };
       if (record != null && !record.startsWith('cat-') && db.products[+record]) db.products[+record] = item;
@@ -1222,20 +1232,92 @@ export function storefront(root, view, only = '', files = [], decorate) {
       fee = price ? price * 0.029 + 0.3 : 0,
       profit = price - tax - fee - p.cost;
     const chips = (key, title) =>
-      wrap(
-        ...p[key].map((x, i) =>
-          btn(E(x) + ' ×', () => {
-            p[key].splice(i, 1);
+      '<div class="field">' +
+      title +
+      '<div class="tokens">' +
+      p[key]
+        .map((x, i) =>
+          btn(
+            E(x),
+            () => {
+              p[key].splice(i, 1);
+              draw();
+            },
+            '',
+            'Remover ' + x,
+          ),
+        )
+        .join('') +
+      input(key, '', '', 'text', 'maxlength="36" aria-description="Pressione Enter para adicionar"').replace(
+        'aria-label="' + key + '"',
+        'aria-label="' + title + '"',
+      ) +
+      '</div>' +
+      (key === 'tags' ? sm('Até 10 · pressione Enter para adicionar') : '') +
+      '</div>';
+    const affix = (text, control, end = false) =>
+      '<span class="affix">' +
+      (end ? control : '') +
+      '<span>' +
+      text +
+      '</span>' +
+      (end ? '' : control) +
+      '</span>';
+    const number = (key, hint) => input(key, p[key] ?? '', hint, 'number', 'min="0" step="0.01"');
+    const angles = L('Frente|Lateral|Traseira|Solado|Detalhe|Nos pés|Escala|Embalagem|Em uso');
+    const angle = (x) => angles[x.angle] || 'Foto do produto';
+    const picture = (x) =>
+      x?.angle != null
+        ? '<span class="photo shoe" role="img" aria-label="' +
+          E(x.alt || angle(x)) +
+          '" style="--x:' +
+          (x.angle % 3) * 50 +
+          '%;--y:' +
+          Math.floor(x.angle / 3) * 50 +
+          '%"></span>'
+        : x
+          ? pic(x.img, '', x.url)
+          : '<div class="empty-photo">Sem foto</div>';
+    const roles = ['Capa', 'Galeria', ...p.colors.map((t) => 'Variante · ' + t), 'Guia de tamanhos'];
+    const amounts = [tax, fee, +p.cost, profit],
+      colors = ['#666f82', '#f8b55a', '#b6a8f9', '#58d796'];
+    const margin = price ? Math.round((profit * 100) / (price - tax)) : 0;
+    const money = (n) => (n < 0 ? '−' : '') + usd(Math.abs(n));
+    const displayPrice = price ? usd(price) : '$—';
+    const collectionNames = L('Mais vendidos|Verão|Presentes|Novidades');
+    const adjust = (delta) => {
+      if (!combos.length) p.plainStock = Math.max(0, stock + delta);
+      else {
+        const row = combos.map((pair) => p.variants[pair.join('-')]).find((x) => delta > 0 || +x.stock > 0);
+        if (row) row.stock = +row.stock + delta;
+      }
+      draw();
+    };
+    const statusText = (score) =>
+      score === 100 ? 'Tudo pronto para publicar' : 'Faltam ' + (100 - score) + ' pontos para concluir';
+    const scoreCard =
+      '<div class="meter" style="--score:' +
+      score +
+      '%">' +
+      big(score) +
+      '</div>' +
+      sm(statusText(score)) +
+      L('Fotos|Estoque|Descrição · 120 caracteres ou mais|Preço|Metadescrição|Categoria')
+        .map((x, i) => line(criteria[i] ? '✓' : '○', x, sm(weights[i] + ' pts')))
+        .join('');
+    const subtitle = (t) => '<div class="sub">' + sm(t) + '</div>';
+    const shipping = L('Padrão|Grande porte|Digital')
+      .map((t, i) =>
+        btn(
+          t + sm(['2–4 dias · a partir de $4,90', 'Frete a partir de $19', 'Sem envio'][i]),
+          () => {
+            p.shipping = i;
             draw();
-          }),
+          },
+          p.shipping === i ? 'selected' : '',
         ),
-        btn('+ ' + title, () =>
-          modal('Adicionar ' + title, input('new', '', 'Valor', 'text', 'required'), ({ new: value }) => {
-            if (value && !p[key].includes(value)) p[key].push(value);
-            draw();
-          }),
-        ),
-      );
+      )
+      .join('');
     return (
       head(
         btn('Descartar', () =>
@@ -1249,38 +1331,48 @@ export function storefront(root, view, only = '', files = [], decorate) {
         card(
           'basico',
           'Informações básicas',
-          sm('O que os clientes veem primeiro') +
-            wrap(inp('name', 'Nome do produto', 'text', 'maxlength="70"'), inp('slug', 'URL · /p/')) +
-            sm(p.name.length + ' / 70') +
+          subtitle('O que os clientes veem primeiro') +
+            wrap(
+              field(
+                'Nome do produto',
+                input('name', p.name, 'Tênis Court Low', 'text', 'maxlength="70"') +
+                  sm(p.name.length + ' / 70 · inclua o tipo de produto no título'),
+              ),
+              field('Endereço da página', affix('/p/', input('slug', p.slug, 'tenis-court-low'))),
+            ) +
             editor(p) +
             wrap(
-              field('Marca', options('brand', ['Selecione a marca', ...brands], p.brand, 'Marca')),
-              field('Etiquetas', input('tag', '', 'Enter para adicionar')),
-            ) +
-            wrap(
-              ...p.tags.map((t, i) =>
-                btn(E(t) + ' ×', () => {
-                  p.tags.splice(i, 1);
-                  draw();
-                }),
-              ),
+              field('Marca', options('brand', ['Escolha uma marca', ...brands], p.brand, 'Marca')),
+              chips('tags', 'Etiquetas'),
             ),
         ),
         card(
           'midia',
           'Mídia',
-          line(
-            sm(p.media.length + ' imagens · ' + p.media.filter((x) => x.alt).length + ' descritas'),
-            btn('Preencher textos alternativos', () => {
-              p.media.forEach((x, i) => (x.alt ||= (p.name || 'Tênis') + ' · foto ' + (i + 1)));
-              draw();
-            }),
+          subtitle(
+            p.media.length +
+              ' imagens · ' +
+              p.media.filter((x) => x.alt).length +
+              ' de ' +
+              p.media.length +
+              ' descritas',
           ) +
+            btn(
+              'Preencher textos alternativos',
+              () => {
+                p.media.forEach(
+                  (x, i) =>
+                    (x.alt ||= ((p.name || 'Tênis') + ' · ' + angle(x) + ' · ' + (i + 1)).slice(0, 125)),
+                );
+                draw();
+              },
+              'corner',
+            ) +
             '<div class="media"><div><div class="thumbs">' +
             p.media
               .map((x, i) =>
                 btn(
-                  pic(x.img, 'angle a' + i, x.url),
+                  picture(x) + '<b>' + (i ? i + 1 : 'Capa') + '</b>',
                   () => {
                     photo = i;
                     draw();
@@ -1291,147 +1383,233 @@ export function storefront(root, view, only = '', files = [], decorate) {
               )
               .join('') +
             '</div>' +
-            photoUpload('Arraste fotos aqui ou escolha arquivos') +
+            photoUpload(
+              '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 14v7h18v-7M12 16V3m-5 5 5-5 5 5"/></svg>Arraste fotos ou clique para escolher' +
+                sm('Quadradas, 1.200 px ou mais · JPG, PNG ou WebP'),
+            ) +
             '</div><div>' +
             (media
-              ? pic(media.img, 'angle a' + photo, media.url) +
+              ? '<div class="selected-photo">' +
+                picture(media) +
+                btn(
+                  '×',
+                  () => {
+                    p.media.splice(photo, 1);
+                    photo = 0;
+                    if (p.media[0]) p.media[0].role = 0;
+                    draw();
+                  },
+                  'remove',
+                  'Excluir foto',
+                ) +
+                '</div>' +
+                line(
+                  sm(E(roles[media.role] || 'Galeria') + ' · ' + angle(media)),
+                  sm(media.dimensions || (media.angle != null ? '418 × 418 · 1:1' : '')),
+                ) +
                 field(
-                  'Texto alternativo · ' + media.alt.length + '/125',
-                  input('alt', media.alt, 'Descrição da imagem', 'text', 'maxlength="125"'),
+                  'Texto alternativo',
+                  input(
+                    'alt',
+                    media.alt,
+                    'Tênis branco de cano baixo, vista frontal',
+                    'text',
+                    'maxlength="125"',
+                  ) + sm(media.alt.length + ' / 125 · descreva a foto'),
                 ) +
-                options(
-                  'role',
-                  ['Capa', 'Galeria', 'Variante preta', 'Variante areia', 'Guia de tamanhos'],
-                  media.role,
-                  'Função da foto',
-                ) +
-                btn('Excluir foto', () => {
-                  p.media.splice(photo, 1);
-                  photo = 0;
-                  draw();
-                })
+                field('Função', options('role', roles, media.role, 'Função da foto'))
               : '') +
             '</div></div>',
         ),
         card(
           'precos',
           'Preços',
-          wrap(num('price', 'Preço ($)'), num('compare', 'Preço anterior'), num('cost', 'Custo por item')) +
+          subtitle('Como o preço é distribuído') +
+            wrap(
+              ...['price', 'compare', 'cost'].map((k, i) =>
+                field(
+                  ['Preço', 'Preço anterior', 'Custo por item'][i],
+                  affix('$', number(k, ['129,00', '149,00', '42,00'][i])),
+                ),
+              ),
+            ) +
             check('Preço inclui 19% de IVA', p.vat, (v) => {
               p.vat = v;
               draw();
             }) +
-            wrap(
-              sm('IVA ' + usd(tax)),
-              sm('Taxas ' + usd(fee)),
-              sm('Custo ' + usd(p.cost)),
-              sm('Lucro ' + usd(profit)),
-              sm('Margem ' + (price ? fmt((profit * 100) / price) + '%' : '—')),
-              sm('Desconto ' + (p.compare > price ? fmt((1 - price / p.compare) * 100) + '%' : '—')),
-            ),
+            '<div class="allocation">' +
+            amounts
+              .map(
+                (n, i) =>
+                  '<i style="background:' +
+                  colors[i] +
+                  ';width:' +
+                  (price ? Math.max(0, (n / price) * 100) : 0) +
+                  '%"></i>',
+              )
+              .join('') +
+            '</div>' +
+            '<div class="breakdown">' +
+            L('IVA|Taxas 2,9% + $0,30|Custo|Lucro|Margem|Desconto')
+              .map(
+                (t, i) =>
+                  '<div>' +
+                  sm((i < 4 ? '<i style="background:' + colors[i] + '"></i>' : '') + t) +
+                  (i < 4
+                    ? money(i === 3 ? profit : -amounts[i])
+                    : i === 4
+                      ? price
+                        ? margin + '%'
+                        : '—'
+                      : price && p.compare > price
+                        ? fmt((1 - price / p.compare) * 100) + '%'
+                        : 'Nenhum') +
+                  '</div>',
+              )
+              .join('') +
+            '</div>',
         ),
         card(
           'variantes',
           'Variantes',
-          sm(combos.length + ' variantes · ' + stock + ' unidades') +
+          subtitle(combos.length + ' variantes · estoque total de ' + stock) +
             wrap(chips('sizes', 'Tamanho'), chips('colors', 'Cor')) +
             table('Variante|SKU|Preço|Estoque', variants),
         ),
         card(
           'estoque',
           'Estoque e envio',
-          wrap(
-            inp('sku', 'SKU'),
-            inp('barcode', 'Código de barras'),
-            inp('plainStock', 'Quantidade', 'number', combos.length ? 'disabled' : 'min="0"').replace(
-              'value="' + E(p.plainStock ?? '') + '"',
-              'value="' + stock + '"',
-            ),
-            num('alert', 'Alertar abaixo de'),
-          ) +
+          subtitle('Controle de estoque, peso e modalidade de entrega') +
             wrap(
-              num('weight', 'Peso (kg)'),
-              num('length', 'Comp. (cm)'),
-              num('width', 'Largura (cm)'),
-              num('height', 'Altura (cm)'),
+              field('SKU', input('sku', p.sku, 'SNE-CLS-985')),
+              field('Código de barras', input('barcode', p.barcode || '', 'EAN ou UPC')),
+              '<div class="field">Quantidade<div class="stepper">' +
+                btn('−', () => adjust(-1), '', 'Diminuir quantidade') +
+                input('plainStock', stock, 'Quantidade', 'number', combos.length ? 'readonly' : 'min="0"') +
+                btn('+', () => adjust(1), '', 'Aumentar quantidade') +
+                '</div>' +
+                sm(combos.length ? 'Soma das variantes' : '') +
+                '</div>',
+              num('alert', 'Alertar abaixo de'),
             ) +
-            options(
-              'shipping',
-              ['Padrão · 2–4 dias', 'Grande porte · frete', 'Digital · sem envio'],
-              p.shipping,
-              'Entrega',
-            ),
+            wrap(
+              ...['weight', 'length', 'width', 'height'].map((k, i) =>
+                field(
+                  ['Peso', 'Comprimento', 'Largura', 'Altura'][i],
+                  affix(i ? 'cm' : 'kg', number(k, ['Peso', 'Comprimento', 'Largura', 'Altura'][i]), true),
+                ),
+              ),
+            ) +
+            'Modalidade de entrega<div class="shipping">' +
+            shipping +
+            '</div>',
         ),
         card(
           'metadados',
           'Busca (SEO)',
-          btn('Sugerir', () => {
-            p.seo = (
-              p.name +
-              ' · ' +
-              p.desc +
-              ' Confira as opções disponíveis na Nexus Store com entrega e devolução facilitadas.'
-            ).slice(0, 160);
-            draw();
-          }) +
-            field('Descrição para busca', area('seo', p.seo, 'Descrição para busca', 160)) +
-            sm(p.seo.length + '/160') +
-            '<div class="preview">nexus.shop › ' +
-            E(p.slug) +
+          subtitle('Como o produto aparece no Google') +
+            btn(
+              'Sugerir',
+              () => {
+                p.seo = (
+                  (p.name || 'Novo produto') +
+                  ' · ' +
+                  p.desc +
+                  ' Confira as opções disponíveis na Loja Nexus. Escolha a sua favorita e aproveite a entrega rápida e a devolução facilitada.'
+                ).slice(0, 160);
+                draw();
+              },
+              'corner',
+            ) +
+            field(
+              'Metadescrição',
+              area('seo', p.seo, 'Metadescrição', 160) +
+                sm(p.seo.length + ' / 160 · ideal entre 120 e 160 caracteres'),
+            ) +
+            '<div class="preview">' +
+            sm('nexus.shop › ' + E(p.slug || 'novo-produto')) +
             '<h3>' +
             E(p.name || 'Novo produto') +
             ' | Nexus</h3>' +
-            E(p.seo) +
+            E(p.seo || 'Adicione uma descrição para personalizar este trecho.') +
             '</div>',
         ),
       ) +
       column(
         4,
-        card(
-          'prontidao',
-          'Prontidão',
-          big(score + '%') +
-            bar(score) +
-            sm(100 - score + ' pontos restantes') +
-            L('Fotos|Estoque|Descrição · 120+|Preço|Descrição SEO|Categoria')
-              .map((x, i) => line(criteria[i] ? '✓' : '○', x, weights[i] + ' pts'))
-              .join(''),
-        ),
+        card('prontidao', 'Prontidão', scoreCard),
         card(
           'canais',
           'Estado e canais',
-          options('status', ['Rascunho', 'Publicado', 'Agendado'], p.status, 'Estado') +
+          'Estado<div class="statuses">' +
+            L('Rascunho|Publicado|Agendado')
+              .map((x, i) =>
+                btn(
+                  x,
+                  () => {
+                    p.status = i;
+                    draw();
+                  },
+                  p.status === i ? 'selected' : '',
+                ),
+              )
+              .join('') +
+            '</div>' +
             (p.status === 2 ? inp('date', 'Publicação', 'datetime-local') : '') +
-            channels.map((x, i) => check(x, p.channels[i], (v) => (p.channels[i] = v))).join(''),
+            'Canais de venda' +
+            ['Loja virtual', 'Ponto de venda', 'Mercado digital']
+              .map((x, i) => check(x, p.channels[i], (v) => (p.channels[i] = v)))
+              .join(''),
         ),
         card(
           'organizacao',
           'Organização',
-          options('cat', ['Escolha a categoria', ...db.cats.map((x) => x.name)], p.cat, 'Categoria') +
-            L('Mais vendidos|Verão|Presentes|Novidades')
-              .map((x, i) => check(x, p.collections[i], (v) => (p.collections[i] = v)))
-              .join(''),
+          field(
+            'Categoria',
+            options('cat', ['Escolha uma categoria', ...db.cats.map((x) => x.name)], p.cat, 'Categoria'),
+          ) +
+            '<div class="field">Coleções<div class="tokens">' +
+            collectionNames
+              .map((x, i) =>
+                p.collections[i]
+                  ? btn(
+                      x,
+                      () => {
+                        p.collections[i] = false;
+                        draw();
+                      },
+                      '',
+                      'Remover ' + x,
+                    )
+                  : '',
+              )
+              .join('') +
+            '<select aria-label="Adicionar coleção" data-f="collection"><option value=""> </option>' +
+            collectionNames
+              .map((x, i) => (p.collections[i] ? '' : '<option value="' + i + '">' + x + '</option>'))
+              .join('') +
+            '</select></div></div>',
         ),
         card(
           'previa',
           'Prévia ao vivo',
-          pic(p.media[0]?.img ?? 2, '', p.media[0]?.url) +
-            sm(E(brands[p.brand - 1] || 'Nexus Store')) +
+          '<small class="corner">Loja Nexus</small>' +
+            picture(p.media[0]) +
+            sm(E(brands[p.brand - 1] || 'Nexus')) +
             '<h3>' +
             E(p.name || 'Novo produto') +
             '</h3>' +
-            big(usd(price)) +
-            tabs('size', p.sizes) +
+            big(displayPrice) +
+            (p.sizes.length ? sm('Tamanho') + tabs('size', p.sizes) : '') +
             btn(
-              'Adicionar à sacola · ' + usd(price),
+              'Adicionar à sacola · ' + displayPrice,
               () => notice('Produto adicionado à sacola de demonstração.'),
               'solid',
-            ),
+            ).replace('type="button"', price && stock ? 'type="button"' : 'type="button" disabled'),
         ),
       )
     );
   }
-
   function catalogue() {
     const data = db.products,
       low = (x) => x.stock > 0 && x.stock <= 5,
@@ -2760,7 +2938,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     ][view - 9]();
     root.innerHTML =
       '<div class="store-layout ' +
-      (view === 9 ? 'categories' : '') +
+      (view === 9 ? 'categories' : view === 10 ? 'product-form' : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
@@ -2789,10 +2967,11 @@ export function storefront(root, view, only = '', files = [], decorate) {
     }
   };
   root.onkeydown = (e) => {
-    if (e.target.dataset.f === 'tag' && e.key === 'Enter') {
+    const k = e.target.dataset.f;
+    if (view === 10 && ['tags', 'sizes', 'colors'].includes(k) && e.key === 'Enter') {
       e.preventDefault();
       const t = e.target.value.trim();
-      if (t && !entry.tags.includes(t) && entry.tags.length < 10) entry.tags.push(t);
+      if (t && !entry[k].includes(t) && entry[k].length < 10) entry[k].push(t);
       draw();
     }
   };
@@ -2808,7 +2987,23 @@ export function storefront(root, view, only = '', files = [], decorate) {
       });
       if (!url) return notice('Não foi possível ler a imagem.');
       if (view === 9) editCat.url = url;
-      else photo = entry.media.push({ url, img: 2, alt: '', role: +!!entry.media.length }) - 1;
+      else {
+        const image = new Image();
+        image.src = url;
+        try {
+          await image.decode();
+        } catch {
+          return notice('Imagem inválida.');
+        }
+        photo =
+          entry.media.push({
+            url,
+            img: 2,
+            dimensions: image.width + ' × ' + image.height,
+            alt: '',
+            role: +!!entry.media.length,
+          }) - 1;
+      }
     }
     draw();
   }
@@ -2829,7 +3024,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
   root.oninput = (e) => {
     const el = e.target,
       key = el.dataset.f;
-    if (!key || key === 'tag' || el.closest('dialog')) return;
+    if (!key || (view === 10 && ['tags', 'sizes', 'colors'].includes(key)) || el.closest('dialog')) return;
     if (el.isContentEditable) {
       const ready = entry.desc.length >= 120;
       entry.rich = safeDescription(el.innerHTML);
@@ -2838,9 +3033,10 @@ export function storefront(root, view, only = '', files = [], decorate) {
       if (!only && ready !== entry.desc.length >= 120) {
         const box = $('#exemplo-prontidao');
         const score = parseInt(box.querySelector('strong').textContent) + (ready ? -15 : 15);
-        box.querySelector('strong').textContent = score + '%';
-        box.querySelector('.track i').style.width = score + '%';
-        box.querySelector('small').textContent = 100 - score + ' pontos restantes';
+        box.querySelector('strong').textContent = score;
+        box.querySelector('.meter').style.setProperty('--score', score + '%');
+        box.querySelector('small').textContent =
+          score === 100 ? 'Tudo pronto para publicar' : 'Faltam ' + (100 - score) + ' pontos para concluir';
         box.querySelectorAll('.line')[2].firstChild.textContent = ready ? '○' : '✓';
       }
       return;
@@ -2850,10 +3046,17 @@ export function storefront(root, view, only = '', files = [], decorate) {
       editCat[key] = v;
       if (key === 'name') editCat.slug = slug(v);
     } else if (view === 10) {
-      if (key === 'alt') entry.media[photo].alt = v;
+      if (key === 'collection') entry.collections[v] = true;
+      else if (key === 'alt') entry.media[photo].alt = v;
       else if (key === 'role') {
         entry.media[photo].role = v;
-        if (!v && photo !== 0) {
+        if (v && photo === 0) {
+          if (entry.media.length > 1) {
+            entry.media[1].role = 0;
+            entry.media.unshift(...entry.media.splice(1, 1));
+            photo = 1;
+          } else entry.media[0].role = 0;
+        } else if (!v && photo !== 0) {
           entry.media[0].role = 1;
           entry.media.unshift(...entry.media.splice(photo, 1));
           photo = 0;
@@ -2870,6 +3073,11 @@ export function storefront(root, view, only = '', files = [], decorate) {
       if (key === 'limit') limit = [10, 25, 50][v];
     }
     if (el.type === 'number' && el.validity.badInput) return;
+    if (view === 10 && el.type === 'number' && el.validity.rangeUnderflow) {
+      el.value = 0;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
     draw();
   };
   draw();

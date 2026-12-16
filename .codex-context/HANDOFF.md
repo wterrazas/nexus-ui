@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Adicionar produto usa AV-M010 em /catalogo/relatorios/comercio/novo-produto. Preservar os dez cartões de shop.js e a incorporação de sneakers.webp em studio-docs.js. Verificar a capa, a margem sem IVA, a pontuação e as variantes com node scripts/check-shop.mjs.
+
 Categorias usa AV-M009 em /catalogo/relatorios/comercio/categorias. Preservar as nove chaves em shop.js, o recurso local categories.webp e a exportação independente em studio-docs.js. Revalidar com node scripts/check-shop.mjs. A reposição é simulada na sessão e não altera o estoque físico.
 
 A entrada / e /index.html usam routes.dashboard, a Visão geral 1. Manter a marca e o link Estúdio apontando à raiz. A antiga apresentação do catálogo foi removida.
