@@ -12,6 +12,11 @@ try {
   page.on('pageerror', e=>console.log(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'networkidle'});
   const nav=page.locator('#catalog-nav');
+  const overview = manifest.entries.find(e => e.source === 'AV-M004');
+  assert.equal(await page.title(), 'Visão geral 1 · Nexus UI');
+  assert.equal(await nav.locator('a[aria-current="page"]').getAttribute('href'), overview.route);
+  assert.equal(await page.locator('.studio[data-view="1"] section').count(), 12);
+  assert.equal(await page.locator('#home-title').count(), 0);
   await page.locator('.sidebar').screenshot({path:'/tmp/menu.png'});
   const pages = manifest.entries.filter(e=>e.type==='page').sort((a,b)=>a.source.localeCompare(b.source));
   assert.deepEqual(await nav.locator('a').evaluateAll(items=>items.map(a=>a.pathname)),pages.map(e=>e.route));

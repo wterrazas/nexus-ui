@@ -4686,19 +4686,13 @@ try {
   }
 
   await open('/');
-  await expect(page.getByRole('heading', { name: 'Catálogo de interface' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Visão geral do estúdio' })).toBeVisible();
   await expect(page.locator('#catalog-nav a[href^="/catalogo/"]')).toHaveCount(132);
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
   await checkCanvas('dark');
   await checkPrototypeRail(page);
   await page.getByRole('button', { name: 'Alternar tema' }).click();
   await checkCanvas('light');
-  const primaryRule = rules['primary-action'];
-  const primary = page.locator('.intro .btn-primary');
-  await expect(primary).toHaveCSS('background-color', rgb(primaryRule.expected.background));
-  assert.ok((await primary.boundingBox()).height >= primaryRule.expected.minHeightCssPx - primaryRule.toleranceCssPx);
-  await primary.hover();
-  await expect(primary).toHaveCSS('background-color', rgb(primaryRule.expected.hoverBackground));
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => [...document.fonts].some(face =>
     face.family.includes('Urbanist') && face.status === 'loaded')), true);
@@ -4758,6 +4752,12 @@ try {
   await audit();
 
   await open(routes.form);
+  const primaryRule = rules['primary-action'];
+  const primary = page.getByRole('button', { name: 'Enviar solicitação' });
+  await expect(primary).toHaveCSS('background-color', rgb(primaryRule.expected.background));
+  assert.ok((await primary.boundingBox()).height >= primaryRule.expected.minHeightCssPx - primaryRule.toleranceCssPx);
+  await primary.hover();
+  await expect(primary).toHaveCSS('background-color', rgb(primaryRule.expected.hoverBackground));
   await page.getByRole('button', { name: 'Enviar solicitação' }).click();
   await expect(page.getByLabel('Nome completo')).toHaveAttribute('aria-invalid', 'true');
   await page.getByLabel('Nome completo').fill('Maria Silva');

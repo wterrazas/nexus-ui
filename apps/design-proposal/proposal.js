@@ -25,47 +25,6 @@ function updateDirection({ direction, theme }) {
 updateDirection(preferences.getState());
 preferences.subscribe(updateDirection);
 
-const [tablePrototype, formPrototype] = prototypeFamilies;
-const sampleLinks = [
-  { route: routes.buttons, title: 'Botões', area: 'Componentes', focus: 'Ações e estados de interação' },
-  { ...formPrototype, area: 'Formulários', focus: 'Campos, seleção e validação' },
-  { ...tablePrototype, area: 'Tabelas', focus: 'Estilos e densidade de registros' },
-  { route: routes.dashboard, title: 'Visão geral', area: 'Painéis', focus: 'Indicadores e evolução no tempo' },
-];
-
-function home() {
-  main.innerHTML = `<section class="intro" aria-labelledby="home-title">
-    <div class="intro-copy">
-      <h1 id="home-title">Catálogo de interface</h1>
-      <p>Explore componentes e padrões para produtos corporativos e experimente como eles se comportam nos fluxos de trabalho.</p>
-      <a class="btn btn-outline-secondary" href="/fluxos">Modelos e fluxos</a>
-      <a class="btn btn-outline-secondary" href="/ia">IA e agentes</a>
-      <a class="btn btn-outline-secondary" href="/andamento">Andamento do projeto</a>
-      <a class="btn btn-primary" href="${componentFamilies.alertas.route}">Explorar componentes <span class="arrow" aria-hidden="true">→</span></a>
-    </div>
-    <div class="intro-example">
-      <div class="preview-panel">
-        <div class="split preview-title"><strong>Fila de solicitações</strong><span>Hoje</span></div>
-        <div class="preview-row"><div><strong>Acesso ao portal</strong><small>NX-204 · Atendimento</small></div><span class="state waiting">Em análise</span></div>
-        <div class="preview-row"><div><strong>Atualização cadastral</strong><small>NX-203 · Operações</small></div><span class="state done">Concluída</span></div>
-        <a class="preview-link" href="${routes.table}">Abrir tabela de exemplo <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-    </div>
-  </section>
-  <section class="section-space" aria-labelledby="samples-title">
-    <div class="section-heading"><h2 id="samples-title">Exemplos navegáveis</h2><a href="/aparencia">Ajustar aparência <span class="arrow" aria-hidden="true">→</span></a></div>
-    <div class="sample-grid">${sampleLinks.map(({ route, title, area, focus }) => `
-      <a class="surface sample-card" href="${route}">
-        <span class="area">${area}</span><span class="arrow" aria-hidden="true">→</span>
-        <h3>${title}</h3><p>${focus}</p>
-      </a>`).join('')}</div>
-  </section>
-  <section class="section-space surface browse"><h2>Encontre uma página</h2><p>Use a navegação por área ou busque pelo nome de um componente, tela ou fluxo.</p>
-    <button type="button" class="btn btn-outline-secondary" id="browse-search">Buscar no catálogo</button>
-  </section>`;
-  main.querySelector('#browse-search').addEventListener('click', openSearch);
-}
-
 const dialog = document.querySelector('#search-dialog');
 const search = document.querySelector('#search-input');
 const results = document.querySelector('#search-results');
@@ -161,7 +120,8 @@ document.querySelector('#search-form').addEventListener('submit', event => {
 });
 
 const showReference = new URLSearchParams(location.search).has('referencia');
-const currentPath = location.pathname.replace(/\/$/, '') || '/';
+const path = location.pathname.replace(/\/$/, '');
+const currentPath = !path || path === '/index.html' ? routes.dashboard : path;
 function revealActiveRailLink() {
   const active = sidebar.querySelector('[aria-current="page"]');
   if (active && sidebar.clientHeight) {
@@ -179,10 +139,6 @@ function breadcrumbs(title, entry) {
   label.className = 'breadcrumb-current';
   label.textContent = title;
   label.setAttribute('aria-current', 'page');
-  if (currentPath === '/') {
-    trail.replaceChildren(label);
-    return;
-  }
   const parents = entry ? catalog.breadcrumbs(entry.id).slice(0, -1) : [];
   const context = parents.at(-1);
   const group = document.createElement('span');
@@ -260,7 +216,6 @@ async function loadJson(url) {
 }
 
 async function start() {
-  if (currentPath === '/') home();
   const embedded = document.querySelector('#progress-navigation');
   const navigation = embedded ? JSON.parse(embedded.textContent) : await loadJson('/api/navigation.json');
   catalog = createCatalog(navigation);
@@ -268,10 +223,6 @@ async function start() {
   mountMenu(sidebar, navigation.entries, currentPath);
   revealActiveRailLink();
   renderSearch(true);
-  if (currentPath === '/') {
-    breadcrumbs('Catálogo', entry);
-    return;
-  }
   if (currentPath === '/ia') {
     pageHeader('IA e agentes', 'Consulte os componentes do Nexus UI e prepare seu projeto para trabalhar com agentes.');
     main.insertAdjacentHTML('beforeend', `

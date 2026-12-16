@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+A entrada / e /index.html usam routes.dashboard, a Visão geral 1. Manter a marca e o link Estúdio apontando à raiz. A antiga apresentação do catálogo foi removida.
+
 A Visão geral 4 usa AV-M007 em /catalogo/relatorios/paineis/painel-de-indicadores. Preservar o seletor de etapa acessível além do arraste e o cálculo do cronograma ao incluir um projeto. Reequilibrar simula a confirmação observada no Avava e não altera a matriz de capacidade.
 
 Visão geral 3 usa AV-M006 na rota /catalogo/relatorios/paineis/painel-de-projetos. Preservar os atributos data-land de world.svg e as coordenadas dos marcadores na projeção Robinson. O mapa é incorporado ao exportar AV-M006/mapa. Verificar os 12 cartões com node scripts/check-studio.mjs.

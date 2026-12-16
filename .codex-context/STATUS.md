@@ -1,5 +1,7 @@
 # Estado atual
 
+Entrada direta na Visão geral 1 validada na versão estática em / e /index.html, no retorno pela marca e nos links diretos dos painéis 1 e 2. Passaram check-menu, check-first-paint em Chromium e Firefox, test:browser, npm test, sites:build e governance/check.py.
+
 Visão geral 4 revisada nos dois temas com os cinco prints e amostras de interações no Avava. Em 1.518 px de conteúdo, o Chromium mediu 149 px nos indicadores, 531 no cronograma, 482 no quadro, 656 na capacidade, 640 nos cartões de horas, espera e prazos e 854 na rentabilidade. Conferidos o balão de Halden e RTL sem transbordamento da página em 320, 390 e 1.440 px. Passaram npm test, check-studio, test:browser, test:catalog-links, sites:build e governance/check.py. Os retratos e envios são demonstrativos. A comparação visual foi por amostragem.
 
 Visão geral 3 revisada com as seis capturas e amostras de interação no Avava. No Chromium, com 1.518 px de conteúdo, os indicadores mediram 362 × 268 px, o mapa 1.518 × 818 px e as linhas seguintes 562, 477 e 521 px de altura. Conferidos claro, escuro e RTL, sem transbordamento horizontal em 320, 390 e 1.440 px. Passaram npm test, check-studio, test:browser, test:catalog-links, sites:build e governance/check.py. A validação inclui o mapa exportado, os filtros, a comparação anual, a satisfação, o agendamento e a atualização da receita ao cadastrar um cliente. As fotos e operações continuam demonstrativas. A comparação visual foi por amostragem.
