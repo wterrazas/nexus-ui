@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.76 |
+| Versão do documento | 1.77 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Comércio eletrônico · AV-M009 a AV-M018
+
+O portal carrega `shop.js` e `shop.css` sobre a base de painéis. O parâmetro `id` liga listas e detalhes. A chave `nexus.comercio.demo.v1` em sessionStorage guarda dados de demonstração da aba. A exportação por `studio-docs.js` incorpora a função de renderização, estilos, imagens e ApexCharts com licença. As cópias usam dados iniciais em memória e dispensam a rede. Os exemplos anteriores continuam em `?exemplos=1` e a referência em `?referencia=1`. Execute `node scripts/check-shop.mjs` para conferir rotas, cartões, interações e exportações.
 
 ## 1. Arquitetura e fronteiras
 

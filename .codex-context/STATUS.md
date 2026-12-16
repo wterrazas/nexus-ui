@@ -1,5 +1,9 @@
 # Estado atual
 
+Comércio eletrônico de AV-M009 a AV-M018. As dez rotas têm 83 cartões e dez exportações de página. Em Chromium, `node scripts/check-shop.mjs` executou os 93 trechos sem os controles do portal, conferiu a troca de tema, RTL a 360 px, os tooltips e fluxos de cadastro, prévia, projeto, reembolso, aprovação de vendedor, repasse e moderação. Comparação visual em desktop escuro com as dez páginas do Avava. Fotos, textos, séries, operações financeiras e dados são de demonstração. A revisão de paridade integral permanece aberta.
+
+Validações adicionais deste incremento com sucesso em `npm test`, `npm run test:browser`, `npm run test:catalog-links`, `node scripts/check-studio.mjs`, `python3 governance/check.py` e `npm run sites:build`.
+
 Revisão das visões 1 a 4 em 15 de dezembro. Passaram npm test (7 testes), npm run test:browser, node scripts/check-studio.mjs e npm run sites:build. O Chromium verificou 48 exemplos isolados, quatro páginas copiadas, nove formulários, downloads de PDF, DOCX e ZIP e ações de fatura. Em 320 px com direção RTL e tema claro, as quatro páginas mantiveram 320 px de largura. A [medição de altura](../docs/design/revisao-paineis-avava.md) após o ajuste final de CSS compara 48 cartões em desktop. Faltam aceite formal e verificação exaustiva de paridade.
 
 Gráficos com ApexCharts local, licença e biblioteca incorporadas às cópias. Conferir os períodos e o cronograma com `node scripts/check-studio.mjs`. Há valores de demonstração estimados em regiões e períodos secundários.

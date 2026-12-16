@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.58 |
+| Versão do documento | 1.59 |
 | Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Comércio eletrônico em português
+
+As dez entradas de Categorias a Avaliações devem abrir demonstrações interativas. O cadastro alimenta as duas visualizações de produtos. Listas de pagamentos e vendedores abrem o registro escolhido. Alterações de moderação atualizam a fila e o histórico da demonstração. Cada página e cartão oferece código independente sem a interface de documentação. Nenhuma ação deve movimentar dinheiro, publicar em lojas externas ou contatar clientes reais.
 
 ## Problema e objetivo
 

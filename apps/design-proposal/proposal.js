@@ -317,9 +317,10 @@ async function start() {
     }
     return;
   }
-  if (/^AV-M00[4-7]$/.test(entry?.source) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
-    const view = Number(entry.source.slice(-1)) - 3;
-    const title = 'Visão geral ' + view;
+  const shop = entry?.parent === 'relatorios.comercio';
+  if ((shop || /^AV-M00[4-7]$/.test(entry?.source)) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
+    const view = shop ? Number(entry.source.slice(-3)) : Number(entry.source.slice(-1)) - 3;
+    const title = shop ? entry.label : 'Visão geral ' + view;
     breadcrumbs(title, entry);
     document.title = title + ' · Nexus UI';
     const sheet = document.createElement('link');
@@ -332,7 +333,15 @@ async function start() {
     const loaded = new Promise((resolve, reject) => { charts.onload = resolve; charts.onerror = reject; });
     document.head.append(charts);
     const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready, loaded]);
-    displayStudio(main, view);
+    if (shop) {
+      const extra = document.createElement('link');
+      extra.rel = 'stylesheet';
+      extra.href = '/shop.css';
+      const styles = new Promise((resolve, reject) => { extra.onload = resolve; extra.onerror = reject; });
+      document.head.append(extra);
+      const [{ storefront }] = await Promise.all([import('/shop.js'), styles]);
+      displayStudio(main, view, storefront);
+    } else displayStudio(main, view);
     return;
   }
   const sample = Object.keys(routes).find(key => routes[key] === currentPath);

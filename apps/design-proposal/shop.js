@@ -1,0 +1,2663 @@
+// The portal serializes this function for complete, offline HTML examples.
+export function storefront(root, view, only = '', files = [], decorate) {
+  const $ = (s) => root.querySelector(s),
+    all = (s) => [...root.querySelectorAll(s)];
+  const L = (s) => s.split('|'),
+    E = (s) =>
+      String(s ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+  const sum = (a) => a.reduce((v, x) => v + x, 0),
+    range = (n) => Array.from({ length: n }, (_, i) => i);
+  const fmt = (n, d = 0) =>
+    Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const usd = (n) => '$' + fmt(n, 2),
+    eur = (n) => '€' + fmt(n, 2),
+    k = (n) => '€' + fmt(n / 1000, 1) + ' mil';
+  const routes = L(
+    'categorias|novo-produto|lista-de-produtos|grade-de-produtos|grade-de-projetos|transacoes|detalhe-da-transacao|vendedores|detalhe-do-vendedor|avaliacoes',
+  );
+  const titles = L(
+    'Categorias|Adicionar produto|Produtos|Produtos|Projetos|Transações|Transação|Vendedores|Vendedor|Avaliações',
+  );
+  const sub = L(
+    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Do briefing à entrega|Pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
+  );
+  const groups = L('Vestuário|Calçados|Acessórios|Casa|Beleza|Promoção');
+  const brands = L('Atelier Nord|Orbit Goods|Nordwear|Lume Studio|Kiln & Co');
+  const people = L('Alex Reyes|Ana Petit|Sara Ortiz|Leo Park|Jon Reyes|Olivia Lane');
+  const types = L('Marca|Conteúdo|Digital|Editorial|Embalagem');
+  const channels = L('Loja virtual|Ponto de venda|Marketplace');
+  const methods = L('Cartão|PayPal|Klarna|Apple Pay');
+  const products = L(
+    'Sérum facial|Calça chino|Tênis Court Low|Bota Trail|Caneca de cerâmica|Camiseta Heavy|Casaco de lã|Bolsa de lona|Anel de sinete|Chapéu bucket|Suéter Merino|Mochila de couro|Meias caneladas|Vaso escultural|Creme facial|Cachecol de lã|Camisa de linho|Gorro de lã',
+  );
+  const sku = L(
+    'SKI-FS-274|BOT-WC-632|SNE-CLS-985|BOO-TB-255|KIT-SM-608|TOP-HT-422|OUT-WO-188|BAG-CT-187|JEW-SR-158|HAT-BH-694|TOP-MC-340|BAG-LB-271|TOP-RS-618|DEC-VS-245|SKI-FC-982|OUT-SC-336|TOP-LS-288|HAT-WB-181',
+  );
+  const buyers = L(
+    'Emma Larsen|Sofia Rossi|Max Wagner|Lena Fischer|Noah Becker|Emma Larsen|Liam Schulz|Mia Hoffmann|Jonas Meyer|Sofia Rossi|Marco Silva|Ida Jensen',
+  );
+  const stores = L(
+    'Nomad Gear|Maple Audio|Linen Lane|Kiln & Clay|Juniper Kids|Iris Beauty|Harbor Shoes|Gilded Bee|Nordic Thread|Atelier Brun|Lumen Home|Aurora Tech|Fjord Outdoor|Kaya Ceramics|Lume Studio|Forma|Mira|Pique|Brisa|Sable|Oakline|Vertex|Ferro|Orbi',
+  );
+  const nations = L('Dinamarca|Itália|Espanha|Polônia|Suécia|Países Baixos|França|Alemanha');
+  const topics = L('Qualidade|Caimento e tamanho|Entrega|Preço|Embalagem|Atendimento');
+  const templates = L(
+    'Muito obrigado pelo carinho! Ficamos felizes que tenha gostado.|Sentimos muito pela experiência. Vamos resolver o problema com a sua compra.|Agradecemos o retorno. Consulte nosso guia de medidas atualizado antes de escolher o tamanho.',
+  );
+  const states = L('Ativo|Rascunho|Arquivado'),
+    paymentStates = L('Pago|Pendente|Reembolsado|Falhou|Em disputa'),
+    sellerStates = L('Ativo|Pendente|Suspenso'),
+    reviewStates = L('Publicado|Sem resposta|Sinalizado|Oculto');
+  const projectStates = L('Em andamento|Em revisão|Concluído');
+  const key = 'nexus.comercio.demo.v1';
+  const get = () => {
+    try {
+      return decorate && JSON.parse(sessionStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  };
+  const db = get() || {
+    cats: L(
+      'Camisetas|Calças|Casacos|Tênis|Botas|Bolsas|Joias|Chapéus|Cozinha|Decoração|Cuidados com a pele|Promoção',
+    ).map((name, i) => ({
+      name,
+      group: [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 5][i],
+      img: [5, 1, 6, 2, 3, 11, 8, 9, 4, 13, 0, 7][i],
+      amount: [48.2, 31.5, 39.8, 52.6, 18.4, 27.1, 14.3, 4.6, 9.8, 7.2, 16.9, 0][i],
+      count: [142, 96, 58, 74, 31, 44, 88, 22, 37, 29, 53, 0][i],
+      out: [3, 0, 5, 8, 0, 0, 2, 0, 0, 1, 4, 0][i],
+      change: [12, 6, -4, 18, -9, 9, 3, -2, 5, 1, 22, 0][i],
+      live: ![4, 9].includes(i),
+      desc: 'Conheça a seleção de ' + name.toLowerCase() + ' dos nossos criadores.',
+      seo:
+        i % 2
+          ? ''
+          : 'Compre ' +
+            name +
+            ' na Nexus Store. Novidades, mais vendidos e devolução gratuita em até 30 dias.',
+    })),
+    products: products.map((name, i) => ({
+      name,
+      sku: sku[i],
+      img: i % 16,
+      brand: brands[[1, 2, 0, 2, 4, 4, 0, 4, 3, 4, 0, 3, 4, 4, 1, 2, 0, 3][i]],
+      cat: [10, 1, 3, 4, 8, 0, 2, 5, 6, 7, 0, 5, 0, 9, 10, 2, 0, 7][i],
+      stock: [38, 14, 14, 4, 64, 130, 4, 24, 11, 0, 42, 9, 4, 55, 0, 3, 28, 36][i],
+      price: [49, 99, 129, 189, 28, 39, 329, 59, 119, 45, 89, 249, 24, 65, 39, 69, 119, 29][i],
+      margin: [71, 63, 61, 56, 70, 73, 57, 72, 70, 71, 68, 62, 65, 70, 58, 65, 60, 64][i],
+      sold: [194, 192, 185, 175, 168, 162, 108, 107, 78, 74, 66, 52, 44, 40, 25, 21, 10, 0][i],
+      status: i < 14 ? 0 : i < 17 ? 1 : 2,
+    })),
+    projects: L(
+      'Atelier — Direção de marca|Lume — Campanha de produto|Nova — Redesign do site|Orbi — Identidade visual|Kiln — Sistema de embalagens|Halden — Relatório anual|Forma — Tipografia|Pique — Kit social|Mira — Projeto editorial|Sable — Identidade|Vale — Aplicativo|Ondo — Campanha',
+    ).map((name, i) => ({
+      name,
+      client: L(
+        'Atelier Co.|Lume Studio|Nova Agency|Orbi Labs|Kiln & Co|Halden|Forma Type|Pique|Mira Mag|Sable|Vale|Ondo',
+      )[i],
+      type: [0, 1, 2, 0, 4, 3, 0, 1, 3, 0, 2, 1][i],
+      progress: [87, 64, 42, 96, 31, 100, 78, 55, 100, 50, 70, 91][i],
+      due: '2026-' + L('10-29|11-02|11-07|10-25|11-15|10-05|11-11|11-19|09-27|11-20|11-28|11-23')[i],
+      lead: i % 6,
+      status: [0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 0, 1][i],
+    })),
+    tx: range(36).map((i) => ({
+      id: 48210 - i,
+      name: buyers[i % 12],
+      amount: i % 2 ? 329 : 89,
+      status: [3, 10, 15, 18, 23].includes(i)
+        ? 1
+        : [9, 12, 20, 22].includes(i)
+          ? 2
+          : [7, 27].includes(i)
+            ? 3
+            : [25, 32].includes(i)
+              ? 4
+              : 0,
+      method: [0, 0, 2, 0, 3, 1][i % 6],
+      channel: i % 4 === 1 ? 1 : i % 7 === 4 ? 2 : 0,
+      notes: [],
+    })),
+    latest: {
+      id: 48207,
+      name: 'Emma Larsen',
+      amount: 330,
+      status: 0,
+      method: 0,
+      channel: 0,
+      notes: ['Pagamento autorizado.', 'Envio expresso confirmado.'],
+    },
+    sellers: stores.map((name, i) => ({
+      name,
+      nation: [8, 9, 17].includes(i) ? 7 : i === 10 ? 4 : i === 11 ? 5 : i % 8,
+      category: L('Ar livre|Eletrônicos|Moda|Casa|Infantil|Beleza|Moda|Beleza|Moda')[i % 9],
+      rating: [5, 4.1, 4.6, 5, 4.2, 4.7, 5, 4.3, 4.9][i % 9],
+      amount: i === 8 ? 44600 : Math.round((47400 - i * 1825) / 100) * 100,
+      orders: [558, 600, 654, 722, 427, 449, 479, 516, 603][i % 9],
+      returns: [2.9, 1.6, 7.3, 6, 4.7, 3.4, 2.1, 7.8, 1.6][i % 9],
+      status: [6, 10, 11].includes(i) ? 1 : [7, 19].includes(i) ? 2 : 0,
+      balance: i === 8 ? 18740 : Math.round((47400 - i * 1825) * 0.42),
+      notes: [],
+      payouts: [],
+      inventory: [12, 10, 9, 16, 7, 1, 6, 15].map((img, j) => ({
+        img: img % 16,
+        name: products[img],
+        price: [24, 89, 29, 119, 59, 99, 329, 69][j],
+        stock: [210, 42, 120, 6, 4, 15, 8, 12][j],
+        hidden: j >= 6,
+      })),
+    })),
+    reviews: range(18).map((i) => ({
+      name: L('Lena K.|Marco P.|Sofia R.|Emma L.|Ida J.|Jonas M.|Ana B.|Leo F.|Mia H.')[i % 9],
+      rating: [5, 4, 3, 5, 2, 1, 4, 5, 4][i % 9],
+      product: products[[10, 2, 4, 7, 11, 3, 6, 8, 1][i % 9]],
+      status: [1, 5, 8].includes(i) ? 1 : [2, 4, 11].includes(i) ? 2 : [15, 17].includes(i) ? 3 : 0,
+      text: L(
+        'Malha muito macia. Ótima qualidade, tamanho perfeito e muito quente. Já pedi outra cor.|Confortável e bem acabado, mas a caixa chegou amassada.|A embalagem não protegeu a peça no transporte.|O bilhete escrito à mão fez toda a diferença!|As alças parecem frágeis em comparação com as fotos.|O tamanho ficou pequeno e preciso trocar.',
+      )[i % 6],
+      reply: [1, 2, 4, 5, 8, 11].includes(i)
+        ? ''
+        : !i
+          ? 'Obrigada, Lena! O verde volta na sexta-feira.'
+          : templates[i % 3],
+      photos: i % 4 === 0,
+      helpful: 3 + (i % 5),
+    })),
+    templates: [...templates],
+    uses: [128, 64, 31],
+  };
+  function save() {
+    if (decorate)
+      try {
+        sessionStorage.setItem(key, JSON.stringify(db));
+      } catch {
+        return false;
+      }
+    return true;
+  }
+  const param = new URLSearchParams(location.search);
+  let record = decorate ? param.get('id') : null;
+  let state = {},
+    selected = new Set(),
+    page = 0,
+    limit = 10,
+    actions = [],
+    charts = [],
+    chartJobs = [],
+    entry,
+    editCat,
+    photo = 0,
+    grid = true;
+  root.className = 'studio shop';
+  const act = (fn) => actions.push(fn) - 1;
+  const btn = (text, fn, cls = '', aria = '') =>
+    '<button type="button" class="' +
+    cls +
+    '" data-a="' +
+    act(fn) +
+    '"' +
+    (aria ? ' aria-label="' + E(aria) + '"' : '') +
+    '>' +
+    text +
+    '</button>';
+  const sm = (text) => '<small>' + text + '</small>',
+    big = (text) => '<strong>' + text + '</strong>',
+    tag = (text, i = 0) => '<span class="tag t' + i + '">' + E(text) + '</span>';
+  const line = (...cells) =>
+      '<div class="line">' +
+      cells.map((cell) => (String(cell).startsWith('<') ? cell : '<span>' + cell + '</span>')).join('') +
+      '</div>',
+    wrap = (...cells) => '<div class="wrap">' + cells.join('') + '</div>';
+  const pic = (i, cls = '', url = '') =>
+    '<span class="photo ' +
+    cls +
+    '" style="--x:' +
+    ((i % 4) * 100) / 3 +
+    '%;--y:' +
+    (Math.floor(i / 4) * 100) / 3 +
+    '%' +
+    (/^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/.test(url)
+      ? ';background-image:url(' + url + ');background-size:cover'
+      : '') +
+    '"></span>';
+  const avatar = (i) =>
+    '<i class="face" style="background-position:' + (i % 3) * 50 + '% ' + (i % 6 > 2 ? 100 : 0) + '%"></i>';
+  const bar = (pct, c = 'var(--accent)') =>
+    '<div class="track"><i style="width:' +
+    Math.max(0, Math.min(pct, 100)) +
+    '%;background:' +
+    c +
+    '"></i></div>';
+  const input = (key, value, placeholder = '', type = 'text', extra = '') =>
+    '<input data-f="' +
+    key +
+    '" type="' +
+    type +
+    '" placeholder="' +
+    E(placeholder) +
+    '" aria-label="' +
+    E(placeholder || key) +
+    '" value="' +
+    E(value) +
+    '" ' +
+    extra +
+    '>';
+  const area = (key, value, label, max = 900) =>
+    '<textarea data-f="' +
+    key +
+    '" aria-label="' +
+    E(label) +
+    '" maxlength="' +
+    max +
+    '">' +
+    E(value) +
+    '</textarea>';
+  const options = (key, values, index = 0, label = 'Filtro') =>
+    '<select data-f="' +
+    key +
+    '" aria-label="' +
+    E(label) +
+    '">' +
+    values
+      .map(
+        (t, i) => '<option value="' + i + '" ' + (i === +index ? 'selected' : '') + '>' + E(t) + '</option>',
+      )
+      .join('') +
+    '</select>';
+  const field = (label, control) => '<label class="field">' + label + control + '</label>';
+  const check = (text, on, fn) =>
+    '<label class="tick"><input type="checkbox" ' +
+    (on ? 'checked' : '') +
+    ' data-c="' +
+    act(fn) +
+    '">' +
+    E(text) +
+    '</label>';
+  const table = (head, rows) =>
+    '<div class="sheet"><table><thead><tr>' +
+    L(head)
+      .map((x) => '<th>' + x + '</th>')
+      .join('') +
+    '</tr></thead><tbody>' +
+    rows.map((r) => '<tr>' + r.map((x) => '<td>' + x + '</td>').join('') + '</tr>').join('') +
+    '</tbody></table>' +
+    (rows.length ? '' : sm('Nenhum resultado.')) +
+    '</div>';
+  const menu = (label, items, aria = '') =>
+    '<details class="dropdown"><summary aria-label="' +
+    E(aria || label) +
+    '">' +
+    label +
+    '</summary><div>' +
+    items.map(([t, fn]) => btn(t, fn)).join('') +
+    '</div></details>';
+  const card = (id, title, body, span = 12, cls = '') =>
+    only && only !== id
+      ? ''
+      : '<section id="exemplo-' +
+        id +
+        '" class="component-example ' +
+        cls +
+        '" data-key="' +
+        id +
+        '" style="--span:' +
+        (only ? 12 : span) +
+        '"><h2>' +
+        title +
+        '</h2>' +
+        body +
+        '</section>';
+  const column = (span, ...items) =>
+    only ? items.join('') : '<div class="stack" style="--span:' + span + '">' + items.join('') + '</div>';
+  const kpis = (items) => {
+    const html = items
+      .map(([id, title, value, desc, pct], i) =>
+        card(
+          id,
+          title,
+          big(value) +
+            sm(desc) +
+            (pct != null ? bar(pct, ['#8ed3dd', '#8ed3dd', '#ffb653', '#b5a2eb', '#66dbaf'][i]) : ''),
+          12,
+          'kpi',
+        ),
+      )
+      .join('');
+    return only ? html : '<div class="kpis" style="--cols:' + items.length + '">' + html + '</div>';
+  };
+  const head = (tools) =>
+    only
+      ? ''
+      : '<header><h1>' +
+        titles[view - 9] +
+        '</h1><small>' +
+        sub[view - 9] +
+        '</small><div class="tools">' +
+        tools +
+        '</div></header>';
+  const set = (key, val) => {
+    state[key] = val;
+    page = 0;
+    draw();
+  };
+  const tabs = (key, labels) =>
+    wrap(...labels.map((t, i) => btn(E(t), () => set(key, i), (state[key] || 0) === i ? 'chosen' : '')));
+  const search = (label) => input('find', state.find || '', label, 'search');
+  const matches = (...args) =>
+    args
+      .join(' ')
+      .toLocaleLowerCase()
+      .includes((state.find || '').toLocaleLowerCase());
+  const slice = (rows, n) => {
+    page = Math.min(page, Math.max(0, Math.ceil(rows.length / n) - 1));
+    return rows.slice(page * n, (page + 1) * n);
+  };
+  const pager = (rows, n) =>
+    line(
+      sm(
+        rows.length
+          ? page * n + 1 + '–' + Math.min((page + 1) * n, rows.length) + ' de ' + rows.length
+          : '0 registros',
+      ),
+      wrap(
+        ...range(Math.ceil(rows.length / n)).map((i) =>
+          btn(
+            i + 1,
+            () => {
+              page = i;
+              draw();
+            },
+            page === i ? 'chosen' : '',
+          ),
+        ),
+      ),
+    );
+  function jump(id) {
+    if (only && only !== id) {
+      only = id;
+      draw();
+    }
+    $('#exemplo-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function go(next, id = null) {
+    if (decorate) {
+      location.assign('/catalogo/relatorios/comercio/' + routes[next - 9] + (id == null ? '' : '?id=' + id));
+      return;
+    }
+    root.removeAttribute('data-single');
+    view = next;
+    record = id == null ? null : String(id);
+    only = '';
+    state = {};
+    entry = null;
+    photo = 0;
+    page = 0;
+    selected.clear();
+    draw();
+    root.scrollIntoView();
+  }
+  function notice(text) {
+    const out = $('output');
+    if (out) {
+      out.textContent = text;
+      clearTimeout(root.toast);
+      root.toast = setTimeout(() => (out.textContent = ''), 3600);
+    }
+  }
+  function done(text) {
+    const saved = save();
+    draw();
+    notice(saved ? text : 'Alteração apenas nesta tela. Armazenamento da aba indisponível.');
+  }
+  function modal(title, html, submit, confirm = 'Salvar') {
+    const d = $('dialog');
+    d.innerHTML =
+      '<form><h2>' +
+      E(title) +
+      '</h2>' +
+      html +
+      wrap(
+        btn('Cancelar', () => d.close()),
+        submit ? '<button class="solid" type="submit">' + confirm + '</button>' : '',
+      ) +
+      '</form>';
+    d.querySelector('form').onsubmit = (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(
+        [...d.querySelectorAll('[data-f]')].map((el) => [el.dataset.f, el.value]),
+      );
+      d.close();
+      submit?.(data);
+    };
+    if (!d.open) d.showModal();
+  }
+  function confirmAction(title, text, fn) {
+    modal(title, '<p>' + E(text) + '</p>', fn, 'Confirmar');
+  }
+  function download(name, body, mime = 'text/plain') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: mime }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+  function csv(name, rows) {
+    download(
+      name + '.csv',
+      '\ufeff' +
+        rows
+          .map((r) =>
+            r
+              .map(
+                (v) =>
+                  '"' +
+                  String(v)
+                    .replace(/^[=+@-]/, "'$&")
+                    .replaceAll('"', '""') +
+                  '"',
+              )
+              .join(';'),
+          )
+          .join('\r\n'),
+      'text/csv',
+    );
+  }
+  function pick(row, label) {
+    return check('', selected.has(row), (on) => {
+      if (on) selected.add(row);
+      else selected.delete(row);
+      draw();
+    }).replace('type="checkbox"', 'type="checkbox" aria-label="Selecionar ' + E(label) + '"');
+  }
+  const selectAll = (rows) =>
+    check('Selecionar exibidos', rows.length && rows.every((x) => selected.has(x)), (on) => {
+      rows.forEach((x) => (on ? selected.add(x) : selected.delete(x)));
+      draw();
+    });
+  function bulk(items) {
+    return selected.size
+      ? wrap(
+          tag(selected.size + ' selecionados'),
+          ...items.map(([title, callback]) =>
+            btn(title, () => {
+              callback([...selected]);
+              selected.clear();
+              done('Seleção atualizada.');
+            }),
+          ),
+          btn('Limpar', () => {
+            selected.clear();
+            draw();
+          }),
+        )
+      : '';
+  }
+  function graph(series, labels, kind = 'bar', height = 260, unit = '€') {
+    const id = chartJobs.length;
+    chartJobs.push(() => {
+      const el = $('[data-chart="' + id + '"]');
+      if (!el) return;
+      const dark = root.closest('[data-bs-theme]')?.dataset.bsTheme !== 'light';
+      const target = view === 18 ? 4.5 : view === 16 && unit ? [140000, 600000, 1800000][state.period] : 0;
+      const chart = new window.ApexCharts(el, {
+        series,
+        chart: {
+          type: kind,
+          height,
+          fontFamily: 'Urbanist Variable, sans-serif',
+          foreColor: dark ? '#adb5c6' : '#475569',
+          background: 'transparent',
+          toolbar: { show: false },
+          zoom: { enabled: false },
+          stacked: kind === 'bar',
+          animations: { enabled: false },
+        },
+        theme: { mode: dark ? 'dark' : 'light' },
+        colors: [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
+        dataLabels: { enabled: false },
+        grid: { strokeDashArray: 4, borderColor: dark ? '#ffffff15' : '#00000015' },
+        stroke: { width: kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
+        fill: { opacity: kind === 'area' ? 0.18 : 0.9 },
+        plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
+        xaxis: {
+          categories: labels,
+          labels: { rotate: 0, hideOverlappingLabels: true },
+          tickAmount: Math.min(10, labels.length),
+        },
+        annotations: {
+          yaxis: target
+            ? [
+                {
+                  y: target,
+                  borderColor: '#8d9daf',
+                  label: {
+                    text: 'Meta ' + unit + fmt(target, unit ? 0 : 2),
+                    style: { color: '#17202c', background: '#dce4ec' },
+                  },
+                },
+              ]
+            : [],
+        },
+        yaxis: {
+          max: view === 18 ? 4.7 : target || undefined,
+          min: view === 18 ? 4.3 : undefined,
+          labels: { formatter: (v) => unit + fmt(v, unit || view !== 18 ? 0 : 2) },
+        },
+        legend: { position: 'top', horizontalAlign: 'left' },
+        tooltip: {
+          shared: true,
+          intersect: false,
+          theme: dark ? 'dark' : 'light',
+          y: { formatter: (v) => unit + fmt(v, 2) },
+        },
+      });
+      charts.push(chart);
+      chart.render();
+    });
+    return '<div dir="ltr" class="plot" data-chart="' + id + '"></div>';
+  }
+  const dates = (n) =>
+    range(n).map((i) =>
+      new Date(2026, 9, 19 - n + i).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }),
+    );
+  function sequence(total, n) {
+    const raw = range(n).map((i) => 12 + ((i * 17) % 11) + Math.sin(i * 2.2) * 3);
+    return raw.map((v) => Math.round((v * total) / sum(raw)));
+  }
+  const slug = (s) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  const photoUpload = (name) =>
+    '<label class="upload">' +
+    name +
+    '<input type="file" data-file accept="image/png,image/jpeg,image/webp" multiple></label>';
+
+  function categories() {
+    const cats = db.cats,
+      visible = cats.filter((c) => !c.deleted);
+    const problems = [
+      visible.filter((c) => c.out),
+      visible.filter((c) => !c.count),
+      visible.filter((c) => !c.seo),
+    ];
+    const issues = sum(problems.map((a) => a.length)),
+      stock = sum(visible.map((c) => c.out)),
+      total = sum(visible.map((c) => c.count));
+    const top = visible.toSorted((a, b) => b.amount - a.amount)[0];
+    const choose = (c) => {
+      editCat = { ...c, id: cats.indexOf(c), slug: c.slug || slug(c.name) };
+      draw();
+      jump('editar');
+    };
+    const create = (group) =>
+      choose({
+        name: '',
+        group,
+        live: true,
+        desc: '',
+        seo: '',
+        img: 5,
+        amount: 0,
+        count: 0,
+        out: 0,
+        change: 0,
+      });
+    editCat ??= { ...cats[0], id: 0, slug: slug(cats[0].name) };
+    const c = editCat;
+    const score =
+      (c.name && c.slug ? 15 : 0) +
+      (c.img != null ? 25 : 0) +
+      (c.desc.length >= 80 ? 20 : 0) +
+      (c.seo.length >= 120 ? 25 : 0) +
+      (c.live ? 15 : 0);
+    const saveCat = () => {
+      if (!c.name.trim() || !c.slug) return notice('Informe nome e URL.');
+      if (c.id === -1) c.id = cats.length;
+      cats[c.id] = { ...c };
+      done('Categoria salva.');
+    };
+    const edit = card(
+      'editar',
+      c.id === -1 ? 'Nova categoria' : 'Editando ' + E(c.name),
+      line(sm('Loja › ' + groups[c.group]), tag(score + ' / 100')) +
+        bar(score) +
+        sm('Nome e URL 15 · Capa 25 · Descrição 20 · SEO 25 · Publicação 15') +
+        wrap(
+          field('Nome', input('name', c.name, 'Nome')),
+          field('Grupo', options('group', groups, c.group, 'Grupo')),
+        ) +
+        field('URL', input('slug', c.slug, 'URL')) +
+        line(pic(c.img, 'thumb', c.url), sm('Imagem de capa · 16:9'), photoUpload('Substituir')) +
+        field('Descrição', area('desc', c.desc, 'Descrição')) +
+        sm(c.desc.length + ' caracteres · recomendamos 80 ou mais') +
+        field('Descrição SEO', area('seo', c.seo, 'Descrição SEO', 160)) +
+        sm(c.seo.length + ' / 160 · ideal 120–160') +
+        '<div class="preview">' +
+        sm('nexus.shop › ' + E(c.slug)) +
+        '<b>' +
+        E(c.name) +
+        ' — Nexus Shop</b><p>' +
+        E(c.seo) +
+        '</p></div>' +
+        check('Publicada na loja', c.live, (v) => {
+          c.live = v;
+          draw();
+        }) +
+        line(
+          btn('Descartar', () => {
+            editCat = null;
+            draw();
+          }),
+          btn('Salvar', saveCat, 'solid'),
+        ),
+    );
+    const collapsed = (state.closed ??= new Set());
+    const treeRows = [];
+    groups.forEach((g, i) => {
+      const children = visible.filter((c) => c.group === i);
+      const roll = (k) => sum(children.map((c) => c[k]));
+      treeRows.push([
+        btn(
+          (collapsed.has(i) ? '› ' : '⌄ ') + g,
+          () => {
+            collapsed.has(i) ? collapsed.delete(i) : collapsed.add(i);
+            draw();
+          },
+          'plain',
+        ) + sm(children.length + ' subcategorias · ' + roll('out') + ' esgotados'),
+        '$' + fmt(roll('amount'), 1) + ' mil',
+        roll('count'),
+        tag('Ativa'),
+        btn('+', () => create(i), '', 'Adicionar em ' + g),
+      ]);
+      if (!collapsed.has(i))
+        children
+          .filter((x) => x.group !== 5 || x.count)
+          .forEach((x) =>
+            treeRows.push([
+              wrap(
+                pick(x, x.name),
+                pic(x.img, 'thumb', x.url),
+                btn(E(x.name), () => choose(x), 'plain'),
+              ) + sm(x.out ? x.out + ' esgotados' : 'Em estoque'),
+              '$' + fmt(x.amount, 1) + ' mil' + sm((x.change > 0 ? '+' : '') + x.change + '%'),
+              x.count,
+              tag(x.live ? 'Ativa' : 'Oculta', +!x.live),
+              btn('✎', () => choose(x), '', 'Editar ' + x.name),
+            ]),
+          );
+    });
+    const tree = card(
+      'arvore',
+      'Árvore de categorias',
+      line(
+        sm('6 grupos · ' + (visible.length - 1) + ' subcategorias'),
+        btn(collapsed.size ? 'Expandir tudo' : 'Recolher tudo', () => {
+          state.closed = collapsed.size ? new Set() : new Set(range(6));
+          draw();
+        }),
+      ) +
+        selectAll(visible.filter((c) => c.group !== 5)) +
+        bulk([
+          ['Publicar', (a) => a.forEach((x) => (x.live = true))],
+          ['Ocultar', (a) => a.forEach((x) => (x.live = false))],
+          ['Excluir', (a) => a.forEach((x) => (x.deleted = true))],
+        ]) +
+        table('Nome|Receita · 30 d|Itens|Estado|', treeRows),
+    );
+    const rows = visible
+      .filter(
+        (x) =>
+          matches(x.name) &&
+          (!state.filter || x.live === (state.filter === 1)) &&
+          (!state.groupFilter || x.group === state.groupFilter - 1),
+      )
+      .sort(
+        (a, b) =>
+          [b.amount - a.amount, b.change - a.change, b.count - a.count, a.name.localeCompare(b.name)][
+            state.sort || 0
+          ],
+      );
+    const fix = (x, i) => {
+      if (i === 0) x.out = 0;
+      if (i === 1) x.count = 1;
+      if (i === 2)
+        x.seo =
+          'Conheça ' +
+          x.name +
+          ' na Nexus Shop. Produtos selecionados de marcas independentes, novidades da estação e devolução gratuita em até 30 dias.';
+    };
+    const issue = state.issue || 0;
+    const live = visible.filter((x) => x.live).length;
+    return (
+      head(
+        btn(issues + ' pendências', () => jump('atencao')) + btn('Nova categoria', () => create(0), 'solid'),
+      ) +
+      kpis([
+        [
+          'quantidade',
+          'Categorias',
+          visible.length + 5,
+          '6 grupos · ' + (live + 5) + ' ativas · ' + (visible.length - live) + ' ocultas',
+        ],
+        [
+          'produtos',
+          'Produtos ativos',
+          fmt(614 + total - 674),
+          fmt(total) + ' itens · ' + stock + ' esgotados',
+        ],
+        [
+          'destaque',
+          'Em destaque',
+          E(top?.name || '—'),
+          '$' + fmt(top?.amount || 0, 1) + ' mil · ' + (top?.change || 0) + '%',
+        ],
+        [
+          'vazias',
+          'Vazias',
+          problems[1].length,
+          'Menos de 30 · ' +
+            visible
+              .filter((x) => x.count && x.count < 30)
+              .map((x) => E(x.name))
+              .join(', '),
+        ],
+      ]) +
+      column(7, tree) +
+      column(5, edit) +
+      card(
+        'lista',
+        'Todas as categorias',
+        sm(
+          visible.length +
+            ' categorias · ' +
+            live +
+            ' publicadas · $' +
+            fmt(sum(visible.map((c) => c.amount)), 1) +
+            ' mil em 30 dias',
+        ) +
+          wrap(
+            search('Buscar categorias'),
+            tabs('filter', ['Todas', 'Publicadas', 'Ocultas']),
+            options('groupFilter', ['Todos os grupos', ...groups], state.groupFilter, 'Filtrar grupo'),
+            options('sort', ['Receita', 'Crescimento', 'Itens', 'Nome'], state.sort, 'Ordenar'),
+          ) +
+          '<div class="tiles">' +
+          rows
+            .map(
+              (x) =>
+                '<article>' +
+                pic(x.img, 'cover', x.url) +
+                line('<b>' + E(x.name) + '</b>', tag(x.live ? 'Ativa' : 'Oculta', +!x.live)) +
+                sm(groups[x.group] + ' · ' + x.count + ' produtos') +
+                line('$' + fmt(x.amount, 1) + ' mil', x.change + '%') +
+                wrap(
+                  btn('Editar', () => choose(x)),
+                  btn('Duplicar', () =>
+                    choose({ ...x, name: x.name + ' (cópia)', slug: slug(x.name) + '-2' }),
+                  ),
+                  btn('Ver', () => go(11, 'cat-' + cats.indexOf(x))),
+                ) +
+                '</article>',
+            )
+            .join('') +
+          '</div>',
+      ) +
+      card(
+        'desempenho',
+        'Desempenho por categoria',
+        tabs('measure', ['Receita', 'Estoque']) +
+          '<div class="mosaic">' +
+          visible
+            .filter((x) => x.count)
+            .map(
+              (x, i) =>
+                '<div style="flex:' +
+                Math.max(1, Math.round((state.measure ? x.count / 3 : x.amount) / 5)) +
+                ' 0 14%;background:hsl(' +
+                (184 + i * 18) +
+                ' 35% 73%)">' +
+                btn(E(x.name), () => choose(x), 'plain') +
+                '<br>' +
+                (state.measure ? x.count : '$' + fmt(x.amount, 1) + ' mil') +
+                '</div>',
+            )
+            .join('') +
+          '</div>',
+        7,
+      ) +
+      card(
+        'atencao',
+        'Pendências',
+        tabs(
+          'issue',
+          ['Esgotados', 'Vazias', 'Sem SEO'].map((t, i) => t + ' ' + problems[i].length),
+        ) +
+          btn('Corrigir todos', () => {
+            problems[issue].forEach((x) => fix(x, issue));
+            done('Pendências resolvidas.');
+          }) +
+          problems[issue]
+            .map((x) =>
+              line(
+                pic(x.img, 'thumb', x.url),
+                E(x.name) + sm(groups[x.group]),
+                btn(['Repor', 'Adicionar produtos', 'Escrever'][issue], () => {
+                  if (issue === 2) return choose(x);
+                  if (issue === 1) return go(10, 'cat-' + cats.indexOf(x));
+                  fix(x, issue);
+                  done('Estoque atualizado.');
+                }),
+              ),
+            )
+            .join(''),
+        5,
+      )
+    );
+  }
+  const blank = () => ({
+    name: '',
+    slug: '',
+    brand: 0,
+    desc: '',
+    tags: ['novidade'],
+    seo: '',
+    cat: record?.startsWith('cat-') ? +record.slice(4) + 1 : 0,
+    price: '',
+    cost: 42,
+    compare: '',
+    vat: true,
+    sizes: ['38', '40', '42'],
+    colors: ['Preto', 'Areia'],
+    variants: {},
+    sku: 'NEW-PROD',
+    alert: 5,
+    status: 0,
+    channels: [true, false, false],
+    collections: [false, false, false, true],
+    media: range(9).map((_, i) => ({ img: 2, alt: '', role: +!!i })),
+    shipping: 0,
+  });
+  function initProduct() {
+    const orig = record && !record.startsWith('cat-') ? db.products[+record] : null;
+    return orig
+      ? {
+          ...blank(),
+          ...structuredClone(orig),
+          media: structuredClone(orig.media) || [{ img: orig.img, alt: orig.name, role: 0 }],
+          brand: brands.indexOf(orig.brand) + 1,
+          cat: orig.cat + 1,
+          status: orig.status === 0 ? 1 : 0,
+          sizes: [...(orig.sizes || [])],
+          tags: [...(orig.tags || [])],
+          plainStock: orig.stock,
+          slug: orig.slug || slug(orig.name),
+        }
+      : blank();
+  }
+  // Only persist text, formatting tags and validated links from the rich editor.
+  function safeDescription(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    function clean(node) {
+      if (node.nodeType === 3) return E(node.textContent);
+      const inner = [...node.childNodes].map(clean).join('');
+      const name = node.localName;
+      if (name === 'br') return '<br>';
+      if (name === 'a' && /^https?:\/\//i.test(node.getAttribute('href')))
+        return '<a href="' + E(node.href) + '">' + inner + '</a>';
+      if (['b', 'i', 'u', 'div', 'ol', 'ul', 'li', 'p'].includes(name))
+        return '<' + name + '>' + inner + '</' + name + '>';
+      return inner;
+    }
+    return clean(template.content);
+  }
+  function editor(product) {
+    const format = (command) => {
+      const box = $('.rich');
+      box.focus();
+      const value = command === 'createLink' ? window.prompt('Endereço do link', 'https://') : null;
+      if (command === 'createLink' && !/^https?:\/\//i.test(value)) return;
+      document.execCommand(command, false, value);
+    };
+    const tools = [
+      ['<b>B</b>', 'bold', 'Negrito'],
+      ['<i>I</i>', 'italic', 'Itálico'],
+      ['<u>U</u>', 'underline', 'Sublinhado'],
+      ['• ≡', 'insertUnorderedList', 'Lista'],
+      ['1 ≡', 'insertOrderedList', 'Lista numerada'],
+      ['↗', 'createLink', 'Inserir link'],
+      ['T×', 'removeFormat', 'Limpar formatação'],
+    ];
+    return (
+      'Descrição<div class="format">' +
+      tools.map(([label, cmd, hint]) => btn(label, () => format(cmd), '', hint)).join('') +
+      '</div><div class="rich" data-f="desc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descrição">' +
+      safeDescription(product.rich || E(product.desc)) +
+      '</div><small class="length">' +
+      product.desc.length +
+      ' / 120 caracteres recomendados</small>'
+    );
+  }
+  function addProduct() {
+    const p = (entry ??= initProduct()),
+      inp = (name, label, type = 'text', attrs = '') =>
+        field(label, input(name, p[name] ?? '', label, type, attrs)),
+      num = (name, label) => inp(name, label, 'number', 'min="0" step=".01"');
+    const combos = p.sizes.flatMap((s) => p.colors.map((c) => [s, c]));
+    const variants = combos.map(([s, c]) => {
+      const code = s + '-' + c;
+      const item = (p.variants[code] ??= { stock: 4, price: '' });
+      return [
+        E(s) + ' / ' + E(c),
+        E(p.sku + '-' + s + '-' + c.slice(0, 3).toUpperCase()),
+        input('vprice:' + code, item.price, p.price || 'Preço', 'number', 'min="0" step=".01"'),
+        input('vstock:' + code, item.stock, 'Estoque ' + code, 'number', 'min="0"'),
+      ];
+    });
+    const stock = combos.length ? sum(combos.map((v) => +p.variants[v.join('-')].stock)) : +p.plainStock || 0;
+    const criteria = [p.media.length, stock, p.desc.length >= 120, +p.price > 0, p.seo.length >= 120, p.cat],
+      weights = [20, 15, 15, 20, 15, 15],
+      score = sum(criteria.map((v, i) => (v ? weights[i] : 0)));
+    const commit = (publish) => {
+      if (
+        !p.name.trim() ||
+        (publish && (!p.cat || !(p.price > 0) || !p.channels.some(Boolean) || (p.status === 2 && !p.date)))
+      )
+        return notice('Preencha nome, preço, categoria, canal e data quando agendado.');
+      const item = {
+        ...p,
+        media: p.media.map((x) => ({ ...x })),
+        img: p.media[0]?.img ?? 2,
+        url: p.media[0]?.url,
+        price: +p.price,
+        cat: p.cat - 1,
+        brand: brands[p.brand - 1] || 'Nexus',
+        status: publish && p.status !== 2 ? 0 : 1,
+        stock,
+        margin: p.price ? Math.round((100 * (p.price - p.cost)) / p.price) : 0,
+        sold: p.sold || 0,
+      };
+      if (record != null && !record.startsWith('cat-') && db.products[+record]) db.products[+record] = item;
+      else {
+        db.products.push(item);
+        record = String(db.products.length - 1);
+      }
+      if (!save()) return notice('Não foi possível salvar nesta aba. Remova fotos grandes e tente novamente.');
+      if (publish) go(11);
+      else notice('Rascunho salvo na lista de produtos.');
+    };
+    const media = p.media[photo],
+      price = +p.price || 0,
+      tax = p.vat ? (price * 19) / 119 : 0,
+      fee = price ? price * 0.029 + 0.3 : 0,
+      profit = price - tax - fee - p.cost;
+    const chips = (key, title) =>
+      wrap(
+        ...p[key].map((x, i) =>
+          btn(E(x) + ' ×', () => {
+            p[key].splice(i, 1);
+            draw();
+          }),
+        ),
+        btn('+ ' + title, () =>
+          modal('Adicionar ' + title, input('new', '', 'Valor', 'text', 'required'), ({ new: value }) => {
+            if (value && !p[key].includes(value)) p[key].push(value);
+            draw();
+          }),
+        ),
+      );
+    return (
+      head(
+        btn('Descartar', () =>
+          confirmAction('Descartar alterações', 'Voltar à lista de produtos?', () => go(11)),
+        ) +
+          btn('Salvar rascunho', () => commit(false)) +
+          btn(p.status === 2 ? 'Agendar' : 'Publicar', () => commit(true), 'solid'),
+      ) +
+      column(
+        8,
+        card(
+          'basico',
+          'Informações básicas',
+          sm('O que os clientes veem primeiro') +
+            wrap(inp('name', 'Nome do produto', 'text', 'maxlength="70"'), inp('slug', 'URL · /p/')) +
+            sm(p.name.length + ' / 70') +
+            editor(p) +
+            wrap(
+              field('Marca', options('brand', ['Selecione a marca', ...brands], p.brand, 'Marca')),
+              field('Etiquetas', input('tag', '', 'Enter para adicionar')),
+            ) +
+            wrap(
+              ...p.tags.map((t, i) =>
+                btn(E(t) + ' ×', () => {
+                  p.tags.splice(i, 1);
+                  draw();
+                }),
+              ),
+            ),
+        ),
+        card(
+          'midia',
+          'Mídia',
+          line(
+            sm(p.media.length + ' imagens · ' + p.media.filter((x) => x.alt).length + ' descritas'),
+            btn('Preencher textos alternativos', () => {
+              p.media.forEach((x, i) => (x.alt ||= (p.name || 'Tênis') + ' · foto ' + (i + 1)));
+              draw();
+            }),
+          ) +
+            '<div class="media"><div><div class="thumbs">' +
+            p.media
+              .map((x, i) =>
+                btn(
+                  pic(x.img, 'angle a' + i, x.url),
+                  () => {
+                    photo = i;
+                    draw();
+                  },
+                  photo === i ? 'chosen' : '',
+                  'Foto ' + (i + 1),
+                ),
+              )
+              .join('') +
+            '</div>' +
+            photoUpload('Arraste fotos aqui ou escolha arquivos') +
+            '</div><div>' +
+            (media
+              ? pic(media.img, 'angle a' + photo, media.url) +
+                field(
+                  'Texto alternativo · ' + media.alt.length + '/125',
+                  input('alt', media.alt, 'Descrição da imagem', 'text', 'maxlength="125"'),
+                ) +
+                options(
+                  'role',
+                  ['Capa', 'Galeria', 'Variante preta', 'Variante areia', 'Guia de tamanhos'],
+                  media.role,
+                  'Função da foto',
+                ) +
+                btn('Excluir foto', () => {
+                  p.media.splice(photo, 1);
+                  photo = 0;
+                  draw();
+                })
+              : '') +
+            '</div></div>',
+        ),
+        card(
+          'precos',
+          'Preços',
+          wrap(num('price', 'Preço ($)'), num('compare', 'Preço anterior'), num('cost', 'Custo por item')) +
+            check('Preço inclui 19% de IVA', p.vat, (v) => {
+              p.vat = v;
+              draw();
+            }) +
+            wrap(
+              sm('IVA ' + usd(tax)),
+              sm('Taxas ' + usd(fee)),
+              sm('Custo ' + usd(p.cost)),
+              sm('Lucro ' + usd(profit)),
+              sm('Margem ' + (price ? fmt((profit * 100) / price) + '%' : '—')),
+              sm('Desconto ' + (p.compare > price ? fmt((1 - price / p.compare) * 100) + '%' : '—')),
+            ),
+        ),
+        card(
+          'variantes',
+          'Variantes',
+          sm(combos.length + ' variantes · ' + stock + ' unidades') +
+            wrap(chips('sizes', 'Tamanho'), chips('colors', 'Cor')) +
+            table('Variante|SKU|Preço|Estoque', variants),
+        ),
+        card(
+          'estoque',
+          'Estoque e envio',
+          wrap(
+            inp('sku', 'SKU'),
+            inp('barcode', 'Código de barras'),
+            inp('plainStock', 'Quantidade', 'number', combos.length ? 'disabled' : 'min="0"').replace(
+              'value="' + E(p.plainStock ?? '') + '"',
+              'value="' + stock + '"',
+            ),
+            num('alert', 'Alertar abaixo de'),
+          ) +
+            wrap(
+              num('weight', 'Peso (kg)'),
+              num('length', 'Comp. (cm)'),
+              num('width', 'Largura (cm)'),
+              num('height', 'Altura (cm)'),
+            ) +
+            options(
+              'shipping',
+              ['Padrão · 2–4 dias', 'Grande porte · frete', 'Digital · sem envio'],
+              p.shipping,
+              'Entrega',
+            ),
+        ),
+        card(
+          'metadados',
+          'Busca (SEO)',
+          btn('Sugerir', () => {
+            p.seo = (
+              p.name +
+              ' · ' +
+              p.desc +
+              ' Confira as opções disponíveis na Nexus Store com entrega e devolução facilitadas.'
+            ).slice(0, 160);
+            draw();
+          }) +
+            field('Descrição para busca', area('seo', p.seo, 'Descrição para busca', 160)) +
+            sm(p.seo.length + '/160') +
+            '<div class="preview">nexus.shop › ' +
+            E(p.slug) +
+            '<h3>' +
+            E(p.name || 'Novo produto') +
+            ' | Nexus</h3>' +
+            E(p.seo) +
+            '</div>',
+        ),
+      ) +
+      column(
+        4,
+        card(
+          'prontidao',
+          'Prontidão',
+          big(score + '%') +
+            bar(score) +
+            sm(100 - score + ' pontos restantes') +
+            L('Fotos|Estoque|Descrição · 120+|Preço|Descrição SEO|Categoria')
+              .map((x, i) => line(criteria[i] ? '✓' : '○', x, weights[i] + ' pts'))
+              .join(''),
+        ),
+        card(
+          'canais',
+          'Estado e canais',
+          options('status', ['Rascunho', 'Publicado', 'Agendado'], p.status, 'Estado') +
+            (p.status === 2 ? inp('date', 'Publicação', 'datetime-local') : '') +
+            channels.map((x, i) => check(x, p.channels[i], (v) => (p.channels[i] = v))).join(''),
+        ),
+        card(
+          'organizacao',
+          'Organização',
+          options('cat', ['Escolha a categoria', ...db.cats.map((x) => x.name)], p.cat, 'Categoria') +
+            L('Mais vendidos|Verão|Presentes|Novidades')
+              .map((x, i) => check(x, p.collections[i], (v) => (p.collections[i] = v)))
+              .join(''),
+        ),
+        card(
+          'previa',
+          'Prévia ao vivo',
+          pic(p.media[0]?.img ?? 2, '', p.media[0]?.url) +
+            sm(E(brands[p.brand - 1] || 'Nexus Store')) +
+            '<h3>' +
+            E(p.name || 'Novo produto') +
+            '</h3>' +
+            big(usd(price)) +
+            tabs('size', p.sizes) +
+            btn(
+              'Adicionar à sacola · ' + usd(price),
+              () => notice('Produto adicionado à sacola de demonstração.'),
+              'solid',
+            ),
+        ),
+      )
+    );
+  }
+
+  function catalogue() {
+    const data = db.products,
+      low = (x) => x.stock > 0 && x.stock <= 5,
+      byStatus = (i) => data.filter((x) => x.status === i).length;
+    if (record?.startsWith('cat-')) state.category ??= +record.slice(4) + 1;
+    const rows = data
+      .filter(
+        (x) =>
+          matches(x.name, x.sku, x.brand) &&
+          (!state.category || x.cat === state.category - 1) &&
+          (!state.filter ||
+            [true, x.status === 0, x.status === 1, x.status === 2, low(x), !x.stock][state.filter]),
+      )
+      .sort(
+        (a, b) =>
+          [
+            b.sold - a.sold,
+            data.indexOf(b) - data.indexOf(a),
+            a.price - b.price,
+            b.price - a.price,
+            a.stock - b.stock,
+          ][state.sort || 0],
+      );
+    const n = view === 11 ? limit : 12,
+      shown = view === 11 ? slice(rows, n) : rows.slice(0, n * (page + 1));
+    const change = (items, status) => items.forEach((x) => (x.status = status));
+    const exportRows = (xs) =>
+      csv('produtos', [
+        ['Produto', 'SKU', 'Marca', 'Preço', 'Estoque', 'Estado'],
+        ...xs.map((x) => [x.name, x.sku, x.brand, x.price, x.stock, states[x.status]]),
+      ]);
+    const quick = (x) => {
+      const i = rows.indexOf(x);
+      modal(
+        x.name,
+        pic(x.img, '', x.url) +
+          sm(E(x.sku) + ' · ' + E(x.brand)) +
+          big(usd(x.price)) +
+          line(tag(states[x.status], x.status), x.stock + ' unidades') +
+          wrap(
+            btn('‹ Anterior', () => quick(rows[(i + rows.length - 1) % rows.length])),
+            btn('Editar', () => go(10, data.indexOf(x))),
+            btn('Próximo ›', () => quick(rows[(i + 1) % rows.length])),
+          ),
+      );
+    };
+    const tools = (x) =>
+      menu(
+        '···',
+        [
+          ['Prévia rápida', () => quick(x)],
+          ['Editar', () => go(10, data.indexOf(x))],
+          [
+            'Duplicar',
+            () => {
+              data.unshift({
+                ...x,
+                name: x.name + ' (cópia)',
+                sku: x.sku + '-' + data.length,
+                sold: 0,
+                status: 1,
+              });
+              done('Cópia criada.');
+            },
+          ],
+          [
+            x.status ? 'Publicar' : 'Arquivar',
+            () => {
+              x.status = x.status ? 0 : 2;
+              done('Estado atualizado.');
+            },
+          ],
+          [
+            'Excluir',
+            () =>
+              confirmAction('Excluir produto', x.name, () => {
+                data.splice(data.indexOf(x), 1);
+                selected.delete(x);
+                done('Produto excluído.');
+              }),
+          ],
+        ],
+        'Ações de ' + x.name,
+      );
+    const label = (x) => (x.stock ? (low(x) ? x.stock + ' restantes' : x.stock + ' em estoque') : 'Esgotado');
+    const columns = L('Categoria|Preço|Margem|Estoque|Variantes|Vendas 30 d|Estado');
+    const visible = (state.columns ??= columns.map(() => true));
+    const variant = (x) =>
+      x.sizes || ([3, 4].includes(x.cat) ? L('39|40|41|42|43') : x.cat < 3 ? L('P|M|G|GG') : []);
+    const cards = () =>
+      '<div class="tiles">' +
+      shown
+        .map(
+          (x) =>
+            '<article><div class="art">' +
+            pic(x.img, '', x.url) +
+            pick(x, x.name) +
+            btn('Prévia rápida', () => quick(x), 'quick') +
+            tools(x) +
+            '</div>' +
+            line(sm(E(x.brand)), tag(states[x.status], x.status)) +
+            '<h3>' +
+            E(x.name) +
+            '</h3>' +
+            line(usd(x.price), sm(label(x))) +
+            sm(variant(x).map(E).join(' · ')) +
+            sm(x.margin + '% de margem · ' + x.sold + ' vendas em 30 dias') +
+            '</article>',
+        )
+        .join('') +
+      '</div>' +
+      (shown.length < rows.length
+        ? btn('Carregar mais · ' + (rows.length - shown.length) + ' restantes', () => {
+            page++;
+            draw();
+          })
+        : '');
+    const content =
+      view === 12
+        ? cards()
+        : table(
+            'Produto|' + columns.filter((_, i) => visible[i]).join('|') + '|Ações',
+            shown.map((x) => [
+              wrap(
+                pick(x, x.name),
+                pic(x.img, 'thumb', x.url),
+                btn(E(x.name) + sm(E(x.sku) + ' · ' + E(x.brand)), () => quick(x), 'plain'),
+              ),
+              ...[
+                E(db.cats[x.cat]?.name || '—'),
+                usd(x.price),
+                x.margin + '%',
+                label(x),
+                variant(x).length || '—',
+                x.sold,
+                tag(states[x.status], x.status),
+              ].filter((_, i) => visible[i]),
+              wrap(
+                btn('◉', () => quick(x), '', 'Prévia de ' + x.name),
+                tools(x),
+              ),
+            ]),
+          ) +
+          line(
+            options(
+              'limit',
+              [10, 25, 50].map((t) => t + ' linhas'),
+              [10, 25, 50].indexOf(limit),
+              'Por página',
+            ),
+            pager(rows, n),
+          );
+    const val = sum(data.map((x) => x.stock * x.price));
+    return (
+      head(btn('Exportar CSV', () => exportRows(rows)) + btn('Adicionar produto', () => go(10), 'solid')) +
+      kpis([
+        ['total', 'Total de produtos', data.length, 'Meta 20', data.length * 5],
+        ['ativos', 'Ativos', byStatus(0), 'Meta 15', byStatus(0) / 0.15],
+        [
+          'estoque',
+          'Estoque baixo',
+          data.filter(low).length,
+          'Máximo 3',
+          (data.filter(low).length * 100) / 3,
+        ],
+        ['inventario', 'Valor do estoque', '$' + fmt(val / 1000, 1) + ' mil', 'Limite $40 mil', val / 400],
+        [
+          'margem',
+          'Margem média',
+          fmt(sum(data.map((x) => x.margin)) / (data.length || 1)) + '%',
+          'Meta 60%',
+          100,
+        ],
+      ]) +
+      card(
+        view === 11 ? 'lista' : 'grade',
+        'Produtos',
+        line(
+          sm(shown.length + ' de ' + rows.length + ' produtos'),
+          wrap(
+            view === 11
+              ? '<details class="dropdown"><summary>Colunas</summary><div>' +
+                  columns
+                    .map((v, i) =>
+                      check(v, visible[i], (on) => {
+                        visible[i] = on;
+                        draw();
+                      }),
+                    )
+                    .join('') +
+                  '</div></details>'
+              : '',
+            btn('Lista', () => go(11), view === 11 ? 'chosen' : ''),
+            btn('Grade', () => go(12), view === 12 ? 'chosen' : ''),
+          ),
+        ) +
+          wrap(
+            search('Buscar produtos'),
+            tabs('filter', [
+              'Todos ' + data.length,
+              'Ativos ' + byStatus(0),
+              'Rascunhos ' + byStatus(1),
+              'Arquivados ' + byStatus(2),
+              'Estoque baixo ' + data.filter(low).length,
+              'Esgotados ' + data.filter((x) => !x.stock).length,
+            ]),
+            options(
+              'category',
+              ['Todas as categorias', ...db.cats.map((x) => x.name)],
+              state.category,
+              'Categoria',
+            ),
+            options(
+              'sort',
+              ['Mais vendidos', 'Mais recentes', 'Menor preço', 'Maior preço', 'Menor estoque'],
+              state.sort,
+              'Ordenar',
+            ),
+          ) +
+          selectAll(shown) +
+          bulk([
+            ['Publicar', (xs) => change(xs, 0)],
+            ['Rascunho', (xs) => change(xs, 1)],
+            ['Arquivar', (xs) => change(xs, 2)],
+            ['Exportar', exportRows],
+          ]) +
+          content,
+      )
+    );
+  }
+  function projectsPage() {
+    const data = db.projects;
+    const edit = (x) =>
+      modal(
+        x ? 'Editar projeto' : 'Novo projeto',
+        field('Cliente', input('client', x?.client, 'Cliente', 'text', 'required')) +
+          field('Projeto', input('name', x?.name, 'Projeto', 'text', 'required')) +
+          field('Tipo', options('type', types, x?.type, 'Tipo')) +
+          field('Responsável', options('lead', people, x?.lead, 'Responsável')) +
+          field('Prazo', input('due', x?.due, 'Prazo', 'date', 'required')) +
+          (x
+            ? field('Progresso', input('progress', x.progress, 'Progresso', 'number', 'min="0" max="100"')) +
+              options('status', projectStates, x.status, 'Estado')
+            : ''),
+        (v) => {
+          const obj = {
+            ...v,
+            lead: +v.lead,
+            type: +v.type,
+            progress: +v.progress || 0,
+            status: +v.status || 0,
+          };
+          if (x) Object.assign(x, obj);
+          else data.unshift(obj);
+          state = {};
+          page = 0;
+          done('Projeto salvo.');
+        },
+      );
+    const rows = data.filter(
+        (x) =>
+          matches(x.name, x.client) &&
+          (!state.type || x.type === state.type - 1) &&
+          (!state.filter || x.status === state.filter - 1),
+      ),
+      shown = slice(rows, 9);
+    const counts = projectStates.map((_, i) => data.filter((x) => x.status === i).length);
+    const date = (x) => new Date(x.due + 'T12:00:00').toLocaleDateString('pt-BR');
+    const item = (x) =>
+      '<article><div class="project-photo p' +
+      (data.indexOf(x) % 6) +
+      '">' +
+      pic([11, 0, 6, 9, 4, 5, 1, 7, 10, 12, 13, 8][data.indexOf(x) % 12]) +
+      '</div>' +
+      line(
+        btn(E(x.name), () => edit(x), 'plain'),
+        tag(types[x.type]),
+      ) +
+      sm('Cliente · ' + E(x.client)) +
+      bar(x.progress) +
+      line(avatar(x.lead), x.progress + '%', sm(date(x))) +
+      tag(projectStates[x.status], x.status) +
+      '</article>';
+    return (
+      head(btn('Novo projeto', () => edit(null), 'solid')) +
+      column(
+        8,
+        card(
+          'quadro',
+          'Quadro de projetos',
+          line(
+            sm(shown.length + ' de ' + rows.length + ' projetos'),
+            wrap(
+              btn(
+                'Grade',
+                () => {
+                  grid = true;
+                  draw();
+                },
+                grid ? 'chosen' : '',
+              ),
+              btn(
+                'Lista',
+                () => {
+                  grid = false;
+                  draw();
+                },
+                !grid ? 'chosen' : '',
+              ),
+            ),
+          ) +
+            tabs('filter', ['Todos ' + data.length, ...projectStates.map((s, i) => s + ' ' + counts[i])]) +
+            wrap(
+              options('type', ['Todos os tipos', ...types], state.type, 'Tipo de trabalho'),
+              search('Buscar projetos'),
+            ) +
+            (grid
+              ? '<div class="tiles three">' + shown.map(item).join('') + '</div>'
+              : table(
+                  'Projeto|Tipo|Prazo|Progresso|Estado',
+                  shown.map((x) => [
+                    btn(E(x.name), () => edit(x)),
+                    types[x.type],
+                    date(x),
+                    x.progress + '%',
+                    tag(projectStates[x.status], x.status),
+                  ]),
+                )) +
+            pager(rows, 9),
+        ),
+      ) +
+      column(
+        4,
+        card(
+          'resumo',
+          'Resumo dos projetos',
+          big(counts[0] + counts[1] + ' ativos') +
+            wrap(...counts.map((c, i) => sm(projectStates[i] + ' · ' + c))),
+          12,
+          'silver',
+        ),
+        card(
+          'tipos',
+          'Trabalho por tipo',
+          btn('Ver todos', () => set('type', 0)) +
+            types
+              .map((t, i) =>
+                line(
+                  btn(t, () => set('type', i + 1), 'plain'),
+                  data.filter((x) => x.type === i).length,
+                ),
+              )
+              .join(''),
+        ),
+        card(
+          'prazos',
+          'Próximas entregas',
+          data
+            .filter((x) => x.status !== 2)
+            .sort((x, y) => x.due.localeCompare(y.due))
+            .slice(0, 3)
+            .map((x) =>
+              line(
+                sm(date(x)),
+                btn(E(x.name), () => edit(x), 'plain'),
+              ),
+            )
+            .join(''),
+        ),
+        card(
+          'equipe',
+          'Disponibilidade da equipe',
+          people
+            .map((p, i) =>
+              line(
+                avatar(i),
+                '<div class="grow">' + p + bar([80, 70, 100, 65, 85, 45][i]) + '</div>',
+                [32, 28, 40, 26, 34, 18][i] + 'h / 40h',
+              ),
+            )
+            .join(''),
+        ),
+      )
+    );
+  }
+  const method = (x) =>
+    x.method ? methods[x.method] : x.name === 'Lena Fischer' ? 'Mastercard •• 8812' : 'Visa •• 4242';
+  const fee = (x) => (x.status === 3 ? 0 : Math.round((x.amount * 0.019 + 0.25) * 100) / 100);
+  const net = (x) => ([2, 3].includes(x.status) ? 0 : x.amount - fee(x) - (x.refund || 0));
+  function transactions() {
+    const data = db.tx;
+    const rows = data.filter(
+      (x) =>
+        matches(x.name, x.id) &&
+        (!state.filter || x.status === state.filter - 1) &&
+        (!state.method || x.method === state.method - 1) &&
+        (!state.channel || x.channel === state.channel - 1),
+    );
+    const shown = slice(rows, limit);
+    const report = (xs) =>
+      csv('transacoes', [
+        ['ID', 'Cliente', 'Método', 'Canal', 'Valor', 'Taxa', 'Líquido', 'Estado'],
+        ...xs.map((x) => [
+          x.id,
+          x.name,
+          method(x),
+          channels[x.channel],
+          x.amount,
+          fee(x),
+          net(x),
+          paymentStates[x.status],
+        ]),
+      ]);
+    const n = [7, 30, 90][state.period ?? 1],
+      vol = sequence((69200 * n) / 30, n);
+    state.period ??= 1;
+    return (
+      head(sm('Repasses às sextas') + btn('Último pagamento', () => go(15), 'solid')) +
+      kpis([
+        ['receita', 'Receita · 30 dias', '€69,2 mil', '↑ 12% sobre o mês anterior'],
+        ['transacoes', 'Transações', '648', '↑ 8% no mês'],
+        ['valor-medio', 'Pedido médio', '€138,11', '↑ 3% no mês'],
+        [
+          'reembolsos',
+          'Reembolsos',
+          data.filter((x) => x.status === 2).length +
+            ' · ' +
+            fmt((100 * data.filter((x) => x.status === 2).length) / 36) +
+            '%',
+          '↑ 1 ponto',
+        ],
+        ['repasse', 'Repasse pendente', '€2,9 mil', 'Sexta, 23 out'],
+      ]) +
+      card(
+        'volume',
+        'Volume',
+        line(sm('Diário · últimos ' + n + ' dias'), tabs('period', ['7D', '30D', '90D'])) +
+          graph(
+            [
+              { name: 'Pagos', data: vol },
+              { name: 'Reembolsos', data: vol.map((v, i) => (i % 5 ? 0 : -Math.round(v * 0.18))) },
+              { name: 'Taxas', data: vol.map((v) => -Math.round(v * 0.019)) },
+            ],
+            dates(n),
+          ),
+      ) +
+      card(
+        'lista',
+        'Transações',
+        line(
+          sm(rows.length + ' registros'),
+          btn('Exportar CSV', () => report(rows)),
+        ) +
+          wrap(
+            search('ID ou cliente'),
+            tabs('filter', [
+              'Todas ' + data.length,
+              ...paymentStates.map((t, i) => t + ' ' + data.filter((x) => x.status === i).length),
+            ]),
+            options('method', ['Todos os métodos', ...methods], state.method, 'Método'),
+            options('channel', ['Todos os canais', ...channels], state.channel, 'Canal'),
+          ) +
+          selectAll(shown) +
+          bulk([
+            ['Exportar seleção', report],
+            ['Marcar para revisão', (xs) => xs.forEach((x) => (x.flag = true))],
+          ]) +
+          table(
+            'ID · Hora|Cliente|Método|Canal|Valor|Taxa|Líquido|Estado',
+            shown.map((x) => {
+              const i = data.indexOf(x);
+              return [
+                wrap(
+                  pick(x, x.id),
+                  btn('#TX-' + x.id + (x.flag ? ' ⚑' : ''), () => go(15, i), 'plain'),
+                ) +
+                  sm(
+                    18 -
+                      Math.floor(i / 6) +
+                      ' out · ' +
+                      [21, 18, 16, 15, 12, 11][i % 6] +
+                      ':' +
+                      String((i * 3) % 60).padStart(2, '0'),
+                  ),
+                wrap(avatar(i), x.name),
+                method(x),
+                channels[x.channel],
+                eur(x.amount),
+                eur(fee(x)),
+                eur(net(x)),
+                tag(paymentStates[x.status], x.status),
+              ];
+            }),
+          ) +
+          options(
+            'limit',
+            ['10 linhas', '25 linhas', '50 linhas'],
+            [10, 25, 50].indexOf(limit),
+            'Por página',
+          ) +
+          pager(rows, limit),
+      )
+    );
+  }
+  function transaction() {
+    const x = (record != null && db.tx[+record]) || db.latest,
+      vat = Math.round(((x.amount * 19) / 119) * 100) / 100;
+    const id = 'TX-' + x.id,
+      info = [id, x.name, method(x), eur(x.amount), paymentStates[x.status]].join(' · ');
+    const refund = () =>
+      modal(
+        'Reembolsar ' + id,
+        field(
+          'Valor (€)',
+          input(
+            'amount',
+            (x.amount - (x.refund || 0)).toFixed(2),
+            'Valor',
+            'number',
+            'min="0.01" step=".01" required max="' + (x.amount - (x.refund || 0)).toFixed(2) + '"',
+          ),
+        ) +
+          field(
+            'Motivo',
+            options('reason', ['Solicitado pelo cliente', 'Duplicidade', 'Fraude'], 0, 'Motivo'),
+          ) +
+          '<label><input type="checkbox" checked> Enviar aviso ao cliente (simulação)</label>',
+        (v) => {
+          x.refund = Math.round(((x.refund || 0) + Number(v.amount)) * 100) / 100;
+          if (x.refund >= x.amount) x.status = 2;
+          x.notes.unshift('Reembolso de ' + eur(+v.amount));
+          done('Reembolso registrado na demonstração.');
+        },
+        'Reembolsar',
+      );
+    const payment = card(
+      'pagamento',
+      'Pagamento #' + id,
+      line(tag(paymentStates[x.status], x.status), sm('18 out · 14:32 · ' + channels[x.channel])) +
+        line(big(eur(x.amount)), method(x) + ' · ' + x.name) +
+        wrap(
+          btn('Reenviar recibo', () => {
+            x.notes.unshift('Reenvio de recibo simulado.');
+            done('Recibo registrado.');
+          }),
+          btn('Baixar fatura', () => download(id + '.txt', info)),
+          btn('Ver fatura', () => modal('Fatura #1042', info)),
+          x.status === 0 ? btn('Reembolsar', refund) : '',
+        ) +
+        line(
+          'Taxa ' + eur(fee(x)),
+          'IVA ' + eur(vat),
+          'Líquido ' + eur(net(x) - ([2, 3].includes(x.status) ? 0 : vat)),
+        ) +
+        wrap(
+          ...['Criado · 14:32:02', 'Autorizado · 14:32:09', 'Capturado · 14:32:10', 'Repasse · 23 out'].map(
+            sm,
+          ),
+        ),
+    );
+    const order = card(
+      'pedido',
+      'Pedido #1042',
+      sm('Pedido às 14:31') +
+        table(
+          'Item|Qtd.|Entrega|Total',
+          (x === db.latest
+            ? [
+                [2, 1, 'Enviado · DHL', 129],
+                [10, 2, 'Em preparação', 178],
+                [7, 1, 'Enviado · DHL', 59],
+              ]
+            : [[x.amount === 89 ? 10 : 6, 1, 'DHL', x.amount]]
+          ).map(([i, n, t, v]) => [wrap(pic(i, 'thumb'), products[i]), n, t, eur(v)]),
+        ) +
+        sm('DHL Express · JD0146 · chegada em 20 out') +
+        line('Subtotal', eur(x.amount + (x === db.latest ? 36 : 0))) +
+        (x === db.latest ? line('Desconto AUTUMN10', '−€36,00') : '') +
+        line('Frete', 'Grátis') +
+        line('IVA incluído', eur(vat)) +
+        line('Total', eur(x.amount)),
+    );
+    const distribution = card(
+      'distribuicao',
+      'Distribuição do pagamento',
+      sm('EUR · ' + paymentStates[x.status]) +
+        line('Cobrado', eur(x.amount)) +
+        line('Taxa', eur(fee(x))) +
+        line('IVA', eur(vat)) +
+        line('Reembolsado', eur(x.refund || (x.status === 2 ? x.amount : 0))) +
+        line('Repasse', big(eur(Math.max(0, net(x) - vat)))) +
+        bar(82) +
+        sm('Conta •• 7781 · sexta, 23 out'),
+    );
+    const log = L('payment_intent.created|charge.authorized|charge.captured|payout.scheduled');
+    const history = card(
+      'historico',
+      'Atividade',
+      tabs('log', ['Eventos · 4', 'Notas · ' + x.notes.length]) +
+        (state.log
+          ? btn('Adicionar nota', () =>
+              modal('Nova nota', area('note', '', 'Nota'), (v) => {
+                if (v.note.trim()) x.notes.unshift(v.note);
+                done('Nota salva.');
+              }),
+            ) + x.notes.map((t) => line(E(t))).join('')
+          : tabs('event', ['Todos', 'Pagamento', 'Repasse', 'Webhooks']) +
+            line('Entregues 4/4', '9,0 s', '200 OK') +
+            log
+              .map((t, i) => {
+                const json = JSON.stringify({ event: t, transaction: id, method: method(x) }, null, 2);
+                return (state.event === 1 && i === 3) || (state.event === 2 && i !== 3)
+                  ? ''
+                  : '<details ' +
+                      (i === 1 ? 'open' : '') +
+                      '><summary>' +
+                      t +
+                      ' · 14:32:' +
+                      ['02', '09', '10', '11'][i] +
+                      '</summary><pre>' +
+                      E(json) +
+                      '</pre>' +
+                      btn('Copiar JSON', async () => {
+                        try {
+                          await navigator.clipboard.writeText(json);
+                          notice('JSON copiado.');
+                        } catch {
+                          notice('Selecione o texto para copiar.');
+                        }
+                      }) +
+                      btn('Reenviar webhook', () => notice('Reenvio simulado · 200 OK')) +
+                      '</details>';
+              })
+              .join('')),
+    );
+    return (
+      head(btn('Todas as transações', () => go(14))) +
+      payment +
+      column(8, order, history) +
+      column(
+        4,
+        distribution,
+        card(
+          'cliente',
+          'Cliente',
+          line(avatar(0), x.name, tag('Ouro')) +
+            line('7 pedidos', '€1,24 mil', 'Desde 2024') +
+            graph(
+              [{ name: 'Pedidos', data: [1, 2, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1] }],
+              dates(12),
+              'bar',
+              150,
+              '',
+            ),
+        ),
+      ) +
+      column(
+        5,
+        card(
+          'cartao',
+          'Cartão de pagamento',
+          big(method(x)) + sm(x.name) + line('3-D Secure', 'Autenticado') + line('CVC e AVS', 'Verificados'),
+        ),
+      ) +
+      column(
+        3,
+        card('risco', 'Risco', tag('Baixo · 18/100') + bar(18) + sm('IP e país de cobrança compatíveis')),
+      ) +
+      column(
+        4,
+        card(
+          'endereco',
+          'Endereço',
+          line('Entrega', 'Berlim, DE') + sm('Torstraße 112 · 10119') + line('Cobrança', 'Mesmo endereço'),
+        ),
+      )
+    );
+  }
+
+  const period = (value, year = false) => {
+    const i = state.period ?? 1,
+      n = [7, 30, year ? 12 : 90][i],
+      total = value * [0.23, 1, year ? 12 : 3][i];
+    return (
+      tabs('period', year ? ['7 d', '30 d', '12 m'] : ['7 d', '30 d', '90 d']) +
+      big(k(total)) +
+      tag('↑ ' + (year ? 28 : 12) + '%') +
+      graph(
+        [
+          {
+            name: 'Receita',
+            data: sequence(total, n).map((v, i, arr) => (year ? v : sum(arr.slice(0, i + 1)))),
+          },
+        ],
+        n === 12 ? L('Nov|Dez|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out') : dates(n),
+        year ? 'bar' : 'area',
+      )
+    );
+  };
+  function sellers() {
+    const data = db.sellers,
+      pending = data.filter((x) => x.status === 1),
+      active = data.filter((x) => !x.status),
+      open = (x) => go(17, data.indexOf(x)),
+      name = (x) =>
+        line(
+          avatar(data.indexOf(x)),
+          btn(E(x.name), () => open(x), 'link'),
+          sm(x.category + ' · ' + nations[x.nation]),
+        );
+    const change = (x, status) => {
+      x.status = status;
+      done('Cadastro atualizado');
+    };
+    const rows = data
+        .filter(
+          (x) =>
+            matches(x.name, x.category, nations[x.nation]) &&
+            (!state.country || x.nation === state.country - 1) &&
+            (!state.status || x.status === state.status - 1),
+        )
+        .sort(
+          (a, b) =>
+            [b.amount - a.amount, b.orders - a.orders, b.rating - a.rating, a.name.localeCompare(b.name)][
+              state.sort || 0
+            ],
+        ),
+      shown = slice(rows, 8);
+    return (
+      head(
+        btn(pending.length + ' inscrições', () => jump('inscricoes')) +
+          btn('Vendedor do mês', () => go(17), 'solid'),
+      ) +
+      card(
+        'receita',
+        'Receita dos vendedores',
+        period(511300) +
+          sm('vs. €456,5 mil · Meta €600 mil') +
+          wrap(...L('Moda 16%|Casa 18%|Beleza 23%|Eletrônicos 13%|Outros 30%').map((x) => sm(x))),
+        6,
+      ) +
+      card(
+        'ativos',
+        'Vendedores ativos',
+        big(active.length) +
+          tag('+3') +
+          graph(
+            [{ name: 'Ativos', data: range(10).map((i) => active.length - 6 + Math.round(i * 0.66)) }],
+            dates(10),
+            'bar',
+            170,
+            '',
+          ) +
+          line(avatar(1), avatar(4), avatar(5), sm('Entraram este mês')),
+        3,
+      ) +
+      card(
+        'avaliacao',
+        'Nota média',
+        big('4,54') +
+          tag('+0,06') +
+          [68, 22, 10].map((p, i) => line((i === 2 ? '≤3' : 5 - i) + ' ★', p + '%') + bar(p)).join('') +
+          sm('18,4 mil avaliações'),
+        3,
+      ) +
+      card(
+        'pendentes',
+        'Aguardando análise',
+        big(pending.length) + sm('Mais antiga · 3 dias') + btn('Analisar agora', () => jump('inscricoes')),
+        6,
+        'silver',
+      ) +
+      card(
+        'ranking',
+        'Melhores vendedores',
+        line(
+          sm('30 dias · por receita'),
+          btn('Ver todos', () => jump('lista')),
+        ) +
+          data
+            .slice(0, 5)
+            .map((x, i) => line('#' + (i + 1), name(x), k(x.amount), tag('+' + [20, 13, 6, 28, 21][i] + '%')))
+            .join(''),
+        6,
+      ) +
+      card(
+        'inscricoes',
+        'Inscrições para análise',
+        tag(pending.length) +
+          sm('Tempo médio de análise · 1 dia') +
+          (pending
+            .map((x) =>
+              line(
+                name(x),
+                btn('Aprovar', () => change(x, 0), 'solid'),
+                btn('Recusar', () => confirmAction('Recusar inscrição', x.name, () => change(x, 2))),
+              ),
+            )
+            .join('') || 'Fila vazia'),
+        6,
+      ) +
+      card(
+        'lista',
+        'Todos os vendedores',
+        wrap(
+          search('Buscar vendedor'),
+          options('country', ['Todos os países', ...nations], state.country),
+          options('status', ['Todos os estados', ...sellerStates], state.status),
+          options('sort', L('Receita|Pedidos|Nota|Nome'), state.sort),
+          btn('Exportar', () =>
+            csv('vendedores', [
+              ['Nome', 'Pedidos', 'Receita'],
+              ...rows.map((x) => [x.name, x.orders, x.amount]),
+            ]),
+          ),
+        ) +
+          selectAll(shown) +
+          bulk([
+            ['Ativar', (xs) => xs.forEach((x) => (x.status = 0))],
+            ['Suspender', (xs) => xs.forEach((x) => (x.status = 2))],
+          ]) +
+          table(
+            ' |Vendedor|Estado|Receita|Pedidos|Devoluções|Nota| ',
+            shown.map((x) => [
+              pick(x, x.name),
+              name(x),
+              tag(sellerStates[x.status], x.status),
+              k(x.amount),
+              x.orders,
+              fmt(x.returns, 1) + '%',
+              fmt(x.rating, 1) + ' ★',
+              menu('•••', [
+                ['Ver perfil', () => open(x)],
+                [x.status ? 'Ativar' : 'Suspender', () => change(x, x.status ? 0 : 2)],
+              ]),
+            ]),
+          ) +
+          pager(rows, 8),
+      )
+    );
+  }
+  const labels = L('Agradecimento|Desculpas e solução|Ajuda com tamanho');
+  function reply(x) {
+    modal(
+      'Responder a ' + x.name,
+      wrap(
+        ...labels.map((t, i) =>
+          btn(t, () => {
+            $('dialog textarea').value = db.templates[i];
+            state.template = i;
+          }),
+        ),
+      ) + area('reply', x.reply, 'Resposta'),
+      (v) => {
+        if (!v.reply.trim()) return notice('Resposta em branco');
+        x.reply = v.reply;
+        if (x.status === 1) x.status = 0;
+        if (state.template != null) db.uses[state.template]++;
+        done('Resposta salva');
+      },
+      'Responder',
+    );
+    delete state.template;
+  }
+  function seller() {
+    const x = db.sellers[Number(record ?? 8)] || db.sellers[8],
+      items = x.inventory,
+      contact = 'contato@' + slug(x.name) + '.example';
+    const note = (title) =>
+      modal(title, area('note', '', title), (v) => {
+        if (v.note.trim()) x.notes.unshift(title + ' · ' + v.note);
+        done('Atividade registrada');
+      });
+    const rows = items
+      .filter(
+        (y) =>
+          matches(y.name) &&
+          (!state.stock ||
+            [true, !y.hidden && y.stock > 6, !y.hidden && y.stock <= 6, y.hidden][state.stock]),
+      )
+      .sort((a, b) => [0, b.price - a.price, a.name.localeCompare(b.name)][state.sort || 0]);
+    return (
+      head(
+        btn('Todos os vendedores', () => go(16)) +
+          btn('Exportar', () =>
+            csv('perfil', [[x.name, x.amount, x.orders], ...items.map((y) => [y.name, y.price, y.stock])]),
+          ),
+      ) +
+      card(
+        'perfil',
+        E(x.name),
+        line(
+          avatar(db.sellers.indexOf(x)),
+          tag('Vendedor verificado'),
+          tag(sellerStates[x.status], x.status),
+          sm(
+            x.category +
+              ' · ' +
+              nations[x.nation] +
+              ' · Desde 2022 · ' +
+              fmt(x.rating, 1) +
+              ' ★ · 2.184 avaliações',
+          ),
+          btn(x.status ? 'Ativar' : 'Suspender', () =>
+            confirmAction('Alterar estado', x.name, () => {
+              x.status = x.status ? 0 : 2;
+              done('Estado atualizado');
+            }),
+          ),
+          btn('Mensagem', () => note('Mensagem'), 'solid'),
+        ) +
+          sm('Última atividade há 12 minutos · 90% da meta mensal') +
+          bar(90),
+      ) +
+      kpis([
+        ['receita', 'Receita · 30 dias', k(x.amount), '↑ 28% em um mês'],
+        ['pedidos', 'Pedidos', x.orders, '↑ 12% em um mês'],
+        ['valor', 'Valor médio', eur(x.amount / x.orders), '↑ 4% em um mês'],
+        ['devolucoes', 'Devoluções', fmt(x.returns, 1) + '%', '↓ 0,8 ponto'],
+      ]) +
+      card(
+        'vendas',
+        'Vendas',
+        period(x.amount, true) +
+          wrap(...L('Malhas 38%|Casacos 27%|Acessórios 21%|Básicos 14%').map((t) => sm(t))),
+        8,
+      ) +
+      card(
+        'repasse',
+        'Repasses',
+        sm('Semanal · sextas-feiras') +
+          '<div class="balance">' +
+          big(eur(x.balance)) +
+          sm('Disponível para repasse') +
+          (x.balance
+            ? btn(
+                'Repassar agora',
+                () =>
+                  confirmAction('Simular repasse', eur(x.balance), () => {
+                    x.payouts.unshift(x.balance);
+                    x.balance = 0;
+                    done('Repasse simulado');
+                  }),
+                'solid',
+              )
+            : '') +
+          '</div><h3>Histórico</h3>' +
+          [...x.payouts, 12480, 11920, 10360, 9870].map((v) => line(eur(v), tag('Pago'))).join(''),
+        4,
+      ) +
+      card(
+        'produtos',
+        'Produtos',
+        sm(
+          'Estoque ' +
+            eur(sum(items.map((y) => y.stock * y.price))) +
+            ' · ' +
+            items.filter((y) => !y.hidden && y.stock <= 6).length +
+            ' para repor',
+        ) +
+          wrap(search('Buscar produto'), options('sort', L('Mais vendidos|Maior preço|Nome'), state.sort)) +
+          tabs('stock', L('Todos|Ativos|Estoque baixo|Ocultos')) +
+          '<div class="tiles">' +
+          rows
+            .map((y) => {
+              const sold = [402, 187, 132, 94, 65, 53, 0, 0][items.indexOf(y)];
+              return (
+                '<article>' +
+                pic(y.img) +
+                line(
+                  big(E(y.name)),
+                  tag(
+                    y.hidden ? 'Oculto' : y.stock <= 6 ? 'Estoque baixo' : 'Ativo',
+                    y.hidden ? 2 : +(y.stock <= 6),
+                  ),
+                ) +
+                line(eur(y.price), sm(y.stock + ' em estoque')) +
+                sm(sold + ' vendas · ' + eur(sold * y.price)) +
+                bar(y.stock / 2) +
+                wrap(
+                  btn('Editar', () =>
+                    modal(
+                      'Editar produto',
+                      field('Nome', input('name', y.name, 'Nome', 'text', 'required')) +
+                        field(
+                          'Preço',
+                          input('price', y.price, 'Preço', 'number', 'min="0" step=".01" required'),
+                        ) +
+                        field('Estoque', input('stock', y.stock, 'Estoque', 'number', 'min="0" required')),
+                      (v) => {
+                        Object.assign(y, v);
+                        done('Produto atualizado');
+                      },
+                    ),
+                  ),
+                  btn(y.hidden ? 'Exibir' : 'Ocultar', () => {
+                    y.hidden = !y.hidden;
+                    done('Visibilidade atualizada');
+                  }),
+                ) +
+                '</article>'
+              );
+            })
+            .join('') +
+          '</div>',
+      ) +
+      card(
+        'avaliacoes',
+        'Avaliações recentes',
+        db.reviews
+          .slice(0, 3)
+          .map(
+            (r) =>
+              line(
+                avatar(db.reviews.indexOf(r)),
+                r.name,
+                tag(r.rating + ' ★'),
+                btn('Responder', () => reply(r)),
+              ) +
+              '<p>' +
+              r.text +
+              '</p>' +
+              sm(E(r.reply)),
+          )
+          .join('') + btn('Ver todas', () => go(18)),
+        6,
+      ) +
+      card(
+        'atividade',
+        'Atividade',
+        btn('Adicionar nota', () => note('Nota')) +
+          [...x.notes, 'Novo pedido recebido', 'Produto atualizado', 'Repasse concluído', 'Conta verificada']
+            .map((t) => line('●', E(t)))
+            .join(''),
+        6,
+      ) +
+      card(
+        'contato',
+        'Contato',
+        line(x.name, contact) +
+          sm('+49 30 555 0199 · ' + nations[x.nation]) +
+          btn('Copiar e-mail', () => navigator.clipboard.writeText(contact).then(() => notice('Copiado'))),
+        6,
+      ) +
+      card(
+        'verificacao',
+        'Verificação',
+        line('Identidade', tag('Verificada')) +
+          line('Banco', tag('Verificado')) +
+          line(
+            'Documento fiscal',
+            tag('Renovar', 1),
+            btn('Lembrar', () => {
+              x.notes.unshift('Lembrete de renovação');
+              done('Lembrete registrado');
+            }),
+          ),
+        6,
+      ) +
+      card('comissao', 'Comissão', big('8%') + sm(eur(x.amount * 0.08) + ' nos últimos 30 dias'), 4) +
+      card(
+        'saude',
+        'Saúde da loja',
+        ['Envios no prazo', 'Respostas', 'Pedidos concluídos']
+          .map((t, i) => line(t, [98, 96, 99][i] + '%') + bar([98, 96, 99][i]))
+          .join(''),
+        8,
+      )
+    );
+  }
+  function reviews() {
+    const data = db.reviews,
+      queue = data.filter((x) => x.status === 2),
+      missing = data.filter((x) => !x.reply).length;
+    const change = (x, status) => {
+      x.status = status;
+      done(reviewStates[status]);
+    };
+    const filtered = data
+      .filter(
+        (x) =>
+          matches(x.name, x.text, x.product) &&
+          (!state.rating || x.rating === state.rating) &&
+          (!state.filter ||
+            [true, x.status === 1, x.status === 2, !x.status, x.status === 3, x.photos][state.filter]),
+      )
+      .sort((a, b) => [0, b.rating - a.rating, a.rating - b.rating, b.helpful - a.helpful][state.sort || 0]);
+    const show = slice(filtered, 6);
+    const stars = card(
+      'estrelas',
+      'Distribuição das notas',
+      sm('Escolha uma nota para filtrar as avaliações') +
+        big('4,61') +
+        sm('18.412 avaliações · Média da categoria 4,38 · 322 nesta semana') +
+        [71, 18, 6, 3, 2]
+          .map((p, i) =>
+            line(
+              btn(
+                5 - i + ' ★',
+                () => {
+                  set('rating', state.rating === 5 - i ? 0 : 5 - i);
+                  jump('tabela');
+                },
+                state.rating === 5 - i ? 'chosen' : '',
+              ),
+              '<div class="grow">' + bar(p, '#eab253') + '</div>',
+              p + '%',
+            ),
+          )
+          .join(''),
+      6,
+    );
+    const feed = card(
+      'tabela',
+      'Avaliações dos clientes',
+      wrap(
+        search('Buscar avaliações'),
+        options('sort', L('Recentes|Maior nota|Menor nota|Mais úteis'), state.sort),
+        options('rating', L('Todas as notas|1 ★|2 ★|3 ★|4 ★|5 ★'), state.rating),
+      ) +
+        tabs('filter', L('Todas|Sem resposta|Sinalizadas|Publicadas|Ocultas|Com fotos')) +
+        selectAll(show) +
+        bulk([
+          ['Publicar', (xs) => xs.forEach((x) => (x.status = 0))],
+          ['Ocultar', (xs) => xs.forEach((x) => (x.status = 3))],
+        ]) +
+        show
+          .map((x) => {
+            const i = data.indexOf(x);
+            return (
+              '<article>' +
+              line(
+                pick(x, x.name),
+                avatar(i),
+                big(x.name),
+                tag(x.rating + ' ★', 1),
+                tag(reviewStates[x.status], x.status),
+                sm(dates(18)[17 - i]),
+              ) +
+              sm(x.product + ' · Compra verificada') +
+              '<p>' +
+              x.text +
+              '</p>' +
+              (x.photos
+                ? btn(
+                    pic(products.indexOf(x.product) % 16, 'thumb'),
+                    () => modal(x.product, pic(products.indexOf(x.product) % 16)),
+                    '',
+                    'Ampliar foto',
+                  )
+                : '') +
+              (x.reply ? '<p class="preview">Resposta da loja · ' + E(x.reply) + '</p>' : '') +
+              wrap(
+                btn(x.reply ? 'Editar resposta' : 'Responder', () => reply(x)),
+                btn('Útil · ' + x.helpful, () => {
+                  x.helpful += x.voted ? -1 : 1;
+                  x.voted = !x.voted;
+                  done('Voto atualizado');
+                }),
+                btn(x.featured ? 'Remover destaque' : 'Destacar', () => {
+                  x.featured = !x.featured;
+                  done('Destaque atualizado');
+                }),
+                btn(x.status === 3 ? 'Publicar' : 'Ocultar', () => change(x, x.status === 3 ? 0 : 3)),
+                btn(x.status === 2 ? 'Manter' : 'Sinalizar', () => change(x, x.status === 2 ? 0 : 2)),
+              ) +
+              '</article>'
+            );
+          })
+          .join('') +
+        pager(filtered, 6),
+    );
+    const sidebar = column(
+      4,
+      card(
+        'fila',
+        'Fila de moderação',
+        queue
+          .map(
+            (x, i) =>
+              '<article>' +
+              big(x.name) +
+              sm(['Possível spam', 'Suspeita de fraude', 'Linguagem ofensiva'][i % 3]) +
+              '<p>' +
+              x.text +
+              '</p>' +
+              wrap(
+                btn('Manter', () => change(x, 0)),
+                btn('Remover', () => change(x, 3)),
+              ) +
+              '</article>',
+          )
+          .join('') || 'Fila vazia',
+      ),
+      card(
+        'ranking',
+        'Produtos por nota',
+        [10, 9, 6, 13, 4, 11]
+          .map(
+            (j, i) =>
+              (i % 3 ? '' : '<h3>' + (i ? 'Precisam de atenção' : 'Melhores notas') + '</h3>') +
+              line(
+                pic(j, 'thumb'),
+                btn(
+                  products[j],
+                  () => {
+                    state = { find: products[j] };
+                    page = 0;
+                    draw();
+                    jump('tabela');
+                  },
+                  'plain',
+                ),
+                tag([4.9, 4.8, 4.8, 3.1, 3.6, 3.8][i] + ' ★', +(i > 2)),
+              ),
+          )
+          .join(''),
+      ),
+      card(
+        'modelos-de-resposta',
+        'Modelos de resposta',
+        sm('Selecione Responder para inserir um modelo') +
+          db.templates
+            .map(
+              (v, i) =>
+                '<details><summary>' +
+                labels[i] +
+                ' · ' +
+                db.uses[i] +
+                ' usos</summary><p>' +
+                E(v) +
+                '</p>' +
+                btn('Editar', () =>
+                  modal('Editar modelo', area('text', v, 'Modelo'), (d) => {
+                    db.templates[i] = d.text;
+                    done('Modelo salvo');
+                  }),
+                ) +
+                '</details>',
+            )
+            .join(''),
+      ),
+    );
+    return (
+      head(btn(queue.length + ' em moderação', () => jump('fila'))) +
+      kpis([
+        ['nota', 'Nota média', '4,61', '+0,06 · 18,4 mil avaliações'],
+        ['volume', 'Avaliações · 30 dias', '2.850', '↑ 7% em um mês'],
+        ['respostas', 'Sem resposta', fmt((100 * missing) / data.length) + '%', 'Meta abaixo de 10%'],
+        ['moderacao', 'Em moderação', queue.length, 'Sinalizadas por clientes ou IA'],
+      ]) +
+      stars +
+      card(
+        'serie',
+        'Média semanal',
+        sm('7 de 12 semanas acima da meta de 4,50') +
+          graph(
+            [
+              {
+                name: 'Nota média',
+                data: [4.32, 4.44, 4.39, 4.53, 4.48, 4.58, 4.55, 4.46, 4.62, 4.57, 4.65, 4.61],
+              },
+            ],
+            dates(84).filter((_, i) => i % 7 === 0),
+            'area',
+            270,
+            '',
+          ),
+        6,
+      ) +
+      card(
+        'sentimento',
+        'Sentimento por assunto',
+        sm('74% positivas · 12% neutras · 14% negativas de 4.218 menções') +
+          tabs('topic', L('Por menções|Mais negativas')) +
+          topics
+            .map((t, i) => ({
+              t,
+              total: [1308, 1012, 801, 464, 380, 253][i],
+              pos: [87, 71, 62, 69, 84, 51][i],
+              neg: [5, 17, 24, 12, 9, 28][i],
+              trend: ['+3', '−4', '+6', '+1', '−2', '−7'][i],
+            }))
+            .sort((a, b) => (state.topic ? b.neg - a.neg : b.total - a.total))
+            .map((x) =>
+              line(
+                '<div class="grow">' + x.t + sm(fmt(x.total) + ' menções') + '</div>',
+                '<div class="sentiment" title="' +
+                  x.neg +
+                  '% negativas · ' +
+                  x.pos +
+                  '% positivas"><i style="width:' +
+                  x.neg +
+                  '%"></i><i style="width:' +
+                  x.pos +
+                  '%"></i></div>',
+                tag(x.trend + ' em 30 dias', x.trend.startsWith('+') ? 0 : 2),
+              ),
+            )
+            .join(''),
+      ) +
+      column(8, feed) +
+      sidebar
+    );
+  }
+  function draw() {
+    const prev = document.activeElement,
+      key = prev?.dataset.f,
+      pos = key ? prev.selectionStart : null;
+    charts.forEach((c) => c.destroy());
+    charts = [];
+    chartJobs = [];
+    actions = [];
+    if ([14, 16, 17].includes(view)) state.period ??= 1;
+    const content = [
+      categories,
+      addProduct,
+      catalogue,
+      catalogue,
+      projectsPage,
+      transactions,
+      transaction,
+      sellers,
+      seller,
+      reviews,
+    ][view - 9]();
+    root.innerHTML =
+      '<div class="store-layout">' +
+      content +
+      '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
+    decorate?.();
+    if (window.ApexCharts) chartJobs.forEach((fn) => fn());
+    if (key) {
+      const next = all('[data-f]').find((el) => el.dataset.f === key);
+      next?.focus({ preventScroll: true });
+      if (pos != null) next?.setSelectionRange(pos, pos);
+    }
+  }
+  root.onclick = (e) => {
+    const b = e.target.closest('[data-a]');
+    all('.dropdown[open]').forEach((d) => {
+      if (b || !d.contains(e.target)) d.open = false;
+    });
+    if (b) actions[b.dataset.a](e);
+  };
+  root.onmousedown = (e) => {
+    if (e.target.closest('.format button')) e.preventDefault();
+  };
+  root.onpaste = (e) => {
+    if (e.target.closest('.rich')) {
+      e.preventDefault();
+      document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+    }
+  };
+  root.onkeydown = (e) => {
+    if (e.target.dataset.f === 'tag' && e.key === 'Enter') {
+      e.preventDefault();
+      const t = e.target.value.trim();
+      if (t && !entry.tags.includes(t) && entry.tags.length < 10) entry.tags.push(t);
+      draw();
+    }
+  };
+  async function upload(files) {
+    for (const file of files) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2000000)
+        return notice('Escolha PNG, JPEG ou WebP de até 2 MB');
+      const url = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+      if (!url) return notice('Não foi possível ler a imagem.');
+      if (view === 9) editCat.url = url;
+      else photo = entry.media.push({ url, img: 2, alt: '', role: +!!entry.media.length }) - 1;
+    }
+    draw();
+  }
+  root.ondragover = (e) => {
+    if (e.target.closest('.upload')) e.preventDefault();
+  };
+  root.ondrop = (e) => {
+    if (e.target.closest('.upload')) {
+      e.preventDefault();
+      upload(e.dataTransfer.files);
+    }
+  };
+  root.onchange = (e) => {
+    const el = e.target;
+    if (el.hasAttribute('data-c')) actions[el.dataset.c](el.checked);
+    if (el.hasAttribute('data-file')) upload(el.files);
+  };
+  root.oninput = (e) => {
+    const el = e.target,
+      key = el.dataset.f;
+    if (!key || key === 'tag' || el.closest('dialog')) return;
+    if (el.isContentEditable) {
+      const ready = entry.desc.length >= 120;
+      entry.rich = safeDescription(el.innerHTML);
+      entry.desc = el.innerText;
+      $('.length').textContent = entry.desc.length + ' / 120 caracteres recomendados';
+      if (!only && ready !== entry.desc.length >= 120) {
+        const box = $('#exemplo-prontidao');
+        const score = parseInt(box.querySelector('strong').textContent) + (ready ? -15 : 15);
+        box.querySelector('strong').textContent = score + '%';
+        box.querySelector('.track i').style.width = score + '%';
+        box.querySelector('small').textContent = 100 - score + ' pontos restantes';
+        box.querySelectorAll('.line')[2].firstChild.textContent = ready ? '○' : '✓';
+      }
+      return;
+    }
+    const v = el.tagName === 'SELECT' ? +el.value : el.value;
+    if (view === 9 && L('name|slug|desc|seo|group').includes(key)) {
+      editCat[key] = v;
+      if (key === 'name') editCat.slug = slug(v);
+    } else if (view === 10) {
+      if (key === 'alt') entry.media[photo].alt = v;
+      else if (key === 'role') {
+        entry.media[photo].role = v;
+        if (!v && photo !== 0) {
+          entry.media[0].role = 1;
+          entry.media.unshift(...entry.media.splice(photo, 1));
+          photo = 0;
+        }
+      } else if (key.startsWith('vstock:') || key.startsWith('vprice:'))
+        entry.variants[key.slice(7)][key.slice(1, 6)] = v;
+      else {
+        entry[key] = v;
+        if (key === 'name') entry.slug = slug(v);
+      }
+    } else {
+      state[key] = v;
+      page = 0;
+      if (key === 'limit') limit = [10, 25, 50][v];
+    }
+    if (el.type === 'number' && el.validity.badInput) return;
+    draw();
+  };
+  draw();
+  const theme = root.closest('[data-bs-theme]');
+  if (theme) {
+    const observer = new MutationObserver(() => {
+      if (!root.isConnected) observer.disconnect();
+      else if (charts.length) draw();
+    });
+    observer.observe(theme, { attributes: true, attributeFilter: ['data-bs-theme'] });
+  }
+}

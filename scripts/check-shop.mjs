@@ -1,0 +1,128 @@
+import { chromium, expect } from '@playwright/test';
+import { once } from 'node:events';
+import { createProposalServer } from './serve-design-proposal.mjs';
+import manifest from '../docs/design/catalog-navigation.json' with { type: 'json' };
+const server = createProposalServer().listen(0, '127.0.0.1');
+await once(server, 'listening');
+const browser = await chromium.launch();
+const p = await browser.newPage({
+  permissions: ['clipboard-read', 'clipboard-write'],
+  viewport: { width: 1560, height: 980 },
+});
+p.setDefaultTimeout(15000);
+p.on('console', (m) => {
+  if (m.type() === 'error') console.log(m.text().slice(0, 400));
+});
+const errors = [];
+p.on('pageerror', (e) => {
+  errors.push(e.message);
+  console.log(e.stack.slice(0, 350));
+});
+const routes = manifest.entries.filter((x) => x.parent === 'relatorios.comercio');
+expect(routes).toHaveLength(10);
+const open = async (i) => {
+  await p.goto('http://127.0.0.1:' + server.address().port + routes[i].route);
+  await p.locator('.shop header').waitFor();
+};
+try {
+  for (const [i, route] of routes.entries()) {
+    await open(i);
+    const count = await p.locator('.shop section').count();
+    console.log(i, route.label, count);
+    expect(count).toBe([9, 10, 6, 6, 5, 7, 8, 7, 14, 11][i]);
+    await expect(p.locator('.shop [data-portal-only]')).toHaveCount(count + 1);
+    for (const plot of await p.locator('.shop .plot').all()) {
+      await plot.scrollIntoViewIfNeeded();
+      const r = await plot.locator('.apexcharts-grid').first().boundingBox();
+      await p.mouse.move(r.x + r.width * 0.52, r.y + r.height * 0.45);
+      const tooltip = plot.locator('.apexcharts-tooltip.apexcharts-active');
+      await expect(tooltip).toBeVisible();
+      await expect(tooltip.locator('.apexcharts-tooltip-text-y-value').first()).toHaveText(/\d/);
+      await p.mouse.move(1, 1);
+      await expect(tooltip).toHaveCount(0);
+    }
+    const demo = await browser.newPage();
+    demo.on('pageerror', (e) => errors.push(e.message));
+    await p.bringToFront();
+    for (const [j, trigger] of (await p.locator('.shop [data-portal-only]').all()).entries()) {
+      await trigger.click();
+      const copy = p.locator('.studio-source .btn-primary');
+      await expect(copy).toBeEnabled();
+      if (!j) await copy.click();
+      const code = j
+        ? await p.locator('.studio-source code').textContent()
+        : await p.evaluate(() => navigator.clipboard.readText());
+      expect(code.includes('data-portal-only')).toBe(false);
+      await demo.setContent(code);
+      await expect(demo.locator('.shop section')).toHaveCount(j ? 1 : count);
+      expect(errors).toEqual([]);
+      await p.keyboard.press('Escape');
+    }
+    await demo.close();
+    await p.locator('#quick-theme').click();
+    await p.evaluate(() => (document.documentElement.dir = 'rtl'));
+    await p.setViewportSize({ width: 360, height: 780 });
+    await expect
+      .poll(() => p.locator('.shop').evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeLessThan(2);
+    await p.setViewportSize({ width: 1560, height: 980 });
+    await p.locator('#quick-theme').click();
+    await p.evaluate(() => (document.documentElement.dir = 'ltr'));
+  }
+  const field = (k) => p.locator('.shop [data-f="' + k + '"]').first();
+  const click = (name) => p.locator('.shop').getByRole('button', { name, exact: true }).first().click();
+  const submit = () => p.locator('.shop dialog [type=submit]').click();
+  await open(0);
+  await click('Nova categoria');
+  await field('name').fill('Teste de categoria');
+  await click('Salvar');
+  await open(1);
+  await field('name').fill('Tênis verde');
+  await field('desc').fill('Descrição de teste');
+  await p.keyboard.press('Control+a');
+  await click('Negrito');
+  await expect(p.locator('.rich b')).toHaveText('Descrição de teste');
+  await field('price').fill('123');
+  await field('cat').selectOption({ label: 'Teste de categoria' });
+  await click('Publicar');
+  await p.waitForURL('**/lista-de-produtos');
+  await field('find').fill('Tênis verde');
+  await expect(p.locator('.shop tbody tr')).toHaveCount(1);
+  await click('Grade');
+  await p.waitForURL('**/grade-de-produtos');
+  await field('find').fill('Tênis verde');
+  await click('Prévia rápida');
+  await expect(p.locator('.shop dialog')).toContainText('$123,00');
+  await open(4);
+  await click('Novo projeto');
+  await field('client').fill('Equipe');
+  await field('name').fill('Teste de projeto');
+  await field('due').fill('2027-01-03');
+  await submit();
+  await expect(p.locator('.shop .tiles')).toContainText('Teste de projeto');
+  await open(5);
+  await click('7D');
+  await expect(p.locator('.shop .apexcharts-bar-area').first()).toBeAttached();
+  await click('Último pagamento');
+  await click('Reembolsar');
+  await field('amount').fill('10');
+  await submit();
+  await expect(p.locator('#exemplo-distribuicao')).toContainText('€10,00');
+  await open(7);
+  await click('Aprovar');
+  await expect(p.locator('#exemplo-ativos strong')).toHaveText('20');
+  await click('Vendedor do mês');
+  await click('Repassar agora');
+  await submit();
+  await expect(p.locator('#exemplo-repasse strong')).toHaveText('€0,00');
+  await open(9);
+  await p.locator('#exemplo-fila button').filter({ hasText: 'Manter' }).first().click();
+  await expect(p.locator('#exemplo-moderacao strong')).toHaveText('2');
+  await click('Responder');
+  await click('Agradecimento');
+  await submit();
+  expect(errors).toEqual([]);
+} finally {
+  await browser.close();
+  server.close();
+}

@@ -4659,7 +4659,7 @@ try {
   page.on('response', response => {
     if (!response.ok()) errors.push(response.status() + ' ' + response.url());
   });
-  const open = path => page.goto(origin + path);
+  const open = path => page.goto(origin + path + (path.startsWith('/catalogo/relatorios/comercio/') && !path.includes('?') ? '?exemplos=1' : ''));
 
   async function audit(target = page) {
     await target.addScriptTag({ content: axe.source });
