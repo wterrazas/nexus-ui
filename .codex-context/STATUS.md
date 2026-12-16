@@ -1,5 +1,7 @@
 # Estado atual
 
+Lista de produtos revisada pelos dois prints e pela referência pública. Com 1.518 px úteis, cinco indicadores de 178 px de altura e tabela com dez linhas de 69 px. Conferidos temas claro e escuro, RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. Miniaturas locais e cálculo da margem pelos ativos são aproximações sem aceite de equivalência integral.
+
 Adicionar produto revisada pelos seis prints e pela referência pública. No Chromium com 1.728 px úteis, colunas de 1.144 e 560 px nos dois temas. RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. O console registrou dimensões SVG inválidas em telas de transações durante a suíte. Fotos de demonstração recriadas, sem aceite de equivalência integral.
 
 Categorias revisada pelos quatro prints e por interações na referência pública. No Chromium, os indicadores medem 127 px de altura, a árvore e o editor ocupam 876 e 619 px com 1.518 px úteis. Verificados claro e escuro, RTL a 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. As fotos geradas são demonstrativas. Não há aceite de equivalência integral.

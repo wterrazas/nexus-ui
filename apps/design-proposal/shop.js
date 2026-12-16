@@ -36,7 +36,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     'Sérum facial|Calça chino|Tênis Court Low|Bota Trail|Caneca de cerâmica|Camiseta Heavy|Casaco de lã|Bolsa de lona|Anel de sinete|Chapéu bucket|Suéter Merino|Mochila de couro|Meias caneladas|Vaso escultural|Creme facial|Cachecol de lã|Camisa de linho|Gorro de lã',
   );
   const sku = L(
-    'SKI-FS-274|BOT-WC-632|SNE-CLS-985|BOO-TB-255|KIT-SM-608|TOP-HT-422|OUT-WO-188|BAG-CT-187|JEW-SR-158|HAT-BH-694|TOP-MC-340|BAG-LB-271|TOP-RS-618|DEC-VS-245|SKI-FC-982|OUT-SC-336|TOP-LS-288|HAT-WB-181',
+    'SKI-FS-274|BOT-WC-632|SNE-CLS-985|BOO-TB-255|KIT-SM-608|TOP-HT-422|OUT-WO-188|BAG-CT-187|JEW-SR-158|HAT-BH-694|TOP-MC-137|BAG-LB-133|SNE-RK-302|TOP-LS-828|BOT-SD-567|BOO-CB-424|OUT-RS-893|DEC-LT-177',
   );
   const buyers = L(
     'Emma Larsen|Sofia Rossi|Max Wagner|Lena Fischer|Noah Becker|Emma Larsen|Liam Schulz|Mia Hoffmann|Jonas Meyer|Sofia Rossi|Marco Silva|Ida Jensen',
@@ -82,17 +82,23 @@ export function storefront(root, view, only = '', files = [], decorate) {
             name +
             ' na Loja Nexus. Novidades, mais vendidos e devolução gratuita em até 30 dias.',
     })),
-    products: products.map((name, i) => ({
+    products: [
+      ...products.slice(0, 12),
+      ...L(
+        'Tênis de malha|Camisa de linho|Calça jeans com ourela|Bota Chelsea|Jaqueta impermeável|Manta de linho',
+      ),
+    ].map((name, i) => ({
       name,
       sku: sku[i],
-      img: i % 16,
-      brand: brands[[1, 2, 0, 2, 4, 4, 0, 4, 3, 4, 0, 3, 4, 4, 1, 2, 0, 3][i]],
-      cat: [10, 1, 3, 4, 8, 0, 2, 5, 6, 7, 0, 5, 0, 9, 10, 2, 0, 7][i],
-      stock: [38, 14, 14, 4, 64, 130, 4, 24, 11, 0, 42, 9, 4, 55, 0, 3, 28, 36][i],
-      price: [49, 99, 129, 189, 28, 39, 329, 59, 119, 45, 89, 249, 24, 65, 39, 69, 119, 29][i],
-      margin: [71, 63, 61, 56, 70, 73, 57, 72, 70, 71, 68, 62, 65, 70, 58, 65, 60, 64][i],
-      sold: [194, 192, 185, 175, 168, 162, 108, 107, 78, 74, 66, 52, 44, 40, 25, 21, 10, 0][i],
-      status: i < 14 ? 0 : i < 17 ? 1 : 2,
+      img: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 2, 5, 1, 3, 6, 15][i],
+      unavailable: [0, 0, 1, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, 5, 0, 0][i],
+      brand: brands[[1, 2, 0, 2, 4, 4, 0, 4, 3, 4, 3, 0, 1, 3, 0, 0, 1, 3][i]],
+      cat: [10, 1, 3, 4, 8, 0, 2, 5, 6, 7, 0, 5, 3, 0, 1, 4, 2, 9][i],
+      stock: [38, 14, 14, 4, 64, 130, 4, 24, 11, 0, 50, 3, 32, 23, 3, 0, 13, 9][i],
+      price: [49, 99, 129, 189, 28, 39, 329, 59, 119, 45, 89, 229, 110, 79, 149, 169, 199, 89][i],
+      margin: [71, 63, 61, 56, 70, 73, 57, 72, 70, 71, 68, 56, 59, 67, 58, 56, 61, 63][i],
+      sold: [194, 192, 185, 175, 168, 162, 108, 107, 78, 74, 57, 53, 42, 28, 11, 0, 0, 0][i],
+      status: i < 14 ? 0 : i === 14 ? 2 : 1,
     })),
     projects: L(
       'Atelier — Direção de marca|Lume — Campanha de produto|Nova — Redesign do site|Orbi — Identidade visual|Kiln — Sistema de embalagens|Halden — Relatório anual|Forma — Tipografia|Pique — Kit social|Mira — Projeto editorial|Sable — Identidade|Vale — Aplicativo|Ondo — Campanha',
@@ -1615,6 +1621,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
       low = (x) => x.stock > 0 && x.stock <= 5,
       byStatus = (i) => data.filter((x) => x.status === i).length;
     if (record?.startsWith('cat-')) state.category ??= +record.slice(4) + 1;
+    const sortIndex = state.sort || 0,
+      sortKey = ['sold', 'new', 'price', 'price', 'stock', 'sold', 'stock', 'name', 'name'][sortIndex],
+      descending = [0, 1, 3, 6, 8].includes(sortIndex);
     const rows = data
       .filter(
         (x) =>
@@ -1623,16 +1632,15 @@ export function storefront(root, view, only = '', files = [], decorate) {
           (!state.filter ||
             [true, x.status === 0, x.status === 1, x.status === 2, low(x), !x.stock][state.filter]),
       )
-      .sort(
-        (a, b) =>
-          [
-            b.sold - a.sold,
-            data.indexOf(b) - data.indexOf(a),
-            a.price - b.price,
-            b.price - a.price,
-            a.stock - b.stock,
-          ][state.sort || 0],
-      );
+      .sort((a, b) => {
+        const diff =
+          sortKey === 'name'
+            ? a.name.localeCompare(b.name, 'pt-BR')
+            : sortKey === 'new'
+              ? data.indexOf(a) - data.indexOf(b)
+              : a[sortKey] - b[sortKey];
+        return descending ? -diff : diff;
+      });
     const n = view === 11 ? limit : 12,
       shown = view === 11 ? slice(rows, n) : rows.slice(0, n * (page + 1));
     const change = (items, status) => items.forEach((x) => (x.status = status));
@@ -1665,13 +1673,16 @@ export function storefront(root, view, only = '', files = [], decorate) {
           [
             'Duplicar',
             () => {
-              data.unshift({
-                ...x,
+              data.push({
+                ...structuredClone(x),
                 name: x.name + ' (cópia)',
                 sku: x.sku + '-' + data.length,
                 sold: 0,
                 status: 1,
               });
+              state.sort = 1;
+              state.filter = 0;
+              page = 0;
               done('Cópia criada.');
             },
           ],
@@ -1727,116 +1738,239 @@ export function storefront(root, view, only = '', files = [], decorate) {
             draw();
           })
         : '');
-    const content =
-      view === 12
-        ? cards()
-        : table(
-            'Produto|' + columns.filter((_, i) => visible[i]).join('|') + '|Ações',
-            shown.map((x) => [
-              wrap(
-                pick(x, x.name),
-                pic(x.img, 'thumb', x.url),
-                btn(E(x.name) + sm(E(x.sku) + ' · ' + E(x.brand)), () => quick(x), 'plain'),
-              ),
-              ...[
-                E(db.cats[x.cat]?.name || '—'),
-                usd(x.price),
-                x.margin + '%',
-                label(x),
-                variant(x).length || '—',
-                x.sold,
-                tag(states[x.status], x.status),
-              ].filter((_, i) => visible[i]),
-              wrap(
-                btn('◉', () => quick(x), '', 'Prévia de ' + x.name),
-                tools(x),
-              ),
-            ]),
-          ) +
-          line(
-            options(
-              'limit',
-              [10, 25, 50].map((t) => t + ' linhas'),
-              [10, 25, 50].indexOf(limit),
-              'Por página',
-            ),
-            pager(rows, n),
-          );
     const val = sum(data.map((x) => x.stock * x.price));
+    const active = data.filter((x) => x.status === 0);
+    const average = Math.round(sum(active.map((x) => x.margin)) / (active.length || 1));
+    const filters = wrap(
+      search('Buscar produtos'),
+      tabs('filter', [
+        'Todos ' + data.length,
+        'Ativos ' + byStatus(0),
+        'Rascunhos ' + byStatus(1),
+        'Arquivados ' + byStatus(2),
+        'Estoque baixo ' + data.filter(low).length,
+        'Esgotados ' + data.filter((x) => !x.stock).length,
+      ]),
+      options(
+        'category',
+        ['Todas as categorias', ...db.cats.map((x) => x.name)],
+        state.category,
+        'Categoria',
+      ),
+      options(
+        'sort',
+        [
+          'Mais vendidos',
+          'Mais recentes',
+          'Menor preço',
+          'Maior preço',
+          'Menor estoque',
+          ...((state.sort || 0) > 4 ? ['Menos vendidos', 'Maior estoque', 'Nome A–Z', 'Nome Z–A'] : []),
+        ],
+        state.sort,
+        'Ordenar',
+      ),
+    );
+    const batch = bulk([
+      ['Publicar', (xs) => change(xs, 0)],
+      ['Rascunho', (xs) => change(xs, 1)],
+      ['Arquivar', (xs) => change(xs, 2)],
+      ['Exportar', exportRows],
+    ]);
+    const toggle =
+      btn('Lista', () => go(11), view === 11 ? 'chosen' : '', 'Lista') +
+      btn('Grade', () => go(12), view === 12 ? 'chosen' : '', 'Grade');
+    const svg = (path) =>
+      '<svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="' +
+      path +
+      '"/></svg>';
+    const heading = head(
+      btn((view === 11 ? svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') : '') + 'Exportar CSV', () =>
+        exportRows(rows),
+      ) + btn('Adicionar produto', () => go(10), 'solid', 'Adicionar produto'),
+    );
+    const metrics = [
+      ['total', 'Total de produtos', data.length, 'Meta 20', data.length * 5],
+      ['ativos', 'Ativos', byStatus(0), 'Meta 15', byStatus(0) / 0.15],
+      ['estoque', 'Estoque baixo', data.filter(low).length, 'Máximo 3', (data.filter(low).length * 100) / 3],
+      ['inventario', 'Valor do estoque', '$' + fmt(val / 1000, 1) + ' mil', 'Limite $40 mil', val / 400],
+      ['margem', 'Margem média', average + '%', 'Meta 60%', average],
+    ];
+    if (view === 12)
+      return (
+        heading +
+        kpis(metrics) +
+        card(
+          'grade',
+          'Produtos',
+          line(sm(shown.length + ' de ' + rows.length + ' produtos'), wrap(toggle)) +
+            filters +
+            selectAll(shown) +
+            batch +
+            cards(),
+        )
+      );
+
+    const deltas = [
+      data.length - 17,
+      byStatus(0) - 13,
+      data.filter(low).length - 4,
+      Math.round((val - 30100) / 100) / 10,
+      average - 64,
+    ];
+    const summaries = metrics
+      .map(([key, title, value, goal, pct], i) => {
+        const d = deltas[i],
+          up = d > 0,
+          good = i === 2 ? !up : up;
+        const delta = i === 3 ? '$' + fmt(Math.abs(d), 1) + ' mil' : Math.abs(d) + (i === 4 ? ' pt' : '');
+        const trend = d
+          ? '<small class="' +
+            (good ? 'positive' : 'negative') +
+            '">' +
+            svg(up ? 'M2 18l7-7 4 4 9-10m-6 0h6v6' : 'M2 6l7 7 4-4 9 10m-6 0h6v-6') +
+            delta +
+            ' vs. mês anterior</small>'
+          : sm('Igual ao mês anterior');
+        return card(
+          key,
+          title + (i === 2 && pct > 100 ? tag('Atípico', 1) : ''),
+          big(value) +
+            trend +
+            bar(pct, ['#95dcea', '#95dcea', '#fbb75b', '#b7a5ff', '#58d593'][i]) +
+            sm(goal + (i === 4 && average >= 60 ? ' ✓' : '')),
+          12,
+          'kpi',
+        );
+      })
+      .join('');
+    const sortHeader = (name, key) => {
+      if (!key) return name;
+      const active = sortKey === key;
+      return btn(
+        name + '<span aria-hidden="true">' + (active ? (descending ? '↓' : '↑') : '↕') + '</span>',
+        () => {
+          const desc = active ? !descending : key === 'sold';
+          state.sort = { sold: desc ? 0 : 5, price: desc ? 3 : 2, stock: desc ? 6 : 4, name: desc ? 8 : 7 }[
+            key
+          ];
+          page = 0;
+          draw();
+        },
+        'sort-head',
+        name,
+      );
+    };
+    const ranges = (shown.length ? page * n + 1 : 0) + '–' + (page * n + shown.length) + ' de ' + rows.length;
+    const choice =
+      '<details class="dropdown column-menu"><summary>' +
+      svg('M4 4h6v16H4zM14 4h6v16h-6z') +
+      'Colunas</summary><div>' +
+      sm('Mostrar colunas') +
+      [0, 2, 4, 5]
+        .map((i) =>
+          check(columns[i], visible[i], (on) => {
+            visible[i] = on;
+            draw();
+            $('.column-menu').open = true;
+          }),
+        )
+        .join('') +
+      '</div></details>';
+    const headerCheck = selectAll(shown)
+      .replace('Selecionar exibidos', '')
+      .replace('type="checkbox"', 'type="checkbox" aria-label="Selecionar página"');
+    const headers = [
+      headerCheck,
+      sortHeader('Produto', 'name'),
+      ...columns
+        .map((name, i) => sortHeader(name, [null, 'price', null, 'stock', null, 'sold'][i]))
+        .filter((_, i) => visible[i]),
+      '',
+    ];
+    const variantInfo = (x) => {
+      const variants = x.sizes
+        ? x.sizes.flatMap((s) => x.colors.map((c) => x.variants[s + '-' + c]))
+        : variant(x);
+      const out = x.sizes ? variants.filter((v) => !Number(v?.stock)).length : x.unavailable || 0;
+      return variants.length ? variants.length + '<small> · ' + out + ' esg.</small>' : '—';
+    };
+    const body = shown.map((x) => [
+      pick(x, x.name),
+      wrap(
+        pic(x.img, [4, 7, 8, 10, 11, 15].includes(x.img) ? 'thumb original' : 'thumb', x.url),
+        btn(E(x.name) + sm(E(x.sku) + ' · ' + E(x.brand)), () => quick(x), 'plain'),
+      ),
+      ...[
+        E(db.cats[x.cat]?.name || '—'),
+        usd(x.price),
+        x.margin + '%',
+        !x.stock
+          ? '<span class="negative">Esgotado</span>'
+          : low(x)
+            ? '<span class="warning">' + x.stock + ' restantes</span>'
+            : x.stock,
+        variantInfo(x),
+        x.sold,
+        tag(states[x.status], x.status),
+      ].filter((_, i) => visible[i]),
+      wrap(
+        btn(
+          svg('M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'),
+          () => quick(x),
+          'eye',
+          'Prévia de ' + x.name,
+        ),
+        tools(x),
+      ),
+    ]);
+    const pages = Math.ceil(rows.length / n);
+    const goto = (i) => {
+      page = i;
+      draw();
+    };
+    const arrow = (step, label) =>
+      btn(step < 0 ? '‹' : '›', () => goto(page + step), 'arrow', label).replace(
+        'type="button"',
+        page + step < 0 || page + step >= pages ? 'type="button" disabled' : 'type="button"',
+      );
+    const footer =
+      '<footer>' +
+      sm('Exibindo ' + ranges) +
+      options(
+        'limit',
+        [10, 25, 50].map((t) => t + ' linhas'),
+        [10, 25, 50].indexOf(limit),
+        'Por página',
+      ) +
+      wrap(
+        arrow(-1, 'Página anterior'),
+        ...range(pages).map((i) => btn(i + 1, () => goto(i), i === page ? 'chosen' : '')),
+        arrow(1, 'Próxima página'),
+      ) +
+      '</footer>';
+    const remove = () =>
+      confirmAction('Excluir produtos', 'Excluir os ' + selected.size + ' produtos selecionados?', () => {
+        db.products = data.filter((x) => !selected.has(x));
+        selected.clear();
+        done('Produtos excluídos.');
+      });
     return (
-      head(btn('Exportar CSV', () => exportRows(rows)) + btn('Adicionar produto', () => go(10), 'solid')) +
-      kpis([
-        ['total', 'Total de produtos', data.length, 'Meta 20', data.length * 5],
-        ['ativos', 'Ativos', byStatus(0), 'Meta 15', byStatus(0) / 0.15],
-        [
-          'estoque',
-          'Estoque baixo',
-          data.filter(low).length,
-          'Máximo 3',
-          (data.filter(low).length * 100) / 3,
-        ],
-        ['inventario', 'Valor do estoque', '$' + fmt(val / 1000, 1) + ' mil', 'Limite $40 mil', val / 400],
-        [
-          'margem',
-          'Margem média',
-          fmt(sum(data.map((x) => x.margin)) / (data.length || 1)) + '%',
-          'Meta 60%',
-          100,
-        ],
-      ]) +
+      heading +
+      (only ? summaries : '<div class="kpis" style="--cols:5">' + summaries + '</div>') +
       card(
-        view === 11 ? 'lista' : 'grade',
+        'lista',
         'Produtos',
-        line(
-          sm(shown.length + ' de ' + rows.length + ' produtos'),
-          wrap(
-            view === 11
-              ? '<details class="dropdown"><summary>Colunas</summary><div>' +
-                  columns
-                    .map((v, i) =>
-                      check(v, visible[i], (on) => {
-                        visible[i] = on;
-                        draw();
-                      }),
-                    )
-                    .join('') +
-                  '</div></details>'
-              : '',
-            btn('Lista', () => go(11), view === 11 ? 'chosen' : ''),
-            btn('Grade', () => go(12), view === 12 ? 'chosen' : ''),
-          ),
-        ) +
-          wrap(
-            search('Buscar produtos'),
-            tabs('filter', [
-              'Todos ' + data.length,
-              'Ativos ' + byStatus(0),
-              'Rascunhos ' + byStatus(1),
-              'Arquivados ' + byStatus(2),
-              'Estoque baixo ' + data.filter(low).length,
-              'Esgotados ' + data.filter((x) => !x.stock).length,
-            ]),
-            options(
-              'category',
-              ['Todas as categorias', ...db.cats.map((x) => x.name)],
-              state.category,
-              'Categoria',
-            ),
-            options(
-              'sort',
-              ['Mais vendidos', 'Mais recentes', 'Menor preço', 'Maior preço', 'Menor estoque'],
-              state.sort,
-              'Ordenar',
-            ),
-          ) +
-          selectAll(shown) +
-          bulk([
-            ['Publicar', (xs) => change(xs, 0)],
-            ['Rascunho', (xs) => change(xs, 1)],
-            ['Arquivar', (xs) => change(xs, 2)],
-            ['Exportar', exportRows],
-          ]) +
-          content,
+        sm(ranges + ' produtos') +
+          '<div class="views">' +
+          choice +
+          '<div>' +
+          toggle +
+          '</div></div>' +
+          filters +
+          (batch ? '<div class="batch">' + batch + btn('Excluir', remove) + '</div>' : '') +
+          table(headers.join('|'), body) +
+          footer,
       )
     );
   }
@@ -2938,10 +3072,14 @@ export function storefront(root, view, only = '', files = [], decorate) {
     ][view - 9]();
     root.innerHTML =
       '<div class="store-layout ' +
-      (view === 9 ? 'categories' : view === 10 ? 'product-form' : '') +
+      (view === 9 ? 'categories' : view === 10 ? 'product-form' : view === 11 ? 'product-list' : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
+    if (view === 11) {
+      const master = $('thead input');
+      if (master) master.indeterminate = !master.checked && !!$('tbody input:checked');
+    }
     decorate?.();
     if (window.ApexCharts) chartJobs.forEach((fn) => fn());
     if (key) {
@@ -2967,6 +3105,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     }
   };
   root.onkeydown = (e) => {
+    if (e.key === 'Escape') all('.dropdown[open]').forEach((d) => (d.open = false));
     const k = e.target.dataset.f;
     if (view === 10 && ['tags', 'sizes', 'colors'].includes(k) && e.key === 'Enter') {
       e.preventDefault();

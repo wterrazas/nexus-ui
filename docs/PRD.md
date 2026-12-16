@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.67 |
+| Versão do documento | 1.68 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de produtos
+
+Em Comércio eletrônico, a Lista de produtos mostra cinco indicadores, filtros com contagens e tabela paginada. Permitir ordenar por produto, preço, estoque e vendas, escolher colunas, selecionar produtos em lote, abrir a prévia, alternar para a grade e exportar CSV.
 
 ## Adicionar produto
 
