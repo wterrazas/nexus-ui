@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.61 |
+| Versão do documento | 1.62 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Visão geral 2
+
+A tela de vendas e desempenho apresenta os 13 cartões em português. A troca de períodos altera os indicadores e gráficos. A equipe pode simular a meta, ordenar contas e regiões, distribuir tarefas e filtrar pagamentos. Manter os cartões reutilizáveis individualmente e sem controles de código.
 
 ## Visão geral 1 e reutilização em todo o catálogo
 

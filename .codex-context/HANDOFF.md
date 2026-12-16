@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Para a Visão geral 2, use AV-M005 e as 13 chaves de studio.js. Confira o tema claro com 1.518 px de conteúdo, o escuro, RTL e o modo estreito. A demonstração de distribuição automática reproduz as 151 h observadas no Avava, embora as 4 tarefas somem 23 h e o estado inicial mostre 125 h. A atribuição manual soma as horas de cada tarefa.
+
 O usuário retirou a exigência de mostrar código em todas as telas. Mantenha os identificadores de componentes, o índice `/governance/v1/reuse.json`, o exportador `scripts/export-component.mjs` e a skill de consumo sincronizados. A foto principal e os retratos são demonstrativos. A comparação visual da Visão geral 1 usa largura de conteúdo de 1.518 px.
 
 Aplicações AV-M020 a AV-M025 em `apps/design-proposal/apps.js`. Rode `node scripts/check-apps.mjs`. As seis demonstrações usam estado local de página. Não pressupor integração real entre aplicativos. O comparativo com a referência está em `docs/benchmark/aplicacoes.md`.

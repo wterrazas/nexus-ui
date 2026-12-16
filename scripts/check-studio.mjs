@@ -150,6 +150,31 @@ try {
       if (width === 320) await p.locator('#quick-theme').click();
     }
     await p.setViewportSize({ width: 1440, height: 960 });
+    if (n === 2) {
+      const card = (key) => p.locator('[data-key="' + key + '"]');
+      const select = async (key, label) =>
+        card(key).getByRole('button', { name: label, exact: true }).click();
+      await select('meta', 'Lento');
+      await expect(card('meta').locator('.pane:not([hidden])')).toContainText('$69.050');
+      await select('funil', '30D');
+      await expect(card('funil').locator('.pane:visible')).toContainText('33 clientes');
+      await select('pagamentos', '7 dias');
+      await expect(card('pagamentos').locator('[data-payments]>.switch>.pane:visible')).toContainText(
+        '$40.370',
+      );
+      await select('regioes', 'Crescimento');
+      await expect(p.locator('[data-op=region]:visible').first()).toHaveText('Ásia-Pacífico');
+      await select('regioes', 'Receita');
+      await select('saude-clientes', 'Saudáveis 3');
+      await expect(card('saude-clientes').locator('tbody:visible tr')).toHaveCount(3);
+      await select('capacidade', 'Redefinir');
+      await p.locator('[data-op=assign]').click();
+      await expect(p.locator('[data-work]')).toContainText('Tudo atribuído');
+      await select('capacidade', 'Redefinir');
+      await select('comparativo', 'Lucro');
+      await expect(p.locator('[data-op=series-2]:visible')).toHaveAttribute('aria-pressed', 'false');
+      await select('comparativo', 'Lucro');
+    }
     await checkRecords(p, n);
     if (n === 1) await checkFiles(p);
     if (n === 1) {

@@ -9,7 +9,10 @@ export function studio(root, view, only = '', attachments = [], portal) {
   const team = list('Olivia Lane|Alex Reyes|Leo Park|Sara Ortiz|Jon Reyes|Ana Petit');
   const regions = list('América do Norte|Europa|Ásia-Pacífico|Oriente Médio|América Latina');
   const cards = [];
-  const colors = ['#90d2dd', '#c4b0fa', '#faad64', '#63d8a0', '#ff8f75', '#ccd1de'];
+  const colors =
+    view === 2
+      ? ['#98dce7', '#b7a7f6', '#f8b556', '#5ed497', '#f88969', '#ccd1de']
+      : ['#90d2dd', '#c4b0fa', '#faad64', '#63d8a0', '#ff8f75', '#ccd1de'];
   const color = (i) => colors[i % 6];
   const items = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
   const avatar = (i) =>
@@ -128,8 +131,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
           ? '—'
           : (count ? '' : '$') + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + (count ? '' : 'k');
       const palette = [
-        dark || view === 1 ? '#95dce7' : '#308c9f',
-        view === 1 && !dark ? '#1b2433' : ink,
+        dark || view <= 2 ? '#95dce7' : '#308c9f',
+        view <= 2 && !dark ? '#1b2433' : ink,
         '#b5a4ee',
         '#f8b356',
       ];
@@ -146,7 +149,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
           parentHeightOffset: 0,
           animations: { enabled: !matchMedia('(prefers-reduced-motion: reduce)').matches, speed: 420 },
         },
-        colors: palette,
+        colors: view === 2 && donut ? colors : palette,
         theme: { mode: dark ? 'dark' : 'light' },
         series: donut
           ? values
@@ -159,7 +162,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
         dataLabels: { enabled: false },
         legend: {
           markers: { radius: 12, width: 10, height: 10 },
-          show: (count && !spark) || mixed,
+          show: (count && !spark) || (mixed && view !== 2),
           position: 'top',
           horizontalAlign: 'left',
         },
@@ -196,7 +199,11 @@ export function studio(root, view, only = '', attachments = [], portal) {
           y: { formatter: donut ? (v) => v + (center.unit || '') : format },
         },
         plotOptions: {
-          bar: { columnWidth: '58%', borderRadius: 5, borderRadiusApplication: 'end' },
+          bar: {
+            columnWidth: view === 2 && !mixed ? '46%' : '58%',
+            borderRadius: 5,
+            borderRadiusApplication: 'end',
+          },
           pie: {
             donut: {
               size: '72%',
@@ -210,6 +217,12 @@ export function studio(root, view, only = '', attachments = [], portal) {
           },
         },
       };
+      if (view === 2 && mixed) {
+        all('[data-op^="series-"]', el.closest('.pane')).forEach((b) => {
+          b.classList.remove('muted-series');
+          b.setAttribute('aria-pressed', 'true');
+        });
+      }
       const instance = new window.ApexCharts(el, options);
       activeCharts.set(el, instance);
       instance.render();
@@ -248,7 +261,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
         [0, 15, 3],
         [0, 600, 6],
       ][i],
-      height: 380,
+      height: 382,
     });
   }
   const money = (v) => '$' + v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -424,6 +437,15 @@ export function studio(root, view, only = '', attachments = [], portal) {
         button('Abrir notas', 'detail', 'solid'),
     );
   }
+  const dot = (i) => `<i class="sdot" style="color:${color(i)}"></i>`;
+  const badge = (text, cls = 'good') => `<span class="stag ${cls}">${text}</span>`;
+  const glyph = (path) =>
+    `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="${path}"/></svg>`;
+  const regionTotals = [182.4, 121.3, 68.1, 28.6, 14.2],
+    shares = [44, 29, 16, 7, 4],
+    growth = [14, 9, 31, 6, -2],
+    targets = [12, 10, 20, 8, 5];
+  const trend = (v) => `<span class="${v < 0 ? 'bad' : 'good'}">${v < 0 ? '↓' : '↑'} ${Math.abs(v)}%</span>`;
   if (view === 2) {
     card(
       'lucro',
@@ -433,13 +455,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
         '12M|6M|30D',
         [0, 1, 2].map(
           (i) =>
-            stat(
-              i === 2 ? 'Hoje' : 'Outubro de 2026',
-              i === 2 ? '$5.400' : '$148.200',
-              i === 2
-                ? '↘ 10% · −$600 em relação ao dia anterior'
-                : '↗ 27,8% · +$32.200 em relação ao mês anterior',
-            ) +
+            `<small>${i === 2 ? 'Hoje' : 'Out 2026'} · mais recente</small><strong>${i === 2 ? '$5.400 ' + badge('↓ 10%', 'bad') : '$148.200 ' + badge('↑ 27,8%')}</strong><small>${i === 2 ? '−$600 vs $6.000 no dia anterior' : '+$32.200 vs $116.000 no mês anterior · melhor no período'}</small>` +
             stats(['Receita', '$244 mil'], ['Custos', '$96 mil'], ['Margem', '60,6%']) +
             plot({
               names: [i === 2 ? 'Lucro diário' : 'Lucro líquido'],
@@ -460,15 +476,53 @@ export function studio(root, view, only = '', attachments = [], portal) {
                 [90, 150, 6],
                 [1, 8, 7],
               ][i],
-              height: 235,
+              height: 220,
             }),
         ),
       ),
     );
-    kpi('ticket', 'Valor médio', '$8.420', '↗ 6% sobre $7.940 em set. · 84% de $10 mil', 84, 2);
-    kpi('conversao', 'Conversão', '7,6%', '↗ 1,2 ponto sobre 6,4% em set. · 76% de 10%', 76, 3);
-    kpi('clientes', 'Novos clientes', '94', '↗ 23,7% sobre 76 em set. · 94% de 100', 94, 1);
-    kpi('despesas', 'Despesas', '$96.400', '↘ 3% sobre $99.400 em set. · 61% do orçamento', 61, 0);
+    const metric = (id, title, value, prev, change, n, i, caption, path) =>
+      card(
+        id,
+        title,
+        3,
+        `<div class="sales-metric">${glyph(path)}<small>vs ${prev} · Set</small><span class="good">${change}</span></div><strong>${value}</strong>${bar(n, i)}<small>${n}% ${caption}</small>`,
+        'mini',
+      );
+    metric(
+      'ticket',
+      'Ticket médio',
+      '$8.420',
+      '$7.940',
+      '↑ 6,0%',
+      84,
+      2,
+      'de $10 mil',
+      'M21 7H4a2 2 0 0 1 0-4h15M2 5v14h19V7M15 12h2',
+    );
+    metric('conversao', 'Conversão', '7,6%', '6,4%', '↑ 1,2 pt', 76, 3, 'de 10%', 'M1 12h5l4-9 6 18 4-9h3');
+    metric(
+      'clientes',
+      'Novos clientes',
+      '94',
+      '76',
+      '↑ 23,7%',
+      94,
+      1,
+      'de 100',
+      'M2 21a9 9 0 0 1 16 0M16 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0M18 13h6m-3-3v6',
+    );
+    metric(
+      'despesas',
+      'Despesas',
+      '$96.400',
+      '$99.400',
+      '↓ 3,0%',
+      61,
+      0,
+      'do orçamento',
+      'M2 4h20v17l-4-2-3 2-3-2-3 2-3-2-4 2zM6 9h12M6 13h8',
+    );
     card(
       'comparativo',
       'Receita e despesas',
@@ -477,47 +531,89 @@ export function studio(root, view, only = '', attachments = [], portal) {
         'Semana|Mês|Ano',
         [1, 0, 2].map(
           (i) =>
+            '<small>' +
+            [
+              '2025 por mês vs 2024',
+              'Esta semana vs a mesma semana do ano anterior',
+              'Últimos cinco anos vs ano anterior',
+            ][i] +
+            '</small>' +
             stats(
-              ['Receita', ['$562 mil', '$57,7 mil', '$2,01 mi'][i]],
+              [
+                'Receita',
+                ['$562 mil', '$57,7 mil', '$2,01 mi'][i],
+                '<span class=good>↑ ' + ['18,6', '11,4', '17,0'][i] + '%</span>',
+              ],
               ['Despesas', ['$345 mil', '$33,9 mil', '$1,33 mi'][i]],
               ['Lucro', ['$217 mil', '$23,8 mil', '$682 mil'][i]],
               ['Margem', ['39%', '41%', '34%'][i]],
             ) +
+            '<div class="legend">' +
+            list('Receita|Despesas|Lucro|Ano anterior')
+              .map((label, k) =>
+                button(
+                  '<i class="sdot" style="color:' +
+                    ['#95dce7', 'var(--ink)', color(1), color(2)][k] +
+                    '"></i>' +
+                    label,
+                  'series-' + k,
+                ),
+              )
+              .join('') +
+            '</div>' +
             comparison(i) +
-            (i === 0
-              ? stats(
-                  ['Melhor mês', 'Dez · $62 mil'],
-                  ['Margem média', '39%'],
-                  ['Sobre 2024', '↑ 18,6% · +$88 mil'],
-                )
-              : ''),
+            '<div class="sales-foot">' +
+            stats(
+              [
+                ['Melhor mês', 'Melhor dia', 'Melhor ano'][i],
+                ['Dezembro · $62 mil', 'Sexta · $12,8 mil', '2026 · $562 mil'][i],
+              ],
+              [
+                'Margem média',
+                ['39% · $18,1 mil', '41% · $3,4 mil', '34% · $136,4 mil'][i] + ' de lucro médio',
+              ],
+              [
+                'Crescimento vs ' + (i ? 'ano anterior' : '2024'),
+                ['↑ 18,6% · +$88 mil', '↑ 11,4% · +$5,9 mil', '↑ 17% · +$292 mil'][i],
+              ],
+            ) +
+            '</div>',
         ),
         1,
       ),
     );
-    card('meta', 'Meta mensal', 4, button('Editar', 'goal') + '<div data-goal></div>');
+    card('meta', 'Meta mensal', 4, button('Editar →', 'goal', 'corner link') + '<div data-goal></div>');
     card(
       'origem',
       'Origem dos clientes',
       4,
-      plot({
-        donut: true,
-        names: ['Indicações', 'Site', 'Redes sociais', 'Anúncios'],
-        values: [36, 24, 20, 14],
-        center: { label: 'Novos clientes', value: 94 },
-        height: 250,
-      }) +
-        list('Indicações|Site|Redes sociais|Anúncios')
-          .map((x, i) => row(x, [36, 24, 20, 14][i], [38, 26, 21, 15][i] + '%', '↑ ' + [4, 2, 6, 1][i]))
+      '<small>94 novos clientes · Outubro</small>' +
+        plot({
+          donut: true,
+          names: ['Indicações', 'Site', 'Redes sociais', 'Anúncios'],
+          values: [36, 24, 20, 14],
+          center: { label: 'Novos clientes', value: 94 },
+          height: 200,
+        }) +
+        list('Indicações|Site|Redes sociais|Anúncios pagos')
+          .map((x, i) =>
+            row(
+              dot(i),
+              '<span class=grow>' + x + '</span>',
+              [36, 24, 20, 14][i],
+              '<small>' + [38, 26, 21, 15][i] + '%</small>',
+              i === 3 ? '<span class=bad>↓ 1</span>' : '<span class=good>↑ ' + [4, 2, 6][i] + '</span>',
+            ),
+          )
           .join('') +
-        button('Detalhes', 'sources'),
+        button('Detalhes →', 'sources', 'corner link'),
     );
     card(
       'funil',
       'Funil de vendas',
       8,
       tabs(
-        '30D|90D|Ano',
+        '30D|90D|No ano',
         [1, 0, 2].map((i) => funnel(i)),
         1,
       ),
@@ -527,13 +623,19 @@ export function studio(root, view, only = '', attachments = [], portal) {
       'capacidade',
       'Carga da equipe',
       6,
-      button('Atribuir automaticamente', 'assign') + button('Redefinir', 'reset') + '<div data-work></div>',
+      '<div class=corner>' +
+        button('ϟ Distribuir automaticamente', 'assign', 'solid') +
+        '<button aria-label=Redefinir data-op=reset>↶</button></div>' +
+        '<div data-work></div>',
     );
     card(
       'pagamentos',
       'Pagamentos recentes',
       6,
-      '<div data-payments></div>' + button('Enviar lembrete', 'remind'),
+      '<div data-payments></div><div class=sales-foot><small>1 fatura vencida · $7.200 em aberto</small>' +
+        button('Enviar lembrete', 'remind') +
+        button('Ver todos', 'payments-all', 'solid') +
+        '</div>',
     );
     card(
       'regioes',
@@ -543,21 +645,20 @@ export function studio(root, view, only = '', attachments = [], portal) {
         'Receita|Crescimento|Diferença da meta',
         [0, 1, 2].map(
           (k) =>
-            '<div class="splitboard"><div>' +
-            regions
-              .map((x, i) =>
-                row(
-                  button(x, 'region'),
-                  '<small>' + [41, 28, 15, 6, 4][i] + ' clientes · ' + [44, 29, 16, 7, 4][i] + '%</small>',
-                  [
-                    '$' + [182.4, 121.3, 68.1, 28.6, 14.2][i] + ' mil',
-                    [14, 9, 31, 6, -2][i] + '%',
-                    [2, -1, 11, -2, -7][i] + '%',
-                  ][k],
-                ),
+            `<small>Este ano · $414,6 mil em 94 clientes</small><div class=splitboard><div><div class=share>${shares.map((v, i) => `<i style="width:${v}%;background:${color(i)}"></i>`).join('')}</div><div class=legend>${shares.map((v, i) => `<small>${dot(i)}${['AN', 'EU', 'APAC', 'OM', 'AL'][i]} ${v}%</small>`).join('')}</div>
+<div class=sheet><table><thead><tr><th>Região</th><th>Clientes</th><th>Receita</th><th>Anual</th><th>Meta</th></tr></thead><tbody>${regions
+              .map((_, i) => i)
+              .sort((a, b) => {
+                const rank = (j) => [regionTotals[j], growth[j], growth[j] - targets[j]][k];
+                return rank(b) - rank(a);
+              })
+              .map(
+                (i) =>
+                  `<tr data-place="${i}" class="${i === 2 ? 'pinned' : ''}"><td>${button(regions[i], 'region')}</td><td>${[41, 28, 15, 6, 4][i]}</td><td>${money(regionTotals[i])} mil</td><td>${trend(growth[i])}</td><td>${targets[i]}%</td></tr>`,
               )
-              .join('') +
-            '</div><div data-region>' +
+              .join(
+                '',
+              )}</tbody></table></div><small>Clique em uma região para ver os trimestres.</small></div><div data-region>` +
             regionSummary(2) +
             regionPlot(2) +
             '</div></div>',
@@ -887,7 +988,20 @@ export function studio(root, view, only = '', attachments = [], portal) {
     buckets.set(key, true);
   }
   const menu = (title, html) =>
-    '<details><summary>' + title + ' ⌄</summary><div>' + html + '</div></details>';
+    '<details><summary>' +
+    (view === 2
+      ? glyph(
+          {
+            Cartões: 'M3 5h18l-7 8v6l-4 2v-8z',
+            Exportar: 'M12 3v12m-5-5 5 5 5-5M4 14v6h16v-6',
+            Adicionar: 'M12 3v18M3 12h18',
+          }[title],
+        )
+      : '') +
+    title +
+    ' ⌄</summary><div>' +
+    html +
+    '</div></details>';
   const exports = [[], [], ['saude-clientes', 'pagamentos'], ['diretorio', 'mapa'], ['margem', 'capacidade']][
     view
   ];
@@ -1123,79 +1237,72 @@ export function studio(root, view, only = '', attachments = [], portal) {
   function goal() {
     if (!$('[data-goal]')) return;
     const pct = Math.round((48250 / target) * 100);
+    const scale = Math.max(100000, target * 1.25);
     $('[data-goal]').innerHTML =
-      stat('Outubro · dia 18 de 31', pct + '%', '$48.250 de ' + money(target)) +
-      bar(pct) +
+      '<small>Outubro · dia 18 de 31</small>' +
       tabs(
         'Atual|Mês anterior|Lento',
-        [83350, 78600, 66200].map((v) =>
-          stat(
-            'Previsão de fechamento',
-            money(v),
-            Math.round((v / target) * 100) +
-              '% · ' +
-              (target <= 48250
-                ? 'Meta atingida'
-                : v >= target
-                  ? 'Meta em ' + Math.ceil((target * 31) / v) + ' out'
-                  : 'Abaixo da meta'),
-          ),
+        [83350, 82050, 69050].map(
+          (v) =>
+            `<div class=pace><div class=line><strong>${pct}%</strong><div class=grow>$48.250<small>de ${money(target)}</small></div>${pct >= 100 ? badge('Atingida') : pct >= 58 ? badge('No ritmo', 'warn') : badge('Abaixo do ritmo', 'bad')}</div>
+ <div class=track><i style="width:${Math.min(100, (v / scale) * 100)}%;background:#90bcc566"></i><i style="width:${(48250 / scale) * 100}%;background:${color(0)}"></i></div>
+ <div class=line><small>$0</small><small>${money(target / 2000)} mil</small><small>Meta ${money(target / 1000)} mil</small><small>${money(scale / 1000)} mil</small></div><p class=eyebrow>Se o ritmo for</p></div>` +
+            stats(
+              ['Previsão de fechamento', money(v) + ' · ' + Math.round((v / target) * 100) + '%'],
+              [
+                'Meta atingida em',
+                target <= 48250
+                  ? 'Já atingida'
+                  : v >= target
+                    ? Math.ceil((target * 31) / v) + ' out'
+                    : 'Não neste mês',
+              ],
+            ),
         ),
       ) +
       ['1–7', '8–14', '15–21', '22–28', '29–31']
-        .map((x, i) => row(x + ' out', money([19800, 19300, 17200, 18800, 8000][i])))
+        .map((x, i) => row(x + ' out', '<span>' + money([19.8, 19.3, 17.2, 18.8, 8][i]) + ' mil</span>'))
         .join('');
   }
   function funnel(i) {
     const values = [
       [1240, 486, 212, 94],
-      [410, 161, 70, 31],
-      [3620, 1412, 632, 276],
+      [420, 171, 76, 33],
+      [4980, 1890, 830, 352],
     ][i];
+    const rate = (k) =>
+      ((values[k] * 100) / values[0]).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
     return (
-      list('Contatos|Reuniões|Propostas|Vendas')
-        .map((x, k) =>
-          row(
-            x,
-            '<div class="grow">' +
-              bar((values[k] / values[0]) * 100, k) +
-              (k
-                ? '<small>−' +
-                  (values[k - 1] - values[k]) +
-                  ' · ' +
-                  ['', 'Sem resposta', 'Orçamento', 'Concorrência'][k] +
-                  ' · ' +
-                  Math.round((values[k] * 100) / values[k - 1]) +
-                  '% avançam (ref. ' +
-                  (k === 1 ? 35 : 40) +
-                  '%)</small>'
-                : '') +
-              '</div>',
-            values[k] +
-              ' · ' +
-              ((100 * values[k]) / values[0]).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) +
-              '%',
-          ),
+      `<small>Do contato à venda · ${['últimos 90 dias', 'últimos 30 dias', 'ano atual'][i]}</small>${badge(rate(3) + ' de conversão', 'info')}<div class=flow>${list(
+        'Contatos|Reuniões|Propostas|Ganhos',
+      )
+        .map(
+          (name, k) =>
+            `<div><span class=disc>${k + 1}</span><span>${name}</span><div>${bar((values[k] * 100) / values[0], k === 3 ? 3 : 0)}${k ? `<small class=bad>−${(values[k - 1] - values[k]).toLocaleString('pt-BR')} perdidos · ${['', 'sem resposta', 'orçamento', 'concorrência'][k]} · ${Math.round((values[k] * 100) / values[k - 1])}% avançam${i ? '' : ' (ref. ' + (k === 1 ? 35 : 40) + '%)'}</small>` : ''}</div><span>${values[k].toLocaleString('pt-BR')} <small>${rate(k)}</small></span></div>`,
         )
-        .join('') +
+        .join('')}</div>` +
       stats(
-        ['Ganho', money(Math.round(values[3] * 8.42)) + ' mil'],
-        ['Ticket médio', '$8.420'],
-        ['Ciclo', '19 dias'],
+        ['Etapa 4 · ganhos', values[3] + ' clientes'],
+        ['Valor ganho', '$791 mil'],
+        ['Ticket médio', '$8,42 mil'],
+        ['Ciclo completo', '19 dias'],
       )
     );
   }
   function regionSummary(i) {
+    const gap = growth[i] - targets[i];
     return (
-      '<small>Região fixada</small><h3>' +
+      '<small class=eyebrow>Região fixada</small><h3>' +
       regions[i] +
       '</h3>' +
-      row('Receita', money([182.4, 121.3, 68.1, 28.6, 14.2][i]) + ' mil') +
-      row('Crescimento', [14, 9, 31, 6, -2][i] + '% · ' + [2, -1, 11, -2, -7][i] + ' pontos da meta') +
-      row('Margem', [38, 37, 44, 34, 33][i] + '%') +
-      row(
-        'Principal cliente',
-        ['Northwind Group', 'Harbor & Co.', 'Bluepeak Labs', 'Vertex Retail', 'Oakline Studio'][i],
+      stats(
+        ['Receita', money(regionTotals[i]) + ' mil · ' + shares[i] + '% do total'],
+        ['Crescimento', trend(growth[i]) + ' · ' + (gap > 0 ? '+' : '') + gap + ' pt vs meta'],
+        ['Margem', [38, 37, 44, 34, 33][i] + '%'],
+        [
+          'Principal cliente',
+          ['Northwind Group', 'Harbor & Co.', 'Bluepeak Labs', 'Vertex Retail', 'Oakline Studio'][i],
+        ],
       )
     );
   }
@@ -1227,58 +1334,92 @@ export function studio(root, view, only = '', attachments = [], portal) {
       accounts.filter((c) => c.score < 60),
     ];
     $('[data-accounts]').innerHTML =
-      '<small>Saúde média ' +
-      Math.round(sum(accounts.map((x) => x.score)) / accounts.length) +
-      '/100 · ' +
-      groups[3].length +
-      ' em risco · ' +
-      accounts.filter((x) => !x.done).length +
-      ' ações</small>' +
+      '<small>Saúde das contas · trimestre atual</small>' +
       tabs(
         list('Todos|Saudáveis|Atenção|Em risco')
           .map((x, i) => x + ' ' + groups[i].length)
           .join('|'),
-        groups.map((g) =>
-          table(
-            'Cliente|Saúde|Receita|Próxima ação|Responsável|Estado',
-            g.map((c) => [
-              escapeHTML(c.name) + '<small>' + c.sector + ' · ' + c.last + '</small>',
-              c.score + bar(c.score, c.score < 60 ? 4 : 0),
-              money(c.amount),
-              c.action,
-              avatar(accounts.indexOf(c)),
-              button(c.done ? 'Concluído' : 'Concluir', 'finish-' + accounts.indexOf(c)),
-            ]),
-          ),
+        groups.map(
+          (g) =>
+            stats(
+              [
+                'Saúde média',
+                Math.round(sum(accounts.map((x) => x.score)) / (accounts.length || 1)) + ' / 100',
+              ],
+              ['Em risco', accounts.filter((x) => x.score < 60).length + ' cliente'],
+              ['Ações pendentes', accounts.filter((x) => !x.done).length],
+              ['Receita', money(Math.round(sum(accounts.map((x) => x.amount)) / 1000)) + ' mil'],
+            ) +
+            table(
+              'Cliente|Saúde ↕|Receita ↓|Próxima ação|Responsável|Ação',
+              [...g]
+                .sort((a, b) => (a[sortField] - b[sortField]) * direction)
+                .map((c) => {
+                  const i = companies.indexOf(c.name);
+                  return [
+                    `<div class=identity>${initials(c.name, i)}<div>${escapeHTML(c.name)}<small>${escapeHTML(c.sector)} · último contato ${c.last}</small></div></div>`,
+                    '<div class=identity>' +
+                      bar(c.score, c.score >= 80 ? 3 : c.score < 60 ? 4 : 2) +
+                      '<small>' +
+                      c.score +
+                      '</small></div>',
+                    money(c.amount) + '<small>' + trend([18, 24, 9, -4, 31, 12][i] || 0) + '</small>',
+                    c.score < 60 ? badge(c.action, 'bad') : c.action,
+                    avatar([0, 1, 2, 3, 0, 4][i] || 0),
+                    button(c.done ? 'Feita' : 'Marcar como feita', 'finish-' + accounts.indexOf(c)),
+                  ];
+                }),
+            ),
         ),
         index,
       );
+    all('th button', $('[data-accounts]')).forEach((b) => {
+      const key = [null, 'score', 'amount'][b.parentNode.cellIndex];
+      if (!key) b.replaceWith(b.textContent === 'Ação' ? '' : b.textContent);
+      else
+        b.textContent =
+          b.textContent.slice(0, -1) + (key === sortField ? (direction === 1 ? '↑' : '↓') : '↕');
+    });
+  }
+  let sortField = 'amount',
+    direction = -1;
+  function initials(name, i) {
+    return `<span class=disc style="background:${['#98dce7', '#c1eff9', '#e8ebef', '#a7aab7', '#c1eff9'][i] || '#98dce7'};color:#141c29">${
+      i < 0
+        ? '$'
+        : escapeHTML(
+            name
+              .replace('& ', '')
+              .split(' ')
+              .slice(0, 2)
+              .map((x) => x[0])
+              .join('')
+              .toUpperCase(),
+          )
+    }</span>`;
   }
   const payments = [
     [0, 12400, '10:24 · Transferência', 0],
     [4, 4850, '08:10 · Cartão ·· 4821', 0],
-    [3, 7200, 'INV-1039 · 12 out', 0, true],
+    [3, 7200, 'INV-1039 · Redesenho da loja · venc. 12 out', 0, true],
     [1, 9300, '17:42 · Transferência', 1],
     [2, 3600, '11:15 · Cartão ·· 1190', 1],
     [-1, -1180, '09:00 · Débito automático', 1],
-    [5, 4200, '14:00 · Cartão', 3],
-    [0, 8500, '15:30 · Transferência', 5],
+    [5, 5200, '15:30 · Transferência', 3],
+    [-2, -2400, '12:00 · Ilustração freelance', 3],
+    [0, 8600, '10:05 · Transferência', 3],
   ];
   function paymentList() {
     if (!$('[data-payments]')) return;
     const net = (rows) => money(sum(rows.map((r) => (r[4] ? 0 : r[1]))));
     $('[data-payments]').innerHTML = tabs(
-      '48 horas|7 dias',
+      '48h|7 dias',
       [2, 7].map((limit) => {
         const group = payments.filter((r) => r[3] < limit);
         return (
-          '<small>' +
-          group.length +
-          ' transações · Líquido ' +
-          net(group) +
-          '</small>' +
+          `<small>Últim${limit === 2 ? 'as 48 horas' : 'os 7 dias'} · ${group.length} transações</small>${badge('Líquido +' + net(group))}` +
           tabs(
-            'Todos|Pagos|Vencidos|Saídas',
+            'Todos|Pagos|Em atraso|Saídas',
             [0, 1, 2, 3].map(
               (k) =>
                 [...new Set(group.map((r) => r[3]))]
@@ -1287,22 +1428,35 @@ export function studio(root, view, only = '', attachments = [], portal) {
                       (r) => r[3] === day && (!k || k === (r[4] ? 2 : r[1] < 0 ? 3 : 1)),
                     );
                     return rows.length
-                      ? '<small>' +
-                          (['Hoje', 'Ontem'][day] || 'Há ' + day + ' dias') +
-                          ' · ' +
+                      ? '<small class=eyebrow>' +
+                          (['Hoje', 'Ontem'][day] || 'Nesta semana') +
+                          ' · Líquido ' +
                           net(rows) +
                           '</small>' +
                           rows
                             .map(([i, v, m, d, late]) =>
                               row(
-                                avatar(i + 1),
-                                '<div class="grow">' +
-                                  escapeHTML(companies[i] || 'Licenças de software') +
+                                initials(companies[i] || '', i),
+                                '<div class=grow>' +
+                                  escapeHTML(
+                                    companies[i] ||
+                                      (i === -2 ? 'Pagamento a prestador' : 'Licenças de software'),
+                                  ) +
+                                  (i === 0 && !d ? ' ' + badge('Novo', 'info') : '') +
                                   '<small>' +
                                   m +
                                   '</small></div>',
-                                late ? 'Vencido' : v < 0 ? 'Saída' : 'Pago',
-                                money(v),
+                                late
+                                  ? badge('Em atraso', 'bad')
+                                  : v < 0
+                                    ? badge('Débito', 'neutral')
+                                    : badge('Pago'),
+                                '<span class="' +
+                                  (!late && v > 0 ? 'good' : '') +
+                                  '">' +
+                                  (late ? '' : v < 0 ? '−' : '+') +
+                                  money(Math.abs(v)) +
+                                  '</span>',
                               ),
                             )
                             .join('')
@@ -1323,21 +1477,20 @@ export function studio(root, view, only = '', attachments = [], portal) {
   ];
   let selectedJob = -1,
     assignments = jobs.map(() => -1);
+  // The reference's automatic demo has a fixed booking total independent of the task estimates.
+  let autoDemo = false;
   function loads() {
-    return [93, 78, 65, 48, 30].map(
+    return [92.5, 77.5, 65, 47.5, 30].map(
       (v, i) => v + sum(jobs.map((job, k) => (assignments[k] === i ? job[1] * 2.5 : 0))),
     );
   }
   function work() {
     if (!$('[data-work]')) return;
     const load = loads(),
-      hours = 125 + sum(jobs.map((job, i) => (assignments[i] < 0 ? 0 : job[1])));
+      hours = autoDemo ? 151 : 125 + sum(jobs.map((job, i) => (assignments[i] < 0 ? 0 : job[1])));
+    const count = assignments.filter((v) => v < 0).length;
     $('[data-work]').innerHTML =
-      '<small>' +
-      hours +
-      ' de 200 h reservadas · ' +
-      assignments.filter((i) => i < 0).length +
-      ' sem responsável</small>' +
+      `<small>${hours} de 200 h reservadas</small><p class=eyebrow>Sem responsável · ${count} · ${!count ? 'Tudo atribuído' : selectedJob < 0 ? 'Escolha uma tarefa e depois uma pessoa' : 'Escolha uma pessoa'}</p><div class=jobs>` +
       jobs
         .map(([name, h], i) =>
           assignments[i] < 0
@@ -1345,25 +1498,15 @@ export function studio(root, view, only = '', attachments = [], portal) {
             : '',
         )
         .join('') +
+      '</div><div class=staff>' +
       load
-        .map((v, i) =>
-          row(
-            avatar(i),
-            team[i],
-            '<div class="grow">' +
-              bar(v, v > 90 ? 4 : 3) +
-              jobs
-                .map(([name], j) => (assignments[j] === i ? '<small>' + escapeHTML(name) + '</small>' : ''))
-                .join('') +
-              '</div>',
-            Math.round(v) + '%',
-            button('Atribuir', 'give-' + i),
-          ),
-        )
+        .map((v, i) => {
+          const full = v >= 90,
+            busy = v >= 60;
+          return `<button data-op="give-${i}" class="line"><span style="--status:${color(full ? 4 : busy ? 2 : 3)}">${avatar(i)}</span><span class=grow>${team[i].split(' ')[0]} <small>· ${['Designer líder', 'Gerente de projeto', 'Desenvolvedor', 'Estrategista', 'Redator'][i]}</small>${bar(v, full ? 4 : busy ? 2 : 3)}<small>${['Atualização da marca', 'Portal Northwind', 'Aplicativo Bluepeak', 'Estratégia Harbor', 'Campanha Lumen'][i]}${jobs.map(([name], j) => (assignments[j] === i ? ' · ' + escapeHTML(name) : '')).join('')}</small></span><span>${Math.round(v)}%<br>${badge(full ? 'Lotado' : Math.round((100 - v) * 0.4) + 'h livres', full ? 'bad' : busy ? 'warn' : 'good')}</span>${selectedJob < 0 ? '' : '<span class=solid>Atribuir</span>'}</button>`;
+        })
         .join('') +
-      '<small>' +
-      (200 - hours) +
-      ' h disponíveis</small>';
+      `</div><div class=sales-foot><small>${dot(3)}Disponível　${dot(2)}Ocupado　${dot(4)}Lotado</small><small>${200 - hours}h de capacidade restante</small></div>`;
   }
   const industry = list('Tecnologia|Moda|Hotelaria|Alimentação|Varejo|Cultura');
   const cities = list('Nova York|Londres|Berlim|Dubai|Singapura|São Paulo');
@@ -1795,6 +1938,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
         text,
         [['Tarefa'], ['Horas', 'number', 4]],
         (name, h) => {
+          autoDemo = false;
           jobs.push([name, h]);
           assignments.push(-1);
           selectedJob = jobs.length - 1;
@@ -2154,7 +2298,8 @@ export function studio(root, view, only = '', attachments = [], portal) {
   };
   root.onclick = (e) => {
     if (!e.target.closest('.tools')) all('.tools details').forEach((d) => (d.open = false));
-    const b = e.target.closest('button[data-op]');
+    const b =
+      e.target.closest('button[data-op]') || e.target.closest('[data-place]')?.querySelector('button');
     if (!b) return;
     anchor = b;
     const op = b.dataset.op,
@@ -2196,7 +2341,25 @@ export function studio(root, view, only = '', attachments = [], portal) {
       }
       all(':scope > .pane', b.parentNode.parentNode).forEach((p, i) => (p.hidden = i !== idx));
     }
-    if (op === 'sort') {
+    if (op.startsWith('series-')) {
+      const chart = activeCharts.get($('.plot', b.closest('.pane')));
+      chart?.toggleSeries(b.textContent);
+      b.setAttribute('aria-pressed', String(!b.classList.toggle('muted-series')));
+    }
+    if (op === 'payments-all')
+      listDialog(
+        'Todos os pagamentos',
+        payments.map(
+          ([i, v, m]) =>
+            (companies[i] || (i === -2 ? 'Prestador' : 'Licenças')) + ' · ' + m + ' · ' + money(v),
+        ),
+      );
+    if (op === 'sort' && view === 2) {
+      const field = b.parentNode.cellIndex === 1 ? 'score' : 'amount';
+      direction = field === sortField ? -direction : -1;
+      sortField = field;
+      health(all('[data-op=tab]', s).indexOf($('.chosen', s)));
+    } else if (op === 'sort') {
       const t = b.closest('table'),
         i = b.parentNode.cellIndex;
       b.toggleAttribute('data-asc');
@@ -2327,7 +2490,7 @@ export function studio(root, view, only = '', attachments = [], portal) {
       health(all('[data-op=tab]', s).indexOf($('.chosen', s)));
     }
     if (op.startsWith('job-')) {
-      selectedJob = idx;
+      selectedJob = selectedJob === idx ? -1 : idx;
       work();
     }
     if (op.startsWith('give-')) {
@@ -2340,7 +2503,9 @@ export function studio(root, view, only = '', attachments = [], portal) {
       }
     }
     if (op === 'assign' || op === 'reset') {
+      say(s, '');
       selectedJob = -1;
+      autoDemo = op === 'assign' && jobs.length === 4 && (autoDemo || assignments.every((v) => v < 0));
       assignments.forEach((v, i) => {
         if (op === 'reset') assignments[i] = -1;
         else if (v < 0) {
@@ -2461,9 +2626,11 @@ export function studio(root, view, only = '', attachments = [], portal) {
       b.textContent = 'Lembrete registrado';
       b.disabled = true;
     }
-    if (op === 'region')
-      $('[data-region]', b.closest('.pane')).innerHTML =
-        regionSummary(regions.indexOf(text)) + regionPlot(regions.indexOf(text));
+    if (op === 'region') {
+      const i = regions.indexOf(text);
+      all('[data-place]', s).forEach((r) => r.classList.toggle('pinned', Number(r.dataset.place) === i));
+      all('[data-region]', s).forEach((r) => (r.innerHTML = regionSummary(i) + regionPlot(i)));
+    }
     if (op === 'nps') {
       select();
       const i = regions.indexOf(text);

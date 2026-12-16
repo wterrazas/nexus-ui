@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.79 |
+| Versão do documento | 1.80 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Visão geral 2
+
+O painel AV-M005 usa o renderizador serializável de studio.js, com estilos delimitados pelo atributo data-view de valor 2. As séries do comparativo usam a API toggleSeries do ApexCharts. As regiões compartilham a seleção durante a ordenação. Os dados são demonstrativos e as mudanças ficam na instância. O teste check-studio cobre períodos, filtros, atribuição, previsão, séries e exportação isolada.
 
 ## Visão geral 1 e reutilização em todo o catálogo
 

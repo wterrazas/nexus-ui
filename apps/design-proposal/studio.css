@@ -1623,3 +1623,711 @@
 .studio[data-view='1'] .poster .badge-state {
   font-weight: 600;
 }
+/* Visão geral 2 */
+.studio[data-view='2'] {
+  --pad: 24px;
+  --up: #157448;
+  --down: #bb4024;
+  --amber: #935600;
+  font-size: 15px;
+  & header {
+    gap: 22px;
+    margin: 16px 8px 26px;
+  }
+  & header small {
+    font-size: 15px;
+  }
+  & summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    font-size: 15px;
+  }
+  & .component-example {
+    padding: 20px var(--pad);
+    border-radius: 26px;
+    display: flex;
+    flex-direction: column;
+  }
+  & h2 {
+    font-size: 20px;
+    font-weight: 550;
+    margin: 0 0 3px;
+    line-height: 1.2;
+  }
+  & h3 {
+    font-size: 22px;
+    margin: 5px 0;
+    font-weight: 550;
+  }
+  & small {
+    font-size: 13px;
+  }
+  & strong {
+    font-size: 32px;
+  }
+  & .stats {
+    margin: 22px 0 14px;
+  }
+  & .stats strong {
+    font-size: 22px;
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  & .segments {
+    border: 1px solid var(--edge);
+    margin: 0 0 12px;
+  }
+  & button {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+  & .segments button {
+    padding: 6px 14px;
+  }
+  & .track {
+    height: 6px;
+    margin: 8px 0;
+  }
+  & .track i {
+    border-radius: 0;
+  }
+  & .good {
+    color: var(--up);
+  }
+  & .bad {
+    color: var(--down);
+  }
+  & .warn {
+    color: var(--amber);
+  }
+  & .info {
+    color: var(--accent);
+  }
+  & .stag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0;
+    white-space: nowrap;
+    border-radius: 20px;
+    padding: 2px 7px;
+    background: var(--wash);
+  }
+  & .stag.good {
+    background: #56d99829;
+  }
+  & .stag.warn {
+    background: #f7ac4c2b;
+  }
+  & .stag.bad {
+    background: #fa876722;
+  }
+  & .stag.info {
+    background: #8ad7e82e;
+  }
+  & .sdot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 9px;
+    margin-inline-end: 8px;
+  }
+  & .disc {
+    flex: none;
+    border-radius: 50%;
+    background: var(--edge);
+    width: 32px;
+    height: 32px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 12px;
+  }
+  & .eyebrow,
+  & th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    color: var(--soft);
+    font-weight: 650;
+  }
+  & .link,
+  & [data-op='region'] {
+    background: none;
+    border: 0;
+    padding: 4px 0;
+  }
+  & .link {
+    color: var(--accent);
+    font-size: 13px;
+    align-self: end;
+  }
+  & .corner {
+    display: flex;
+    gap: 8px;
+  }
+  & .legend,
+  & .sales-foot,
+  & .identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & .legend,
+  & .sales-foot {
+    flex-wrap: wrap;
+  }
+  & .muted-series {
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+  & .sales-foot {
+    margin: auto calc(-1 * var(--pad)) -20px;
+    border-top: 1px solid var(--edge);
+    padding: 17px var(--pad);
+    gap: 8px;
+    justify-content: space-between;
+  }
+  & .sales-foot small:first-child {
+    margin-inline-end: auto;
+  }
+  & .sales-foot .stats {
+    width: 100%;
+    margin: 0;
+  }
+  & .sales-foot .stats strong {
+    font-size: 13px;
+    margin: 0;
+  }
+  & :is(.sales-foot, .corner, td) button {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  & .line:last-child,
+  & tr:last-child td {
+    border: 0;
+  }
+  & .mini {
+    padding-block: 21px;
+  }
+  & .mini h2 {
+    position: absolute;
+    inset-inline-start: calc(var(--pad) + 60px);
+    top: 21px;
+    font-size: 15px;
+  }
+  & .sales-metric {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+  }
+  & .sales-metric svg {
+    background: var(--edge);
+    border-radius: 50%;
+    padding: 13px;
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+    flex: none;
+  }
+  & .sales-metric small {
+    margin-top: 13px;
+  }
+  & .sales-metric span {
+    margin-inline-start: auto;
+    align-self: start;
+  }
+  & .mini strong {
+    margin: 10px 0 4px;
+  }
+  & [data-key='lucro'] strong {
+    margin: 16px 0 0;
+  }
+  & [data-key='lucro'] .stag {
+    margin-inline-start: 10px;
+  }
+  & [data-key='lucro'] .stats {
+    margin: 16px 0 4px;
+  }
+  & :is([data-key='lucro'], [data-key='funil']) .stats strong {
+    font-size: 19px;
+  }
+  & [data-key='comparativo'] .stats:first-of-type {
+    margin-bottom: 10px;
+  }
+  & [data-key='comparativo'] .plot {
+    margin: 8px 0 22px;
+  }
+  & [data-key='comparativo'] .sales-foot {
+    padding-block: 19px;
+  }
+  & [data-goal] .switch {
+    display: flex;
+    flex-direction: column;
+    margin: 20px 0 14px;
+  }
+  & [data-goal] .pane:not([hidden]) {
+    display: contents;
+  }
+  & .pace {
+    order: -1;
+  }
+  & .pace .line {
+    border: none;
+    padding: 0;
+    align-items: end;
+  }
+  & .pace strong {
+    font-size: 40px;
+    line-height: 1;
+    margin: 0;
+  }
+  & .pace .track {
+    height: 12px;
+    position: relative;
+    margin-top: 16px;
+  }
+  & .pace .track i {
+    position: absolute;
+    height: 8px;
+    border-radius: 12px;
+  }
+  & .pace p {
+    margin: 24px 0 8px;
+  }
+  & [data-goal] .segments {
+    width: 100%;
+  }
+  & [data-goal] button {
+    flex: 1;
+    padding-inline: 3px;
+  }
+  & [data-goal] > .line {
+    font-size: 13px;
+    padding-block: 12px;
+  }
+  & :is([data-goal], [data-region]) .stats strong {
+    font-size: 15px;
+  }
+  & [data-goal] .stats {
+    margin: 4px 0;
+  }
+  & [data-key='origem'] .plot {
+    margin: 25px auto 16px;
+  }
+  & [data-key='origem'] .line {
+    height: 46px;
+    font-size: 15px;
+  }
+  & [data-key='origem'] .line small {
+    min-width: 44px;
+    text-align: end;
+  }
+  & .flow {
+    margin: 20px 0 10px;
+    border-bottom: 1px solid var(--edge);
+    padding-bottom: 10px;
+  }
+  & .flow > div {
+    display: grid;
+    grid-template-columns: 32px 98px 1fr 106px;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  & .flow > div:last-child {
+    margin: 0;
+  }
+  & .flow span:not(.disc) {
+    padding-top: 5px;
+  }
+  & .flow span:last-child {
+    text-align: end;
+  }
+  & .flow span small,
+  & .staff .grow small:first-child {
+    display: inline;
+  }
+  & .flow .track {
+    height: 28px;
+    margin: 2px 0 8px;
+    border-radius: 10px;
+  }
+  & .flow .track i {
+    border-radius: 10px;
+  }
+  & [data-accounts] .stats {
+    margin-bottom: 0;
+  }
+  & [data-accounts] .sheet {
+    margin: 0 calc(-1 * var(--pad)) -12px;
+    max-width: none;
+  }
+  & [data-accounts] :is(th, td) {
+    padding: 10px var(--pad);
+  }
+  & [data-accounts] td {
+    height: 70px;
+  }
+  & [data-accounts] td:last-child {
+    text-align: end;
+  }
+  & [data-accounts] td:nth-child(2) {
+    width: 20%;
+  }
+  & [data-accounts] .track {
+    flex: 1;
+    height: 8px;
+    min-width: 100px;
+  }
+  & :is([data-accounts], [data-payments] .pane .switch) .segments {
+    background: none;
+    padding: 0;
+    border: 0;
+    gap: 9px;
+  }
+  & :is([data-accounts], [data-payments] .pane .switch) .segments button {
+    border: 1px solid var(--edge);
+    padding: 7px 14px;
+  }
+  & [data-work] p {
+    margin: 22px 0 9px;
+  }
+  & .jobs button {
+    font-size: 14px;
+    padding: 7px 12px;
+    margin: 0 10px 4px 0;
+  }
+  & .staff {
+    margin: 12px 0 30px;
+  }
+  & .staff button.line {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--edge);
+    width: 100%;
+    border-radius: 0;
+    padding: 12px 0;
+    font-size: 15px;
+    min-height: 81px;
+    text-align: start;
+  }
+  & .staff button:last-child {
+    border: 0;
+  }
+  & .staff .face {
+    height: 40px;
+    width: 40px;
+    position: relative;
+  }
+  & .staff .face:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--status);
+    border: 2px solid var(--card);
+  }
+  & .staff .track {
+    margin: 5px 0;
+  }
+  & .staff span:last-child {
+    text-align: end;
+  }
+  & [data-work] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  & [data-payments] .line {
+    font-size: 15px;
+    padding: 12px 0;
+    min-height: 67px;
+    gap: 14px;
+  }
+  & [data-payments] .line:last-of-type {
+    border: 0;
+  }
+  & [data-payments] .line > span:last-child {
+    width: 88px;
+    text-align: end;
+  }
+  & [data-payments] .eyebrow {
+    margin-top: 14px;
+  }
+  & [data-payments] .switch .switch {
+    margin: 22px 0;
+  }
+  & .share {
+    display: flex;
+    height: 9px;
+    border-radius: 10px;
+    overflow: hidden;
+    gap: 2px;
+    margin-bottom: 10px;
+  }
+  & .splitboard {
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    margin-top: 22px;
+  }
+  & [data-region] .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  & [data-region] .plot {
+    margin-top: 6px;
+  }
+  & [data-place] {
+    cursor: pointer;
+  }
+  & [data-place].pinned {
+    background: #98dce721;
+  }
+  & [data-key='regioes'] :is(th, td) {
+    padding: 9px 14px;
+  }
+  & [data-key='regioes'] th {
+    padding-block: 13px;
+  }
+  & [data-op='region'] {
+    font-size: 15px;
+  }
+}
+[data-bs-theme='light'] .studio[data-view='2'] {
+  --ink: #12151e;
+  --soft: #5d667c;
+  --wash: #1820350d;
+  & .component-example {
+    background: linear-gradient(white, #fafbfd);
+  }
+  & :is(.chosen, .solid, .tools details:last-child summary) {
+    background: #1b2433;
+    color: white;
+  }
+}
+[data-bs-theme='dark'] .studio[data-view='2'] {
+  --up: #76e6a9;
+  --down: #ffab98;
+  --amber: #ffd182;
+}
+@container (min-width:980px) {
+  .studio[data-view='2'] {
+    &
+      :is(
+        [data-key='lucro'],
+        [data-key='comparativo'],
+        [data-key='regioes'],
+        [data-key='funil'],
+        [data-accounts],
+        [data-payments]
+      )
+      > .switch
+      > .segments,
+    & .corner {
+      position: absolute;
+      top: 18px;
+      inset-inline-end: var(--pad);
+    }
+    & [data-key='funil'] .pane > .stag,
+    & [data-payments] .pane > .stag {
+      position: absolute;
+      top: 30px;
+      inset-inline-end: 222px;
+    }
+    & [data-payments] .pane > .stag {
+      inset-inline-end: 182px;
+    }
+    & [data-key='lucro'] {
+      min-height: 478px;
+    }
+    & .mini {
+      min-height: 215px;
+    }
+    & :is([data-key='clientes'], [data-key='despesas']) {
+      margin-bottom: 24px;
+    }
+    & [data-key='comparativo'] {
+      min-height: 712px;
+    }
+    & [data-key='origem'] {
+      min-height: 516px;
+    }
+    & [data-key='saude-clientes'] {
+      min-height: 630px;
+    }
+    & [data-key='capacidade'] {
+      min-height: 675px;
+    }
+    & [data-key='regioes'] {
+      min-height: 510px;
+    }
+  }
+}
+@container (max-width:979px) {
+  .studio[data-view='2'] {
+    --pad: 16px;
+    & .component-example {
+      grid-column: span 12;
+      grid-row: auto;
+    }
+    & .mini {
+      grid-column: span 6;
+    }
+    & .component-example .segments,
+    & .component-example .corner {
+      position: static;
+      margin: 10px 0;
+    }
+    & .splitboard {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & [data-payments] .line {
+      flex-wrap: wrap;
+    }
+    & .mini .sales-metric span {
+      position: absolute;
+      bottom: 16px;
+      inset-inline-end: 16px;
+    }
+    & .mini {
+      padding-bottom: 40px;
+    }
+  }
+}
+@container (max-width:570px) {
+  .studio[data-view='2'] {
+    & .mini {
+      grid-column: span 12;
+    }
+    & .flow > div {
+      grid-template-columns: 32px 1fr auto;
+      gap: 5px;
+    }
+    & .flow > div > div {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
+    & .flow > div > span:last-child {
+      grid-column: 3;
+      grid-row: 1;
+    }
+    & .segments button,
+    & summary {
+      padding-inline: 8px;
+    }
+    & [data-payments] .line .grow {
+      min-width: 60%;
+    }
+    & [data-region] .stats {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+.studio[data-view='2'] {
+  & .staff .solid {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  & .mini .sales-metric small {
+    margin-top: 20px;
+  }
+  & .mini strong {
+    line-height: 1.25;
+  }
+  & [data-key='lucro'] .stats strong {
+    margin-top: 4px;
+  }
+  & .segments button:not(.chosen) {
+    background: transparent;
+  }
+  & [data-key='origem'] .line:last-of-type {
+    border: 0;
+  }
+  & [data-region] .stats strong {
+    letter-spacing: normal;
+  }
+}
+@container (min-width:980px) and (max-width:1280px) {
+  .studio[data-view='2'] {
+    --pad: 16px;
+    & .sales-metric span {
+      position: absolute;
+      bottom: 18px;
+      inset-inline-end: 16px;
+    }
+    & [data-payments] .pane > .stag {
+      position: static;
+      margin-top: 8px;
+    }
+    & .jobs button {
+      margin-inline-end: 4px;
+    }
+  }
+}
+
+@container (min-width:980px) and (max-width:1150px) {
+  .studio[data-view='2'] {
+    & .mini h2 {
+      font-size: 14px;
+      inset-inline-start: 64px;
+    }
+    & .sales-metric {
+      gap: 4px;
+    }
+    & .sales-metric small {
+      font-size: 12px;
+    }
+    & [data-key='funil'] .pane > .stag {
+      position: static;
+      margin-top: 12px;
+    }
+    & [data-key='capacidade'] .corner {
+      position: static;
+      margin: 8px 0;
+    }
+    & h1 {
+      font-size: 34px;
+    }
+    & header {
+      gap: 12px;
+    }
+    & header small {
+      font-size: 13px;
+    }
+    & summary {
+      padding-inline: 12px;
+      font-size: 14px;
+    }
+    & [data-key='origem'] h2 {
+      font-size: 18px;
+    }
+    & [data-key='origem'] .corner {
+      inset-inline-end: 16px;
+    }
+    & [data-key='origem'] .line {
+      gap: 5px;
+    }
+
+    & [data-goal] .segments {
+      flex-wrap: nowrap;
+    }
+    & [data-goal] button {
+      font-size: 12px;
+    }
+    & .flow > div {
+      grid-template-columns: 32px 80px 1fr 88px;
+    }
+    & .splitboard {
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    }
+  }
+}

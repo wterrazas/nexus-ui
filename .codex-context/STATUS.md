@@ -1,5 +1,7 @@
 # Estado atual
 
+Visão geral 2 revisada a partir das seis capturas e de interações no Avava. No Chromium, com 1.518 px de conteúdo, o lucro mede 747 × 478 px, os indicadores 362 × 215 px e o comparativo 1.004 × 712 px. Conferidos claro, escuro, RTL e larguras de 320 e 390 px sem rolagem horizontal da página. Passaram npm test, check-studio (incluindo acessibilidade, gráficos e exportação isolada), test:browser, test:catalog-links, sites:build e governance/check.py. Retratos e ações são demonstrativos. A validação visual é por amostragem.
+
 Visão geral 1 e barra superior revisadas com base nos prints e interações do Avava. Medições no Chromium de 489 × 640 px para o projeto, 489 × 299 px para o orçamento e 489 × 316 px para as aprovações. Passaram check-studio, check-shop, check-apps, check-menu, check-governance, test:browser, test:catalog-links e check-first-paint em Chromium e Firefox para a primeira pintura. As 20 telas interativas e seus 150 cartões foram executados isoladamente. Conferidos 943 identificadores em 132 rotas. Exportação local de AV-M004/receita e botoes/solidos validada offline. O aceite integral de paridade segue aberto.
 
 Aplicações AV-M020 a AV-M025. Comparação com as seis páginas públicas registrada em [Aplicações](../docs/benchmark/aplicacoes.md). Passaram `node scripts/check-apps.mjs` com seis páginas, 19 cartões, fluxos, tema claro, RTL e tela estreita, `npm test`, `npm run test:browser`, `npm run test:catalog-links` e `npm run sites:build`. As demonstrações são locais. Paridade integral ainda em revisão.
