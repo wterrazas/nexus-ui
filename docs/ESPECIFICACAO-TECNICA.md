@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.86 |
+| Versão do documento | 1.87 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Grade de produtos
+
+AV-M012 mantém seis cartões de catalogue em shop.js. O destaque fica na sessão. A prévia rápida usa os dados de estoque por tamanho da demonstração ou soma as cores de cada variante editada. As imagens locais de grade, categorias e tênis são incorporadas por studio-docs.js. O roteiro check-shop verifica destaque, carregamento, filtros, seleção e navegação entre prévias.
 
 ## Lista de produtos
 

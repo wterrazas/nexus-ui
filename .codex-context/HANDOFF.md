@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Grade de produtos usa AV-M012 em /catalogo/relatorios/comercio/grade-de-produtos. Preservar as seis chaves, os indicadores compartilhados com a lista e a exportação das fotos em studio-docs.js. Revalidar destaque, tamanhos, seleção, prévia rápida e carregamento com node scripts/check-shop.mjs.
+
 Lista de produtos usa AV-M011 em /catalogo/relatorios/comercio/lista-de-produtos. Manter os seis cartões e os dados compartilhados com a grade. A lista reutiliza catalog.webp e categories.webp. Validar filtros, colunas, seleção, ordenação e CSV com node scripts/check-shop.mjs.
 
 Adicionar produto usa AV-M010 em /catalogo/relatorios/comercio/novo-produto. Preservar os dez cartões de shop.js e a incorporação de sneakers.webp em studio-docs.js. Verificar a capa, a margem sem IVA, a pontuação e as variantes com node scripts/check-shop.mjs.

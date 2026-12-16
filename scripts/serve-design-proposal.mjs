@@ -18,6 +18,7 @@ export const proposalAssets = new Map([
   ['/shop.css', app + 'shop.css'],
   ['/assets/catalog.webp', app + 'assets/catalog.webp'],
   ['/assets/categories.webp', app + 'assets/categories.webp'],
+  ['/assets/grid-products.webp', app + 'assets/grid-products.webp'],
   ['/assets/sneakers.webp', app + 'assets/sneakers.webp'],
   ['/studio.js', app + 'studio.js'],
   ['/apexcharts.min.js', 'node_modules/apexcharts/dist/apexcharts.min.js'],

@@ -1651,6 +1651,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
       ]);
     const quick = (x) => {
       const i = rows.indexOf(x);
+      if (view === 12) return gridQuick(x, i);
       modal(
         x.name,
         pic(x.img, '', x.url) +
@@ -1664,28 +1665,28 @@ export function storefront(root, view, only = '', files = [], decorate) {
           ),
       );
     };
+    const duplicate = (x) => {
+      data.push({
+        ...structuredClone(x),
+        name: x.name + ' (cópia)',
+        sku: x.sku + '-' + data.length,
+        sizeStock: sizesOf(x).map((v) => v.stock),
+        featured: false,
+        sold: 0,
+        status: 1,
+      });
+      state.sort = 1;
+      state.filter = 0;
+      page = 0;
+      done('Cópia criada.');
+    };
     const tools = (x) =>
       menu(
         '···',
         [
           ['Prévia rápida', () => quick(x)],
           ['Editar', () => go(10, data.indexOf(x))],
-          [
-            'Duplicar',
-            () => {
-              data.push({
-                ...structuredClone(x),
-                name: x.name + ' (cópia)',
-                sku: x.sku + '-' + data.length,
-                sold: 0,
-                status: 1,
-              });
-              state.sort = 1;
-              state.filter = 0;
-              page = 0;
-              done('Cópia criada.');
-            },
-          ],
+          ['Duplicar', () => duplicate(x)],
           [
             x.status ? 'Publicar' : 'Arquivar',
             () => {
@@ -1705,39 +1706,160 @@ export function storefront(root, view, only = '', files = [], decorate) {
         ],
         'Ações de ' + x.name,
       );
-    const label = (x) => (x.stock ? (low(x) ? x.stock + ' restantes' : x.stock + ' em estoque') : 'Esgotado');
+
     const columns = L('Categoria|Preço|Margem|Estoque|Variantes|Vendas 30 d|Estado');
     const visible = (state.columns ??= columns.map(() => true));
     const variant = (x) =>
       x.sizes || ([3, 4].includes(x.cat) ? L('39|40|41|42|43') : x.cat < 3 ? L('P|M|G|GG') : []);
-    const cards = () =>
-      '<div class="tiles">' +
-      shown
-        .map(
-          (x) =>
-            '<article><div class="art">' +
-            pic(x.img, '', x.url) +
-            pick(x, x.name) +
-            btn('Prévia rápida', () => quick(x), 'quick') +
-            tools(x) +
-            '</div>' +
-            line(sm(E(x.brand)), tag(states[x.status], x.status)) +
-            '<h3>' +
-            E(x.name) +
-            '</h3>' +
-            line(usd(x.price), sm(label(x))) +
-            sm(variant(x).map(E).join(' · ')) +
-            sm(x.margin + '% de margem · ' + x.sold + ' vendas em 30 dias') +
-            '</article>',
-        )
-        .join('') +
-      '</div>' +
-      (shown.length < rows.length
-        ? btn('Carregar mais · ' + (rows.length - shown.length) + ' restantes', () => {
-            page++;
-            draw();
+    const gridPhoto = (x) => {
+      const cover = x.media?.[0];
+      if (x.url) return pic(x.img, '', x.url);
+      const special = [4, 7, 8, 9].indexOf(x.img);
+      const tile = (name, i, cols) =>
+        '<span class="photo ' +
+        name +
+        '" style="--x:' +
+        ((i % cols) * 100) / (cols - 1) +
+        '%;--y:' +
+        (Math.floor(i / cols) * 100) / (cols - 1) +
+        '%"></span>';
+      if (cover?.angle != null || x.img === 2) return tile('shoe-grid', cover?.angle ?? 1, 3);
+      if (special >= 0) return tile('accessory-grid', special, 2);
+      return pic(x.img === 10 ? 5 : x.img, 'catalog-grid');
+    };
+    const sizesOf = (x) =>
+      variant(x).map((size, i) => {
+        const stock = x.sizes
+          ? sum(x.colors.map((color) => Number(x.variants[size + '-' + color]?.stock) || 0))
+          : ((x.sizeStock ?? sizeStocks[x.sku])?.[i] ?? 0);
+        return { size, stock };
+      });
+    const sizeStocks = {
+      'BOT-WC-632': [4, 6, 3, 1],
+      'TOP-HT-422': [30, 42, 38, 20],
+      'TOP-MC-137': [12, 18, 14, 6],
+      'SNE-RK-302': [8, 9, 7, 5, 3],
+      'TOP-LS-828': [5, 9, 7, 2],
+      'BOT-SD-567': [0, 2, 1, 0],
+      'OUT-RS-893': [3, 4, 4, 2],
+      'SNE-CLS-985': [6, 4, 2, 2, 0],
+      'BOO-TB-255': [2, 1, 0, 1, 0],
+      'OUT-WO-188': [1, 2, 1, 0],
+      'BOO-CB-424': [0, 0, 0, 0, 0],
+    };
+    const gridQuick = (x, i) => {
+      const sizes = sizesOf(x);
+      const issues = [];
+      if (x.status) issues.push('Não publicado · ' + states[x.status].toLowerCase());
+      if (!x.stock) issues.push('Sem estoque');
+      else if (low(x)) issues.push('Estoque baixo · ' + x.stock + ' restantes');
+      for (const v of sizes) if (!v.stock) issues.push('Tamanho ' + E(v.size) + ' esgotado');
+      const dialog = $('dialog');
+      const step = (offset) => quick(rows[(i + offset + rows.length) % rows.length]);
+      dialog.innerHTML =
+        '<div class="grid-detail">' +
+        line(
+          'Prévia rápida',
+          wrap(
+            btn('‹', () => step(-1), '', 'Anterior'),
+            btn('›', () => step(1), '', 'Próximo'),
+            btn('×', () => dialog.close(), '', 'Fechar'),
+          ),
+        ) +
+        gridPhoto(x) +
+        wrap(tag(states[x.status], x.status), sm(E(db.cats[x.cat]?.name || '—'))) +
+        '<h2>' +
+        E(x.name) +
+        '</h2>' +
+        sm(E(x.sku) + ' · ' + E(x.brand)) +
+        '<div class="grid-values">' +
+        [usd(x.price), x.margin + '%', x.stock || 'Esgotado', x.sold]
+          .map(
+            (v, j) => '<div>' + sm(['Preço', 'Margem', 'Em estoque', 'Vendas em 30 dias'][j]) + v + '</div>',
+          )
+          .join('') +
+        '</div><h3>Estoque por tamanho</h3>' +
+        (sizes.length
+          ? wrap(...sizes.map((v) => '<span>' + E(v.size) + sm(v.stock) + '</span>'))
+          : sm('Tamanho único · ' + x.stock + ' em estoque')) +
+        '<h3>Pendências</h3>' +
+        (issues.length ? issues.map(sm).join('') : sm('Nenhuma pendência')) +
+        wrap(
+          btn('Editar produto', () => go(10, data.indexOf(x)), 'solid'),
+          btn('Duplicar', () => {
+            dialog.close();
+            duplicate(x);
+          }),
+        ) +
+        '</div>';
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    const cards = () => {
+      const star = svg('M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z');
+      const eye = svg('M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0');
+      if (!shown.length) return sm('Nenhum produto encontrado.');
+      return (
+        '<div class="tiles">' +
+        shown
+          .map((x) => {
+            const sizes = sizesOf(x);
+            const featured = btn(
+              star,
+              () => {
+                x.featured = !x.featured;
+                done(x.featured ? 'Produto em destaque.' : 'Destaque removido.');
+              },
+              'feature',
+              'Destacar ' + x.name,
+            ).replace('type="button"', 'type="button" aria-pressed="' + !!x.featured + '"');
+            return (
+              '<article><div class="art">' +
+              gridPhoto(x) +
+              pick(x, x.name) +
+              featured +
+              (!x.stock ? tag('Esgotado', 2) : low(x) ? tag('Estoque baixo', 1) : '') +
+              btn(eye + 'Prévia rápida', () => quick(x), 'quick') +
+              '</div><div class="product-info">' +
+              wrap(sm(E(x.brand)), tag(states[x.status], x.status), tools(x)) +
+              '<h3>' +
+              E(x.name) +
+              '</h3>' +
+              line(big(usd(x.price)), sm(x.stock ? x.stock + ' em estoque' : 'Esgotado')) +
+              (sizes.length
+                ? '<div class="size-list">' +
+                  sizes
+                    .map(
+                      (v) =>
+                        '<span title="' +
+                        v.stock +
+                        ' em estoque" class="' +
+                        (v.stock ? '' : 'empty') +
+                        '">' +
+                        E(v.size) +
+                        '</span>',
+                    )
+                    .join('') +
+                  '</div>'
+                : '') +
+              sm(x.margin + '% de margem · ' + x.sold + ' vendas em 30 dias') +
+              '</div></article>'
+            );
           })
-        : '');
+          .join('') +
+        '</div>' +
+        (shown.length < rows.length
+          ? btn(
+              'Carregar mais · ' + (rows.length - shown.length) + ' restantes',
+              () => {
+                page++;
+                draw();
+              },
+              'more',
+            )
+          : '')
+      );
+    };
     const val = sum(data.map((x) => x.stock * x.price));
     const active = data.filter((x) => x.status === 0);
     const average = Math.round(sum(active.map((x) => x.margin)) / (active.length || 1));
@@ -1785,9 +1907,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
       path +
       '"/></svg>';
     const heading = head(
-      btn((view === 11 ? svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') : '') + 'Exportar CSV', () =>
-        exportRows(rows),
-      ) + btn('Adicionar produto', () => go(10), 'solid', 'Adicionar produto'),
+      btn(svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') + 'Exportar CSV', () => exportRows(rows)) +
+        btn('Adicionar produto', () => go(10), 'solid', 'Adicionar produto'),
     );
     const metrics = [
       ['total', 'Total de produtos', data.length, 'Meta 20', data.length * 5],
@@ -1796,21 +1917,6 @@ export function storefront(root, view, only = '', files = [], decorate) {
       ['inventario', 'Valor do estoque', '$' + fmt(val / 1000, 1) + ' mil', 'Limite $40 mil', val / 400],
       ['margem', 'Margem média', average + '%', 'Meta 60%', average],
     ];
-    if (view === 12)
-      return (
-        heading +
-        kpis(metrics) +
-        card(
-          'grade',
-          'Produtos',
-          line(sm(shown.length + ' de ' + rows.length + ' produtos'), wrap(toggle)) +
-            filters +
-            selectAll(shown) +
-            batch +
-            cards(),
-        )
-      );
-
     const deltas = [
       data.length - 17,
       byStatus(0) - 13,
@@ -1844,6 +1950,30 @@ export function storefront(root, view, only = '', files = [], decorate) {
         );
       })
       .join('');
+    const remove = () =>
+      confirmAction('Excluir produtos', 'Excluir os ' + selected.size + ' produtos selecionados?', () => {
+        db.products = data.filter((x) => !selected.has(x));
+        selected.clear();
+        done('Produtos excluídos.');
+      });
+    const top = heading + (only ? summaries : '<div class="kpis" style="--cols:5">' + summaries + '</div>');
+    const actionsBar = batch ? '<div class="batch">' + batch + btn('Excluir', remove) + '</div>' : '';
+    if (view === 12)
+      return (
+        top +
+        card(
+          'grade',
+          'Produtos',
+          sm((shown.length ? 1 : 0) + '–' + shown.length + ' de ' + rows.length + ' produtos') +
+            '<div class="views"><div>' +
+            toggle +
+            '</div></div>' +
+            filters +
+            selectAll(shown).replace('Selecionar exibidos', 'Selecionar todos os exibidos') +
+            actionsBar +
+            cards(),
+        )
+      );
     const sortHeader = (name, key) => {
       if (!key) return name;
       const active = sortKey === key;
@@ -1949,15 +2079,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
         arrow(1, 'Próxima página'),
       ) +
       '</footer>';
-    const remove = () =>
-      confirmAction('Excluir produtos', 'Excluir os ' + selected.size + ' produtos selecionados?', () => {
-        db.products = data.filter((x) => !selected.has(x));
-        selected.clear();
-        done('Produtos excluídos.');
-      });
     return (
-      heading +
-      (only ? summaries : '<div class="kpis" style="--cols:5">' + summaries + '</div>') +
+      top +
       card(
         'lista',
         'Produtos',
@@ -1968,7 +2091,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
           toggle +
           '</div></div>' +
           filters +
-          (batch ? '<div class="batch">' + batch + btn('Excluir', remove) + '</div>' : '') +
+          actionsBar +
           table(headers.join('|'), body) +
           footer,
       )
@@ -3072,13 +3195,21 @@ export function storefront(root, view, only = '', files = [], decorate) {
     ][view - 9]();
     root.innerHTML =
       '<div class="store-layout ' +
-      (view === 9 ? 'categories' : view === 10 ? 'product-form' : view === 11 ? 'product-list' : '') +
+      (view === 9
+        ? 'categories'
+        : view === 10
+          ? 'product-form'
+          : view === 11
+            ? 'product-list'
+            : view === 12
+              ? 'product-list product-grid'
+              : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
-    if (view === 11) {
-      const master = $('thead input');
-      if (master) master.indeterminate = !master.checked && !!$('tbody input:checked');
+    if (view === 11 || view === 12) {
+      const master = $('thead input, [data-key=grade] > .tick input');
+      if (master) master.indeterminate = !master.checked && !!$('tbody input:checked,.tiles input:checked');
     }
     decorate?.();
     if (window.ApexCharts) chartJobs.forEach((fn) => fn());
