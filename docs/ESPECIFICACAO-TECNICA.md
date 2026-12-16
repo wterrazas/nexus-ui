@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.77 |
+| Versão do documento | 1.78 |
 | Data | 15 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Aplicações do estúdio
+
+As rotas AV-M020 a AV-M025 usam o renderizador independente de apps.js e os estilos de apps.css com studio.css. Os registros e objetos File ficam em memória durante a visita. Recarregar restaura a demonstração. O calendário usa datas relativas ao dia de abertura e exporta iCalendar. O portal monta as cópias com studio-docs.js. Os exemplos anteriores permanecem em `?exemplos=1`. A verificação é feita por `node scripts/check-apps.mjs`.
 
 ## Comércio eletrônico · AV-M009 a AV-M018
 

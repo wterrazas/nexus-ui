@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.59 |
+| Versão do documento | 1.60 |
 | Data | 15 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Aplicações do estúdio
+
+As seis entradas de Aplicações devem oferecer correio, gerenciamento de arquivos, venda no caixa, chat, publicações e calendário em português. Cada página e painel deve poder ser copiado sem controles de documentação. As ações de envio, convite, chamada, aprovação, publicação e pagamento usam uma simulação local.
 
 ## Comércio eletrônico em português
 

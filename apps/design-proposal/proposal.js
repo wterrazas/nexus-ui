@@ -318,9 +318,10 @@ async function start() {
     return;
   }
   const shop = entry?.parent === 'relatorios.comercio';
-  if ((shop || /^AV-M00[4-7]$/.test(entry?.source)) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
-    const view = shop ? Number(entry.source.slice(-3)) : Number(entry.source.slice(-1)) - 3;
-    const title = shop ? entry.label : 'Visão geral ' + view;
+  const apps = entry?.parent === 'aplicacoes';
+  if ((apps || shop || /^AV-M00[4-7]$/.test(entry?.source)) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
+    const view = apps || shop ? Number(entry.source.slice(-3)) : Number(entry.source.slice(-1)) - 3;
+    const title = apps || shop ? entry.label : 'Visão geral ' + view;
     breadcrumbs(title, entry);
     document.title = title + ' · Nexus UI';
     const sheet = document.createElement('link');
@@ -331,16 +332,16 @@ async function start() {
     const charts = document.createElement('script');
     charts.src = '/apexcharts.min.js';
     const loaded = new Promise((resolve, reject) => { charts.onload = resolve; charts.onerror = reject; });
-    document.head.append(charts);
-    const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready, loaded]);
-    if (shop) {
+    if (!apps) document.head.append(charts);
+    const [{ displayStudio }] = await Promise.all([import('/studio-docs.js'), ready, apps ? null : loaded]);
+    if (shop || apps) {
       const extra = document.createElement('link');
       extra.rel = 'stylesheet';
-      extra.href = '/shop.css';
+      extra.href = apps ? '/apps.css' : '/shop.css';
       const styles = new Promise((resolve, reject) => { extra.onload = resolve; extra.onerror = reject; });
       document.head.append(extra);
-      const [{ storefront }] = await Promise.all([import('/shop.js'), styles]);
-      displayStudio(main, view, storefront);
+      const [module] = await Promise.all([import(apps ? '/apps.js' : '/shop.js'), styles]);
+      displayStudio(main, view, apps ? module.applications : module.storefront);
     } else displayStudio(main, view);
     return;
   }

@@ -6,7 +6,7 @@ async function embeddedStyles(view, id) {
   if (!response.ok) throw Error();
   let css = await response.text();
   if (view >= 9) {
-    const extra = await fetch('/shop.css');
+    const extra = await fetch(view >= 20 ? '/apps.css' : '/shop.css');
     if (!extra.ok) throw Error();
     css += await extra.text();
     css = css.replaceAll('/assets/catalog.webp', await dataURL('/assets/catalog.webp'));
@@ -17,7 +17,7 @@ async function embeddedStyles(view, id) {
       file === 'world.svg'
         ? view === 3 && (!id || id === 'mapa')
         : file === 'workspace-courtyard.webp'
-          ? view === 13 || (view === 1 && (!id || id === 'lancamento'))
+          ? view >= 20 || view === 13 || (view === 1 && (!id || id === 'lancamento'))
           : true;
     if (!needed) {
       css = css.replaceAll('url(' + path + ')', 'none');
@@ -96,7 +96,10 @@ export function displayStudio(main, view, renderer = studio) {
         try {
           const css = await embeddedStyles(view, id);
           let bundle = '';
-          if (view >= 9 || parent === root.querySelector('header') || parent.querySelector('[data-chart]')) {
+          if (
+            view < 20 &&
+            (view >= 9 || parent === root.querySelector('header') || parent.querySelector('[data-chart]'))
+          ) {
             const [lib, license] = await Promise.all(
               ['/apexcharts.min.js', '/apex-license.txt'].map(async (path) => {
                 const response = await fetch(path);

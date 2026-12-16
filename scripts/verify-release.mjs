@@ -39,6 +39,7 @@ try {
   run('node', 'scripts/check-menu.mjs');
   run('node', 'scripts/check-studio.mjs');
   run('node', 'scripts/check-shop.mjs');
+  run('node', 'scripts/check-apps.mjs');
   run('node', 'scripts/check-first-paint.mjs');
   run('node', 'scripts/check-audit-cli.mjs');
   run('node', 'scripts/check-guided-parity.mjs');

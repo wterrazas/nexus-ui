@@ -1,5 +1,7 @@
 # Estado atual
 
+Aplicações AV-M020 a AV-M025. Comparação com as seis páginas públicas registrada em [Aplicações](../docs/benchmark/aplicacoes.md). Passaram `node scripts/check-apps.mjs` com seis páginas, 19 cartões, fluxos, tema claro, RTL e tela estreita, `npm test`, `npm run test:browser`, `npm run test:catalog-links` e `npm run sites:build`. As demonstrações são locais. Paridade integral ainda em revisão.
+
 Comércio eletrônico de AV-M009 a AV-M018. As dez rotas têm 83 cartões e dez exportações de página. Em Chromium, `node scripts/check-shop.mjs` executou os 93 trechos sem os controles do portal, conferiu a troca de tema, RTL a 360 px, os tooltips e fluxos de cadastro, prévia, projeto, reembolso, aprovação de vendedor, repasse e moderação. Comparação visual em desktop escuro com as dez páginas do Avava. Fotos, textos, séries, operações financeiras e dados são de demonstração. A revisão de paridade integral permanece aberta.
 
 Validações adicionais deste incremento com sucesso em `npm test`, `npm run test:browser`, `npm run test:catalog-links`, `node scripts/check-studio.mjs`, `python3 governance/check.py` e `npm run sites:build`.

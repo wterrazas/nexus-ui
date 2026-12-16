@@ -11,4 +11,4 @@ description: Use ao criar ou adaptar telas de um projeto consumidor com componen
 
 ### Painéis do catálogo
 
-Nos quatro painéis e nas dez páginas de comércio eletrônico, use o trecho independente do cartão ou da visão. Exclua a camada de documentação de qualquer aplicação consumidora. Nunca importe studio-docs.js nem reproduza elementos [data-portal-only], o diálogo de código ou seus controles de cópia e download. Preserve as exportações de dados do próprio painel. Substitua os dados fictícios e as ações simuladas pela integração do produto.
+Nos quatro painéis, nas dez páginas de comércio eletrônico e nas seis aplicações, use o trecho independente do cartão ou da visão. Exclua a camada de documentação de qualquer aplicação consumidora. Nunca importe studio-docs.js nem reproduza elementos [data-portal-only], o diálogo de código ou seus controles de cópia e download. Preserve as exportações de dados do próprio painel. Substitua os dados fictícios e as ações simuladas pela integração do produto.

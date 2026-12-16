@@ -1,0 +1,134 @@
+import { chromium, expect } from '@playwright/test';
+import { once } from 'node:events';
+import { createProposalServer } from './serve-design-proposal.mjs';
+import manifest from '../docs/design/catalog-navigation.json' with { type: 'json' };
+const server = createProposalServer().listen(0, '127.0.0.1');
+await once(server, 'listening');
+const browser = await chromium.launch();
+const p = await browser.newPage({
+  permissions: ['clipboard-read', 'clipboard-write'],
+  viewport: { width: 1440, height: 960 },
+});
+p.setDefaultTimeout(15000);
+p.on('console', (m) => {
+  if (m.type() === 'error') console.log(m.text().slice(0, 400));
+});
+const errors = [];
+p.on('pageerror', (e) => {
+  errors.push(e.message);
+  console.log(e.stack.slice(0, 350));
+});
+const routes = manifest.entries.filter((x) => x.parent === 'aplicacoes');
+expect(routes).toHaveLength(6);
+const open = async (i) => {
+  await p.goto('http://127.0.0.1:' + server.address().port + routes[i].route);
+  await p.locator('.apps header').waitFor();
+};
+try {
+  for (const [i, route] of routes.entries()) {
+    await open(i);
+    const count = await p.locator('.apps section').count();
+    console.log(i, route.label, count);
+    expect(count).toBe([3, 3, 2, 2, 7, 2][i]);
+    await expect(p.locator('.apps [data-portal-only]')).toHaveCount(count + 1);
+    if (process.env.APP_CAPTURE) await p.locator('.apps').screenshot({ path: '/tmp/nx' + i + '.jpg' });
+    const demo = await browser.newPage();
+    demo.on('pageerror', (e) => errors.push(e.message));
+    await p.bringToFront();
+    for (const [j, trigger] of (await p.locator('.apps [data-portal-only]').all()).entries()) {
+      await trigger.click();
+      const copy = p.locator('.studio-source .btn-primary');
+      await expect(copy).toBeEnabled();
+      if (!j) await copy.click();
+      const code = j
+        ? await p.locator('.studio-source code').textContent()
+        : await p.evaluate(() => navigator.clipboard.readText());
+      expect(code.includes('data-portal-only')).toBe(false);
+      await demo.setContent(code);
+      await expect(demo.locator('.apps section')).toHaveCount(j ? 1 : count);
+      expect(errors).toEqual([]);
+      await p.keyboard.press('Escape');
+    }
+    await demo.close();
+    await p.locator('#quick-theme').click();
+    await p.evaluate(() => (document.documentElement.dir = 'rtl'));
+    await p.setViewportSize({ width: 360, height: 780 });
+    await expect
+      .poll(() => p.locator('.apps').evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeLessThan(2);
+    await p.setViewportSize({ width: 1440, height: 960 });
+    await p.locator('#quick-theme').click();
+    await p.evaluate(() => (document.documentElement.dir = 'ltr'));
+  }
+  const click = (name) => p.locator('.apps').getByRole('button', { name, exact: true }).first().click();
+  const fill = (name, s) =>
+    p
+      .locator('.apps [name=' + name + ']')
+      .last()
+      .fill(s);
+  const submit = () => p.locator('.apps dialog button.active').click();
+  await open(0);
+  await click('Não lidos');
+  await expect(p.locator('#exemplo-entrada .scroll .tile')).toHaveCount(2);
+  await click('✎ Escrever');
+  await fill('to', 'teste@example.org');
+  await fill('subject', 'Teste');
+  await submit();
+  await expect(p.locator('#exemplo-leitura')).toContainText('Teste');
+  await open(1);
+  await click('Grade');
+  await expect(p.locator('.agrid .file')).toHaveCount(15);
+  await click('Restaurar v2');
+  await expect(p.locator('#exemplo-detalhes')).toContainText('v2Atual');
+  await click('Nova pasta');
+  await fill('name', 'Pasta teste');
+  await submit();
+  await expect(p.locator('#exemplo-lista')).toContainText('Pasta teste');
+  await p
+    .locator('[name=upload]')
+    .setInputFiles({ name: 'teste.pdf', mimeType: 'application/pdf', buffer: Buffer.from('teste') });
+  await expect(p.locator('#exemplo-detalhes h2')).toHaveText('teste.pdf');
+  await open(2);
+  await click('Registro do turno');
+  await expect(p.locator('.apps dialog')).toContainText('€952,75');
+  await p.keyboard.press('Escape');
+  await fill('sku', '1054');
+  await click('Adicionar');
+  await click('Suspender');
+  await p.locator('#exemplo-venda').getByText('Retomar').last().click();
+  await click('Cobrar €35,00');
+  await submit();
+  await expect(p.locator('.apps dialog')).toContainText('Recibo');
+  await open(3);
+  await click('Aprovar');
+  await expect(p.locator('.stream')).toContainText('Aprovado');
+  await fill('message', 'Olá, equipe!');
+  await p.locator('[name=message]').press('Enter');
+  await expect(p.locator('.stream')).toContainText('Olá, equipe!');
+  await open(4);
+  await click('Publicadas');
+  await expect(p.locator('.hero')).toContainText('Alcance');
+  await click('+ Nova publicação');
+  await fill('title', 'Campanha');
+  await click('Salvar rascunho');
+  await expect(p.locator('#exemplo-rascunhos strong')).toHaveText('3');
+  await open(5);
+  await click('Semana');
+  await expect(p.locator('.hours')).toContainText('07:00');
+  await click('Mês');
+  await click('+ Novo evento');
+  await fill('title', 'Revisão final');
+  await fill('end', '08:00');
+  await submit();
+  await expect(p.locator('.apps dialog')).toBeVisible();
+  await fill('end', '10:00');
+  await submit();
+  await click('Dia');
+  await expect(p.locator('.cal')).toContainText('Revisão final');
+  const [file] = await Promise.all([p.waitForEvent('download'), click('Exportar .ics')]);
+  expect(file.suggestedFilename()).toBe('agenda.ics');
+  expect(errors).toEqual([]);
+} finally {
+  await browser.close();
+  server.close();
+}

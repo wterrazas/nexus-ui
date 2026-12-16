@@ -1,0 +1,464 @@
+.apps .appgrid,
+.apps .agrid,
+.apps .seven,
+.apps .astack {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  min-width: 0;
+}
+.apps header {
+  grid-column: 1/-1;
+  margin: 12px 0;
+}
+.apps .astack {
+  grid-column: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.apps .astack section {
+  grid-column: auto;
+}
+.apps[data-single] .astack {
+  grid-column: 1/-1;
+}
+.apps .component-example {
+  padding: clamp(13px, 1.55cqw, 22px);
+  border-radius: 21px;
+}
+.apps .arow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-block: 10px;
+  min-width: 0;
+}
+.apps small {
+  display: block;
+  font-size: 12px;
+  color: var(--soft);
+  margin-block: 4px;
+}
+.apps h3 {
+  font-size: 14px;
+  margin: 22px 0 12px;
+}
+.apps button {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.apps .tile,
+.apps .plain {
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.apps .tile {
+  border-radius: 13px;
+  width: 100%;
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+.apps .tile .arow {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.apps .active {
+  background: var(--ink);
+  color: var(--card);
+  --soft: currentColor;
+}
+.apps .picked {
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.apps .unread {
+  border-inline-start: 3px solid var(--accent);
+}
+.apps .scroll,
+.apps .stream {
+  max-height: 68vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.apps .stream {
+  max-height: 53vh;
+}
+.apps article {
+  cursor: auto;
+  padding: 14px;
+  margin: 12px 0;
+  background: var(--wash);
+}
+.apps .stream article {
+  width: fit-content;
+  max-width: 92%;
+  border-radius: 5px 20px 20px;
+}
+.apps p {
+  margin: 14px 0;
+  white-space: pre-wrap;
+}
+.apps textarea,
+.apps input:not([type='checkbox']),
+.apps select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card), black 12%);
+  font: inherit;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px;
+  margin-block: 8px;
+}
+.apps input[type='search'] {
+  border-radius: 30px;
+}
+.apps textarea {
+  resize: vertical;
+  min-height: 82px;
+}
+.apps .grow textarea {
+  min-height: 42px;
+  height: 46px;
+}
+.apps label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--soft);
+  font-size: 13px;
+}
+.apps label.arow {
+  display: flex;
+}
+.apps input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+.apps .drop,
+.apps .clip,
+.apps .preview,
+.apps .empty {
+  position: relative;
+  background: var(--wash);
+  border-radius: 13px;
+  padding: 14px;
+  text-align: center;
+}
+.apps .drop {
+  border: 1px dashed var(--edge);
+}
+.apps .clip input,
+.apps .drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  margin: 0;
+}
+.apps .clip:focus-within,
+.apps .drop:focus-within {
+  outline: 2px solid var(--accent);
+}
+.apps .preview {
+  font-size: 30px;
+  color: var(--accent);
+  padding: 45px 8px;
+}
+.apps .empty {
+  padding: 60px 0;
+  color: var(--soft);
+}
+.apps .file {
+  border-bottom: 1px solid var(--edge);
+  flex-wrap: nowrap;
+}
+.apps .file b {
+  color: var(--accent);
+  font-size: 11px;
+}
+.apps .agrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.apps .agrid .file,
+.apps .agrid .arow {
+  display: block;
+}
+.apps .products {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.apps .products .tile {
+  padding: 0 9px 10px;
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+.apps .products .arow {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.apps .apic {
+  display: block;
+  width: calc(100% + 18px);
+  margin-inline: -9px;
+  aspect-ratio: 1;
+  background: url(/assets/catalog.webp) no-repeat;
+  background-size: 400% 400%;
+}
+.apps .hero {
+  padding: 125px 18px 22px;
+  background:
+    linear-gradient(transparent, #070b15ed),
+    url(/assets/workspace-courtyard.webp) center/cover;
+  border-radius: 20px;
+  color: white;
+  --soft: white;
+}
+.apps .hero h3 {
+  font-size: 23px;
+}
+.apps .hero button {
+  color: white;
+  background: #171a22be;
+}
+.apps .seven {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+.apps .seven button {
+  padding: 6px 3px;
+  border-radius: 12px;
+}
+.apps .cal {
+  overflow: auto;
+}
+.apps .cal .seven {
+  min-width: 630px;
+  gap: 0;
+}
+.apps .day {
+  min-height: 99px;
+  border: 1px solid var(--edge);
+  padding: 4px;
+  text-align: start;
+}
+.apps .event {
+  width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  border-inline-start: 3px solid var(--tone);
+  text-align: start;
+  border-radius: 6px;
+  margin-block: 2px;
+}
+.apps .tone0 {
+  --tone: #85d8e5;
+}
+.apps .tone1 {
+  --tone: #bd9efb;
+}
+.apps .tone2 {
+  --tone: #f18876;
+}
+.apps .tone3 {
+  --tone: #49ca94;
+}
+.apps .tone4 {
+  --tone: #efaf45;
+}
+.apps output:not(:empty) {
+  position: fixed;
+  z-index: 1500;
+  inset: auto 10% 20px auto;
+  background: var(--ink);
+  color: var(--card);
+  padding: 14px;
+  border-radius: 14px;
+}
+.apps dialog {
+  max-height: 90vh;
+  overflow: auto;
+}
+@container (max-width:960px) {
+  .apps .appgrid > .component-example,
+  .apps .astack {
+    grid-column: 1/-1;
+  }
+  .apps .scroll {
+    max-height: 45vh;
+  }
+}
+@container (max-width:540px) {
+  .apps .agrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .apps .tools {
+    margin: 0;
+  }
+  .apps .seven button {
+    font-size: 10px;
+  }
+}
+.studio.apps:not([data-single]) [data-key='calendario'] {
+  grid-area: auto/auto/auto/span 9;
+}
+.apps .file {
+  border-radius: 9px;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  margin: 0;
+}
+.apps .file.picked {
+  background: var(--wash);
+}
+.apps .file .tile {
+  font-size: 13px;
+}
+.apps .file .tile b {
+  padding: 7px 5px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 8px;
+}
+.apps .appgrid {
+  align-items: start;
+}
+.apps .appgrid > section:is([data-key='mensagens'], [data-key='leitura'], [data-key='venda']) {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.apps .stream,
+.apps .empty {
+  flex: 1;
+}
+.apps .products {
+  max-height: 64vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.apps .day button {
+  max-width: 100%;
+}
+.apps .hero {
+  background-image: linear-gradient(transparent, #080a12ed), url(/assets/catalog.webp);
+  background-size:
+    100% 100%,
+    400% auto;
+  background-position:
+    center,
+    66.66% 35%;
+  overflow: hidden;
+}
+.apps .hero small {
+  color: white;
+}
+.apps .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.apps .clip {
+  cursor: pointer;
+}
+.apps .arow .clip {
+  flex: none;
+}
+.apps .inbox {
+  margin-top: auto;
+}
+.apps .event {
+  font-size: 11px;
+}
+.apps .seven .event {
+  text-align: start;
+}
+.apps .cal .seven {
+  min-width: 570px;
+}
+.apps .cal .seven > small {
+  text-transform: uppercase;
+}
+.apps .component-example[data-key='calendario'] h2 {
+  text-transform: capitalize;
+}
+.apps .arow label {
+  flex: 1;
+}
+.apps [data-key='conversas'] .tile small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apps .tile b {
+  font-weight: 600;
+}
+.apps [data-key='pastas'] .tile,
+.apps [data-key='locais'] .tile {
+  font-size: 13px;
+  padding: 8px;
+}
+.apps [data-key='lista'] .tile {
+  min-height: 48px;
+}
+.apps [data-key='lista'] .agrid .tile .arow {
+  display: grid;
+  justify-items: start;
+}
+.apps [data-key='lista'] .agrid .file {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.apps .component-example > .arow:first-of-type {
+  margin-top: 0;
+}
+@container (max-width:960px) {
+  .studio.apps:not([data-single]) [data-key='calendario'] {
+    grid-column: 1/-1;
+  }
+}
+@media print {
+  body:has(.apps dialog[open]) * {
+    visibility: hidden;
+  }
+  .apps dialog[open],
+  .apps dialog[open] * {
+    visibility: visible;
+  }
+  .apps dialog button {
+    display: none;
+  }
+}
+.apps .hours {
+  display: grid;
+  grid-template-columns: 60px repeat(var(--days), minmax(88px, 1fr));
+  gap: 1px;
+}
+.apps .hours > div {
+  min-height: 52px;
+  border: 1px solid var(--edge);
+  min-width: 0;
+}
+.apps .hours .event {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.apps .cal:has(.hours) {
+  max-height: 70vh;
+}
+.apps .hours {
+  align-items: stretch;
+}
+.apps .file .grow {
+  min-width: 0;
+}

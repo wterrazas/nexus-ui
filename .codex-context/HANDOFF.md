@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Aplicações AV-M020 a AV-M025 em `apps/design-proposal/apps.js`. Rode `node scripts/check-apps.mjs`. As seis demonstrações usam estado local de página. Não pressupor integração real entre aplicativos. O comparativo com a referência está em `docs/benchmark/aplicacoes.md`.
+
 Comércio eletrônico AV-M009 a AV-M018 em `apps/design-proposal/shop.js`. Rode `node scripts/check-shop.mjs` e confira as dez rotas nos temas claro e escuro. Use outra aba independente para reiniciar os registros. As fotos são próprias, os dados e as operações são simulados. A paridade integral continua sujeita a revisão.
 
 As quatro visões compartilham registros em memória dentro de cada página. Os nove formulários, ações de fatura e arquivos de demonstração têm testes em scripts/check-studio.mjs. Veja a [revisão atualizada](../docs/design/revisao-paineis-avava.md) antes de retomar a comparação.
