@@ -1,5 +1,7 @@
 # Estado atual
 
+Lista de transações conferida com os três prints e a demonstração pública. Em 1.518 px úteis os indicadores medem 284 × 128 px e o gráfico ocupa 425 px de altura. Verificados os três períodos, filtros, ordenação, seleção, CSV, paginação, detalhe, temas e RTL até 320 px. Passaram 35 testes, governança, Chromium, comércio e catálogo (132 rotas e 937 exemplos). Compilação de 137 rotas e pacote verificados.
+
 Grade de projetos conferida com os três prints e a referência pública. Em 1.518 px úteis, o quadro mede 1.004 px e a lateral 490 px, com resumo de 194 px de altura. Verificados claro, escuro e RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. As capas foram recriadas e os retratos são locais. Sem aceite de equivalência integral.
 
 Grade de produtos revisada com os dois prints e amostras da referência pública. Com 1.518 px úteis a grade exibe quatro colunas, doze cartões iniciais e seis adicionais. Conferidos claro, escuro e RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, teste de estoque após duplicação, test:browser, test:catalog-links, npm test, governança e sites:build. Houve avisos de dimensões SVG inválidas durante a suíte geral. Fotos locais recriadas, sem aceite de equivalência integral.

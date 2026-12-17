@@ -225,6 +225,12 @@ try {
   await submit();
   await expect(p.locator('.shop .tiles')).toContainText('Teste de projeto');
   await open(5);
+  await field('find').fill('emma.l@mail.com');
+  await expect(p.locator('.shop tbody tr').first()).toContainText('Emma Larsen');
+  await field('find').fill('');
+  await click('Próxima página');
+  await expect(p.locator('.shop tbody tr').first()).toContainText('48200');
+  await click('Página anterior');
   await click('7D');
   await expect(p.locator('.shop .apexcharts-bar-area').first()).toBeAttached();
   await click('Último pagamento');

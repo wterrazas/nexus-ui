@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.88 |
+| Versão do documento | 1.89 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Lista de transações
+
+AV-M014 preserva sete cartões exportáveis. Os períodos usam recortes de 90 valores diários por série. A tabela usa 36 transações de demonstração, moeda em euros e paginação compartilhada com produtos. A ordenação preserva o índice original para abrir o detalhe. O redimensionamento dos gráficos acompanha a largura do contêiner e é cancelado ao desmontar.
 
 ## Grade de projetos
 

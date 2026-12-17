@@ -24,7 +24,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     'Categorias|Adicionar produto|Produtos|Produtos|Projetos|Transações|Transação|Vendedores|Vendedor|Avaliações',
   );
   const sub = L(
-    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
+    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Todos os pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
   );
   const groups = L('Vestuário|Calçados|Acessórios|Casa|Beleza|Promoção');
   const brands = L('Atelier Nord|Orbit Goods|Nordwear|Lume Studio|Kiln & Co');
@@ -38,9 +38,68 @@ export function storefront(root, view, only = '', files = [], decorate) {
   const sku = L(
     'SKI-FS-274|BOT-WC-632|SNE-CLS-985|BOO-TB-255|KIT-SM-608|TOP-HT-422|OUT-WO-188|BAG-CT-187|JEW-SR-158|HAT-BH-694|TOP-MC-137|BAG-LB-133|SNE-RK-302|TOP-LS-828|BOT-SD-567|BOO-CB-424|OUT-RS-893|DEC-LT-177',
   );
-  const buyers = L(
-    'Emma Larsen|Sofia Rossi|Max Wagner|Lena Fischer|Noah Becker|Emma Larsen|Liam Schulz|Mia Hoffmann|Jonas Meyer|Sofia Rossi|Marco Silva|Ida Jensen',
-  );
+  function transactionSeed() {
+    const customers = [
+      ['Emma Larsen', 'emma.l@mail.com'],
+      ['Sofia Rossi', 'sofia.r@posta.it'],
+      ['Max Wagner', 'max.w@gmail.com'],
+      ['Lena Fischer', 'lena@fischer.io'],
+      ['Noah Becker', 'noah.b@web.de'],
+      ['Liam Schulz', 'liam@schulz.net'],
+      ['Mia Hoffmann', 'mia.h@icloud.com'],
+      ['Jonas Meyer', 'jm@meyer.de'],
+    ];
+    return [
+      [0, 188, 2, 0, 1, '18 out · 21:00'],
+      [1, 329, 0, 0, 1, '18 out · 19:40'],
+      [2, 89, 0, 2, 0, '18 out · 16:43'],
+      [3, 329, 1, 4, 0, '18 out · 15:46'],
+      [4, 89, 0, 3, 0, '18 out · 12:49'],
+      [0, 329, 0, 1, 1, '18 out · 11:52'],
+      [5, 89, 0, 0, 0, '17 out · 20:55'],
+      [6, 329, 3, 2, 0, '17 out · 19:58'],
+      [7, 89, 0, 4, 0, '17 out · 16:01'],
+      [1, 329, 2, 3, 1, '17 out · 15:04'],
+      [2, 89, 1, 1, 0, '17 out · 12:07'],
+      [3, 329, 0, 0, 0, '17 out · 11:10'],
+      [4, 89, 0, 2, 0, '16 out · 20:13'],
+      [0, 329, 0, 4, 1, '16 out · 19:16'],
+      [5, 89, 0, 3, 0, '16 out · 16:19'],
+      [6, 329, 0, 1, 0, '16 out · 15:22'],
+      [7, 89, 4, 0, 0, '16 out · 12:25'],
+      [1, 329, 1, 2, 1, '16 out · 11:28'],
+      [0, 59, 2, 2, 2, '15 out · 21:08'],
+      [5, 49, 0, 4, 2, '15 out · 18:11'],
+      [6, 59, 0, 3, 2, '15 out · 17:14'],
+      [7, 49, 0, 1, 2, '15 out · 14:17'],
+      [1, 59, 0, 0, 2, '15 out · 13:20'],
+      [2, 49, 0, 2, 2, '15 out · 10:23'],
+      [3, 59, 1, 4, 2, '14 out · 21:26'],
+      [4, 49, 0, 3, 2, '14 out · 18:29'],
+      [0, 59, 0, 1, 2, '14 out · 17:32'],
+      [5, 49, 3, 0, 2, '14 out · 14:35'],
+      [6, 59, 0, 2, 2, '14 out · 13:38'],
+      [7, 49, 2, 4, 2, '14 out · 10:41'],
+      [1, 59, 0, 3, 2, '13 out · 21:44'],
+      [2, 49, 1, 1, 2, '13 out · 18:47'],
+      [3, 59, 4, 0, 2, '13 out · 17:50'],
+      [4, 49, 0, 2, 2, '13 out · 14:53'],
+      [0, 59, 0, 4, 2, '13 out · 13:56'],
+      [1, 188, 0, 4, 1, '13 out · 11:36'],
+    ].map(([customer, amount, status, payment, channel, time], i) => ({
+      id: 48210 - i,
+      name: customers[customer][0],
+      email: customers[customer][1],
+      portrait: [2, 0, 1, 5, 3, 4, 2, 1][customer],
+      amount,
+      status,
+      method: payment % 4,
+      mastercard: payment === 4,
+      channel,
+      time,
+      notes: [],
+    }));
+  }
   const stores = L(
     'Nomad Gear|Maple Audio|Linen Lane|Kiln & Clay|Juniper Kids|Iris Beauty|Harbor Shoes|Gilded Bee|Nordic Thread|Atelier Brun|Lumen Home|Aurora Tech|Fjord Outdoor|Kaya Ceramics|Lume Studio|Forma|Mira|Pique|Brisa|Sable|Oakline|Vertex|Ferro|Orbi',
   );
@@ -128,23 +187,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
       lead: [0, 0, 2, 0, 3, 1, 0, 2, 5, 3, 2, 1][i],
       status: [0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 1, 0][i],
     })),
-    tx: range(36).map((i) => ({
-      id: 48210 - i,
-      name: buyers[i % 12],
-      amount: i % 2 ? 329 : 89,
-      status: [3, 10, 15, 18, 23].includes(i)
-        ? 1
-        : [9, 12, 20, 22].includes(i)
-          ? 2
-          : [7, 27].includes(i)
-            ? 3
-            : [25, 32].includes(i)
-              ? 4
-              : 0,
-      method: [0, 0, 2, 0, 3, 1][i % 6],
-      channel: i % 4 === 1 ? 1 : i % 7 === 4 ? 2 : 0,
-      notes: [],
-    })),
+    tx: transactionSeed(),
     latest: {
       id: 48207,
       name: 'Emma Larsen',
@@ -247,6 +290,11 @@ export function storefront(root, view, only = '', files = [], decorate) {
       ? ';background-image:url(' + url + ');background-size:cover'
       : '') +
     '"></span>';
+  if (!db.tx[0]?.email) db.tx = transactionSeed();
+  const svg = (path) =>
+    '<svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="' +
+    path +
+    '"/></svg>';
   const avatar = (i) =>
     '<i class="face" style="background-position:' + (i % 3) * 50 + '% ' + (i % 6 > 2 ? 100 : 0) + '%"></i>';
   const bar = (pct, c = 'var(--accent)') =>
@@ -530,6 +578,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
         series,
         chart: {
           type: kind,
+          redrawOnWindowResize: false,
+          redrawOnParentResize: false,
           height,
           fontFamily: 'Urbanist Variable, sans-serif',
           foreColor: dark ? '#adb5c6' : '#475569',
@@ -540,10 +590,13 @@ export function storefront(root, view, only = '', files = [], decorate) {
           animations: { enabled: false },
         },
         theme: { mode: dark ? 'dark' : 'light' },
-        colors: [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
+        colors:
+          view === 14
+            ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
+            : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
         dataLabels: { enabled: false },
         grid: { strokeDashArray: 4, borderColor: dark ? '#ffffff15' : '#00000015' },
-        stroke: { width: kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
+        stroke: { width: view === 14 ? 2 : kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
         fill: { opacity: kind === 'area' ? 0.18 : 0.9 },
         plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
         xaxis: {
@@ -566,9 +619,13 @@ export function storefront(root, view, only = '', files = [], decorate) {
             : [],
         },
         yaxis: {
-          max: view === 18 ? 4.7 : target || undefined,
-          min: view === 18 ? 4.3 : undefined,
-          labels: { formatter: (v) => unit + fmt(v, unit || view !== 18 ? 0 : 2) },
+          ...(view === 14 ? { tickAmount: 5 } : {}),
+          max: view === 14 ? 4000 : view === 18 ? 4.7 : target || undefined,
+          min: view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
+          labels: {
+            formatter: (v) =>
+              view === 14 ? unit + fmt(v / 1000, 1) + ' mil' : unit + fmt(v, unit || view !== 18 ? 0 : 2),
+          },
         },
         legend: { position: 'top', horizontalAlign: 'left' },
         tooltip: {
@@ -578,7 +635,20 @@ export function storefront(root, view, only = '', files = [], decorate) {
           y: { formatter: (v) => unit + fmt(v, 2) },
         },
       });
-      charts.push(chart);
+      // Evita redimensionar gráficos removidos durante a troca de tema ou página.
+      let width = el.clientWidth;
+      const resize = new ResizeObserver(() => {
+        if (!el.isConnected || !el.clientWidth || width === el.clientWidth) return;
+        width = el.clientWidth;
+        chart.updateOptions({ chart: { width } }, false, false);
+      });
+      resize.observe(el);
+      charts.push({
+        destroy() {
+          resize.disconnect();
+          chart.destroy();
+        },
+      });
       chart.render();
     });
     return '<div dir="ltr" class="plot" data-chart="' + id + '"></div>';
@@ -1917,10 +1987,6 @@ export function storefront(root, view, only = '', files = [], decorate) {
     const toggle =
       btn('Lista', () => go(11), view === 11 ? 'chosen' : '', 'Lista') +
       btn('Grade', () => go(12), view === 12 ? 'chosen' : '', 'Grade');
-    const svg = (path) =>
-      '<svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="' +
-      path +
-      '"/></svg>';
     const heading = head(
       btn(svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') + 'Exportar CSV', () => exportRows(rows)) +
         btn('Adicionar produto', () => go(10), 'solid', 'Adicionar produto'),
@@ -2069,31 +2135,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
         tools(x),
       ),
     ]);
-    const pages = Math.ceil(rows.length / n);
-    const goto = (i) => {
-      page = i;
-      draw();
-    };
-    const arrow = (step, label) =>
-      btn(step < 0 ? '‹' : '›', () => goto(page + step), 'arrow', label).replace(
-        'type="button"',
-        page + step < 0 || page + step >= pages ? 'type="button" disabled' : 'type="button"',
-      );
-    const footer =
-      '<footer>' +
-      sm('Exibindo ' + ranges) +
-      options(
-        'limit',
-        [10, 25, 50].map((t) => t + ' linhas'),
-        [10, 25, 50].indexOf(limit),
-        'Por página',
-      ) +
-      wrap(
-        arrow(-1, 'Página anterior'),
-        ...range(pages).map((i) => btn(i + 1, () => goto(i), i === page ? 'chosen' : '')),
-        arrow(1, 'Próxima página'),
-      ) +
-      '</footer>';
+    const footer = tableFooter(rows, n, ranges);
     return (
       top +
       card(
@@ -2361,122 +2403,193 @@ export function storefront(root, view, only = '', files = [], decorate) {
       column(4, summary, work, deadlines, team)
     );
   }
-  const method = (x) =>
-    x.method ? methods[x.method] : x.name === 'Lena Fischer' ? 'Mastercard •• 8812' : 'Visa •• 4242';
+  const method = (x) => (x.method ? methods[x.method] : x.mastercard ? 'Mastercard •• 8812' : 'Visa •• 4242');
   const fee = (x) => (x.status === 3 ? 0 : Math.round((x.amount * 0.019 + 0.25) * 100) / 100);
   const net = (x) => ([2, 3].includes(x.status) ? 0 : x.amount - fee(x) - (x.refund || 0));
+  function tableFooter(rows, n, ranges) {
+    const pages = Math.ceil(rows.length / n);
+    const goto = (i) => {
+      page = i;
+      draw();
+    };
+    const arrow = (step, label) =>
+      btn(step < 0 ? '‹' : '›', () => goto(page + step), 'arrow', label).replace(
+        'type="button"',
+        page + step < 0 || page + step >= pages ? 'type="button" disabled' : 'type="button"',
+      );
+    const footer =
+      '<footer>' +
+      sm('Exibindo ' + ranges) +
+      options(
+        'limit',
+        [10, 25, 50].map((t) => t + ' linhas'),
+        [10, 25, 50].indexOf(limit),
+        'Por página',
+      ) +
+      wrap(
+        arrow(-1, 'Página anterior'),
+        ...range(pages).map((i) => btn(i + 1, () => goto(i), i === page ? 'chosen' : '')),
+        arrow(1, 'Próxima página'),
+      ) +
+      '</footer>';
+    return footer;
+  }
   function transactions() {
     const data = db.tx;
     const rows = data.filter(
       (x) =>
-        matches(x.name, x.id) &&
+        matches(x.name, '#TX-' + x.id, x.email) &&
         (!state.filter || x.status === state.filter - 1) &&
         (!state.method || x.method === state.method - 1) &&
         (!state.channel || x.channel === state.channel - 1),
     );
+    const order = state.sort || 0;
+    const value = (x) => (x.status === 2 ? -x.amount : x.amount);
+    rows.sort((a, b) => [b.id - a.id, a.id - b.id, value(b) - value(a), value(a) - value(b)][order]);
+    const sort = (title, key) =>
+      btn(
+        title + '<span>' + (order === key ? '↓' : order === key + 1 ? '↑' : '↕') + '</span>',
+        () => set('sort', order === key ? key + 1 : key),
+        'sort-head',
+        title,
+      );
     const shown = slice(rows, limit);
+    const ranges =
+      (shown.length ? page * limit + 1 : 0) + '–' + (page * limit + shown.length) + ' de ' + rows.length;
     const report = (xs) =>
       csv('transacoes', [
-        ['ID', 'Cliente', 'Método', 'Canal', 'Valor', 'Taxa', 'Líquido', 'Estado'],
+        ['ID', 'Data e hora', 'Cliente', 'E-mail', 'Método', 'Canal', 'Valor', 'Taxa', 'Líquido', 'Estado'],
         ...xs.map((x) => [
           x.id,
+          x.time,
           x.name,
+          x.email,
           method(x),
           channels[x.channel],
-          x.amount,
+          value(x),
           fee(x),
           net(x),
           paymentStates[x.status],
         ]),
       ]);
-    const n = [7, 30, 90][state.period ?? 1],
-      vol = sequence((69200 * n) / 30, n);
+
     state.period ??= 1;
+    const n = [7, 30, 90][state.period];
+    const volumes = [
+      [
+        2080, 2276, 2699, 3013, 3597, 2540, 2037, 1783, 1923, 2302, 2588, 3163, 2123, 1665, 1481, 1705, 2176,
+        2554, 3221, 2272, 1904, 1801, 2090, 2600, 2989, 3642, 2660, 2244, 2080, 2293, 2710, 2996, 3542, 2462,
+        1965, 1739, 1906, 2295, 2566, 3120, 2072, 1634, 1488, 1750, 2234, 2600, 3243, 2282, 1926, 1851, 2163,
+        2672, 3032, 3646, 2638, 2221, 2075, 2303, 2715, 2971, 3481, 2382, 1893, 1697, 1894, 2291, 2548, 3081,
+        2028, 1611, 1506, 1802, 2298, 2648, 3267, 2294, 1949, 1902, 2234, 2738, 3068, 3642, 2609, 2193, 2066,
+        2309, 2713, 2940, 3416, 2300,
+      ],
+      [
+        -183, -173, -173, -157, -144, -224, -155, -114, -100, -92, -228, -240, -136, -87, -59, -150, -165,
+        -163, -167, -91, -168, -137, -134, -135, -120, -320, -202, -144, -108, -92, -238, -228, -227, -128,
+        -79, -153, -145, -147, -133, -125, -182, -124, -95, -91, -89, -229, -246, -146, -100, -74, -190, -203,
+        -194, -190, -106, -195, -158, -147, -141, -119, -306, -181, -121, -88, -76, -202, -194, -197, -105,
+        -64, -133, -137, -147, -138, -131, -202, -148, -122, -116, -110, -270, -277, -167, -114, -83, -203,
+        -206, -188, -178, -92,
+      ],
+      [
+        -52, -55, -63, -69, -80, -60, -51, -46, -49, -56, -61, -72, -52, -44, -40, -44, -53, -61, -73, -55,
+        -48, -46, -52, -61, -69, -81, -63, -55, -52, -56, -63, -69, -79, -59, -49, -45, -48, -56, -61, -71,
+        -51, -43, -40, -45, -54, -61, -74, -55, -49, -47, -53, -63, -70, -81, -62, -54, -51, -56, -64, -68,
+        -78, -57, -48, -44, -48, -56, -60, -71, -51, -43, -41, -46, -56, -62, -74, -56, -49, -48, -54, -64,
+        -70, -81, -62, -54, -51, -56, -64, -68, -77, -56,
+      ],
+    ];
+    const refunds = data.filter((x) => x.status === 2).length;
+    const trend = (t) => svg('M2 19l7-7 4 4 9-10m-6 0h6v6') + t + ' vs. mês anterior';
+    const icons = [
+      'M2 5h20v14H2zM2 10h20M13 15h5',
+      'M6 18l2-15h7q9 0 5 9-2 4-9 4l-1 5H6zM10 12h4q4 0 3-5h-6z',
+      'M3 4h18v14H3zM7 21h10M7 8h10v5H7z',
+      'M14 6l3-4M12 8Q3 4 3 13q3 11 9 7 6 4 9-4-6-4-1-8-3-3-8 0Z',
+    ];
     return (
-      head(sm('Repasses às sextas') + btn('Último pagamento', () => go(15), 'solid')) +
+      head(sm('Repasses às sextas') + btn('Último pagamento', () => go(15), 'solid', 'Último pagamento')) +
       kpis([
-        ['receita', 'Receita · 30 dias', '€69,2 mil', '↑ 12% sobre o mês anterior'],
-        ['transacoes', 'Transações', '648', '↑ 8% no mês'],
-        ['valor-medio', 'Pedido médio', '€138,11', '↑ 3% no mês'],
+        ['receita', 'Receita · 30 dias', '€69,2 mil', trend('12%')],
+        ['transacoes', 'Transações', '648', trend('8%')],
+        ['valor-medio', 'Pedido médio', '€138,11', trend('3%')],
         [
           'reembolsos',
           'Reembolsos',
-          data.filter((x) => x.status === 2).length +
-            ' · ' +
-            fmt((100 * data.filter((x) => x.status === 2).length) / 36) +
-            '%',
-          '↑ 1 ponto',
+          refunds + ' · ' + fmt((100 * refunds) / data.length) + '%',
+          trend('1 pt'),
         ],
-        ['repasse', 'Repasse pendente', '€2,9 mil', 'Sexta, 23 out'],
+        [
+          'repasse',
+          'Repasse pendente',
+          '€2,9 mil',
+          svg('M2 9l10-6 10 6zM5 11v7m5-7v7m4-7v7m5-7v7M2 21h20') + 'Chega sex., 23 out',
+        ],
       ]) +
       card(
         'volume',
         'Volume',
-        line(sm('Diário · últimos ' + n + ' dias'), tabs('period', ['7D', '30D', '90D'])) +
+        sm('Diário · últimos ' + n + ' dias') +
+          '<div class="views">' +
+          tabs('period', ['7D', '30D', '90D']) +
+          '</div>' +
           graph(
-            [
-              { name: 'Pagos', data: vol },
-              { name: 'Reembolsos', data: vol.map((v, i) => (i % 5 ? 0 : -Math.round(v * 0.18))) },
-              { name: 'Taxas', data: vol.map((v) => -Math.round(v * 0.019)) },
-            ],
-            dates(n),
+            ['Pagos', 'Reembolsos', 'Taxas'].map((name, i) => ({ name, data: volumes[i].slice(-n) })),
+            dates(n).map((d) => d.replace(' de ', ' ').replace('.', '')),
+            'bar',
+            305,
           ),
       ) +
       card(
         'lista',
         'Transações',
-        line(
-          sm(rows.length + ' registros'),
-          btn('Exportar CSV', () => report(rows)),
-        ) +
+        sm(ranges + ' transações') +
+          '<div class="views">' +
+          btn(svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') + 'Exportar CSV', () => report(rows)) +
+          '</div>' +
           wrap(
-            search('ID ou cliente'),
+            search('Buscar ID, cliente ou e-mail'),
             tabs('filter', [
               'Todas ' + data.length,
-              ...paymentStates.map((t, i) => t + ' ' + data.filter((x) => x.status === i).length),
+              ...L('Pagas|Pendentes|Reembolsadas|Falhas|Em disputa').map(
+                (t, i) => t + ' ' + data.filter((x) => x.status === i).length,
+              ),
             ]),
             options('method', ['Todos os métodos', ...methods], state.method, 'Método'),
             options('channel', ['Todos os canais', ...channels], state.channel, 'Canal'),
           ) +
-          selectAll(shown) +
           bulk([
             ['Exportar seleção', report],
             ['Marcar para revisão', (xs) => xs.forEach((x) => (x.flag = true))],
           ]) +
           table(
-            'ID · Hora|Cliente|Método|Canal|Valor|Taxa|Líquido|Estado',
-            shown.map((x) => {
-              const i = data.indexOf(x);
-              return [
-                wrap(
-                  pick(x, x.id),
-                  btn('#TX-' + x.id + (x.flag ? ' ⚑' : ''), () => go(15, i), 'plain'),
-                ) +
-                  sm(
-                    18 -
-                      Math.floor(i / 6) +
-                      ' out · ' +
-                      [21, 18, 16, 15, 12, 11][i % 6] +
-                      ':' +
-                      String((i * 3) % 60).padStart(2, '0'),
-                  ),
-                wrap(avatar(i), x.name),
-                method(x),
-                channels[x.channel],
-                eur(x.amount),
-                eur(fee(x)),
-                eur(net(x)),
-                tag(paymentStates[x.status], x.status),
-              ];
-            }),
+            [
+              selectAll(shown)
+                .replace('Selecionar exibidos', '')
+                .replace('type="checkbox"', 'type="checkbox" aria-label="Selecionar página"'),
+              sort('ID · Hora', 0),
+              'Cliente',
+              'Método',
+              'Canal',
+              sort('Valor', 2),
+              'Taxa',
+              'Líquido',
+              'Estado',
+            ].join('|'),
+            shown.map((x) => [
+              pick(x, x.id),
+              btn('#TX-' + x.id + (x.flag ? ' ⚑' : ''), () => go(15, data.indexOf(x)), 'plain') + sm(x.time),
+              wrap(avatar(x.portrait), '<div>' + x.name + sm(x.email) + '</div>'),
+              svg(icons[x.method]) + method(x),
+              channels[x.channel],
+              (value(x) < 0 ? '−' : '') + eur(x.amount),
+              x.status === 3 ? '—' : eur(fee(x)),
+              eur(net(x)),
+              tag(paymentStates[x.status], x.status),
+            ]),
           ) +
-          options(
-            'limit',
-            ['10 linhas', '25 linhas', '50 linhas'],
-            [10, 25, 50].indexOf(limit),
-            'Por página',
-          ) +
-          pager(rows, limit),
+          tableFooter(rows, limit, ranges),
       )
     );
   }
@@ -2514,7 +2627,10 @@ export function storefront(root, view, only = '', files = [], decorate) {
     const payment = card(
       'pagamento',
       'Pagamento #' + id,
-      line(tag(paymentStates[x.status], x.status), sm('18 out · 14:32 · ' + channels[x.channel])) +
+      line(
+        tag(paymentStates[x.status], x.status),
+        sm((x.time || '18 out · 14:32') + ' · ' + channels[x.channel]),
+      ) +
         line(big(eur(x.amount)), method(x) + ' · ' + x.name) +
         wrap(
           btn('Reenviar recibo', () => {
@@ -3314,11 +3430,13 @@ export function storefront(root, view, only = '', files = [], decorate) {
               ? 'product-list product-grid'
               : view === 13
                 ? 'product-list projects-board'
-                : '') +
+                : view === 14
+                  ? 'product-list transaction-list'
+                  : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
-    if (view === 11 || view === 12) {
+    if ([11, 12, 14].includes(view)) {
       const master = $('thead input, [data-key=grade] > .tick input');
       if (master) master.indeterminate = !master.checked && !!$('tbody input:checked,.tiles input:checked');
     }

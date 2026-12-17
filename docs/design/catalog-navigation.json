@@ -107,7 +107,7 @@
     },
     {
       "id": "relatorios.comercio.transacoes",
-      "label": "Transações",
+      "label": "Lista de transações",
       "source": "AV-M014",
       "parent": "relatorios.comercio",
       "type": "page",

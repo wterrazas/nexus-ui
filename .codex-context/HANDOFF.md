@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Lista de transações usa AV-M014 em /catalogo/relatorios/comercio/transacoes. Manter sete cartões, séries diárias de 90 dias, tabela paginada e vínculo pelo índice original com AV-M015. Os retratos são locais.
+
 Grade de projetos usa AV-M013 em /catalogo/relatorios/comercio/grade-de-projetos. Manter os cinco cartões de projectsPage e a exportação das capas em studio-docs.js. Revalidar com node scripts/check-shop.mjs. A busca parcial Orbi inclui também Orbit.
 
 Grade de produtos usa AV-M012 em /catalogo/relatorios/comercio/grade-de-produtos. Preservar as seis chaves, os indicadores compartilhados com a lista e a exportação das fotos em studio-docs.js. Revalidar destaque, tamanhos, seleção, prévia rápida e carregamento com node scripts/check-shop.mjs.

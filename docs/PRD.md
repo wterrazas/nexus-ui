@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.70 |
+| Versão do documento | 1.71 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de transações
+
+A lista reúne cinco indicadores, volume diário de pagamentos, reembolsos e taxas em 7, 30 ou 90 dias e uma tabela pesquisável por ID, cliente ou e-mail. Permite filtrar por estado, método e canal, ordenar por hora ou valor, abrir detalhes e exportar a seleção ou os resultados em CSV.
 
 ## Grade de projetos
 

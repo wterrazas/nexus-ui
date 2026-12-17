@@ -2392,3 +2392,130 @@
     width: 100%;
   }
 }
+.shop .transaction-list {
+  & header button.solid:before,
+  & .views button:is(:first-child, :last-child):before {
+    content: none;
+  }
+  & header button.solid:after {
+    content: '→';
+    font-size: 17px;
+  }
+  & header .tools small,
+  & [data-key='lista'] .views button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 25px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  & header .tools small:before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #56d895;
+    box-shadow: 0 0 9px #56d895;
+    border-radius: 50%;
+  }
+  & section.kpi {
+    min-height: 127px;
+  }
+  & .kpi:not([data-key='repasse']) small {
+    color: var(--positive);
+  }
+  & [data-key='reembolsos'] svg {
+    transform: scaleY(-1);
+  }
+  & [data-key='volume'] {
+    min-height: 425px;
+  }
+  & .plot {
+    margin-top: 26px;
+  }
+  & .apexcharts-legend-marker {
+    border-radius: 0 !important;
+  }
+  & [data-key='lista'] .views button {
+    padding: 5px 10px;
+  }
+  & [data-key='lista'] .views {
+    top: 25px;
+  }
+  & [data-f='method'] {
+    margin-inline-start: auto;
+  }
+  & .sheet table {
+    min-width: 1110px;
+  }
+  & .sheet td {
+    height: 67px;
+  }
+  & .sheet td small {
+    display: block;
+    margin: 2px 0 0;
+  }
+  & .sheet td:nth-child(2) {
+    width: 11%;
+  }
+  & .sheet td:nth-child(3) {
+    width: 21%;
+  }
+  & .sheet td:nth-child(4) {
+    width: 17%;
+  }
+  & .sheet td:nth-child(7) {
+    color: var(--soft);
+    width: 6.6%;
+  }
+  & .sheet td:nth-child(8) {
+    width: 8.3%;
+  }
+  & .sheet td:nth-child(9) {
+    width: 10%;
+  }
+  & .sheet :is(th, td):nth-child(n + 6):nth-child(-n + 8) {
+    text-align: end;
+  }
+  & .face {
+    width: 32px;
+    height: 32px;
+    margin: 0;
+  }
+  & td .wrap {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  & td svg {
+    width: 14px;
+    vertical-align: middle;
+    margin-inline-end: 5px;
+    color: var(--soft);
+  }
+  & td .plain {
+    color: var(--link, #168699);
+  }
+  & td .t2 {
+    background: var(--wash);
+    color: var(--ink);
+  }
+  & td .t3 {
+    background: #fd89652b;
+    color: var(--negative);
+  }
+  & td .t1 {
+    background: #ffb45333;
+    color: var(--warning);
+  }
+}
+@container (max-width:800px) {
+  .shop .transaction-list [data-key='lista'] .views {
+    position: static;
+    margin-top: 12px;
+  }
+  .shop .transaction-list [data-f='method'] {
+    margin-inline-start: 0;
+  }
+}
