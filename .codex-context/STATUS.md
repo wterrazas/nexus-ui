@@ -1,5 +1,7 @@
 # Estado atual
 
+Grade de projetos conferida com os três prints e a referência pública. Em 1.518 px úteis, o quadro mede 1.004 px e a lateral 490 px, com resumo de 194 px de altura. Verificados claro, escuro e RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. As capas foram recriadas e os retratos são locais. Sem aceite de equivalência integral.
+
 Grade de produtos revisada com os dois prints e amostras da referência pública. Com 1.518 px úteis a grade exibe quatro colunas, doze cartões iniciais e seis adicionais. Conferidos claro, escuro e RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, teste de estoque após duplicação, test:browser, test:catalog-links, npm test, governança e sites:build. Houve avisos de dimensões SVG inválidas durante a suíte geral. Fotos locais recriadas, sem aceite de equivalência integral.
 
 Lista de produtos revisada pelos dois prints e pela referência pública. Com 1.518 px úteis, cinco indicadores de 178 px de altura e tabela com dez linhas de 69 px. Conferidos temas claro e escuro, RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. Miniaturas locais e cálculo da margem pelos ativos são aproximações sem aceite de equivalência integral.

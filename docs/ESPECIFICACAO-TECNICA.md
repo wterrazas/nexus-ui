@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.87 |
+| Versão do documento | 1.88 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Grade de projetos
+
+AV-M013 usa projectsPage em shop.js, com cinco cartões e nove projetos por página. Filtros afetam apenas o quadro. O resumo, as entregas e os totais por tipo derivam da sessão de demonstração. A disponibilidade usa horas semanais de exemplo. studio-docs.js incorpora project-covers.webp nas exportações. check-shop cobre paginação, modos de exibição, filtros, conclusão e criação.
 
 ## Grade de produtos
 

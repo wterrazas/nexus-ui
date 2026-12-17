@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.69 |
+| Versão do documento | 1.70 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Grade de projetos
+
+Em Comércio eletrônico, a Grade de projetos reúne o quadro paginado, resumo, trabalhos por tipo, próximas entregas e disponibilidade da equipe. Permitir alternar a visualização, filtrar por tipo ou estado, buscar por projeto ou cliente, criar projetos e atualizar o andamento.
 
 ## Grade de produtos
 

@@ -24,7 +24,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     'Categorias|Adicionar produto|Produtos|Produtos|Projetos|Transações|Transação|Vendedores|Vendedor|Avaliações',
   );
   const sub = L(
-    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Do briefing à entrega|Pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
+    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
   );
   const groups = L('Vestuário|Calçados|Acessórios|Casa|Beleza|Promoção');
   const brands = L('Atelier Nord|Orbit Goods|Nordwear|Lume Studio|Kiln & Co');
@@ -101,17 +101,32 @@ export function storefront(root, view, only = '', files = [], decorate) {
       status: i < 14 ? 0 : i === 14 ? 2 : 1,
     })),
     projects: L(
-      'Atelier — Direção de marca|Lume — Campanha de produto|Nova — Redesign do site|Orbi — Identidade visual|Kiln — Sistema de embalagens|Halden — Relatório anual|Forma — Tipografia|Pique — Kit social|Mira — Projeto editorial|Sable — Identidade|Vale — Aplicativo|Ondo — Campanha',
+      'Atelier — Direção de marca|Lume — Campanha de produto|Nova — Reformulação do site|Orbi — Identidade visual|Kiln — Sistema de embalagens|Halden — Relatório anual|Forma — Amostra tipográfica|Pique — Kit para redes sociais|Mira — Projeto editorial|Tessel — Interface do aplicativo|Orbit — Campanha|Nord — Sinalização de loja',
     ).map((name, i) => ({
       name,
       client: L(
-        'Atelier Co.|Lume Studio|Nova Agency|Orbi Labs|Kiln & Co|Halden|Forma Type|Pique|Mira Mag|Sable|Vale|Ondo',
+        'Atelier Co.|Lume Studio|Nova Agency|Orbi Labs|Kiln & Co|Halden|Forma Type|Pique|Mira Mag|Tessel|Orbit Goods|Nordwear',
       )[i],
-      type: [0, 1, 2, 0, 4, 3, 0, 1, 3, 0, 2, 1][i],
-      progress: [87, 64, 42, 96, 31, 100, 78, 55, 100, 50, 70, 91][i],
-      due: '2026-' + L('10-29|11-02|11-07|10-25|11-15|10-05|11-11|11-19|09-27|11-20|11-28|11-23')[i],
-      lead: i % 6,
-      status: [0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 0, 1][i],
+      type: [0, 1, 2, 0, 4, 3, 0, 1, 3, 2, 1, 0][i],
+      progress: [87, 64, 42, 96, 31, 100, 78, 55, 100, 23, 70, 12][i],
+      due: '2026-' + L('10-29|11-02|11-07|10-25|11-15|10-05|11-11|11-19|09-27|11-25|11-23|12-03')[i],
+      cover: i,
+      team: [
+        [0, 1, 2],
+        [0, 1, 2],
+        [2, 1, 3],
+        [0, 1, 2],
+        [3, 2],
+        [1, 0],
+        [0],
+        [2, 3],
+        [5],
+        [3, 4],
+        [2, 4],
+        [1, 0],
+      ][i],
+      lead: [0, 0, 2, 0, 3, 1, 0, 2, 5, 3, 2, 1][i],
+      status: [0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 1, 0][i],
     })),
     tx: range(36).map((i) => ({
       id: 48210 - i,
@@ -2099,13 +2114,25 @@ export function storefront(root, view, only = '', files = [], decorate) {
   }
   function projectsPage() {
     const data = db.projects;
+    const roles = L(
+      'Designer de marca|Designer de marca|Produtora|Desenvolvedor|Líder digital|Gerente do estúdio',
+    );
     const edit = (x) =>
       modal(
         x ? 'Editar projeto' : 'Novo projeto',
-        field('Cliente', input('client', x?.client, 'Cliente', 'text', 'required')) +
+        (x ? '' : sm('O projeto começa em andamento com 0% e abre na primeira página.')) +
+          field('Cliente', input('client', x?.client, 'Cliente', 'text', 'required')) +
           field('Projeto', input('name', x?.name, 'Projeto', 'text', 'required')) +
           field('Tipo', options('type', types, x?.type, 'Tipo')) +
-          field('Responsável', options('lead', people, x?.lead, 'Responsável')) +
+          field(
+            'Responsável',
+            options(
+              'lead',
+              people.map((p, i) => p + ' · ' + roles[i]),
+              x?.lead,
+              'Responsável',
+            ),
+          ) +
           field('Prazo', input('due', x?.due, 'Prazo', 'date', 'required')) +
           (x
             ? field('Progresso', input('progress', x.progress, 'Progresso', 'number', 'min="0" max="100"')) +
@@ -2119,12 +2146,14 @@ export function storefront(root, view, only = '', files = [], decorate) {
             progress: +v.progress || 0,
             status: +v.status || 0,
           };
+          if (obj.status === 2) obj.progress = 100;
           if (x) Object.assign(x, obj);
           else data.unshift(obj);
           state = {};
           page = 0;
           done('Projeto salvo.');
         },
+        x ? 'Salvar' : 'Adicionar projeto',
       );
     const rows = data.filter(
         (x) =>
@@ -2134,122 +2163,202 @@ export function storefront(root, view, only = '', files = [], decorate) {
       ),
       shown = slice(rows, 9);
     const counts = projectStates.map((_, i) => data.filter((x) => x.status === i).length);
-    const date = (x) => new Date(x.due + 'T12:00:00').toLocaleDateString('pt-BR');
-    const item = (x) =>
-      '<article><div class="project-photo p' +
-      (data.indexOf(x) % 6) +
-      '">' +
-      pic([11, 0, 6, 9, 4, 5, 1, 7, 10, 12, 13, 8][data.indexOf(x) % 12]) +
-      '</div>' +
-      line(
-        btn(E(x.name), () => edit(x), 'plain'),
-        tag(types[x.type]),
-      ) +
-      sm('Cliente · ' + E(x.client)) +
-      bar(x.progress) +
-      line(avatar(x.lead), x.progress + '%', sm(date(x))) +
-      tag(projectStates[x.status], x.status) +
-      '</article>';
+    const active = counts[0] + counts[1];
+    const pad = (n) => String(n).padStart(2, '0');
+    const months = L('jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez');
+    const date = (x) => {
+      const [year, m, d] = x.due.split('-');
+      return Number(d) + ' ' + months[m - 1] + ' ' + year;
+    };
+    const dateTile = (x) =>
+      '<span class="date-tile">' + sm(months[+x.due.slice(5, 7) - 1]) + big(+x.due.slice(8)) + '</span>';
+    const colors = ['#93dce9', '#ffb757', '#55d594'];
+    const photos = [1, 4, 0, 3, 2, 5];
+    const face = (i) => '<span title="' + people[i] + '">' + avatar(photos[i]) + '</span>';
+    const status = (x, index) => {
+      if (x.status === index) return;
+      if (index === 2) {
+        x.previous = x.progress;
+        x.progress = 100;
+      } else if (x.status === 2) x.progress = x.previous ?? 0;
+      x.status = index;
+      done('Estado do projeto atualizado.');
+    };
+    const item = (x) => {
+      const team = [x.lead, ...(x.team || []).filter((i) => i !== x.lead)];
+      const cover = x.cover ?? x.type;
+      const strip = Math.floor(cover / 2);
+      const offset = [18, 254, 473, 694, 909, 1099][strip];
+      const height = [209, 209, 209, 209, 186, 154][strip];
+      const image =
+        '<div class="portfolio" style="background-size:200% ' +
+        (1254 / height) * 100 +
+        '%;background-position:' +
+        (cover % 2) * 100 +
+        '% ' +
+        (offset / (1254 - height)) * 100 +
+        '%"></div>';
+      return (
+        '<article>' +
+        image +
+        '<div class="project-body">' +
+        '<div class="project-title">' +
+        btn(E(x.name), () => edit(x), 'plain') +
+        menu(
+          '···',
+          ['Em andamento', 'Enviar para revisão', 'Marcar como concluído'].map((t, i) => [
+            t,
+            () => status(x, i),
+          ]),
+          'Ações de ' + x.name,
+        ) +
+        '</div>' +
+        '<div class="client">' +
+        tag(types[x.type]) +
+        ' ' +
+        sm('Cliente ' + E(x.client)) +
+        '</div>' +
+        '<div class="progress-row">' +
+        bar(x.progress, colors[x.status]) +
+        sm(x.progress + '%') +
+        '</div>' +
+        '<div class="owners"><div>' +
+        team.map(face).join('') +
+        '</div>' +
+        sm((x.status === 2 ? 'Entregue em ' : 'Prazo ') + date(x)) +
+        '</div>' +
+        tag(projectStates[x.status], x.status) +
+        '</div></article>'
+      );
+    };
+    const pages = Math.ceil(rows.length / 9);
+    const jumpPage = (i) => {
+      if (i < 0 || i >= pages) return;
+      page = i;
+      draw();
+    };
+    const arrow = (step, title) =>
+      btn(step < 0 ? '‹' : '›', () => jumpPage(page + step), 'arrow', title).replace(
+        'type="button"',
+        page + step < 0 || page + step >= pages ? 'type="button" disabled' : 'type="button"',
+      );
+    const span = (shown.length ? page * 9 + 1 : 0) + '–' + (page * 9 + shown.length) + ' de ' + rows.length;
+    const viewMode = (value) => {
+      grid = value;
+      page = 0;
+      draw();
+    };
+    const filters = wrap(
+      tabs('filter', [
+        'Todos ' + data.length,
+        'Em andamento ' + counts[0],
+        'Em revisão ' + counts[1],
+        'Concluídos ' + counts[2],
+      ]),
+      options('type', ['Todos os tipos', ...types], state.type, 'Tipo de trabalho'),
+      search('Buscar projetos'),
+    );
+    const board = card(
+      'quadro',
+      'Quadro de projetos',
+      sm('Exibindo ' + span + ' projetos') +
+        '<div class="views"><div>' +
+        btn('Grade', () => viewMode(true), grid ? 'chosen' : '', 'Grade') +
+        btn('Lista', () => viewMode(false), grid ? '' : 'chosen', 'Lista') +
+        '</div></div>' +
+        filters +
+        '<div class="tiles ' +
+        (grid ? '' : 'compact-projects') +
+        '">' +
+        (shown.map(item).join('') || sm('Nenhum projeto encontrado.')) +
+        '</div>' +
+        '<footer>' +
+        sm('Projetos ' + span) +
+        wrap(
+          arrow(-1, 'Página anterior'),
+          ...range(pages).map((i) => btn(i + 1, () => jumpPage(i), i === page ? 'chosen' : '')),
+          arrow(1, 'Próxima página'),
+        ) +
+        '</footer>',
+    );
+    const link = (label, url) => '<a class="side-action" href="/catalogo/' + url + '">' + label + ' →</a>';
+    const filterType = (i) => {
+      state.type = i;
+      state.filter = 0;
+      state.find = '';
+      page = 0;
+      draw();
+      if (only) jump('quadro');
+    };
+    const summary = card(
+      'resumo',
+      'Resumo dos projetos',
+      '<div class="active-total">' +
+        big(active) +
+        ' ativos</div>' +
+        wrap(
+          ...counts.map(
+            (n, i) => '<div>' + big(pad(n)) + sm(['Em andamento', 'Em revisão', 'Concluídos'][i]) + '</div>',
+          ),
+        ),
+    );
+    const work = card(
+      'tipos',
+      'Trabalho por tipo',
+      btn('Ver todos →', () => filterType(0), 'side-action', 'Ver todos') +
+        sm(active + ' em aberto · escolha um tipo para filtrar o quadro') +
+        types
+          .map((t, i) => {
+            const group = data.filter((x) => x.type === i),
+              delivered = group.filter((x) => x.status === 2).length;
+            return btn(
+              '<span>' +
+                t +
+                sm(group.length - delivered + ' em aberto · ' + delivered + ' entregues') +
+                '</span><span>' +
+                pad(group.length) +
+                '</span>',
+              () => filterType(i + 1),
+              'type-row' + (state.type === i + 1 ? ' selected' : ''),
+              t,
+            );
+          })
+          .join(''),
+    );
+    const deadlines = card(
+      'prazos',
+      'Próximas entregas',
+      link('Calendário', 'aplicacoes/agenda') +
+        (data
+          .filter((x) => x.status !== 2)
+          .sort((a, b) => a.due.localeCompare(b.due))
+          .slice(0, 3)
+          .map((x) => line(dateTile(x), '<div>' + E(x.name) + sm('Cliente ' + E(x.client)) + '</div>'))
+          .join('') || sm('Nenhuma entrega pendente.')),
+    );
+    const team = card(
+      'equipe',
+      'Disponibilidade da equipe',
+      link('Equipe', 'paginas/usuarios/equipes') +
+        people
+          .map((person, i) => {
+            const hours = [32, 28, 40, 26, 34, 18][i];
+            return line(
+              face(i),
+              '<div class="grow">' +
+                person +
+                sm(roles[i]) +
+                bar(hours * 2.5, hours === 40 ? '#f78869' : hours >= 34 ? colors[1] : colors[0]) +
+                '</div>',
+              sm(hours + 'h / 40h'),
+            );
+          })
+          .join(''),
+    );
     return (
-      head(btn('Novo projeto', () => edit(null), 'solid')) +
-      column(
-        8,
-        card(
-          'quadro',
-          'Quadro de projetos',
-          line(
-            sm(shown.length + ' de ' + rows.length + ' projetos'),
-            wrap(
-              btn(
-                'Grade',
-                () => {
-                  grid = true;
-                  draw();
-                },
-                grid ? 'chosen' : '',
-              ),
-              btn(
-                'Lista',
-                () => {
-                  grid = false;
-                  draw();
-                },
-                !grid ? 'chosen' : '',
-              ),
-            ),
-          ) +
-            tabs('filter', ['Todos ' + data.length, ...projectStates.map((s, i) => s + ' ' + counts[i])]) +
-            wrap(
-              options('type', ['Todos os tipos', ...types], state.type, 'Tipo de trabalho'),
-              search('Buscar projetos'),
-            ) +
-            (grid
-              ? '<div class="tiles three">' + shown.map(item).join('') + '</div>'
-              : table(
-                  'Projeto|Tipo|Prazo|Progresso|Estado',
-                  shown.map((x) => [
-                    btn(E(x.name), () => edit(x)),
-                    types[x.type],
-                    date(x),
-                    x.progress + '%',
-                    tag(projectStates[x.status], x.status),
-                  ]),
-                )) +
-            pager(rows, 9),
-        ),
-      ) +
-      column(
-        4,
-        card(
-          'resumo',
-          'Resumo dos projetos',
-          big(counts[0] + counts[1] + ' ativos') +
-            wrap(...counts.map((c, i) => sm(projectStates[i] + ' · ' + c))),
-          12,
-          'silver',
-        ),
-        card(
-          'tipos',
-          'Trabalho por tipo',
-          btn('Ver todos', () => set('type', 0)) +
-            types
-              .map((t, i) =>
-                line(
-                  btn(t, () => set('type', i + 1), 'plain'),
-                  data.filter((x) => x.type === i).length,
-                ),
-              )
-              .join(''),
-        ),
-        card(
-          'prazos',
-          'Próximas entregas',
-          data
-            .filter((x) => x.status !== 2)
-            .sort((x, y) => x.due.localeCompare(y.due))
-            .slice(0, 3)
-            .map((x) =>
-              line(
-                sm(date(x)),
-                btn(E(x.name), () => edit(x), 'plain'),
-              ),
-            )
-            .join(''),
-        ),
-        card(
-          'equipe',
-          'Disponibilidade da equipe',
-          people
-            .map((p, i) =>
-              line(
-                avatar(i),
-                '<div class="grow">' + p + bar([80, 70, 100, 65, 85, 45][i]) + '</div>',
-                [32, 28, 40, 26, 34, 18][i] + 'h / 40h',
-              ),
-            )
-            .join(''),
-        ),
-      )
+      head(btn('Novo projeto', () => edit(null), 'solid', 'Novo projeto')) +
+      column(8, board) +
+      column(4, summary, work, deadlines, team)
     );
   }
   const method = (x) =>
@@ -3203,7 +3312,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
             ? 'product-list'
             : view === 12
               ? 'product-list product-grid'
-              : '') +
+              : view === 13
+                ? 'product-list projects-board'
+                : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
