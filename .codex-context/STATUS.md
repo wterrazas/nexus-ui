@@ -1,5 +1,7 @@
 # Estado atual
 
+Calendário verificado nos temas claro e escuro. Em 1.518 px úteis os filtros medem 254 px e a agenda 1.241 px. RTL sem transbordamento da página em 1.440, 390 e 320 px. Testados os quatro modos, filtros, navegação, validação de horário, criação e download .ics. Passaram aplicações, navegador e vínculos do catálogo. Testes unitários, governança e build estático passaram.
+
 Publicações conferida nos temas claro e escuro. Em 1.518 px úteis a linha do tempo mede 1.004 px e a lateral 490 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram testes unitários, aplicações, navegador, vínculos, governança e build. Conferidos filtro por canal, aprovação, pedido de ajustes e criação de rascunho.
 
 Conversas conferida em claro e escuro. Em 1.518 px úteis a lista mede 319 px e o histórico 1.175 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram os testes de aplicações, navegador e vínculos do catálogo, incluindo desafixar, alternar canais, contagem, rascunho, aprovação e envio por Enter. Testes unitários, governança e build estático passaram.

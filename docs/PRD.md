@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.80 |
+| Versão do documento | 1.81 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Calendário
+
+A Agenda reúne calendários por categoria, próximos compromissos e disponibilidade da equipe. Permite navegar por mês, semana, dia e lista, filtrar eventos, alterar datas por arraste, criar eventos de vários dias e exportar os calendários selecionados em formato iCalendar.
 
 ## Publicações
 

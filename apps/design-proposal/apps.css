@@ -2333,3 +2333,296 @@
     padding: 16px;
   }
 }
+.studio.apps .appgrid.planner {
+  --pad: clamp(14px, 1.6cqw, 24px);
+  grid-template-columns: clamp(230px, 16.7cqw, 256px) minmax(0, 1fr);
+  gap: var(--pad);
+  font-weight: 450;
+  font-size: 15px;
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & header {
+    margin: 0 8px 2px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 16px;
+  }
+  & header button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+  & .component-example {
+    grid-column: auto;
+    height: max(690px, calc(100dvh - 180px));
+    border-radius: 26px;
+    padding: 18px var(--pad) 22px;
+    background: linear-gradient(transparent, var(--wash)), var(--card);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & small {
+    font-size: 13px;
+    margin: 0;
+  }
+  & .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  & [data-key='filtros'] h2,
+  & h3,
+  & .seven > small {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    color: var(--soft);
+    text-transform: uppercase;
+    margin: 0;
+  }
+  & [data-key='filtros'] h2 {
+    margin: 2px 0 10px;
+  }
+  & h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 24px 0 10px;
+  }
+  & h3 small {
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: 450;
+  }
+  & label.arow {
+    margin: 0;
+    min-height: 34px;
+    color: var(--ink);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  & input[type='checkbox'] {
+    margin: 0;
+    width: 15px;
+    height: 15px;
+    accent-color: #91ddec;
+    cursor: pointer;
+  }
+  & .calendarDot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--tone);
+    border-radius: 50%;
+    flex: none;
+  }
+  & .tile,
+  & [data-key='filtros'] > div.arow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    padding: 12px 0;
+    margin: 0;
+    border-radius: 0;
+  }
+  & .tile + .tile,
+  & [data-key='filtros'] > div.arow + div.arow {
+    border-top: 1px solid var(--edge);
+  }
+  & .face {
+    position: relative;
+    margin: 0;
+  }
+  & .face:after {
+    position: absolute;
+    content: '';
+    bottom: 0;
+    right: 0;
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--card);
+    background: #54d896;
+    border-radius: 50%;
+  }
+  & [data-key='filtros'] > div:nth-last-child(2) .face:after {
+    background: #ffb453;
+  }
+  & [data-key='calendario'] {
+    grid-area: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-content: start;
+    overflow: hidden;
+  }
+  & [data-key='calendario'] h2 {
+    font-size: 20px;
+    margin: 0;
+    font-weight: 550;
+    text-transform: none;
+  }
+  & [data-key='calendario'] h2:first-letter {
+    text-transform: uppercase;
+  }
+  & .dateNav {
+    order: -1;
+    display: flex;
+    gap: 5px;
+  }
+  & .dateNav button {
+    display: grid;
+    place-items: center;
+    height: 30px;
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+  & .dateNav .arrowKey {
+    width: 30px;
+    padding: 0;
+  }
+  & .dateNav svg {
+    width: 14px;
+  }
+  &:dir(rtl) .dateNav svg {
+    transform: scaleX(-1);
+  }
+  & [data-key='calendario'] > .arow {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    margin: 0;
+    margin-inline-start: auto;
+    border-radius: 26px;
+    padding: 4px;
+    gap: 2px;
+  }
+  & [data-key='calendario'] > .arow button {
+    font-size: 14px;
+    border: none;
+    padding: 6px 14px;
+  }
+  & [data-key='calendario'] > .arow button:not(.active) {
+    background: none;
+    color: var(--soft);
+  }
+  & .cal {
+    width: 100%;
+    height: calc(100% - 88px);
+    margin-top: 32px;
+    scrollbar-width: thin;
+    max-height: none;
+  }
+  & .seven {
+    min-height: 100%;
+    grid-template-rows: 32px;
+    grid-auto-rows: auto;
+    min-width: 735px;
+  }
+  & .seven > small {
+    padding: 4px 0;
+  }
+  & .day {
+    padding: 4px 2px;
+    min-width: 0;
+    min-height: 72px;
+    border: 0;
+    border-top: 1px solid var(--edge);
+  }
+  & .seven .day:not(:nth-child(7n + 1)) {
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .seven {
+    border-bottom: 1px solid var(--edge);
+  }
+  & .day.today {
+    background: #91ddec1a;
+  }
+  & .day > .plain:first-child {
+    margin: 0 2px 6px auto;
+    display: block;
+    font-size: 13px;
+    color: var(--soft);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    padding: 0;
+    text-align: center;
+  }
+  & .day.outside > .plain:first-child {
+    opacity: 0.5;
+  }
+  & .day.today > .plain:first-child {
+    background: var(--ink);
+    color: var(--card);
+    font-weight: 700;
+  }
+  & .event {
+    display: block;
+    border: 0;
+    border-inline-start: 3px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 23%, var(--wash));
+    font-size: 12px;
+    border-radius: 7px;
+    padding: 3px 5px;
+    min-height: 24px;
+  }
+  & .day > [data-event] {
+    width: calc(var(--spanDays) * (100% + 5px) - 5px);
+    position: relative;
+    z-index: 1;
+  }
+  & .reserved {
+    height: 26px;
+  }
+  & .moreDays {
+    font-size: 12px;
+    color: var(--soft);
+  }
+  & .agendaList .day > .plain:first-child {
+    width: auto;
+    border-radius: 16px;
+    padding-inline: 12px;
+    margin-inline: 0 auto;
+  }
+  & .agendaList .event {
+    white-space: normal;
+  }
+}
+@container (max-width:1100px) {
+  .studio.apps .appgrid.planner [data-key='calendario'] {
+    overflow: auto;
+    align-content: normal;
+  }
+  .studio.apps .appgrid.planner .cal {
+    margin: 0;
+    height: calc(100% - 110px);
+  }
+  .studio.apps .appgrid.planner [data-key='calendario'] > .arow {
+    margin: 0;
+  }
+}
+@container (max-width:870px) {
+  .studio.apps .appgrid.planner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio.apps .appgrid.planner [data-key='filtros'] {
+    height: 260px;
+  }
+  .studio.apps .appgrid.planner [data-key='calendario'] {
+    height: auto;
+  }
+  .studio.apps .appgrid.planner .cal {
+    height: 610px;
+  }
+  .studio.apps .appgrid.planner header {
+    gap: 6px;
+  }
+  .studio.apps .appgrid.planner [data-key='calendario'] > .arow button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}

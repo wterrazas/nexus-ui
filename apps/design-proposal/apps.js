@@ -1752,7 +1752,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       '</div>'
     );
   }
-  const groups = L('Clientes|Sessões|Prazos|Equipe|Publicações'),
+  const groups = L('Reuniões com clientes|Sessões|Prazos|Equipe|Publicações'),
     hidden = new Set();
   const events = L(
     'Fechamento do trimestre|Halden — apresentação|Início da semana|Kaya — estúdio|Nordic Thread — revisão|Nordic — arquivos finais|Reunião rápida|Fjord — cenário|Revisão do portfólio|Kaya — aprovação do site|Planejamento|Fjord — estúdio|Reunião semanal|Fjord — Bergen|Mira — embalagens|Entrega de materiais|Planejamento externo|Lançamento Kaya|Lume — prova de impressão',
@@ -1765,16 +1765,29 @@ export function applications(root, view, only = '', files = [], decorate) {
           i
         ] || '10:00',
       end: '18:00',
-      type: [2, 0, 3, 1, 0, 2, 3, 1, 0, 0, 3, 1, 3, 1, 0, 2, 3, 2, 0][i],
-      where: 'Sala de reuniões',
+      days: i === 13 ? 3 : 1,
+      type: [2, 0, 3, 1, 0, 2, 3, 1, 3, 0, 0, 1, 3, 1, 0, 2, 3, 2, 0][i],
+      where: [3, 7, 11, 13].includes(i) ? 'Estúdio A' : 'Sala de reuniões',
     }))
-    .concat(posts.filter((x) => !x.live && x.date).map((x) => ({ ...x, type: 4, end: '18:00' })));
+    .concat(
+      [posts[7], ...posts.slice(0, 4)].map((x) => ({
+        ...x,
+        title: 'Post · ' + x.title,
+        type: 4,
+        end: '18:00',
+        days: 1,
+      })),
+    );
+  const dayAfter = (key, n) => dateKey(offset(new Date(key + 'T12:00'), n));
+  const occurs = (x, key) => x.date <= key && key < dayAfter(x.date, x.days);
+
   function eventEdit(x, key = dateKey(cursor)) {
     modal(
       x ? 'Editar evento' : 'Novo evento',
       field('title', 'Título', x?.title, 'text', 'required') +
         select('type', groups, x?.type) +
         field('date', 'Data', x?.date || key, 'date', 'required') +
+        field('days', 'Duração em dias', x?.days || 1, 'number', 'required min=1 max=366') +
         '<label><input type="checkbox" name="allday" ' +
         (x?.allday ? 'checked' : '') +
         '> Dia inteiro</label>' +
@@ -1784,6 +1797,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         ) +
         field('where', 'Local', x?.where),
       (v) => {
+        v.days = +v.days;
         v.allday = !!v.allday;
         v.type = +v.type;
         if (x) Object.assign(x, v);
@@ -1843,7 +1857,14 @@ export function applications(root, view, only = '', files = [], decorate) {
               'UID:' + events.indexOf(x) + '@nexus.example',
               'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z',
               x.allday ? 'DTSTART;VALUE=DATE:' + d : 'DTSTART:' + d + 'T' + x.time.replace(':', '') + '00',
-              ...(x.allday ? [] : ['DTEND:' + d + 'T' + x.end.replace(':', '') + '00']),
+              x.allday
+                ? 'DTEND;VALUE=DATE:' + dayAfter(x.date, x.days).replaceAll('-', '')
+                : 'DTEND:' +
+                  dayAfter(x.date, x.days - 1).replaceAll('-', '') +
+                  'T' +
+                  x.end.replace(':', '') +
+                  '00',
+              'LOCATION:' + (x.where || '').replace(/[,;]/g, (m) => '\\' + m),
               'SUMMARY:' + x.title.replace(/[,;]/g, (m) => '\\' + m),
               'END:VEVENT',
             ];
@@ -1872,7 +1893,7 @@ export function applications(root, view, only = '', files = [], decorate) {
                     visible
                       .filter(
                         (x) =>
-                          x.date === key && (x.allday ? hour === 'Dia inteiro' : x.time.slice(0, 2) === hour),
+                          occurs(x, key) && (x.allday ? hour === 'Dia inteiro' : x.time.slice(0, 2) === hour),
                       )
                       .map(
                         (x) =>
@@ -1894,40 +1915,75 @@ export function applications(root, view, only = '', files = [], decorate) {
     const days = range(count)
       .map((i) => {
         const d = offset(start, i),
-          key = dateKey(d),
-          list = visible.filter((x) => x.date === key);
+          key = dateKey(d);
+        const list = visible
+          .filter((x) => occurs(x, key))
+          .sort((a, b) => Number(b.days > 1) - Number(a.days > 1));
         if (mode === 3 && !list.length) return '';
+        const items = list
+          .slice(0, mode ? list.length : 3)
+          .map((x) => {
+            if (!mode && x.date < key && i % 7) return '<div class="reserved"></div>';
+            const span = mode
+              ? 1
+              : Math.min(7 - (i % 7), range(7).filter((n) => occurs(x, dayAfter(key, n))).length);
+            return (
+              '<div draggable="true" data-event="' +
+              events.indexOf(x) +
+              '" style="--spanDays:' +
+              span +
+              '">' +
+              b(
+                mode ? label(x) : E(x.title),
+                () => eventEdit(x),
+                'event tone' + x.type,
+                x.title + ' · ' + (x.allday ? 'Dia inteiro' : x.time),
+              ) +
+              '</div>'
+            );
+          })
+          .join('');
         return (
           '<div class="day ' +
-          (key === date(0) ? 'picked' : '') +
+          (key === date(0) ? 'today' : d.getMonth() !== month.getMonth() ? 'outside' : '') +
           '" data-day="' +
           key +
           '">' +
           b(mode ? pretty(key) : d.getDate(), () => eventEdit(null, key), 'plain', 'Criar em ' + key) +
-          list
-            .slice(0, mode ? 100 : 3)
-            .map(
-              (x) =>
-                '<div draggable="true" data-event="' +
-                events.indexOf(x) +
-                '">' +
-                b(label(x), () => eventEdit(x), 'event tone' + x.type) +
-                '</div>',
-            )
-            .join('') +
+          items +
           (!mode && list.length > 3
-            ? b('+' + (list.length - 3) + ' mais', () => {
-                cursor = d;
-                state.mode = 2;
-                draw();
-              })
+            ? b(
+                '+' + (list.length - 3) + ' mais',
+                () => {
+                  cursor = d;
+                  state.mode = 2;
+                  draw();
+                },
+                'plain moreDays',
+              )
             : '') +
           '</div>'
         );
       })
       .join('');
+    const currentTime = new Date().toTimeString().slice(0, 5);
+    const next = visible
+      .filter((x) => x.date > date(0) || (x.date === date(0) && (x.allday || x.time >= currentTime)))
+      .slice(0, 4);
+    const heading =
+      mode === 1
+        ? pretty(dateKey(start)) + ' – ' + pretty(dateKey(offset(start, 6)))
+        : cursor.toLocaleDateString('pt-BR', {
+            month: 'long',
+            year: 'numeric',
+            ...(mode === 2 ? { day: 'numeric' } : {}),
+          });
+    const dot = (i) => '<i class="calendarDot tone' + i + '"></i>';
     return (
-      head(b('Exportar .ics', exportFile) + b('+ Novo evento', () => eventEdit(), 'active')) +
+      head(
+        b(icon('download') + 'Exportar .ics', exportFile) +
+          b(icon('plus') + 'Novo evento', () => eventEdit(), 'active', '+ Novo evento'),
+      ) +
       card(
         'filtros',
         'Calendários',
@@ -1942,43 +1998,59 @@ export function applications(root, view, only = '', files = [], decorate) {
               '" ' +
               (hidden.has(i) ? '' : 'checked') +
               '>' +
+              dot(i) +
               grow(t) +
-              events.filter((x) => x.type === i).length +
+              sm(events.filter((x) => x.type === i).length) +
               '</label>',
           )
           .join('') +
           '<h3>A seguir</h3>' +
-          visible
-            .filter((x) => x.date >= date(0))
-            .slice(0, 4)
-            .map((x) => b(E(x.title) + sm(pretty(x.date) + ' · ' + x.time), () => eventEdit(x), 'tile'))
-            .join('') +
-          '<h3>Disponibilidade</h3>' +
+          (next
+            .map((x) =>
+              b(
+                dot(x.type) +
+                  grow(
+                    E(x.title) +
+                      sm(
+                        (x.date === date(0) ? 'Hoje' : pretty(x.date)) +
+                          ' · ' +
+                          (x.allday ? 'Dia inteiro' : x.time) +
+                          (x.where ? ' · ' + E(x.where) : ''),
+                      ),
+                  ),
+                () => eventEdit(x),
+                'tile',
+              ),
+            )
+            .join('') || sm('Sem próximos eventos')) +
+          '<h3>Equipe ' +
+          sm('3 de 4 disponíveis') +
+          '</h3>' +
           L('Olivia|Alex|Jon|Sara')
-            .map((t, i) => row(face(i), t, sm('Disponível')))
+            .map((t, i) => row(face([4, 3, 1, 2][i]), grow(t + sm(i === 2 ? 'Em reunião' : 'Disponível'))))
             .join(''),
         3,
       ) +
       card(
         'calendario',
-        cursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
-        row(
-          b('‹', () => move(-1)),
-          b('›', () => move(1)),
+        E(heading),
+        '<div class="dateNav">' +
+          b(icon('prev'), () => move(-1), 'arrowKey', 'Anterior') +
+          b(icon('next'), () => move(1), 'arrowKey', 'Próximo') +
           b('Hoje', () => {
             cursor = today;
             draw();
-          }),
-          tabs('mode', L('Mês|Semana|Dia|Lista')),
-        ) +
+          }) +
+          '</div>' +
+          tabs('mode', L('Mês|Semana|Dia|Lista')) +
           '<div class="cal">' +
           (mode === 1 || mode === 2
             ? hours()
             : '<div class="' +
-              (mode < 2 ? 'seven' : '') +
+              (mode ? 'agendaList' : 'seven') +
               '">' +
-              (mode < 2 ? L('Seg|Ter|Qua|Qui|Sex|Sáb|Dom').map(sm).join('') : '') +
-              days +
+              (mode ? '' : L('Seg|Ter|Qua|Qui|Sex|Sáb|Dom').map(sm).join('')) +
+              (days || sm('Nenhum evento neste mês.')) +
               '</div>') +
           '</div>',
         9,
@@ -1997,8 +2069,8 @@ export function applications(root, view, only = '', files = [], decorate) {
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([20, 21, 22, 23, 24].includes(view)
-        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing'][view - 20] +
+      ([20, 21, 22, 23, 24, 25].includes(view)
+        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
           (only ? ' isolated' : '')
         : '') +
       '">' +

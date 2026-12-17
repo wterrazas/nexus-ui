@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Calendário usa AV-M025 em /catalogo/aplicacoes/agenda. Preservar os dois componentes exportáveis e o escopo dos estilos para evitar interferência do calendário do painel.
+
 Publicações usa AV-M024 em /catalogo/aplicacoes/publicacoes. Manter os sete cartões exportáveis e a capa local registrada no servidor e em studio-docs.js. As ações são simuladas.
 
 Conversas usa AV-M023 em /catalogo/aplicacoes/conversas. Preservar os dois painéis exportáveis e os estados locais por conversa. A arte de exemplo abre o gerenciador de arquivos no portal.
