@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.77 |
+| Versão do documento | 1.78 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Ponto de venda
+
+O ponto de venda permite buscar 16 produtos por nome, marca ou SKU, filtrar por categoria e consultar o estoque. A venda conserva cliente e cupom ao ser suspensa. O caixa simula pagamentos por cartão, dinheiro ou divisão, com recibo, reembolso e conferência do turno.
 
 ## Gerenciador de arquivos
 

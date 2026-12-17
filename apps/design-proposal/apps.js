@@ -245,6 +245,14 @@ export function applications(root, view, only = '', files = [], decorate) {
     grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
     fig: 'M12 2v17a3.4 3.4 0 1 1-3.4-3.4h3.4H8.6a3.4 3.4 0 0 1 0-6.8h6.8a3.4 3.4 0 1 0 0-6.8H8.6a3.4 3.4 0 1 0 0 6.8M12 12.2a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0',
     doc: 'M4 2h10l6 6v14H4zM14 2v6h6M8 13h8M8 17h6',
+    scan: 'M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M7 8v8m3-8v8m4-8v8m3-8v8',
+    print: 'M6 8V3h12v5M6 17H2V8h20v9h-4M6 14h12v7H6zM17 11h1',
+    pause: 'M5 4h4v16H5zM15 4h4v16h-4z',
+    cross: 'M5 5l14 14M5 19L19 5',
+    bag: 'M3 4h18v16H3zM3 7h18M9 11a3 3 0 1 0 6 0',
+    card: 'M2 5h20v14H2zM2 10h20M6 15h4',
+    cash: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 9h1m12 6h1',
+    split: 'M12 3v5l-7 7v5m7-12 7 7v5M2 17l3 3 3-3m8 0 3 3 3-3',
     inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
     star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
@@ -829,7 +837,10 @@ export function applications(root, view, only = '', files = [], decorate) {
     sku:
       'AV-' +
       [1054, 1103, 1082, 1040, 1138, 1061, 1075, 1131, 1047, 1124, 1145, 1089, 1110, 1068, 1117, 1096][i],
-    img: [5, 4, 7, 10, 0, 2, 2, 0, 6, 12, 15, 11, 4, 3, 13, 9][i],
+    img: [5, 4, 11, 5, 0, 2, 2, 0, 6, 15, 10, 11, 4, 3, 13, 9][i],
+    brand: L(
+      'Nordic Thread|Kaya Ceramics|Kaya Ceramics|Nordic Thread|Atelier Brun|Fjord Outdoor|Fjord Outdoor|Atelier Brun|Nordic Thread|Lumen Home|Fjord Outdoor|Maple Audio|Kaya Ceramics|Fjord Outdoor|Lumen Home|Nordic Thread',
+    )[i],
     stock: [42, 36, 22, 14, 18, 9, 12, 11, 3, 21, 9, 2, 6, 0, 5, 0][i],
     price: [35, 24, 39, 89, 22, 139, 79, 42, 119, 38, 76, 49, 68, 189, 179, 29][i],
     cat: [1, 4, 3, 1, 5, 2, 2, 5, 1, 4, 6, 3, 4, 2, 4, 3][i],
@@ -845,11 +856,11 @@ export function applications(root, view, only = '', files = [], decorate) {
   let closed = false;
   const refunds = new Set([2]),
     payments = ['Cartão', 'Cartão', 'Dinheiro', 'Cartão'],
-    receipts = [];
+    receipts = [],
+    cashParts = [];
   const net = () => sum(sales.filter((_, i) => !refunds.has(i)));
   function shift() {
-    const drawer =
-      280 + sum(sales.map((v, i) => (i >= 4 && !refunds.has(i) && payments[i] === 'Dinheiro' ? v : 0)));
+    const drawer = 280 + sum(sales.map((v, i) => (!refunds.has(i) ? cashParts[i] || 0 : 0)));
     const close = () =>
       modal(
         'Conferir e fechar turno',
@@ -902,7 +913,19 @@ export function applications(root, view, only = '', files = [], decorate) {
     );
   }
   function posPage() {
-    const rows = goods.filter((x) => matches(x.name + x.sku) && (!state.cat || state.cat === x.cat));
+    const hold = () => ({
+      items: cart,
+      client,
+      promo,
+      time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    });
+    const count = (c) => {
+      const n = sum(Object.values(c));
+      return n + (n === 1 ? ' item' : ' itens');
+    };
+    const rows = goods.filter(
+      (x) => matches(x.name + x.sku + x.brand) && (!state.cat || state.cat === x.cat),
+    );
     if (state.sort) rows.sort((a, b) => a.name.localeCompare(b.name));
     const change = (i, n) => {
       const q = (cart[i] || 0) + n;
@@ -931,7 +954,8 @@ export function applications(root, view, only = '', files = [], decorate) {
       if (closed) return done('Turno encerrado');
       if (Object.keys(cart).some((i) => goods[i].stock < cart[i])) return done('Quantidade indisponível');
       if (!pay) return done('Adicione produtos');
-      const finish = () => {
+      const finish = (v) => {
+        cashParts[sales.length] = state.payment === 1 ? pay : state.payment === 2 ? +v.cash : 0;
         Object.keys(cart).forEach((i) => (goods[i].stock -= cart[i]));
         receipts[sales.length] = { ...cart };
         payments.push(['Cartão', 'Dinheiro', 'Dividido'][state.payment || 0]);
@@ -975,34 +999,47 @@ export function applications(root, view, only = '', files = [], decorate) {
     };
     return (
       head(
-        sm(euro(net()) + ' · ' + sales.length + ' pedidos') +
-          b('Último recibo', receipt) +
-          b('Registro do turno', shift),
+        '<span class="shiftTotal">' +
+          euro(net()) +
+          '　·　' +
+          sales.length +
+          ' pedidos</span>' +
+          b(icon('print') + 'Reimprimir último recibo', receipt) +
+          b(icon('doc') + 'Registro do turno', shift),
       ) +
       card(
         'catalogo',
         'Catálogo',
-        sm('Estoque de Berlim · 16 produtos') +
+        sm('Estoque de Berlim · ' + rows.length + (rows.length === 1 ? ' produto' : ' produtos')) +
+          '<div class="findProduct"><div>' +
+          icon('search') +
+          search('Buscar produtos') +
+          '</div>' +
+          b(icon('scan') + 'Ler SKU', () => $('[name=sku]').focus()) +
+          '</div>' +
+          '<div class="sortbar">' +
           row(
-            grow(search('Buscar produtos')),
-            b('⌗ Ler SKU', () => $('[name=sku]').focus()),
+            icon('scan'),
+            '<input name="sku" aria-label="SKU" placeholder="Leia ou digite o SKU, ex. AV-1047">',
+            b('Adicionar', scan),
           ) +
-          row(field('sku', 'SKU'), b('Adicionar', scan), tabs('sort', ['Popular', 'A–Z'])) +
+          tabs('sort', ['Popular', 'A–Z']) +
+          '</div>' +
           tabs('cat', categories) +
           '<div class="agrid products">' +
+          (!rows.length ? 'Nenhum produto encontrado.' : '') +
           rows
             .map((x) =>
               b(
                 pic(x.img) +
                   sm(categories[x.cat]) +
                   strong(x.name) +
-                  sm(x.sku) +
-                  row(
-                    euro(x.price),
-                    sm(x.stock ? (x.stock <= 5 ? 'Restam ' + x.stock : x.stock + ' em loja') : 'Esgotado'),
-                  ),
+                  sm(x.brand + ' · ' + x.sku) +
+                  row(euro(x.price), sm(x.stock ? x.stock + ' em loja' : 'Esgotado')),
                 () => change(goods.indexOf(x), 1),
-                'tile',
+                'tile' +
+                  ([1, 6, 11, 12, 14].includes(goods.indexOf(x)) ? ' original' : '') +
+                  (x.stock ? '' : ' unavailable'),
               ),
             )
             .join('') +
@@ -1013,32 +1050,35 @@ export function applications(root, view, only = '', files = [], decorate) {
         'venda',
         'Venda nº ' + (1044 + sales.length),
         row(
-          sm(sum(Object.values(cart)) + ' itens'),
-          b('Suspender', () => {
+          grow(sm(count(cart))),
+          b(icon('pause') + 'Suspender', () => {
             if (total) {
-              held.push({ items: cart, client, promo });
+              held.push(hold());
               reset();
               draw();
             }
           }),
-          b('Limpar', () => {
+          b(icon('cross') + 'Limpar', () => {
             reset();
             draw();
           }),
         ) +
           select('client', clients, client) +
-          '<h3>Suspensas · ' +
+          '<div class="basket"><h3>Suspensas <span>' +
           held.length +
-          '</h3>' +
+          '</span></h3>' +
           held
             .map((h, i) =>
               row(
+                icon('pause'),
                 grow(
-                  clients[h.client] +
-                    sm(euro(subtotal(h.items) * (1 - [0, 0.1, 0.05, 0.05][h.client]) * (h.promo ? 0.9 : 1))),
+                  clients[h.client].split(' · ')[0] +
+                    ' · ' +
+                    euro(subtotal(h.items) * (1 - [0, 0.1, 0.05, 0.05][h.client]) * (h.promo ? 0.9 : 1)) +
+                    sm(count(h.items) + ' · às ' + (h.time || '11:50')),
                 ),
                 b('Retomar', () => {
-                  if (total) held.push({ items: cart, client, promo });
+                  if (total) held.push(hold());
                   cart = h.items;
                   client = h.client;
                   promo = h.promo;
@@ -1046,7 +1086,7 @@ export function applications(root, view, only = '', files = [], decorate) {
                   draw();
                 }),
                 b(
-                  '×',
+                  icon('trash'),
                   () => {
                     held.splice(i, 1);
                     draw();
@@ -1070,20 +1110,28 @@ export function applications(root, view, only = '', files = [], decorate) {
                   ),
                 )
                 .join('')
-            : '<div class="empty">Carrinho vazio<br>Escolha um produto para começar</div>') +
+            : '<div class="empty">' +
+              icon('bag') +
+              'Carrinho vazio' +
+              sm('Escolha um produto para começar') +
+              '</div>') +
+          '</div><div class="checkout">' +
           row(
-            field('promo', 'Cupom', promo ? 'STUDIO10' : '', 'text', 'placeholder="STUDIO10"'),
+            '<input name="promo" aria-label="Cupom" placeholder="Cupom (experimente STUDIO10)" value="' +
+              (promo ? 'STUDIO10' : '') +
+              '">',
             b('Aplicar', () => {
               promo = $('[name=promo]').value.toUpperCase() === 'STUDIO10';
               done(promo ? 'Cupom aplicado' : 'Cupom inválido');
             }),
           ) +
           row(grow('Subtotal'), euro(total)) +
-          row(grow('Desconto'), euro(total - pay)) +
+          row(grow('Desconto'), '−' + euro(total - pay)) +
           row(grow(strong('Total')), strong(euro(pay))) +
-          sm('IVA de 19% incluído · ' + euro((pay * 19) / 119)) +
-          tabs('payment', L('Cartão|Dinheiro|Dividir')) +
-          b('Cobrar ' + euro(pay), charge, 'active tile'),
+          row(grow('IVA de 19% incluído'), euro((pay * 19) / 119)) +
+          tabs('payment', [icon('card') + 'Cartão', icon('cash') + 'Dinheiro', icon('split') + 'Dividir']) +
+          b('Cobrar ' + euro(pay), charge, 'active tile') +
+          '</div>',
         5,
       )
     );
@@ -1730,12 +1778,14 @@ export function applications(root, view, only = '', files = [], decorate) {
     const listTop = $('.scroll')?.scrollTop || 0,
       top = $('.history')?.scrollTop || 0;
     const detailTop = $('#exemplo-detalhes')?.scrollTop || 0;
+    const gridTop = $('.register .products')?.scrollTop || 0,
+      basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([20, 21].includes(view)
-        ? (view === 20 ? ' mailbox' : ' filemanager') + (only ? ' isolated' : '')
+      ([20, 21, 22].includes(view)
+        ? [' mailbox', ' filemanager', ' register'][view - 20] + (only ? ' isolated' : '')
         : '') +
       '">' +
       body +
@@ -1751,6 +1801,16 @@ export function applications(root, view, only = '', files = [], decorate) {
       if ($('#exemplo-detalhes') && state.doc === doc) $('#exemplo-detalhes').scrollTop = detailTop;
       state.place = place;
       state.doc = doc;
+    }
+    if (view === 22) {
+      if ($('.products') && !focused && state.lastCat === state.cat) $('.products').scrollTop = gridTop;
+      state.lastCat = state.cat;
+      if ($('.basket')) $('.basket').scrollTop = basketTop;
+      root.querySelectorAll('.unavailable').forEach((el) => (el.disabled = true));
+      if ($('#exemplo-venda')) {
+        $('#exemplo-venda>.arow button').disabled = !subtotal(cart);
+        $('.checkout>.tile').disabled = closed || !subtotal(cart);
+      }
     }
     decorate?.();
     if (focused) {

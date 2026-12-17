@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.95 |
+| Versão do documento | 1.96 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Ponto de venda
+
+AV-M022 mantém catálogo e venda exportáveis com as imagens locais incorporadas. Até 1.020 px úteis os dois painéis ficam empilhados. O registro do turno soma a parcela em dinheiro das vendas divididas e exclui reembolsos. O estado é local e não há integração financeira.
 
 ## Gerenciador de arquivos
 

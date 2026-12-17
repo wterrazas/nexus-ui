@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Ponto de venda usa AV-M022 em /catalogo/aplicacoes/vendas. Preservar catálogo e venda exportáveis com imagens locais. Pagamentos e caixa simulados em memória.
+
 Gerenciador de arquivos usa AV-M021 em /catalogo/aplicacoes/arquivos. Preservar os três componentes exportáveis, as duas visualizações e o estado local de demonstração.
 
 Correio usa AV-M020 em /catalogo/aplicacoes/correio. Manter os três componentes exportáveis em apps.js e os estilos restritos a .mailbox em apps.css. Os envios são simulados.
