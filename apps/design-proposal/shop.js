@@ -24,7 +24,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     'Categorias|Adicionar produto|Produtos|Produtos|Projetos|Transações|Transação|Vendedores|Vendedor|Avaliações',
   );
   const sub = L(
-    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Todos os pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho|Opiniões dos clientes do marketplace',
+    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Todos os pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho do vendedor|Opiniões dos clientes do marketplace',
   );
   const groups = L('Vestuário|Calçados|Acessórios|Casa|Beleza|Promoção');
   const brands = L('Atelier Nord|Orbit Goods|Nordwear|Lume Studio|Kiln & Co');
@@ -631,7 +631,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
         colors:
           view === 16
             ? ['#96dce6', dark ? '#dce4ef' : '#1b2433']
-            : view === 15
+            : [15, 17].includes(view)
               ? ['#96dce6']
               : view === 14
                 ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
@@ -641,7 +641,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
         stroke: {
           dashArray: view === 16 && unit ? [0, 5] : 0,
           width:
-            view === 16 && unit ? [1.8, 1.5] : [14, 15, 16].includes(view) ? 2 : kind === 'bar' ? 0 : 2.5,
+            view === 16 && unit ? [1.8, 1.5] : [14, 15, 16, 17].includes(view) ? 2 : kind === 'bar' ? 0 : 2.5,
           curve: 'smooth',
         },
         fill: {
@@ -674,16 +674,28 @@ export function storefront(root, view, only = '', files = [], decorate) {
             : [],
         },
         yaxis: {
-          ...(view === 14
-            ? { tickAmount: 5 }
-            : view === 16 && unit
-              ? { tickAmount: [3, 6, 6][state.period] }
-              : {}),
-          max: view === 15 ? 2 : view === 14 ? 4000 : view === 18 ? 4.7 : target || undefined,
-          min: [15, 16].includes(view) ? 0 : view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
+          ...(view === 17
+            ? { tickAmount: state.period === 2 ? 5 : 4 }
+            : view === 14
+              ? { tickAmount: 5 }
+              : view === 16 && unit
+                ? { tickAmount: [3, 6, 6][state.period] }
+                : {}),
+          max:
+            view === 17
+              ? Math.ceil(Math.max(...series[0].data) / (state.period === 2 ? 10000 : 500)) *
+                (state.period === 2 ? 10000 : 500)
+              : view === 15
+                ? 2
+                : view === 14
+                  ? 4000
+                  : view === 18
+                    ? 4.7
+                    : target || undefined,
+          min: [15, 16, 17].includes(view) ? 0 : view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
           labels: {
             formatter: (v) =>
-              view === 16 && unit
+              [16, 17].includes(view) && unit
                 ? v >= 1000000
                   ? '€' + fmt(v / 1000000, 2) + ' mi'
                   : k(v)
@@ -3002,26 +3014,6 @@ export function storefront(root, view, only = '', files = [], decorate) {
       addresses
     );
   }
-  const period = (value, year = false) => {
-    const i = state.period ?? 1,
-      n = [7, 30, year ? 12 : 90][i],
-      total = value * [0.23, 1, year ? 12 : 3][i];
-    return (
-      tabs('period', year ? ['7 d', '30 d', '12 m'] : ['7 d', '30 d', '90 d']) +
-      big(k(total)) +
-      tag('↑ ' + (year ? 28 : 12) + '%') +
-      graph(
-        [
-          {
-            name: 'Receita',
-            data: sequence(total, n).map((v, i, arr) => (year ? v : sum(arr.slice(0, i + 1)))),
-          },
-        ],
-        n === 12 ? L('Nov|Dez|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out') : dates(n),
-        year ? 'bar' : 'area',
-      )
-    );
-  };
   function sellers() {
     const data = db.sellers,
       active = data.filter((x) => !x.status),
@@ -3351,212 +3343,496 @@ export function storefront(root, view, only = '', files = [], decorate) {
     );
     delete state.template;
   }
+  function currentSeller() {
+    return db.sellers[Number(record ?? 23)] || db.sellers[23];
+  }
   function seller() {
-    const x = db.sellers[Number(record ?? 23)] || db.sellers[23],
-      items = x.inventory,
-      contact = 'contato@' + slug(x.name) + '.example';
-    const note = (title) =>
-      modal(title, area('note', '', title), (v) => {
-        if (v.note.trim()) x.notes.unshift(title + ' · ' + v.note);
-        done('Atividade registrada');
+    const x = currentSeller(),
+      featured = record == null,
+      nordic = x.name === 'Nordic Thread';
+    const { amount, orders, returns, rating, since } = featured
+      ? { amount: 44600, orders: 603, returns: 1.6, rating: 4.9, since: 2022 }
+      : x;
+    const balance = featured && !x.payouts.length ? 18740 : x.balance;
+    const money = (v) => '€' + fmt(v, Number.isInteger(v) ? 0 : 2);
+    const contact = nordic ? 'jonas@nordicthread.de' : 'contato@' + slug(x.name) + '.example';
+    const locationName = nordic ? 'Berlim, DE' : nations[x.nation];
+    const items = x.inventory;
+    const titles = L(
+      'Meias caneladas · kit com 3|Suéter de lã merino|Gorro de lã|Sobrecamisa de linho|Bolsa de lona|Parka Fjord|Calça de veludo|Cachecol de alpaca',
+    );
+    items.forEach((item, i) => {
+      if (item.sold != null) return;
+      if (item.name === products[[12, 10, 9, 16, 7, 1, 6, 15][i]]) item.name = titles[i];
+      if (item.price === [24, 89, 29, 119, 59, 99, 329, 69][i])
+        item.price = [24, 89, 29, 119, 59, 289, 99, 79][i];
+      if (i === 5 && item.stock === 15) item.stock = 18;
+      if (i === 4 && item.stock === 4) item.stock = 3;
+      Object.assign(item, {
+        img: [12, 5, 9, 5, 7, 6, 1, 15][i],
+        sold: [402, 312, 264, 188, 141, 96, 0, 0][i],
+        rating: [4.8, 4.9, 4.8, 4.7, 4.6, 4.9][i],
+        color: L('Sortidas|4 cores|6 cores|3 cores|Natural|2 cores|3 cores|5 cores')[i],
       });
+    });
+    x.events ??= [];
+    function logEvent(t) {
+      x.events.unshift(t);
+      done(t);
+    }
+    const msg = () =>
+      modal(
+        'Mensagem para ' + x.name,
+        sm(contact) + area('message', '', 'Mensagem'),
+        (v) => {
+          if (v.message.trim()) logEvent('Mensagem simulada · ' + v.message.trim());
+        },
+        'Simular envio',
+      );
+    const copy = (value, label) =>
+      btn(
+        svg('M3 8h13v13H3zM8 8V3h13v13h-5'),
+        async () => {
+          try {
+            await navigator.clipboard.writeText(value);
+            notice('Copiado.');
+          } catch {
+            modal(label, E(value));
+          }
+        },
+        'plain',
+        label,
+      );
+    const mail = svg('M2 5h20v14H2zM2 5l10 8 10-8');
+    const edit = (item, create = false) =>
+      modal(
+        create ? 'Adicionar produto' : 'Editar produto',
+        field('Nome', input('name', item.name, 'Nome', 'text', 'required maxlength="70"')) +
+          field(
+            'Preço (€)',
+            input('price', item.price, 'Preço', 'number', 'min="0.01" step=".01" required'),
+          ) +
+          field('Estoque', input('stock', item.stock, 'Estoque', 'number', 'min="0" required')),
+        (v) => {
+          if (!v.name.trim()) return notice('Informe o nome do produto.');
+          Object.assign(item, { name: v.name.trim(), price: +v.price, stock: +v.stock });
+          if (create) {
+            items.push(item);
+            state.stock = 0;
+          }
+          logEvent((create ? 'Produto adicionado · ' : 'Produto atualizado · ') + item.name);
+        },
+      );
+    const status = (y) => (y.hidden ? 3 : y.stock <= 6 ? 2 : 1);
     const rows = items
-      .filter(
-        (y) =>
-          matches(y.name) &&
-          (!state.stock ||
-            [true, !y.hidden && y.stock > 6, !y.hidden && y.stock <= 6, y.hidden][state.stock]),
-      )
-      .sort((a, b) => [0, b.price - a.price, a.name.localeCompare(b.name)][state.sort || 0]);
-    return (
-      head(
-        btn('Todos os vendedores', () => go(16)) +
-          btn('Exportar', () =>
-            csv('perfil', [[x.name, x.amount, x.orders], ...items.map((y) => [y.name, y.price, y.stock])]),
+      .filter((y) => !state.stock || status(y) === state.stock)
+      .sort(
+        (a, b) =>
+          [b.sold - a.sold, b.price - a.price, a.name.localeCompare(b.name, 'pt-BR')][state.sort || 0],
+      );
+    const stockValue = sum(items.filter((y) => !y.hidden).map((y) => y.stock * y.price));
+    const low = items.filter((y) => status(y) === 2).length;
+    const pencil = svg('M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4');
+    const tiles = rows
+      .map((y) => {
+        const rank = items.indexOf(y),
+          low = status(y) === 2;
+        return `<article><div class="merch">${pic(y.img, y.url ? '' : rank === 2 ? 'caps' : rank === 4 ? 'bags' : [1, 3, 5, 6, 7].includes(rank) ? 'collection' : '', y.url)}${rank < 3 ? '<b>#' + (rank + 1) + '</b>' : ''}</div><div class="merch-body">
+ ${line(E(y.name), tag(y.hidden ? 'Rascunho' : low ? 'Estoque baixo' : 'Ativo', y.hidden ? 2 : +low))}
+ ${sm('<b>' + money(y.price) + '</b>　' + y.color + (y.rating ? '　<span class="gold">★</span> ' + fmt(y.rating, 1) : ''))}
+ <div class="sold"><div>${sm('Vendas em 30 dias')}${y.sold}</div><div>${sm('Receita')}${money(y.sold * y.price)}</div></div>
+ ${sm(y.hidden ? 'Não publicado' : '<span class="' + (low ? 'warning' : '') + '">' + y.stock + ' em estoque</span>')}
+ ${
+   low
+     ? btn('＋ Repor 50 unidades', () => {
+         y.stock = Number(y.stock) + 50;
+         logEvent('Reposição de 50 unidades · ' + y.name);
+       })
+     : ''
+ }
+ ${wrap(
+   btn(pencil + 'Editar', () => edit(y)),
+   btn(
+     svg('M2 12Q12 -4 22 12Q12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0' + (y.hidden ? '' : 'M3 3l18 18')) +
+       (y.hidden ? 'Publicar' : 'Ocultar'),
+     () => {
+       if (y.hidden && !Number(y.price)) return edit(y);
+       y.hidden = !y.hidden;
+       logEvent((y.hidden ? 'Produto ocultado · ' : 'Produto publicado · ') + y.name);
+     },
+   ),
+ )}
+ </div></article>`;
+      })
+      .join('');
+    const productsCard = card(
+      'produtos',
+      'Produtos',
+      sm('Valor do estoque ' + money(stockValue) + ' · ' + low + ' para repor') +
+        options('sort', L('Mais vendidos|Maior preço|Nome'), state.sort, 'Ordenar produtos') +
+        tabs(
+          'stock',
+          L('Todos|Ativos|Estoque baixo|Rascunhos').map(
+            (t, i) => t + ' ' + items.filter((y) => !i || status(y) === i).length,
           ),
-      ) +
-      card(
-        'perfil',
-        E(x.name),
+        ) +
+        '<div class="tiles">' +
+        (tiles || sm('Nenhum produto neste filtro.')) +
+        '</div>' +
+        btn(
+          '<span>⊕</span>Adicionar produto ou soltar fotos aqui',
+          () => edit({ name: '', price: '', stock: 0, img: 5, hidden: true, sold: 0, color: '' }, true),
+          'upload',
+          'Adicionar produto',
+        ),
+    );
+    const segment = (key, values) => '<div class="sd-switch">' + tabs(key, values) + '</div>';
+    const trend = (t) => svg('M2 19l7-7 4 4 9-10m-6 0h6v6') + ' ' + t;
+    const profile = card(
+      'perfil',
+      E(x.name),
+      `<div class="sd-profile"><div class="monogram">${x.initials}</div><div><div class="sd-name">${E(x.name)} ${tag('✓ Vendedor verificado', 4)} ${tag(sellerStates[x.status], x.status)}</div>
+ ${x.category} · ${locationName} · Desde ${since} · <span class="gold">★</span> ${fmt(rating, 1)} · 2.184 avaliações ${featured ? '· nº 1 neste mês' : ''}
+ ${sm('Vendedor ' + (featured ? 1 : db.sellers.indexOf(x) + 1) + ' de ' + db.sellers.length + ' · última atividade há 12 minutos')}</div>
+ ${wrap(
+   btn(x.status ? 'Ativar' : 'Suspender', () =>
+     confirmAction('Alterar estado', x.name, () => {
+       x.status = x.status ? 0 : 2;
+       logEvent('Estado atualizado · ' + sellerStates[x.status]);
+     }),
+   ),
+   btn(svg('M4 17a9 9 0 1 1 4 3L2 22z') + 'Mensagem', msg, 'solid'),
+ )}</div>` +
         line(
-          avatar(db.sellers.indexOf(x)),
-          tag('Vendedor verificado'),
-          tag(sellerStates[x.status], x.status),
-          sm(
-            x.category +
-              ' · ' +
-              nations[x.nation] +
-              ' · Desde ' +
-              x.since +
-              ' · ' +
-              fmt(x.rating, 1) +
-              ' ★ · 2.184 avaliações',
-          ),
-          btn(x.status ? 'Ativar' : 'Suspender', () =>
-            confirmAction('Alterar estado', x.name, () => {
-              x.status = x.status ? 0 : 2;
-              done('Estado atualizado');
-            }),
-          ),
-          btn('Mensagem', () => note('Mensagem'), 'solid'),
+          '90% ' + (featured ? 'para manter a liderança no próximo mês' : 'da meta mensal'),
+          sm(featured ? '€4,8 mil à frente de Atelier Brun, 2º lugar' : k(amount) + ' em vendas'),
         ) +
-          sm('Última atividade há 12 minutos · 90% da meta mensal') +
-          bar(90),
+        bar(90),
+    );
+    const metrics = kpis([
+      ['receita', 'Receita · 30 dias', k(amount), trend('28% vs. mês anterior')],
+      ['pedidos', 'Pedidos', orders, trend('12% vs. mês anterior')],
+      ['valor', 'Valor médio do pedido', money(Math.round(amount / orders)), trend('4% vs. mês anterior')],
+      ['devolucoes', 'Taxa de devolução', fmt(returns, 1) + '%', trend('0,8 ponto a menos')],
+    ]);
+    const d = state.period,
+      year = d === 2,
+      n = [7, 30, 12][d];
+    const total = amount * [10900 / 44600, 1, 342700 / 44600][d];
+    const values = (
+      year
+        ? [21800, 33400, 19600, 20900, 24100, 26800, 28300, 27200, 29900, 31400, 34800, 44600]
+        : [
+            1145, 1678, 1885, 1581, 1072, 1507, 1904, 1366, 1488, 1712, 1815, 1184, 1244, 1859, 1641, 1462,
+            1444, 1910, 1427, 1086, 1657, 1851, 1610, 1196, 1825, 1698, 1101, 1383, 1906, 1870,
+          ].slice(-n)
+    ).map((v) => Math.round((v * amount) / 44600));
+    const palette = ['#96dce6', '#b6a7ff', '#59d694', '#ffb657'];
+    const sales = card(
+      'vendas',
+      'Vendas',
+      sm(
+        'Últimos ' +
+          n +
+          (year ? ' meses' : ' dias') +
+          ' · média de ' +
+          k(total / n) +
+          (year ? ' por mês' : ' por dia'),
       ) +
-      kpis([
-        ['receita', 'Receita · 30 dias', k(x.amount), '↑ 28% em um mês'],
-        ['pedidos', 'Pedidos', x.orders, '↑ 12% em um mês'],
-        ['valor', 'Valor médio', eur(x.amount / x.orders), '↑ 4% em um mês'],
-        ['devolucoes', 'Devoluções', fmt(x.returns, 1) + '%', '↓ 0,8 ponto'],
-      ]) +
-      card(
-        'vendas',
-        'Vendas',
-        period(x.amount, true) +
-          wrap(...L('Malhas 38%|Casacos 27%|Acessórios 21%|Básicos 14%').map((t) => sm(t))),
-        8,
-      ) +
-      card(
-        'repasse',
-        'Repasses',
-        sm('Semanal · sextas-feiras') +
-          '<div class="balance">' +
-          big(eur(x.balance)) +
-          sm('Disponível para repasse') +
-          (x.balance
-            ? btn(
-                'Repassar agora',
-                () =>
-                  confirmAction('Simular repasse', eur(x.balance), () => {
-                    x.payouts.unshift(x.balance);
-                    x.balance = 0;
-                    done('Repasse simulado');
-                  }),
-                'solid',
-              )
-            : '') +
-          '</div><h3>Histórico</h3>' +
-          [...x.payouts, 12480, 11920, 10360, 9870].map((v) => line(eur(v), tag('Pago'))).join(''),
+        segment('period', ['7d', '30d', '12m']) +
+        '<div class="sd-total">' +
+        big(k(total)) +
+        sm(trend('28%')) +
+        '</div>' +
+        graph(
+          [{ name: 'Vendas', data: values }],
+          year
+            ? L('Nov|Dez|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out')
+            : dates(n).map((t) => t.replace(' de ', ' ').replace('.', '')),
+          'bar',
+          272,
+        ) +
+        '<div class="sd-share"></div>' +
+        wrap(
+          ...L('Malhas|Casacos|Acessórios|Básicos').map((t, i) =>
+            sm(
+              '<i style="background:' +
+                palette[i] +
+                '"></i>' +
+                t +
+                ' ' +
+                [38, 27, 21, 14][i] +
+                '% · ' +
+                k(amount * [0.38, 0.27, 0.21, 0.14][i]),
+            ),
+          ),
+        ),
+      8,
+    );
+    const payouts = [
+      ...x.payouts.map((v, i) => ['PO-' + (2210 + x.payouts.length - i), 'Hoje', v]),
+      ...[12480, 11920, 10360, 9870].map((v, i) => [
+        'PO-' + [2210, 2188, 2164, 2140][i],
+        ['16 out', '9 out', '2 out', '25 set'][i],
+        v,
+      ]),
+    ];
+    const payment = card(
+      'repasse',
+      'Repasses',
+      sm('Semanalmente · sextas-feiras') +
+        '<div class="sd-bank">SALDO DISPONÍVEL' +
+        big(balance ? money(balance) : eur(0)) +
+        sm('Próximo repasse automático · sex., 23 out') +
+        sm('Conta bancária') +
+        'DE89 •••• •••• 4410' +
+        sm('Deutsche Bank · verificada ✓') +
+        (balance
+          ? btn(
+              'Repassar agora',
+              () =>
+                confirmAction('Simular repasse', eur(balance), () => {
+                  x.payouts.unshift(balance);
+                  x.balance = 0;
+                  logEvent('Repasse simulado · ' + money(balance));
+                }),
+              'solid',
+            )
+          : tag('Repasse realizado')) +
+        '</div>' +
+        table(
+          'Repasse|Data|Valor|Estado',
+          payouts.map(([id, t, v]) => [id, t, money(v), tag('Pago')]),
+        ),
+      4,
+    );
+    const stars = (n) => '<span class="gold">' + '★'.repeat(n) + '☆'.repeat(5 - n) + '</span>';
+    x.feedback ??= [
+      [
+        'Lena K.',
+        5,
+        1,
+        'há 2 dias',
+        'Malha linda, supermacia e no tamanho certo. A entrega também foi rápida.',
+        '',
+      ],
+      [
+        'Marco P.',
         4,
-      ) +
-      card(
-        'produtos',
-        'Produtos',
-        sm(
-          'Estoque ' +
-            eur(sum(items.map((y) => y.stock * y.price))) +
-            ' · ' +
-            items.filter((y) => !y.hidden && y.stock <= 6).length +
-            ' para repor',
-        ) +
-          wrap(search('Buscar produto'), options('sort', L('Mais vendidos|Maior preço|Nome'), state.sort)) +
-          tabs('stock', L('Todos|Ativos|Estoque baixo|Ocultos')) +
-          '<div class="tiles">' +
-          rows
-            .map((y) => {
-              const sold = [402, 187, 132, 94, 65, 53, 0, 0][items.indexOf(y)];
-              return (
-                '<article>' +
-                pic(y.img) +
-                line(
-                  big(E(y.name)),
-                  tag(
-                    y.hidden ? 'Oculto' : y.stock <= 6 ? 'Estoque baixo' : 'Ativo',
-                    y.hidden ? 2 : +(y.stock <= 6),
-                  ),
-                ) +
-                line(eur(y.price), sm(y.stock + ' em estoque')) +
-                sm(sold + ' vendas · ' + eur(sold * y.price)) +
-                bar(y.stock / 2) +
-                wrap(
-                  btn('Editar', () =>
-                    modal(
-                      'Editar produto',
-                      field('Nome', input('name', y.name, 'Nome', 'text', 'required')) +
-                        field(
-                          'Preço',
-                          input('price', y.price, 'Preço', 'number', 'min="0" step=".01" required'),
-                        ) +
-                        field('Estoque', input('stock', y.stock, 'Estoque', 'number', 'min="0" required')),
-                      (v) => {
-                        Object.assign(y, v);
-                        done('Produto atualizado');
-                      },
-                    ),
-                  ),
-                  btn(y.hidden ? 'Exibir' : 'Ocultar', () => {
-                    y.hidden = !y.hidden;
-                    done('Visibilidade atualizada');
-                  }),
-                ) +
-                '</article>'
-              );
-            })
-            .join('') +
-          '</div>',
-      ) +
-      card(
-        'avaliacoes',
-        'Avaliações recentes',
-        db.reviews
-          .slice(0, 3)
+        5,
+        'há 5 dias',
+        'Quente e bem feita. As mangas ficaram um pouco compridas para mim.',
+        'Obrigado, Marco! Fazemos ajustes gratuitos. Basta responder ao e-mail do pedido.',
+      ],
+      ['Sofie D.', 5, 3, 'há uma semana', 'Exatamente como nas fotos. Vou comprar novamente.', ''],
+    ].map(([name, rating, item, date, text, reply]) => ({ name, rating, item, date, text, reply }));
+    const reviewsCard = card(
+      'avaliacoes',
+      'Avaliações',
+      sm('2.184 no total · 96% positivas') +
+        btn('Todas as avaliações →', () => go(18), 'plain sd-corner') +
+        '<div class="sd-stars"><div>' +
+        big(fmt(rating, 1)) +
+        stars(Math.round(rating)) +
+        '</div><div>' +
+        [82, 14, 2, 1, 1]
+          .map((p, i) => '<div>' + (5 - i) + '★' + bar(p, i < 3 ? '#f8b758' : '#fa8767') + p + '%</div>')
+          .join('') +
+        '</div></div>' +
+        x.feedback
           .map(
-            (r) =>
-              line(
-                avatar(db.reviews.indexOf(r)),
-                r.name,
-                tag(r.rating + ' ★'),
-                btn('Responder', () => reply(r)),
-              ) +
+            (r, i) =>
+              '<div class="sd-review">' +
+              avatar([2, 1, 5][i]) +
+              '<div>' +
+              r.name +
+              '　' +
+              stars(r.rating) +
+              sm(E(items[r.item].name) + ' · ' + r.date) +
               '<p>' +
               r.text +
               '</p>' +
-              sm(E(r.reply)),
+              (r.reply
+                ? '<blockquote>' + E(x.name) + ' respondeu · ' + E(r.reply) + '</blockquote>'
+                : btn('Responder a ' + r.name, () => reply(r), 'plain')) +
+              '</div></div>',
           )
-          .join('') + btn('Ver todas', () => go(18)),
-        6,
-      ) +
-      card(
-        'atividade',
-        'Atividade',
-        btn('Adicionar nota', () => note('Nota')) +
-          [...x.notes, 'Novo pedido recebido', 'Produto atualizado', 'Repasse concluído', 'Conta verificada']
-            .map((t) => line('●', E(t)))
-            .join(''),
-        6,
-      ) +
-      card(
-        'contato',
-        'Contato',
-        line(x.name, contact) +
-          sm('+49 30 555 0199 · ' + nations[x.nation]) +
-          btn('Copiar e-mail', () => navigator.clipboard.writeText(contact).then(() => notice('Copiado'))),
-        6,
-      ) +
-      card(
-        'verificacao',
-        'Verificação',
-        line('Identidade', tag('Verificada')) +
-          line('Banco', tag('Verificado')) +
-          line(
-            'Documento fiscal',
-            tag('Renovar', 1),
-            btn('Lembrar', () => {
-              x.notes.unshift('Lembrete de renovação');
-              done('Lembrete registrado');
-            }),
-          ),
-        6,
-      ) +
-      card('comissao', 'Comissão', big('8%') + sm(eur(x.amount * 0.08) + ' nos últimos 30 dias'), 4) +
-      card(
-        'saude',
-        'Saúde da loja',
-        ['Envios no prazo', 'Respostas', 'Pedidos concluídos']
-          .map((t, i) => line(t, [98, 96, 99][i] + '%') + bar([98, 96, 99][i]))
           .join(''),
-        8,
-      )
+      6,
+    );
+    const events = [
+      ...x.events.map((t) => [t, 'Agora']),
+      ['3 produtos adicionados · Parka Fjord, cachecol de alpaca e calça de veludo', 'há 2 h'],
+      ['Repasse PO-2210 pago · €12.480 para DE89 •• 4410', 'sexta-feira'],
+      ['Nova avaliação de 5★ para o suéter de lã merino por Lena K.', 'há 2 dias'],
+      ['Alerta de estoque baixo · Sobrecamisa de linho · 6 restantes', 'há 3 dias'],
+    ];
+    const activity = card(
+      'atividade',
+      'Atividade',
+      segment('feed', ['Todos', 'Eventos', 'Notas']) +
+        '<div class="sd-feed">' +
+        [
+          ...(state.feed === 1 ? [] : x.notes.map((t) => [t, 'Nota interna'])),
+          ...(state.feed === 2 ? [] : events),
+        ]
+          .map(
+            ([t, date], i) =>
+              '<div style="--dot:' + palette[[0, 2, 3, 1][i % 4]] + '">' + E(t) + sm(date) + '</div>',
+          )
+          .join('') +
+        '</div>' +
+        field(
+          'Nota interna',
+          area('internal', state.internal || '', 'Visível apenas para a equipe do estúdio').replace(
+            '<textarea',
+            '<textarea placeholder="Visível apenas para a equipe do estúdio"',
+          ),
+        ) +
+        btn(pencil + 'Adicionar nota', () => {
+          const t = state.internal?.trim();
+          if (!t) return notice('Escreva uma nota.');
+          x.notes.unshift(t);
+          state.internal = '';
+          state.feed = 2;
+          done('Nota salva.');
+        }),
+      6,
+    );
+    const clock = new Date().toLocaleTimeString('pt-BR', {
+        timeZone: 'Europe/Berlin',
+        hour: '2-digit',
+        minute: '2-digit',
+        weekday: 'short',
+      }),
+      hour = clock.slice(-5);
+    const company = card(
+      'contato',
+      'Empresa e contato',
+      '<div class="sd-corner">' +
+        sm(
+          (!/sáb|dom/.test(clock) && hour >= '09:00' && hour < '18:00' ? 'Aberto' : 'Fechado') +
+            ' · ' +
+            hour +
+            ' em Berlim',
+        ) +
+        '</div>' +
+        '<div class="sd-owner">' +
+        avatar(1) +
+        '<div>Jonas Berg' +
+        sm('Fundador · responde em cerca de 2 h') +
+        '</div>' +
+        btn(mail, msg, '', 'Enviar mensagem') +
+        '</div>' +
+        table('', [
+          ['Endereço', nordic ? 'Torstraße 112, 10119 Berlim · Mitte' : locationName],
+          ['Razão social', E(x.name) + ' GmbH'],
+          ['IVA', 'DE 312 845 109 ' + copy('DE 312 845 109', 'Copiar IVA')],
+          ['E-mail', contact + ' ' + copy(contact, 'Copiar e-mail')],
+          ['Telefone', '+49 30 5557 1820'],
+          ['Horário', 'Seg. a sex. · 09:00–18:00 CET'],
+        ]),
+      6,
+    );
+    const checks = card(
+      'verificacao',
+      'Verificação',
+      sm('3 de 4 verificações') +
+        ['Registro de IVA', 'Identidade (KYC)', 'Conta bancária', 'Política de devolução']
+          .map((t, i) =>
+            line(
+              '<span class="sd-check">' + (i === 3 ? '⚠' : '✓') + '</span>',
+              '<div>' +
+                t +
+                sm(
+                  [
+                    'Registro BZSt · verificado em 20 mar por Olivia Lane',
+                    'Passaporte e autorretrato · verificados em 20 mar por Sara Ortiz',
+                    'Deutsche Bank · 4410 · microdepósito em 3 abr',
+                    'Revisão anual · vence em 23 out, em 5 dias',
+                  ][i],
+                ) +
+                '</div>',
+              i !== 3
+                ? tag('Verificado')
+                : x.reminded
+                  ? tag('Lembrete registrado', 1)
+                  : btn('Lembrar', () => {
+                      x.reminded = true;
+                      logEvent('Lembrete de revisão simulado.');
+                    }),
+            ),
+          )
+          .join(''),
+      6,
+    );
+    const commission = card(
+      'comissao',
+      'Comissão',
+      '<div class="sd-corner">' +
+        tag('Plano Pro') +
+        '</div>' +
+        big('8%') +
+        'por pedido + €0,30' +
+        sm('Pago à plataforma · 30 dias') +
+        big(money(Math.round(amount * 0.08 + orders * 0.3))),
+      4,
+    );
+    const health = card(
+      'saude',
+      'Saúde da conta',
+      '<div class="sd-corner">' +
+        tag('Excelente') +
+        '</div><div class="sd-health">' +
+        [
+          ['Envios no prazo', '98%', 98, 'Meta ≥ 95%'],
+          ['Taxa de cancelamento', '0,4%', 20, 'Meta ≤ 2%'],
+          ['Tempo de resposta', '2,1 h', 18, 'Meta ≤ 12 h'],
+          ['Violações das políticas', '0', 0, 'Últimos 90 dias'],
+        ]
+          .map(([t, v, p, d]) => '<div>' + line(t, v) + bar(p, '#57d695') + sm(d) + '</div>')
+          .join('') +
+        '</div>',
+      8,
+    );
+    return (
+      head(
+        btn('←　Todos os vendedores', () => go(16), '', 'Todos os vendedores') +
+          menu(
+            '⇩　Exportar　▾',
+            [
+              [
+                'Perfil',
+                () =>
+                  csv('perfil', [
+                    ['Vendedor', 'Receita', 'Pedidos'],
+                    [x.name, amount, orders],
+                  ]),
+              ],
+              [
+                'Produtos',
+                () =>
+                  csv('produtos', [
+                    ['Produto', 'Preço', 'Estoque'],
+                    ...items.map((y) => [y.name, y.price, y.stock]),
+                  ]),
+              ],
+              ['Repasses', () => csv('repasses', [['Repasse', 'Data', 'Valor'], ...payouts])],
+            ],
+            'Exportar',
+          ),
+      ) +
+      profile +
+      metrics +
+      sales +
+      payment +
+      productsCard +
+      reviewsCard +
+      activity +
+      company +
+      checks +
+      commission +
+      health
     );
   }
   function reviews() {
@@ -3833,7 +4109,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
                     ? 'product-list tx-detail'
                     : view === 16
                       ? 'product-list seller-list'
-                      : '') +
+                      : view === 17
+                        ? 'product-list sd'
+                        : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
@@ -3895,6 +4173,20 @@ export function storefront(root, view, only = '', files = [], decorate) {
         } catch {
           return notice('Imagem inválida.');
         }
+        if (view === 17) {
+          currentSeller().inventory.push({
+            name: file.name.replace(/\.[^.]+$/, ''),
+            url,
+            img: 0,
+            price: 0,
+            stock: 0,
+            hidden: true,
+            color: '',
+            sold: 0,
+          });
+          state.stock = 3;
+          continue;
+        }
         photo =
           entry.media.push({
             url,
@@ -3905,6 +4197,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
           }) - 1;
       }
     }
+    if (view === 17) return done('Fotos adicionadas aos rascunhos.');
     draw();
   }
   root.ondragover = (e) => {
@@ -3925,6 +4218,10 @@ export function storefront(root, view, only = '', files = [], decorate) {
     const el = e.target,
       key = el.dataset.f;
     if (!key || (view === 10 && ['tags', 'sizes', 'colors'].includes(key)) || el.closest('dialog')) return;
+    if (view === 17 && key === 'internal') {
+      state.internal = el.value;
+      return;
+    }
     if (el.isContentEditable) {
       const ready = entry.desc.length >= 120;
       entry.rich = safeDescription(el.innerHTML);

@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.91 |
+| Versão do documento | 1.92 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Detalhe do vendedor
+
+AV-M017 preserva 14 cartões exportáveis. A rota sem parâmetro usa o destaque mensal da Nordic Thread de €44,6 mil e 603 pedidos. Com id, os indicadores vêm da linha de AV-M016. As imagens da grade são incorporadas aos exemplos HTML. Os arquivos JPEG, PNG ou WebP de até 2 MB arrastados para o catálogo criam rascunhos locais. Estoque e visibilidade atualizam contadores e valor dos itens publicados.
 
 ## Lista de vendedores
 

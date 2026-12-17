@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Detalhe do vendedor usa AV-M017 em /catalogo/relatorios/comercio/detalhe-do-vendedor. Manter os 14 cartões e os recursos incorporados por studio-docs.js. A abertura direta usa o destaque mensal, enquanto o parâmetro id seleciona os dados da lista.
+
 Lista de vendedores usa AV-M016 em /catalogo/relatorios/comercio/vendedores. Manter os sete cartões, três períodos de receita e tabela de oito linhas por página. O perfil padrão de Nordic Thread usa o índice 23.
 
 Detalhe da transação usa AV-M015 em /catalogo/relatorios/comercio/detalhe-da-transacao. Manter os oito cartões, a abertura direta do exemplo de €330 e a navegação bidirecional com a lista. Envios e reembolsos são locais.

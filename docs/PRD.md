@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.73 |
+| Versão do documento | 1.74 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Detalhe do vendedor
+
+O perfil reúne indicadores, vendas por período, repasses, catálogo, avaliações, atividade, contato, verificação, comissão e saúde da conta. A equipe pode editar e repor produtos, criar rascunhos por foto, responder avaliações, incluir notas e exportar dados. Repasses, mensagens e lembretes permanecem simulados.
 
 ## Lista de vendedores
 

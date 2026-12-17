@@ -263,6 +263,16 @@ try {
   await click('Próxima página');
   await expect(bodyRows.first()).toContainText('Fjord Outdoor');
   await click('Vendedor do mês');
+  const inventory = p.locator('#exemplo-produtos');
+  await expect(inventory).toContainText('€18.351');
+  await click('12m');
+  await expect(p.locator('#exemplo-vendas')).toContainText('€342,7 mil');
+  await click('Estoque baixo 2');
+  await inventory.getByText('Repor 50 unidades', { exact: false }).first().click();
+  await expect(inventory.locator('article')).toHaveCount(1);
+  await field('internal').fill('Conferir reposição');
+  await click('Adicionar nota');
+  await expect(p.locator('.sd-feed')).toContainText('Conferir reposição');
   await click('Repassar agora');
   await submit();
   await expect(p.locator('#exemplo-repasse strong')).toHaveText('€0,00');

@@ -3375,3 +3375,514 @@
     }
   }
 }
+.shop .sd {
+  & section.component-example {
+    padding-bottom: 22px;
+    font-size: 15px;
+  }
+  & h2 {
+    font-size: 20px;
+  }
+  & strong {
+    margin: 0;
+    font-size: 32px;
+  }
+  & .tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  & .tag.t2 {
+    color: var(--ink);
+    background: var(--wash);
+  }
+  & .tag.t4 {
+    color: #8763de;
+    background: #b695ff29;
+  }
+  & .line {
+    padding: 0;
+    border: none;
+  }
+  & button,
+  & header .dropdown summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  & button.plain {
+    color: #19859b;
+    padding: 0;
+  }
+  & header .dropdown summary {
+    color: var(--ink);
+    height: 41px;
+    background: var(--wash);
+    padding: 9px 18px;
+    border-radius: 24px;
+  }
+  & .gold {
+    color: #f9ac42;
+  }
+  & section.kpi {
+    min-height: 127px;
+  }
+  & section.kpi strong {
+    margin: 6px 0;
+  }
+  & .kpi small,
+  & .sd-total small {
+    color: var(--positive);
+  }
+  & [data-key='devolucoes'] svg {
+    transform: scaleY(-1);
+  }
+  & [data-key='perfil'] h2 {
+    position: absolute;
+    clip-path: inset(100%);
+    height: 1px;
+  }
+  & .sd-profile,
+  & .sd-name,
+  & .sd-owner,
+  & .sd-total {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & [data-key='perfil'] .track i {
+    background: #96dce6 !important;
+  }
+  & .sd-profile {
+    gap: 24px;
+    color: var(--soft);
+    margin-bottom: 22px;
+  }
+  & .sd-profile small {
+    margin-top: 6px;
+  }
+  & .sd-name {
+    font-size: 26px;
+    color: var(--ink);
+    gap: 8px;
+    margin-bottom: 4px;
+    font-weight: 550;
+  }
+  & .monogram {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #96dce6;
+    color: #101827;
+    font-size: 25px;
+    font-weight: 650;
+  }
+  & .sd-profile .wrap,
+  & .sd-owner button {
+    margin-inline-start: auto;
+  }
+  & .sd-profile button {
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+  & [data-key='perfil'] .line {
+    font-size: 13px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  & .track {
+    height: 6px;
+    margin: 0;
+  }
+  & .track i {
+    background: #96dce6;
+  }
+  & .sd-switch,
+  & .sd-corner,
+  & [data-f='sort'] {
+    position: absolute;
+    inset-inline-end: var(--pad);
+    top: 19px;
+  }
+  & .sd-switch .wrap {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 26px;
+    padding: 4px;
+    gap: 3px;
+    margin: 0;
+  }
+  & .sd-switch button {
+    font-size: 14px;
+    background: none;
+    border: none;
+    padding: 7px 14px;
+  }
+  & .sd-switch button.chosen {
+    background: var(--ink);
+    color: var(--card);
+  }
+  & .sd-total {
+    gap: 10px;
+    align-items: baseline;
+    margin-top: 20px;
+  }
+  & .sd-total svg {
+    width: 13px;
+    vertical-align: middle;
+  }
+  & .plot {
+    margin: 0;
+  }
+  & .sd-share {
+    height: 8px;
+    background: linear-gradient(to right, #96dce6 38%, #b6a7ff 38% 65%, #59d694 65% 86%, #ffb657 86%);
+    border-radius: 6px;
+    margin-top: 15px;
+  }
+  & .sd-share + .wrap {
+    gap: 18px;
+    margin-top: 16px;
+  }
+  & .sd-share + .wrap i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-end: 7px;
+    border-radius: 50%;
+  }
+  & .sd-bank {
+    background: linear-gradient(150deg, #c1f1f6, #98dce6);
+    border-radius: 26px;
+    padding: 22px 24px;
+    color: #121923;
+    margin: 22px 0 16px;
+  }
+  & .sd-bank::first-line {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 650;
+  }
+  & .sd-bank small {
+    color: #253243;
+  }
+  & .sd-bank small:nth-of-type(2) {
+    margin: 16px 0 2px;
+  }
+  & .sd-bank strong {
+    font-size: 30px;
+    margin: 6px 0;
+  }
+  & .sd-bank button {
+    border: none;
+    background: #151923;
+    color: white;
+    margin-top: 14px;
+  }
+  & .sheet {
+    margin: 0;
+  }
+  & .sheet table {
+    min-width: 350px;
+  }
+  & .sheet :is(td, th) {
+    padding: 8px 10px;
+    height: 36px;
+    font-size: 13px;
+    width: auto;
+  }
+  & .sheet th {
+    font-size: 11px;
+  }
+  & [data-key='repasse'] .sheet {
+    max-height: 177px;
+    overflow-y: scroll;
+  }
+  & [data-key='repasse'] :is(td, th):nth-child(3) {
+    text-align: end;
+  }
+  & [data-key='repasse'] .tag {
+    font-size: 10px;
+  }
+  & [data-f='sort'] {
+    font-size: 13px;
+    min-width: 148px;
+    top: 24px;
+    padding: 5px 10px;
+  }
+  & [data-key='produtos'] > .wrap {
+    margin: 22px 0 16px;
+  }
+  & [data-key='produtos'] > .wrap button {
+    padding: 7px 14px;
+    font-size: 14px;
+  }
+  & .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  & .tiles article {
+    background: linear-gradient(var(--card), color-mix(in srgb, var(--card), #6688a8 3%));
+    padding: 0;
+    overflow: hidden;
+    border-radius: 26px;
+    border: 1px solid var(--edge);
+    box-shadow: 0 16px 42px #13213910;
+  }
+  & .merch {
+    position: relative;
+  }
+  & .merch .photo {
+    border-radius: 0;
+  }
+  & .merch .collection {
+    background-image: url(/assets/categories.webp);
+  }
+  & .merch :is(.bags, .caps) {
+    background-image: url(/assets/grid-products.webp);
+    background-size: 200% 200%;
+    background-position: 100% 0;
+  }
+  & .merch .caps {
+    background-position: 100% 100%;
+  }
+  & .merch b {
+    position: absolute;
+    bottom: 12px;
+    inset-inline-start: 12px;
+    background: #151923;
+    color: white;
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 2px 7px;
+  }
+  & .merch-body {
+    padding: 22px var(--pad);
+    font-size: 13px;
+  }
+  & .merch-body .line {
+    font-size: 15px;
+    margin: 0 0 4px;
+    flex-wrap: wrap;
+  }
+  & .merch-body b {
+    color: var(--ink);
+  }
+  & .sold,
+  & .sd-health {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 16px 0 10px;
+  }
+  & .merch-body button {
+    flex: 1;
+    width: 100%;
+    min-height: 30px;
+  }
+  & .merch-body > .wrap,
+  & .merch-body > button {
+    margin: 16px 0 0;
+  }
+  & .upload {
+    width: 100%;
+    height: 128px;
+    display: flex;
+    flex-direction: column;
+    margin: 16px 0 0;
+    font-size: 15px;
+    color: var(--soft);
+  }
+  & .upload span {
+    font-size: 28px;
+    color: #108296;
+  }
+  & .sd-stars {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 22px 0;
+  }
+  & .sd-stars > div:first-child {
+    text-align: center;
+  }
+  & .sd-stars > div + div {
+    flex: 1;
+  }
+  & .sd-stars > div + div > div {
+    display: grid;
+    grid-template-columns: 32px 1fr 42px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--soft);
+    gap: 8px;
+    height: 25px;
+  }
+  & .sd-review {
+    padding: 12px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  & .sd-review + .sd-review {
+    border-top: 1px solid var(--edge);
+  }
+  & .face {
+    margin: 0;
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  & .sd-review > div {
+    flex: 1;
+  }
+  & .sd-review p {
+    margin: 6px 0 10px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  & blockquote {
+    font-size: 13px;
+    padding: 9px 12px;
+    background: var(--wash);
+    border-inline-start: 2px solid #96dce6;
+    border-radius: 0 12px 12px 0;
+    margin: 0;
+  }
+  & [data-key='atividade'] h2 {
+    line-height: 42px;
+  }
+  & .sd-feed {
+    margin: 26px 5px;
+  }
+  & .sd-feed > div {
+    position: relative;
+    border-inline-start: 1px solid var(--edge);
+    padding: 0 0 24px 18px;
+  }
+  & .sd-feed > div:last-child {
+    padding-bottom: 0;
+  }
+  & .sd-feed > div:before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -4px;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  & textarea {
+    height: 65px;
+    min-height: 65px;
+  }
+  & .sd-owner {
+    margin: 20px 0;
+  }
+  & .sd-owner .face {
+    width: 52px;
+    height: 52px;
+  }
+  & .sd-owner button {
+    width: 41px;
+    height: 41px;
+  }
+  & [data-key='contato'] thead {
+    display: none;
+  }
+  & [data-key='contato'] td:first-child {
+    width: 33%;
+    color: var(--soft);
+  }
+  & [data-key='verificacao'] > small {
+    margin-bottom: 20px;
+  }
+  & [data-key='verificacao'] .line {
+    min-height: 69px;
+    gap: 14px;
+    border-bottom: 1px solid var(--edge);
+  }
+  & [data-key='verificacao'] .line:last-child {
+    border: none;
+  }
+  & .sd-check {
+    display: grid;
+    place-items: center;
+    background: var(--wash);
+    color: var(--positive);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  & .sd-check + div {
+    margin-inline-end: auto;
+  }
+  & section[data-key='comissao'] {
+    background: linear-gradient(165deg, var(--wash), #838b9d32);
+  }
+  & [data-key='comissao'] .tag {
+    background: var(--ink);
+    color: var(--card);
+  }
+  & [data-key='comissao'] strong {
+    font-size: 40px;
+    margin-top: 22px;
+  }
+  & [data-key='comissao'] small {
+    margin-top: 24px;
+  }
+  & [data-key='comissao'] strong:last-child {
+    font-size: 22px;
+    margin-top: 4px;
+  }
+  & .sd-health {
+    margin-top: 22px;
+    font-size: 13px;
+  }
+  & .sd-health .track {
+    margin: 6px 0;
+  }
+}
+@container (max-width:1250px) {
+  .shop .sd .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:1050px) {
+  .shop .sd .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop .sd.store-layout > section.component-example {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:680px) {
+  .shop .sd {
+    & .tiles,
+    & .sd-health {
+      grid-template-columns: 1fr;
+    }
+    & .sd-switch,
+    & .sd-corner,
+    & [data-f='sort'] {
+      position: static;
+      margin: 10px 0;
+      width: fit-content;
+    }
+    & .line {
+      flex-wrap: wrap;
+    }
+    & .sd-profile .wrap {
+      margin: 0;
+    }
+    & .sd-stars {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  }
+}
