@@ -462,3 +462,402 @@
 .apps .file .grow {
   min-width: 0;
 }
+
+.apps .mailbox {
+  --pad: clamp(14px, 1.6cqw, 24px);
+  grid-template-columns: clamp(178px, 13.1cqw, 200px) clamp(290px, 22cqw, 336px) minmax(0, 1fr);
+  gap: var(--pad);
+  font-size: 15px;
+  font-weight: 450;
+  & header {
+    margin: 0 8px 2px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 16px;
+  }
+  & header button {
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+  & .component-example {
+    grid-column: auto;
+    border-radius: 26px;
+    height: max(685px, calc(100dvh - 180px));
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 18px var(--pad);
+    background: linear-gradient(transparent, var(--wash)), var(--card);
+  }
+  & h2 {
+    margin: 0;
+    font-weight: 500;
+  }
+  & small {
+    font-size: 13px;
+    margin: 0;
+  }
+  & button,
+  & .clip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+  & .active {
+    background: var(--ink);
+  }
+  & .arow {
+    margin: 0;
+    gap: 8px;
+  }
+  & .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  & h3,
+  & [data-key='pastas'] h2 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+    color: var(--soft);
+    font-weight: 600;
+  }
+  & [data-key='pastas'] h2 {
+    margin-top: 2px;
+  }
+  & [data-key='pastas'] .tile {
+    justify-content: start;
+    gap: 10px;
+    margin-bottom: 2px;
+    font-size: 15px;
+    color: var(--soft);
+    border-radius: 12px;
+    padding: 7px 12px;
+  }
+  & [data-key='pastas'] .active {
+    color: var(--card);
+  }
+  & [data-key='pastas'] button small {
+    margin-inline-start: auto;
+    border-radius: 20px;
+    background: var(--edge);
+    padding: 2px 6px;
+    font-size: 11px;
+    color: inherit;
+  }
+  & [data-key='pastas'] h3:last-of-type {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 13px;
+    margin: 26px 0 2px;
+  }
+  & .track {
+    height: 6px;
+    margin-top: 7px;
+  }
+  & .track i {
+    background: #93dfee !important;
+  }
+  & .tone0 {
+    --tone: #90dfed;
+  }
+  & .tone1 {
+    --tone: #53d693;
+  }
+  & .tone2 {
+    --tone: #ffb453;
+  }
+  & .tone3 {
+    --tone: #b4a6ff;
+  }
+  & .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--tone);
+    box-shadow: 0 0 8px var(--tone);
+    border-radius: 50%;
+  }
+  & .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--tone) 22%, transparent);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  & [data-key='entrada'],
+  & .reader {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  & .lookup {
+    position: relative;
+    margin: 21px 0 16px;
+  }
+  & .lookup svg {
+    position: absolute;
+    inset-inline-start: 14px;
+    top: 14px;
+    color: var(--soft);
+  }
+  & .lookup input[type='search'] {
+    background: var(--card);
+    border-radius: 30px;
+    padding-inline-start: 40px;
+    margin: 0;
+    height: 43px;
+  }
+  & [data-key='entrada'] > .arow {
+    background: var(--wash);
+    border-radius: 30px;
+    padding: 4px;
+    border: 1px solid var(--edge);
+    width: fit-content;
+    gap: 2px;
+  }
+  & [data-key='entrada'] > .arow button {
+    background: transparent;
+    border: 0;
+    padding: 6px 12px;
+  }
+  & [data-key='entrada'] > .arow .active {
+    background: var(--ink);
+  }
+  & .scroll {
+    margin: 10px calc(-1 * var(--pad)) 0;
+    padding: 0 12px 12px;
+    max-height: none;
+    flex: 1;
+  }
+  & .scroll h3 {
+    margin: 10px 12px 6px;
+  }
+  & .thread {
+    position: relative;
+  }
+  & .thread .tile {
+    align-items: start;
+    padding: 12px 44px 12px 12px;
+    border-radius: 16px;
+    font-size: 15px;
+    text-align: start;
+  }
+  & .thread .picked {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    box-shadow: none;
+  }
+  & .unread {
+    border: 0;
+  }
+  & .unread:before {
+    content: '';
+    position: absolute;
+    inset-block: 16px;
+    inset-inline-start: 0;
+    width: 3px;
+    background: #90dfed;
+  }
+  & .unread :is(.subject, .sender) {
+    font-weight: 700;
+  }
+  & .mailpreview {
+    min-width: 0;
+    flex: 1;
+  }
+  & .sender {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  & .sender small {
+    font-weight: 450;
+  }
+  & .subject {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .mailpreview > small {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  & .mailpreview svg {
+    vertical-align: middle;
+    margin-inline-start: 8px;
+    width: 13px;
+  }
+  & .round,
+  & .clip {
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    color: var(--soft);
+  }
+  & .round svg {
+    width: 14px;
+  }
+  & .thread > .round {
+    position: absolute;
+    inset-inline-end: 6px;
+    top: 8px;
+    border: 0;
+    background: none;
+  }
+  & .marked svg {
+    color: #ffb453;
+    fill: currentColor;
+  }
+  & .hoverTools {
+    position: absolute;
+    bottom: 6px;
+    inset-inline-end: 8px;
+    background: var(--card);
+    border-radius: 24px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  & .thread:is(:hover, :focus-within) .hoverTools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  & .reader {
+    padding: 0;
+  }
+  & .reader > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & .mailbar {
+    display: flex;
+    align-items: center;
+    padding: 16px var(--pad);
+    gap: clamp(6px, 1cqw, 16px);
+    border-bottom: 1px solid var(--edge);
+    flex-wrap: wrap;
+  }
+  & .mailbar i {
+    height: 30px;
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .mailbar small {
+    margin-inline-start: auto;
+  }
+  & .mailbar .active {
+    color: var(--card);
+  }
+  & .history {
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 20px var(--pad);
+    flex: 1;
+  }
+  & .headline {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    font-weight: 550;
+  }
+  & .headline .tag {
+    margin-inline-start: 14px;
+  }
+  & .letter {
+    padding: 21px 0 34px;
+  }
+  & .letter + .letter {
+    border-top: 1px solid var(--edge);
+  }
+  & .letter .arow {
+    flex-wrap: nowrap;
+  }
+  & .letter .face {
+    width: 40px;
+    height: 40px;
+  }
+  & .letter span {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & .letter p {
+    margin: 14px 0 0;
+    white-space: pre-line;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--soft) 80%, var(--ink));
+  }
+  & .letter button {
+    margin: 12px 8px 0 0;
+  }
+  & .answer {
+    background: var(--wash);
+    border-top: 1px solid var(--edge);
+    padding: 17px var(--pad);
+    max-height: 48%;
+    overflow: auto;
+  }
+  & .answer textarea {
+    background: var(--card);
+    min-height: 65px;
+    height: 65px;
+    padding: 10px 14px;
+  }
+  & .answer .active {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  & .clip input[type='file'] {
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  &:dir(rtl) .thread .tile {
+    padding-inline: 12px 44px;
+  }
+  &:dir(rtl) .mailbar svg {
+    transform: scaleX(-1);
+  }
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:960px) {
+  .apps .mailbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apps .mailbox [data-key='pastas'] {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  }
+  .apps .mailbox [data-key='pastas'] > :not(button) {
+    grid-column: 1/-1;
+  }
+  .apps .mailbox [data-key='entrada'] {
+    height: 490px;
+  }
+  .apps .mailbox header {
+    gap: 6px;
+  }
+  .apps .mailbox .answer .arow:first-child {
+    flex-wrap: nowrap;
+    overflow: auto;
+    white-space: nowrap;
+  }
+  .apps .mailbox .answer button {
+    font-size: 12px;
+  }
+}

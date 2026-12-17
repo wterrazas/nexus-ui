@@ -178,6 +178,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       L(
         'Perfeito. O texto chega na quinta. Podemos ter também um corte 9:16 para os stories?|A Fjord Outdoor pagou a INV-1042 (€12.400) hoje cedo.|Precisamos de novas embalagens para os estojos. Podemos conversar na próxima semana?|Vamos incluir mais meio dia no estúdio em 13 de novembro.|As entregas da Nordic Thread estão em dia.|Vamos testar duas fontes com serifa.|Seu repasse chega em até dois dias úteis.|A Kaya pode emprestar os acessórios.|Segue o orçamento revisado.',
       )[i] || '',
+    to: i === 9 ? 'alex@avava.studio' : i === 10 ? 'sara@avava.studio' : '',
     folder: i < 9 ? 0 : i < 11 ? 4 : 6,
     label: [0, 1, 0, 2, 3, 0, 1, 2, 0][i] || 0,
     time: L('09:42|09:10|08:31|17:55|15:20|11:04|Sex|Sex|Qui')[i] || 'Ontem',
@@ -196,7 +197,10 @@ export function applications(root, view, only = '', files = [], decorate) {
     const save = (v, f) => {
       const item = {
         ...m,
-        name: v.to,
+        name: v.to || 'Sem destinatário',
+        avatar: 4,
+        group: 'Hoje',
+        files: [],
         to: v.to,
         subject: v.subject,
         text: v.body,
@@ -204,7 +208,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         folder: f,
         time: 'Agora',
         replies: [],
-        attachments: v.file?.name ? [v.file] : [],
+        attachments: v.file?.name ? [v.file] : m.attachments || [],
       };
       if (mail.includes(m)) mail.splice(mail.indexOf(m), 1);
       mail.unshift(item);
@@ -223,43 +227,73 @@ export function applications(root, view, only = '', files = [], decorate) {
         field('file', 'Anexos', '', 'file'),
       (v) => save(v, 3),
       'Enviar',
-      b('Salvar rascunho', () =>
-        save(
-          { ...Object.fromEntries(new FormData($('form'))), to: $('[name=to]').value || 'Sem destinatário' },
-          4,
-        ),
-      ),
+      b('Salvar rascunho', () => save({ ...Object.fromEntries(new FormData($('form'))) }, 4)),
     );
   }
+  const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
+  const mailPaths = {
+    inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
+    star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
+    clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
+    send: 'M2 9L22 2l-7 20-4-9z M11 13L22 2',
+    pen: 'M14 4H3v17h17V10 M9 12L19 2l3 3-10 10-4 1z',
+    archive: 'M2 5h20v4H2z M4 9v10h16V9 M10 13h4',
+    alert: 'M8 2h8l6 6v8l-6 6H8l-6-6V8z M12 7v6m0 3v1',
+    trash: 'M2 6h20M9 6V3h6v3M5 6v15h14V6M10 10v7m4-7v7',
+    search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+    envelope: 'M2 5h20v14H2z M2 5l10 9L22 5',
+    reply: 'M8 5l-6 6 6 6M14 5l-6 6 6 6M8 11q12-1 14 9',
+    forward: 'M16 5l6 6-6 6M22 11Q4 10 3 20',
+    prev: 'M15 4l-8 8 8 8',
+    next: 'M9 4l8 8-8 8',
+    clip: 'M20 11L10 21C4 26-2 18 3 13L14 2c5-4 10 2 6 6L9 19c-3 2-5-1-3-3L16 6',
+  };
+  const icon = (k) =>
+    '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    mailPaths[k] +
+    '"/></svg>';
+  const tool = (k, t, f, c = '') => b(icon(k), f, 'round ' + c, t);
+  const badge = (x) => '<span class="tag tone' + x.label + '">' + labels[x.label] + '</span>';
+  const campaign = mail[0];
+  mail.forEach((x, i) => {
+    x.avatar = [0, 2, 4, 1][i] ?? i % 6;
+    x.group = i < 3 ? 'Hoje' : i < 6 ? 'Ontem' : 'Esta semana';
+    x.files = [];
+  });
+  campaign.text += '\n\nAnexei a atualização do guia da marca e a lista de fotos dos produtos.';
   function inbox() {
     const inFolder = (x, i) =>
       i >= 8 ? x.folder === 0 && x.label === i - 8 : i === 1 ? x.star && x.folder !== 7 : x.folder === i;
-    const filtered = () =>
-      mail.filter(
-        (x) =>
-          inFolder(x, folder) &&
-          matches(x.name + x.subject + x.text) &&
-          (!state.filter || (state.filter === 1 ? x.unread : x.attachments.length)),
-      );
-    const rows = filtered();
+    const rows = mail.filter(
+      (x) =>
+        inFolder(x, folder) &&
+        matches([x.name, x.subject, x.text, ...x.replies.map((r) => r.text)].join(' ')) &&
+        (!state.filter ||
+          (state.filter === 1 ? x.unread : x.attachments.length || x.replies.some((r) => r.files.length))),
+    );
     if (!rows.includes(current)) current = rows[0];
     const m = current,
-      open = (x) => {
-        current = x;
-        x.unread = false;
-        if (state.filter === 1) state.filter = 0;
-        draw();
-        show('leitura');
-      };
+      index = rows.indexOf(m);
+    const open = (x) => {
+      current = x;
+      x.unread = false;
+      if (state.filter === 1) state.filter = 0;
+      draw();
+      show('leitura');
+    };
+    const move = (x, i) => {
+      x.folder = i;
+      done('Movida para ' + folders[i]);
+    };
     const nav = [...folders, ...labels]
-      .map(
-        (t, i) =>
+      .map((t, i) => {
+        const n = mail.filter((x) => inFolder(x, i) && (i !== 0 || x.unread)).length;
+        return (
           (i === 8 ? '<h3>Marcadores</h3>' : '') +
           b(
-            row(
-              grow((i >= 8 ? '● ' : '◇ ') + t),
-              sm(mail.filter((x) => inFolder(x, i) && (i !== 0 || x.unread)).length || ''),
-            ),
+            (i < 8 ? icon(folderIcons[i]) : '<i class="dot tone' + (i - 8) + '"></i>') +
+              t +
+              (n ? sm(n) : ''),
             () => {
               folder = i;
               query = '';
@@ -268,130 +302,191 @@ export function applications(root, view, only = '', files = [], decorate) {
               show('entrada');
             },
             'tile ' + (folder === i ? 'active' : ''),
-          ),
+          )
+        );
+      })
+      .join('');
+    const list = rows
+      .map(
+        (x, i) =>
+          (rows[i - 1]?.group !== x.group ? '<h3>' + x.group + '</h3>' : '') +
+          '<div class="thread">' +
+          b(
+            face(x.avatar) +
+              '<span class="mailpreview">' +
+              '<span class="sender">' +
+              E(x.name) +
+              sm(x.time) +
+              '</span><span class="subject">' +
+              E(x.subject) +
+              '</span>' +
+              sm(E(x.text.split('\n')[0])) +
+              badge(x) +
+              (x.attachments.length ? icon('clip') : '') +
+              '</span>',
+            () => open(x),
+            'tile ' + (x === m ? 'picked ' : '') + (x.unread ? 'unread' : ''),
+          ) +
+          tool(
+            'star',
+            x.star ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+            () => {
+              x.star = !x.star;
+              draw();
+            },
+            x.star ? 'marked' : '',
+          ) +
+          '<div class="hoverTools">' +
+          [5, 2, 7].map((i) => tool(folderIcons[i], folders[i], () => move(x, i))).join('') +
+          '</div></div>',
       )
       .join('');
-    const move = (i) => {
-      m.folder = i;
-      done('Movida para ' + folders[i]);
-    };
-    return (
-      head(b('✎ Escrever', () => compose(), 'active')) +
+    const unread = rows.filter((x) => x.unread).length;
+    const panels =
+      head(b(icon('pen') + 'Escrever', () => compose(), 'active', 'Escrever')) +
       card('pastas', 'Pastas', nav + storage, 2) +
       card(
         'entrada',
         [...folders, ...labels][folder],
         sm(
           rows.length +
-            ' conversas · ' +
-            (rows.filter((x) => x.unread).length +
-              (!folder && !query && !state.filter && current === mail[0] ? 1 : 0)) +
-            ' não lidas',
+            (rows.length === 1 ? ' conversa' : ' conversas') +
+            ' · ' +
+            unread +
+            (unread === 1 ? ' não lida' : ' não lidas'),
         ) +
+          '<div class="lookup">' +
+          icon('search') +
           search('Buscar e-mails') +
+          '</div>' +
           tabs('filter', L('Todos|Não lidos|Anexos')) +
           '<div class="scroll">' +
-          rows
-            .map((x) =>
-              b(
-                row(
-                  face(mail.indexOf(x)),
-                  grow(
-                    strong(E(x.name)) +
-                      sm(E(x.subject)) +
-                      sm(E(x.text.slice(0, 90))) +
-                      sm('● ' + labels[x.label]),
-                  ),
-                  sm(x.time + (x.star ? ' ★' : '')),
-                ),
-                () => open(x),
-                'tile ' + (x === m ? 'picked ' : '') + (x.unread ? 'unread' : ''),
-              ),
-            )
-            .join('') +
+          (list || 'Nenhuma conversa encontrada.') +
           '</div>',
         4,
+      );
+    if (!m) return panels + card('leitura', 'Sem mensagens', '', 6);
+    const toolbar =
+      '<div class="mailbar">' +
+      (m.folder
+        ? tool('inbox', 'Mover para a entrada', () => move(m, 0))
+        : tool('archive', 'Arquivar', () => move(m, 5))) +
+      tool('clock', 'Adiar', () => move(m, 2)) +
+      tool('envelope', m.unread ? 'Marcar como lida' : 'Marcar como não lida', () => {
+        m.unread = !m.unread;
+        draw();
+      }) +
+      tool('trash', 'Mover para a lixeira', () => move(m, 7)) +
+      '<i></i>' +
+      tool(
+        'reply',
+        m.all ? 'Responder só ao remetente' : 'Responder a todos',
+        () => {
+          m.all = !m.all;
+          draw();
+          $('[name=reply]')?.focus();
+        },
+        m.all ? 'active' : '',
       ) +
-      card(
-        'leitura',
-        m ? E(m.subject) : 'Sem mensagens',
-        m
-          ? row(
-              ...[5, 2, 6, 7].map((i, j) => b(['▣', '◷', '⚠', '×'][j], () => move(i), '', folders[i])),
-              b(
-                m.star ? '★' : '☆',
-                () => {
-                  m.star = !m.star;
-                  draw();
-                },
-                '',
-                'Favorito',
-              ),
-              b(
-                '✉',
-                () => {
-                  m.unread = !m.unread;
-                  draw();
-                },
-                '',
-                m.unread ? 'Marcar como lida' : 'Marcar como não lida',
-              ),
-              b(
-                '↩',
-                () => {
-                  m.all = !m.all;
-                  draw();
-                },
-                '',
-                m.all ? 'Responder só ao remetente' : 'Responder a todos',
-              ),
-              b('↪', () => compose({ subject: 'Enc. ' + m.subject, text: m.text }), '', 'Encaminhar'),
-              b('‹', () => open(rows.at(rows.indexOf(m) - 1))),
-              b('›', () => open(rows[(rows.indexOf(m) + 1) % rows.length])),
-            ) +
-              (m === mail.find((x) => x.name === 'Lena Krüger')
-                ? row(face(0), 'Lena Krüger · Sex') +
-                  '<p>Adoramos a direção B. Podemos aquecer a foto principal? O lançamento mudou para 8 de março. Conseguimos fechar até 24 de fevereiro?</p>' +
-                  row(face(1), 'Alex Reyes · Sáb') +
-                  '<p>Sim! Enviaremos duas opções amanhã. O dia 24 funciona se o texto estiver pronto até sexta.</p>'
-                : '') +
-              row(face(0), E(m.name), sm(m.time)) +
-              '<p>' +
-              E(m.text) +
-              '</p>' +
-              row(...m.attachments.map((f) => b(E(f.name || f), () => download(f.name || f, f)))) +
-              m.replies.map((t) => '<p>Você · ' + E(t) + '</p>').join('') +
-              (folder === 4
-                ? b('Editar rascunho', () => compose({ ...m, to: m.name }))
-                : row(
-                    ...L('Recebido, obrigado!|Vou conferir e retorno hoje.|Podemos conversar?').map((t) =>
-                      b(t, () => {
-                        $('[name=reply]').value = m.draft = t;
-                      }),
-                    ),
-                  ) +
-                  area('reply', m.draft, m.all ? 'Responder a todos' : 'Responder a ' + E(m.name)) +
-                  row(
-                    '<label class="clip">Anexar<input name="attachment" type="file"></label>',
-                    b(
-                      'Enviar',
-                      () => {
-                        const t = $('[name=reply]').value;
-                        if (t.trim()) {
-                          m.replies.push((m.all ? 'Para todos · ' : '') + t);
-                          m.draft = '';
-                          const file = $('[name=attachment]').files[0];
-                          if (file) m.attachments.push(file);
-                          done('Resposta simulada');
-                        }
-                      },
-                      'active',
-                    ),
-                  ))
-          : '',
-        6,
-      )
-    );
+      tool('forward', 'Encaminhar', () =>
+        compose({ subject: 'Enc. ' + m.subject, text: m.text, attachments: m.attachments }),
+      ) +
+      sm(index + 1 + ' de ' + rows.length) +
+      tool('prev', 'Anterior', () => open(rows.at(index - 1))) +
+      tool('next', 'Próxima', () => open(rows[(index + 1) % rows.length])) +
+      '</div>';
+    const message = (avatar, name, email, to, time, text, files = []) =>
+      '<div class="letter">' +
+      row(
+        face(avatar),
+        grow(E(name) + (email ? ' <span>&lt;' + E(email) + '&gt;</span>' : '') + sm('para ' + E(to))),
+        sm(time),
+      ) +
+      '<p>' +
+      E(text) +
+      '</p>' +
+      files.map((f) => b(icon('clip') + E(f.name || f), () => download(f.name || f, f))).join('') +
+      '</div>';
+    const team = 'team@avava.studio',
+      lena = 'lena@nordicthread.de';
+    const history =
+      '<div class="history"><div class="headline">' +
+      E(m.subject) +
+      badge(m) +
+      '</div>' +
+      (m === campaign
+        ? message(
+            0,
+            m.name,
+            lena,
+            team,
+            'Sex',
+            'Olá, equipe! Segue a última rodada de ajustes. Adoramos a direção B. Podemos deixar os tons da foto principal um pouco mais quentes?\n\nO lançamento passou para 8 de março. Precisamos das artes finais até 24 de fevereiro. É viável para vocês?',
+          ) +
+          message(
+            3,
+            'Alex Reyes',
+            'alex@avava.studio',
+            m.name,
+            'Sáb',
+            'Obrigado, Lena! Amanhã enviamos duas opções com tons mais quentes. O dia 24 funciona se o texto estiver fechado até sexta.',
+          )
+        : '') +
+      message(
+        m.avatar,
+        m.to ? 'Você' : m.name,
+        m === campaign ? lena : '',
+        m.to || team,
+        m.time,
+        m.text,
+        m.attachments,
+      ) +
+      m.replies.map((r) => message(4, 'Você', team, r.to, 'Agora', r.text, r.files)).join('') +
+      '</div>';
+    const target = m.all ? 'todos' : m.name;
+    const footer =
+      '<div class="answer">' +
+      (m.folder === 4
+        ? b('Editar rascunho', () => compose(m))
+        : row(
+            ...L('Recebido, obrigado!|Vou conferir e retorno hoje.|Podemos fazer uma chamada rápida?').map(
+              (t) =>
+                b(t, () => {
+                  const el = $('[name=reply]');
+                  el.value = m.draft = t;
+                  el.focus();
+                }),
+            ),
+          ) +
+          area('reply', m.draft, 'Responder a ' + E(target) + '…') +
+          m.files
+            .map((f, i) =>
+              b(E(f.name) + ' ×', () => {
+                m.files.splice(i, 1);
+                draw();
+              }),
+            )
+            .join('') +
+          row(
+            '<label class="clip">' +
+              icon('clip') +
+              '<input type="file" multiple name="attachment" aria-label="Anexar arquivos"></label>',
+            grow(sm('Rascunho salvo automaticamente')),
+            b(
+              icon('send') + 'Enviar',
+              () => {
+                if (!m.draft?.trim() && !m.files.length) return $('[name=reply]').focus();
+                m.replies.push({ text: m.draft || '', files: m.files, to: target });
+                m.files = [];
+                m.draft = '';
+                done('Resposta simulada');
+                $('.history').scrollTop = $('.history').scrollHeight;
+              },
+              'active',
+            ),
+          )) +
+      '</div>';
+    return panels + card('leitura', E(m.subject), toolbar + history + footer, 6, 'reader');
   }
   const projects = L('Nordic Thread|Fjord Outdoor|Kaya Ceramics|Mira Optics|Interno'),
     places = L('Todos os arquivos|Meus arquivos|Compartilhados|Recentes|Favoritos|Lixeira'),
@@ -569,7 +664,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         'detalhes',
         x ? E(x.name) : 'Detalhes',
         x
-          ? '<div class="preview">' +
+          ? '<div class="mailpreview">' +
               E(x.ext) +
               '</div>' +
               sm(E(projects[x.project])) +
@@ -1534,12 +1629,22 @@ export function applications(root, view, only = '', files = [], decorate) {
   function draw() {
     const focused = $('input[type=search]') === document.activeElement,
       pos = focused ? document.activeElement.selectionStart : 0;
+    const listTop = $('.mailbox .scroll')?.scrollTop || 0,
+      top = $('.history')?.scrollTop || 0;
     actions = [];
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
-      '<div class="appgrid">' +
+      '<div class="appgrid' +
+      (view === 20 ? ' mailbox' + (only ? ' isolated' : '') : '') +
+      '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
+    if (view === 20) {
+      if ($('.scroll') && state.lastFolder === folder && !focused) $('.scroll').scrollTop = listTop;
+      if ($('.history') && state.lastMail === current) $('.history').scrollTop = top;
+      state.lastMail = current;
+      state.lastFolder = folder;
+    }
     decorate?.();
     if (focused) {
       const el = $('input[type=search]');
@@ -1573,6 +1678,10 @@ export function applications(root, view, only = '', files = [], decorate) {
     if (el.dataset.act) actions[el.dataset.act]();
     if (el.name === 'client') {
       client = +el.value;
+      draw();
+    }
+    if (view === 20 && el.name === 'attachment') {
+      current.files.push(...el.files);
       draw();
     }
     if (el.name === 'upload') upload(el.files);

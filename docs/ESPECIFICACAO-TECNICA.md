@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.93 |
+| Versão do documento | 1.94 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Correio
+
+AV-M020 preserva os componentes pastas, entrada e leitura na exportação. A lista e o histórico têm rolagem própria. Até 960 px úteis os painéis ficam empilhados. Mensagens, rascunhos e arquivos permanecem na memória da demonstração, sem conexão a um servidor de e-mail.
 
 ## Avaliações de clientes
 

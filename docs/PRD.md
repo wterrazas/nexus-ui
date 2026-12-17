@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.75 |
+| Versão do documento | 1.76 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Correio
+
+O Correio reúne pastas, marcadores, busca e leitura de conversas. A equipe pode filtrar por mensagens não lidas ou com anexos, favoritar, adiar, arquivar, editar rascunhos e simular o envio de e-mails e respostas rápidas.
 
 ## Avaliações de clientes
 
