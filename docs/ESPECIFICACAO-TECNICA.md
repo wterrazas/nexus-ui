@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.92 |
+| Versão do documento | 1.93 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Avaliações de clientes
+
+AV-M018 mantém 11 cartões exportáveis. O gráfico representa 12 semanas com meta de 4,50. Os filtros usam a mesma coleção da fila de moderação. A lista cresce de seis em seis. As ações permanecem na sessão do navegador. Fotos e retratos locais são incorporados aos exemplos HTML. Os indicadores históricos e a distribuição de notas representam amostras agregadas distintas dos 18 registros interativos.
 
 ## Detalhe do vendedor
 

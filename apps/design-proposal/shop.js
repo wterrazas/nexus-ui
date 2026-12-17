@@ -24,7 +24,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     'Categorias|Adicionar produto|Produtos|Produtos|Projetos|Transações|Transação|Vendedores|Vendedor|Avaliações',
   );
   const sub = L(
-    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Todos os pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho do vendedor|Opiniões dos clientes do marketplace',
+    'Gerencie as categorias de produtos|Crie um anúncio para sua loja|Todos os produtos da sua loja|Explore seu catálogo em grade|Gerencie os projetos do estúdio, da proposta à entrega|Todos os pagamentos, reembolsos e repasses|Detalhes e histórico do pagamento|Todos os vendedores do marketplace|Perfil e desempenho do vendedor|Avaliações de clientes em todo o marketplace',
   );
   const groups = L('Vestuário|Calçados|Acessórios|Casa|Beleza|Promoção');
   const brands = L('Atelier Nord|Orbit Goods|Nordwear|Lume Studio|Kiln & Co');
@@ -127,14 +127,57 @@ export function storefront(root, view, only = '', files = [], decorate) {
     ['Nordic Thread', 'NT', 'Moda', 2021, 12, 5100, 88, 3.9, 1.0, 0],
   ];
   const nations = L('Dinamarca|Itália|Espanha|Polônia|Suécia|Países Baixos|França|Alemanha');
+  const reasons = L('Fora do assunto ou spam|Suspeita de avaliação falsa|Linguagem ofensiva|Outro');
+  function seedReviews() {
+    const names = L(
+      'Lena K.|Marco P.|Sofie D.|Jonas B.|Amira H.|Tom W.|Elif S.|Noah V.|Mia R.|Luca F.|Ines M.|Oskar L.|Hana T.|Felix G.|Clara N.|Yusuf A.|Ida J.|Paul C.',
+    );
+    const titles = L(
+      'A malha mais macia que já usei|Chegou lascada|Lindo, mas um pouco grande|Vale cada euro|Parou de funcionar em uma semana|Entrega rápida|Razoável pelo preço|Som excelente|Enviaram a cor errada|Presente perfeito|Roupa de cama muito macia|Zíper emperrado|Iluminação agradável|Toque suave|Alça solta|Fácil de instalar|Alças frágeis|Ótimo acabamento',
+    );
+    const texts = L(
+      'Qualidade excelente, tamanho certo e muito quente. Já pedi outra cor.|Uma das canecas chegou com a borda lascada. A embalagem era fina demais para cerâmica.|Adorei o tecido e a cor, mas da próxima vez vou pedir um tamanho menor.|Passei uma semana de chuva em Bergen sem me molhar. Os bolsos ficam no lugar certo.|O controle de luz por toque parou de funcionar após oito dias. Ainda aguardo resposta da loja.|Chegou em dois dias e bem embalada. O tecido é bom, um pouco mais fino do que esperava.|Cumpre a função, mas as alças parecem mais frágeis do que nas fotos.|Os graves surpreendem pelo tamanho da caixa. O pareamento foi imediato.|Pedi verde-sálvia e recebi cinza. A troca levou duas semanas.|O embrulho para presente ficou lindo e o bilhete foi escrito à mão. Adorei!|O linho fica ainda mais macio depois da lavagem.|O zíper emperrou na primeira semana de uso.|A luz é agradável, mas a base ocupa espaço.|A fronha é macia e ficou perfeita no travesseiro.|A costura da alça soltou no primeiro dia.|A conexão foi rápida e a bateria durou o dia todo.|Cumpre a função, mas as alças parecem mais frágeis do que nas fotos.|A cerâmica é linda e as canecas chegaram intactas.',
+    );
+    const replies = L(
+      'Obrigada, Lena! O verde-floresta volta ao estoque na sexta-feira.|Sentimos muito pela caneca lascada. A reposição já está a caminho e agora usamos caixas com parede dupla.||Obrigado, Jonas! Que bom que resistiu ao clima de Bergen.||||Que bom que gostou! No mês que vem, uma atualização vai incluir um equalizador.|||Obrigada, Ines! Seu comentário alegrou nossa semana.|Desculpe, Oskar. Já enviamos uma nova peça.|Obrigada pela sugestão, Hana!|Obrigada, Felix! Aproveite a nova fronha.||Obrigado, Yusuf! Ficamos felizes por saber disso.||Obrigado, Paul!',
+    );
+    return names.map((name, i) => ({
+      name,
+      title: titles[i],
+      text: texts[i],
+      reply: replies[i],
+      verified: i % 5 !== 4,
+      product: L(
+        'Suéter de lã merino|Conjunto de canecas de cerâmica|Roupa de cama de linho|Parka Fjord|Luminária de mesa Halo|Fronha de seda|Mochila Trail 28 L|Caixa de som sem fio',
+      )[i % 8],
+      store: L(
+        'Nordic Thread|Kaya Ceramics|Atelier Brun|Nordic Thread|Lumen Home|Velvet Fox|Fjord Outdoor|Maple Audio',
+      )[i % 8],
+      img: [5, 4, 15, 6, null, null, 11, null][i % 8],
+      country: L('DE|IT|DK|NO|FR|NL|SE|AT')[i % 8],
+      date:
+        i < 3
+          ? 'há ' + (2 + i * 9) + ' h'
+          : i < 6
+            ? 'Ontem'
+            : i > 15
+              ? '12 out'
+              : 'há ' + Math.floor((i + 1) / 3) + ' dias',
+      rating: [5, 2, 4, 5, 1, 4, 3, 5, 2, 5][i % 10],
+      status: [4, 6, 8].includes(i) ? 1 : [2, 9, 16].includes(i) ? 2 : [5, 14].includes(i) ? 3 : 0,
+      reason: reasons[[2, 9, 16].indexOf(i)],
+      photos: [2, 1, 0, 2, 0, 1, 2, 0, 0, 2, 0, 0, 2, 1, 0, 2, 0, 1][i],
+      helpful: 3 + ((7 * i) % 40),
+    }));
+  }
   const topics = L('Qualidade|Caimento e tamanho|Entrega|Preço|Embalagem|Atendimento');
   const templates = L(
-    'Muito obrigado pelo carinho! Ficamos felizes que tenha gostado.|Sentimos muito pela experiência. Vamos resolver o problema com a sua compra.|Agradecemos o retorno. Consulte nosso guia de medidas atualizado antes de escolher o tamanho.',
+    'Muito obrigado pelo carinho! Ficamos felizes que tenha gostado.|Sentimos muito pelo ocorrido. Enviamos a reposição e uma etiqueta de devolução pré-paga para seu e-mail.|Agradecemos o retorno. Atualizamos o guia de medidas para indicar que este modelo é grande. Recomendamos um tamanho menor.',
   );
   const states = L('Ativo|Rascunho|Arquivado'),
     paymentStates = L('Pago|Pendente|Reembolsado|Falhou|Em disputa'),
     sellerStates = L('Ativo|Pendente|Suspenso'),
-    reviewStates = L('Publicado|Sem resposta|Sinalizado|Oculto');
+    reviewStates = L('Publicada|A responder|Sinalizada|Oculta');
   const projectStates = L('Em andamento|Em revisão|Concluído');
   const key = 'nexus.comercio.demo.v1';
   const get = () => {
@@ -221,25 +264,11 @@ export function storefront(root, view, only = '', files = [], decorate) {
       notes: ['Pagamento autorizado.', 'Envio expresso confirmado.'],
     },
     sellers: seedSellers(),
-    reviews: range(18).map((i) => ({
-      name: L('Lena K.|Marco P.|Sofia R.|Emma L.|Ida J.|Jonas M.|Ana B.|Leo F.|Mia H.')[i % 9],
-      rating: [5, 4, 3, 5, 2, 1, 4, 5, 4][i % 9],
-      product: products[[10, 2, 4, 7, 11, 3, 6, 8, 1][i % 9]],
-      status: [1, 5, 8].includes(i) ? 1 : [2, 4, 11].includes(i) ? 2 : [15, 17].includes(i) ? 3 : 0,
-      text: L(
-        'Malha muito macia. Ótima qualidade, tamanho perfeito e muito quente. Já pedi outra cor.|Confortável e bem acabado, mas a caixa chegou amassada.|A embalagem não protegeu a peça no transporte.|O bilhete escrito à mão fez toda a diferença!|As alças parecem frágeis em comparação com as fotos.|O tamanho ficou pequeno e preciso trocar.',
-      )[i % 6],
-      reply: [1, 2, 4, 5, 8, 11].includes(i)
-        ? ''
-        : !i
-          ? 'Obrigada, Lena! O verde volta na sexta-feira.'
-          : templates[i % 3],
-      photos: i % 4 === 0,
-      helpful: 3 + (i % 5),
-    })),
+    reviews: seedReviews(),
     templates: [...templates],
     uses: [128, 64, 31],
   };
+  if (!db.reviews[0]?.title) db.reviews = seedReviews();
   function seedSellers(previous = []) {
     return stores.map(
       ([name, initials, category, since, count, amount, orders, rating, returns, status], i) => {
@@ -631,11 +660,12 @@ export function storefront(root, view, only = '', files = [], decorate) {
         colors:
           view === 16
             ? ['#96dce6', dark ? '#dce4ef' : '#1b2433']
-            : [15, 17].includes(view)
+            : [15, 17, 18].includes(view)
               ? ['#96dce6']
               : view === 14
                 ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
                 : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
+        ...(view === 18 ? { markers: { size: 4, strokeWidth: 0 } } : {}),
         dataLabels: { enabled: false },
         grid: { strokeDashArray: 4, borderColor: dark ? '#ffffff15' : '#00000015' },
         stroke: {
@@ -654,14 +684,14 @@ export function storefront(root, view, only = '', files = [], decorate) {
           axisBorder: { show: view !== 16 },
           axisTicks: { show: view !== 16 },
           labels: { show: view !== 16, rotate: 0, hideOverlappingLabels: true },
-          tickAmount: Math.min(10, labels.length),
+          tickAmount: view === 18 ? 12 : Math.min(10, labels.length),
         },
         annotations: {
           yaxis: target
             ? [
                 {
                   y: target,
-                  borderColor: view === 16 ? '#ffb754' : '#8d9daf',
+                  borderColor: [16, 18].includes(view) ? '#ffb754' : '#8d9daf',
                   label: {
                     text:
                       view === 16
@@ -674,13 +704,15 @@ export function storefront(root, view, only = '', files = [], decorate) {
             : [],
         },
         yaxis: {
-          ...(view === 17
-            ? { tickAmount: state.period === 2 ? 5 : 4 }
-            : view === 14
-              ? { tickAmount: 5 }
-              : view === 16 && unit
-                ? { tickAmount: [3, 6, 6][state.period] }
-                : {}),
+          ...(view === 18
+            ? { tickAmount: 4 }
+            : view === 17
+              ? { tickAmount: state.period === 2 ? 5 : 4 }
+              : view === 14
+                ? { tickAmount: 5 }
+                : view === 16 && unit
+                  ? { tickAmount: [3, 6, 6][state.period] }
+                  : {}),
           max:
             view === 17
               ? Math.ceil(Math.max(...series[0].data) / (state.period === 2 ? 10000 : 500)) *
@@ -709,7 +741,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
           shared: true,
           intersect: false,
           theme: dark ? 'dark' : 'light',
-          y: { formatter: (v) => unit + fmt(v, view === 15 || !unit ? 0 : 2) },
+          y: { formatter: (v) => unit + fmt(v, view === 18 ? 2 : view === 15 || !unit ? 0 : 2) },
         },
       });
       // Evita redimensionar gráficos removidos durante a troca de tema ou página.
@@ -3331,7 +3363,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
             state.template = i;
           }),
         ),
-      ) + area('reply', x.reply, 'Resposta'),
+      ) + field('Responder em nome da loja', area('reply', x.reply, 'Resposta')),
       (v) => {
         if (!v.reply.trim()) return notice('Resposta em branco');
         x.reply = v.reply;
@@ -3339,7 +3371,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
         if (state.template != null) db.uses[state.template]++;
         done('Resposta salva');
       },
-      'Responder',
+      'Publicar resposta',
     );
     delete state.template;
   }
@@ -3838,236 +3870,288 @@ export function storefront(root, view, only = '', files = [], decorate) {
   function reviews() {
     const data = db.reviews,
       queue = data.filter((x) => x.status === 2),
-      missing = data.filter((x) => !x.reply).length;
-    const change = (x, status) => {
+      missing = data.filter((x) => !x.reply && x.status !== 3).length;
+    const stars = (n) =>
+      `<span class="rv-stars" role="img" aria-label="${n} de 5 estrelas">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;
+    const mark = (x, status, reason = '') => {
       x.status = status;
+      x.reason = reason;
+      selected.delete(x);
+    };
+    const change = (x, status, reason) => {
+      mark(x, status, reason);
       done(reviewStates[status]);
     };
+    const photo = (x, large = false) =>
+      x.product === 'Luminária de mesa Halo'
+        ? '<span class="rv-box">' + svg('M6 21h12M12 21V9M5 9h14L16 3H8zM17 10v4') + '</span>'
+        : x.img == null
+          ? '<span class="rv-box">' +
+            svg('M2 7l10-5 10 5v11l-10 5-10-5zM2 7l10 5 10-5M12 12v11M7 5l10 5v5') +
+            '</span>'
+          : pic(x.img, (large ? 'rv-large' : 'thumb') + ' rv-img ' + (x.img === 4 ? 'rv-cup' : ''));
+    const flag = (x) =>
+      x.status === 2
+        ? change(x, 0)
+        : modal(
+            'Sinalizar avaliação',
+            field('Motivo', options('reason', reasons, 0, 'Motivo')),
+            (v) => change(x, 2, reasons[v.reason]),
+            'Sinalizar',
+          );
+    const groups = [null, 1, 2, 0, 3];
     const filtered = data
       .filter(
         (x) =>
-          matches(x.name, x.text, x.product) &&
-          (!state.rating || x.rating === state.rating) &&
-          (!state.filter ||
-            [true, x.status === 1, x.status === 2, !x.status, x.status === 3, x.photos][state.filter]),
+          matches(x.name, x.title, x.text, x.product, x.store) &&
+          (!state.rating || x.rating === 6 - state.rating) &&
+          (!state.filter || (state.filter === 5 ? x.photos : x.status === groups[state.filter])),
       )
-      .sort((a, b) => [0, b.rating - a.rating, a.rating - b.rating, b.helpful - a.helpful][state.sort || 0]);
-    const show = slice(filtered, 6);
-    const stars = card(
+      .sort((a, b) => [0, a.rating - b.rating, b.helpful - a.helpful][state.sort || 0]);
+    const show = filtered.slice(0, (page + 1) * 6);
+    const metrics = kpis([
+      [
+        'nota',
+        'Nota média',
+        '4,61 <span class="rv-star">★</span>',
+        svg('M2 19l7-7 4 4 9-10m-6 0h6v6') + '+0,06 · 18,4 mil avaliações',
+      ],
+      ['volume', 'Avaliações · 30 dias', '2.850', svg('M2 19l7-7 4 4 9-10m-6 0h6v6') + '7% vs. mês anterior'],
+      [
+        'respostas',
+        'Sem resposta' + (missing / data.length >= 0.1 ? tag('Acima da meta', 1) : ''),
+        fmt((100 * missing) / data.length) + '%',
+        'Meta abaixo de 10%',
+      ],
+      [
+        'moderacao',
+        'Em moderação' + (queue.length ? tag('Ação', 2) : ''),
+        queue.length,
+        'Sinalizadas por clientes ou IA',
+      ],
+    ]);
+    const ratings = card(
       'estrelas',
-      'Distribuição das notas',
-      sm('Escolha uma nota para filtrar as avaliações') +
+      'Notas',
+      sm('Clique em uma nota para filtrar as avaliações') +
+        '<div class="rv-score"><div>' +
         big('4,61') +
-        sm('18.412 avaliações · Média da categoria 4,38 · 322 nesta semana') +
+        stars(5) +
+        sm('18.412 avaliações') +
+        '</div><div>Último trimestre <span class="positive">+0,06</span>Média da categoria<span>4,38 <span class="positive">+0,23</span></span>Nesta semana<span>322 avaliações</span></div></div>' +
         [71, 18, 6, 3, 2]
           .map((p, i) =>
-            line(
-              btn(
-                5 - i + ' ★',
-                () => {
-                  set('rating', state.rating === 5 - i ? 0 : 5 - i);
-                  jump('tabela');
-                },
-                state.rating === 5 - i ? 'chosen' : '',
-              ),
-              '<div class="grow">' + bar(p, '#eab253') + '</div>',
-              p + '%',
+            btn(
+              '<span>' + (5 - i) + '★</span>' + bar(p, i < 3 ? '#f8b557' : '#f7876b') + p + '%',
+              () => {
+                set('rating', state.rating === i + 1 ? 0 : i + 1);
+                jump('tabela');
+              },
+              'rv-rate ' + (state.rating === i + 1 ? 'chosen' : ''),
+              'Filtrar por ' + (5 - i) + ' estrelas',
             ),
           )
           .join(''),
-      6,
+      5,
     );
+    const weekly = card(
+      'serie',
+      'Média semanal',
+      sm('7 de 12 semanas na meta de 4,50 ou acima') +
+        graph(
+          [
+            {
+              name: 'Nota média',
+              data: [4.42, 4.45, 4.44, 4.48, 4.5, 4.47, 4.52, 4.55, 4.51, 4.56, 4.58, 4.61],
+            },
+          ],
+          dates(84)
+            .filter((_, i) => i % 7 === 0)
+            .map((t) => t.replace(' de ', ' ').replace('.', '')),
+          'line',
+          282,
+          '',
+        ),
+      7,
+    );
+    const sentiment = card(
+      'sentimento',
+      'Sentimento por assunto',
+      sm('74% positivas · 12% neutras · 14% negativas em 4.218 menções classificadas') +
+        '<div class="rv-switch">' +
+        tabs('topic', ['Por menções', 'Mais negativas']) +
+        '</div>' +
+        topics
+          .map((t, i) => ({
+            t,
+            total: [1308, 1012, 801, 464, 380, 253][i],
+            neg: [12, 42, 28, 36, 30, 59][i],
+            trend: ['+3', '−4', '+6', '+1', '−2', '−7'][i],
+          }))
+          .sort((a, b) => (state.topic ? b.neg - a.neg : b.total - a.total))
+          .map(
+            ({ t, total, neg, trend }) =>
+              `<div class="rv-topic"><div>${t}${sm(fmt(total) + ' menções · ' + fmt((total / 4218) * 100) + '%')}</div><div class="rv-split" title="${neg}% negativas · ${100 - neg}% positivas"><i style="width:${neg / 2}%"></i><i style="width:${(100 - neg) / 2}%"></i></div><small class="${trend.startsWith('+') ? 'positive' : 'negative'}">${trend} em 30 dias</small></div>`,
+          )
+          .join('') +
+        '<div class="rv-key">Negativas <span>Positivas</span></div>',
+    );
+    const review = (x) => {
+      const i = data.indexOf(x);
+      const pictures = x.photos
+        ? wrap(
+            ...range(x.img == null ? 0 : x.photos).map((_, j) =>
+              btn(
+                photo(x),
+                () => modal(x.product, photo(x, true)),
+                'plain',
+                'Ampliar foto ' + (j + 1) + ' de ' + x.name,
+              ),
+            ),
+            sm(x.photos === 1 ? '1 foto do cliente' : x.photos + ' fotos do cliente'),
+          )
+        : '';
+      return `<article class="rv-card">
+ <div class="rv-row">${pick(x, x.name)}${avatar([2, 1, 5, 4, 0, 3][i % 6])}<div>${x.name} ${x.verified ? tag('Compra verificada', 4) : ''}${sm(x.date + ' · ' + x.country)}</div><div class="rv-badges">${stars(x.rating)} ${tag(reviewStates[x.status], x.status)} ${x.featured ? tag('Destaque', 1) : ''}</div></div>
+ <div class="rv-row">${photo(x)}<div>${x.product} <span>por ${x.store}</span></div></div>
+ <div><b>${x.title}</b><p>${x.text}</p></div>${pictures}
+ ${x.reply ? '<blockquote>' + x.store + ' respondeu · ' + E(x.reply) + '</blockquote>' : ''}
+ ${x.status === 2 ? '<span class="negative">⚐ Sinalizada · ' + E(x.reason) + '</span>' : ''}
+ ${wrap(
+   btn(x.reply ? 'Editar resposta' : 'Responder', () => reply(x)),
+   btn(x.status === 3 ? 'Publicar' : 'Ocultar', () => change(x, x.status === 3 ? 0 : 3)),
+   btn(x.status === 2 ? 'Retirar sinalização' : 'Sinalizar', () => flag(x)),
+   btn(svg('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M5 5l14 14') + 'Spam', () => change(x, 3, 'Spam')),
+   btn(svg('M3 21l7-7M4 10l10 10 1-5 6-5-7-7-5 6z') + (x.featured ? 'Remover destaque' : 'Destacar'), () => {
+     x.featured = !x.featured;
+     done('Destaque atualizado.');
+   }),
+   btn(
+     x.helpful + ' acharam útil',
+     () => {
+       x.helpful += x.voted ? -1 : 1;
+       x.voted = !x.voted;
+       done('Voto atualizado.');
+     },
+     'plain rv-help',
+   ),
+ )}</article>`;
+    };
     const feed = card(
       'tabela',
-      'Avaliações dos clientes',
-      wrap(
-        search('Buscar avaliações'),
-        options('sort', L('Recentes|Maior nota|Menor nota|Mais úteis'), state.sort),
-        options('rating', L('Todas as notas|1 ★|2 ★|3 ★|4 ★|5 ★'), state.rating),
-      ) +
-        tabs('filter', L('Todas|Sem resposta|Sinalizadas|Publicadas|Ocultas|Com fotos')) +
-        selectAll(show) +
+      'Avaliações',
+      sm((show.length ? '1–' + show.length : '0') + ' de ' + filtered.length + ' avaliações') +
+        wrap(
+          search('Buscar avaliações'),
+          options(
+            'rating',
+            L('Todas as notas|5 estrelas|4 estrelas|3 estrelas|2 estrelas|1 estrela'),
+            state.rating,
+            'Nota',
+          ),
+          options('sort', L('Mais recentes|Menor nota|Mais úteis'), state.sort, 'Ordenação'),
+        ) +
+        tabs(
+          'filter',
+          L('Todas|A responder|Sinalizadas|Publicadas|Ocultas|Com fotos').map((t, i) =>
+            i === 5 ? t : t + ' ' + (i ? data.filter((x) => x.status === groups[i]).length : data.length),
+          ),
+        ) +
+        (show.length ? selectAll(show) : sm('Nenhuma avaliação encontrada.')) +
         bulk([
-          ['Publicar', (xs) => xs.forEach((x) => (x.status = 0))],
-          ['Ocultar', (xs) => xs.forEach((x) => (x.status = 3))],
+          ['Publicar', (xs) => xs.forEach((x) => mark(x, 0))],
+          ['Ocultar', (xs) => xs.forEach((x) => mark(x, 3))],
+          ['Marcar como spam', (xs) => xs.forEach((x) => mark(x, 3, 'Spam'))],
         ]) +
-        show
-          .map((x) => {
-            const i = data.indexOf(x);
-            return (
-              '<article>' +
-              line(
-                pick(x, x.name),
-                avatar(i),
-                big(x.name),
-                tag(x.rating + ' ★', 1),
-                tag(reviewStates[x.status], x.status),
-                sm(dates(18)[17 - i]),
-              ) +
-              sm(x.product + ' · Compra verificada') +
-              '<p>' +
-              x.text +
-              '</p>' +
-              (x.photos
-                ? btn(
-                    pic(products.indexOf(x.product) % 16, 'thumb'),
-                    () => modal(x.product, pic(products.indexOf(x.product) % 16)),
-                    '',
-                    'Ampliar foto',
-                  )
-                : '') +
-              (x.reply ? '<p class="preview">Resposta da loja · ' + E(x.reply) + '</p>' : '') +
-              wrap(
-                btn(x.reply ? 'Editar resposta' : 'Responder', () => reply(x)),
-                btn('Útil · ' + x.helpful, () => {
-                  x.helpful += x.voted ? -1 : 1;
-                  x.voted = !x.voted;
-                  done('Voto atualizado');
-                }),
-                btn(x.featured ? 'Remover destaque' : 'Destacar', () => {
-                  x.featured = !x.featured;
-                  done('Destaque atualizado');
-                }),
-                btn(x.status === 3 ? 'Publicar' : 'Ocultar', () => change(x, x.status === 3 ? 0 : 3)),
-                btn(x.status === 2 ? 'Manter' : 'Sinalizar', () => change(x, x.status === 2 ? 0 : 2)),
-              ) +
-              '</article>'
-            );
-          })
-          .join('') +
-        pager(filtered, 6),
+        show.map(review).join('') +
+        (filtered.length > show.length
+          ? btn(
+              'Carregar mais · ' + (filtered.length - show.length) + ' restantes',
+              () => {
+                page++;
+                draw();
+              },
+              'rv-more',
+            )
+          : ''),
     );
-    const sidebar = column(
-      4,
-      card(
-        'fila',
-        'Fila de moderação',
-        queue
-          .map(
-            (x, i) =>
-              '<article>' +
-              big(x.name) +
-              sm(['Possível spam', 'Suspeita de fraude', 'Linguagem ofensiva'][i % 3]) +
-              '<p>' +
-              x.text +
-              '</p>' +
-              wrap(
-                btn('Manter', () => change(x, 0)),
-                btn('Remover', () => change(x, 3)),
-              ) +
-              '</article>',
-          )
-          .join('') || 'Fila vazia',
-      ),
-      card(
-        'ranking',
-        'Produtos por nota',
-        [10, 9, 6, 13, 4, 11]
-          .map(
-            (j, i) =>
-              (i % 3 ? '' : '<h3>' + (i ? 'Precisam de atenção' : 'Melhores notas') + '</h3>') +
-              line(
-                pic(j, 'thumb'),
-                btn(
-                  products[j],
-                  () => {
-                    state = { find: products[j] };
-                    page = 0;
-                    draw();
-                    jump('tabela');
-                  },
-                  'plain',
-                ),
-                tag([4.9, 4.8, 4.8, 3.1, 3.6, 3.8][i] + ' ★', +(i > 2)),
-              ),
+    const moderation = card(
+      'fila',
+      'Fila de moderação　' + tag(queue.length, 2),
+      queue
+        .map(
+          (x) =>
+            `<div class="rv-queue"><div>${x.name}　${stars(x.rating)}${sm(x.date + ' · ' + E(x.reason))}<p>${x.text}</p></div><div>${btn('Manter', () => change(x, 0))}${btn('Remover', () => change(x, 3))}</div></div>`,
+        )
+        .join('') || sm('Nenhuma avaliação em moderação.'),
+    );
+    const ranked = card(
+      'ranking',
+      'Produtos por nota',
+      [0, 7, 3, 4, 1, 6]
+        .map((j, i) => {
+          const x = data[j];
+          return (
+            (i % 3 ? '' : '<h3>' + (i ? 'Precisam de atenção' : 'Melhores notas') + '</h3>') +
+            btn(
+              '<b>#' +
+                ((i % 3) + 1) +
+                '</b>' +
+                photo(x) +
+                '<span>' +
+                x.product +
+                sm(
+                  x.store +
+                    ' · ' +
+                    ['412 avaliações', '286 avaliações', '198 avaliações', 'Defeitos', 'Embalagem', 'Preço'][
+                      i
+                    ],
+                ) +
+                '</span><span><i class="rv-star">★</i> ' +
+                fmt([4.9, 4.8, 4.8, 3.1, 3.6, 3.8][i], 1) +
+                '</span>',
+              () => {
+                state = { find: x.product };
+                page = 0;
+                draw();
+                jump('tabela');
+              },
+              'rv-ranked',
+              x.product,
+            )
+          );
+        })
+        .join(''),
+    );
+    const models = card(
+      'modelos-de-resposta',
+      'Modelos de resposta',
+      sm('Clique em “Responder” em uma avaliação para inserir um modelo.') +
+        db.templates
+          .map((v, i) =>
+            btn(
+              labels[i] + ' <span>· ' + db.uses[i] + ' usos</span>' + sm(E(v)),
+              () =>
+                modal('Editar modelo', area('text', v, 'Modelo'), (d) => {
+                  if (d.text.trim()) {
+                    db.templates[i] = d.text.trim();
+                    done('Modelo salvo.');
+                  }
+                }),
+              'rv-template',
+              'Editar modelo ' + labels[i],
+            ),
           )
           .join(''),
-      ),
-      card(
-        'modelos-de-resposta',
-        'Modelos de resposta',
-        sm('Selecione Responder para inserir um modelo') +
-          db.templates
-            .map(
-              (v, i) =>
-                '<details><summary>' +
-                labels[i] +
-                ' · ' +
-                db.uses[i] +
-                ' usos</summary><p>' +
-                E(v) +
-                '</p>' +
-                btn('Editar', () =>
-                  modal('Editar modelo', area('text', v, 'Modelo'), (d) => {
-                    db.templates[i] = d.text;
-                    done('Modelo salvo');
-                  }),
-                ) +
-                '</details>',
-            )
-            .join(''),
-      ),
     );
     return (
       head(btn(queue.length + ' em moderação', () => jump('fila'))) +
-      kpis([
-        ['nota', 'Nota média', '4,61', '+0,06 · 18,4 mil avaliações'],
-        ['volume', 'Avaliações · 30 dias', '2.850', '↑ 7% em um mês'],
-        ['respostas', 'Sem resposta', fmt((100 * missing) / data.length) + '%', 'Meta abaixo de 10%'],
-        ['moderacao', 'Em moderação', queue.length, 'Sinalizadas por clientes ou IA'],
-      ]) +
-      stars +
-      card(
-        'serie',
-        'Média semanal',
-        sm('7 de 12 semanas acima da meta de 4,50') +
-          graph(
-            [
-              {
-                name: 'Nota média',
-                data: [4.32, 4.44, 4.39, 4.53, 4.48, 4.58, 4.55, 4.46, 4.62, 4.57, 4.65, 4.61],
-              },
-            ],
-            dates(84).filter((_, i) => i % 7 === 0),
-            'area',
-            270,
-            '',
-          ),
-        6,
-      ) +
-      card(
-        'sentimento',
-        'Sentimento por assunto',
-        sm('74% positivas · 12% neutras · 14% negativas de 4.218 menções') +
-          tabs('topic', L('Por menções|Mais negativas')) +
-          topics
-            .map((t, i) => ({
-              t,
-              total: [1308, 1012, 801, 464, 380, 253][i],
-              pos: [87, 71, 62, 69, 84, 51][i],
-              neg: [5, 17, 24, 12, 9, 28][i],
-              trend: ['+3', '−4', '+6', '+1', '−2', '−7'][i],
-            }))
-            .sort((a, b) => (state.topic ? b.neg - a.neg : b.total - a.total))
-            .map((x) =>
-              line(
-                '<div class="grow">' + x.t + sm(fmt(x.total) + ' menções') + '</div>',
-                '<div class="sentiment" title="' +
-                  x.neg +
-                  '% negativas · ' +
-                  x.pos +
-                  '% positivas"><i style="width:' +
-                  x.neg +
-                  '%"></i><i style="width:' +
-                  x.pos +
-                  '%"></i></div>',
-                tag(x.trend + ' em 30 dias', x.trend.startsWith('+') ? 0 : 2),
-              ),
-            )
-            .join(''),
-      ) +
+      metrics +
+      ratings +
+      weekly +
+      sentiment +
       column(8, feed) +
-      sidebar
+      column(4, moderation, ranked, models)
     );
   }
   function draw() {
@@ -4111,7 +4195,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
                       ? 'product-list seller-list'
                       : view === 17
                         ? 'product-list sd'
-                        : '') +
+                        : view === 18
+                          ? 'product-list rv'
+                          : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';

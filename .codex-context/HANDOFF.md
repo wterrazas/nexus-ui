@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Avaliações usa AV-M018 em /catalogo/relatorios/comercio/avaliacoes. Preservar os 11 cartões, o carregamento em grupos de seis e os recursos locais incorporados por studio-docs.js. A moderação e os modelos são demonstrativos.
+
 Detalhe do vendedor usa AV-M017 em /catalogo/relatorios/comercio/detalhe-do-vendedor. Manter os 14 cartões e os recursos incorporados por studio-docs.js. A abertura direta usa o destaque mensal, enquanto o parâmetro id seleciona os dados da lista.
 
 Lista de vendedores usa AV-M016 em /catalogo/relatorios/comercio/vendedores. Manter os sete cartões, três períodos de receita e tabela de oito linhas por página. O perfil padrão de Nordic Thread usa o índice 23.

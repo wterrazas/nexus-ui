@@ -1,5 +1,7 @@
 # Estado atual
 
+Avaliações conferida com os cinco prints e a referência pública. Em 1.518 px úteis a lista ocupa 1.004 px e a lateral 490 px. Testados filtros, seleção em lote, fotos, moderação, respostas com modelo, temas e RTL até 320 px. As imagens são locais. Passaram npm test, governança, Chromium, comércio e vínculos. Pacote do Site com 137 rotas verificado.
+
 Detalhe do vendedor conferido com os seis prints e a referência pública. Em 1.518 px úteis as vendas ocupam 1.004 px e os repasses 490 px. Verificados os três períodos, rascunhos por foto, estoque, perfil por id, notas, respostas, CSV, repasse simulado, temas e RTL até 320 px. As imagens são locais. Passaram npm test, governança, Chromium, comércio e vínculos. Pacote do Site com 137 rotas verificado.
 
 Lista de vendedores conferida com os três prints e a referência pública. Com 1.518 px úteis a tabela mede 794 px de altura. Validados filtros, paginação, aprovação, recusa, seleção, suspensão em lote, temas e RTL até 320 px. Uma configuração de preenchimento indefinida afetou outro gráfico e foi corrigida. Passaram 35 testes, governança, Chromium, comércio e vínculos. Pacote do Site com 137 rotas verificado.

@@ -277,11 +277,26 @@ try {
   await submit();
   await expect(p.locator('#exemplo-repasse strong')).toHaveText('€0,00');
   await open(9);
+  const cards = p.locator('#exemplo-tabela article');
+  await expect(cards).toHaveCount(6);
+  await click('Carregar mais · 12 restantes');
+  await expect(cards).toHaveCount(12);
+  await click('Carregar mais · 6 restantes');
+  await expect(cards).toHaveCount(18);
+  await click('Filtrar por 2 estrelas');
+  await expect(cards).toHaveCount(3);
+  await click('Filtrar por 2 estrelas');
+  await click('Mais negativas');
+  await expect(p.locator('.rv-topic').first()).toContainText('Atendimento');
+  await click('Sinalizadas 3');
+  await expect(cards).toHaveCount(3);
+  await click('Todas 18');
   await p.locator('#exemplo-fila button').filter({ hasText: 'Manter' }).first().click();
   await expect(p.locator('#exemplo-moderacao strong')).toHaveText('2');
   await click('Responder');
   await click('Agradecimento');
   await submit();
+  await expect(cards.nth(2)).toContainText('Muito obrigado pelo carinho');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

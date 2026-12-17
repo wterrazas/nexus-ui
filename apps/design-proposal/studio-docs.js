@@ -19,11 +19,11 @@ async function embeddedStyles(view, id) {
     if (!extra.ok) throw Error();
     css += await extra.text();
     css = css.replaceAll('/assets/catalog.webp', await dataURL('/assets/catalog.webp'));
-    if (view === 9 || view === 11 || view === 12 || view === 17)
+    if (view === 9 || view === 11 || view === 12 || view === 17 || view === 18)
       css = css.replaceAll('/assets/categories.webp', await dataURL('/assets/categories.webp'));
     if (view === 10 || view === 12)
       css = css.replaceAll('/assets/sneakers.webp', await dataURL('/assets/sneakers.webp'));
-    if (view === 12 || view === 17)
+    if (view === 12 || view === 17 || view === 18)
       css = css.replaceAll('/assets/grid-products.webp', await dataURL('/assets/grid-products.webp'));
     if (view === 13)
       css = css.replaceAll('/assets/project-covers.webp', await dataURL('/assets/project-covers.webp'));

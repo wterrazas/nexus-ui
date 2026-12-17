@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.74 |
+| Versão do documento | 1.75 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Avaliações de clientes
+
+A página reúne indicadores, distribuição por nota, média semanal, sentimento por assunto e 18 avaliações de demonstração. A equipe pode carregar seis itens por vez, combinar busca e filtros, moderar em lote, consultar produtos por nota e responder com modelos editáveis.
 
 ## Detalhe do vendedor
 
