@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.94 |
+| Versão do documento | 1.95 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Gerenciador de arquivos
+
+AV-M021 mantém os componentes locais, lista e detalhes exportáveis. A lista e o painel de detalhes rolam independentemente. Até 1.000 px úteis os painéis são empilhados. Os arquivos enviados ficam na memória da página. Compartilhamento e versões são demonstrativos.
 
 ## Correio
 

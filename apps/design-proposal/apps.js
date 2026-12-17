@@ -232,6 +232,19 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    folder: 'M2 6h8l2 2h10v12H2zM4 6V4h7l2 2h6v2',
+    person: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a9 8 0 0 1 18 0',
+    people: 'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 21a8 8 0 0 1 16 0M16 4a4 4 0 0 1 0 8q6 1 7 9',
+    newFolder: 'M2 5h8l2 3h10v12H2zM12 11v6m-3-3h6',
+    upload: 'M3 15v6h18v-6M12 16V3m-5 5 5-5 5 5',
+    cloud: 'M7 19H6a5 5 0 0 1 0-10 8 8 0 0 1 15 2q5 7-4 8M12 21V11m-4 4 4-4 4 4',
+    download: 'M3 15v6h18v-6M12 3v13m-5-5 5 5 5-5',
+    share:
+      'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    list: 'M4 7h16M4 12h16M4 17h16',
+    grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    fig: 'M12 2v17a3.4 3.4 0 1 1-3.4-3.4h3.4H8.6a3.4 3.4 0 0 1 0-6.8h6.8a3.4 3.4 0 1 0 0-6.8H8.6a3.4 3.4 0 1 0 0 6.8M12 12.2a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0',
+    doc: 'M4 2h10l6 6v14H4zM14 2v6h6M8 13h8M8 17h6',
     inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
     star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
@@ -291,9 +304,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         return (
           (i === 8 ? '<h3>Marcadores</h3>' : '') +
           b(
-            (i < 8 ? icon(folderIcons[i]) : '<i class="dot tone' + (i - 8) + '"></i>') +
-              t +
-              (n ? sm(n) : ''),
+            (i < 8 ? icon(folderIcons[i]) : '<i class="dot tone' + (i - 8) + '"></i>') + t + (n ? sm(n) : ''),
             () => {
               folder = i;
               query = '';
@@ -517,12 +528,19 @@ export function applications(root, view, only = '', files = [], decorate) {
       '5 dias',
       '7 dias',
     ][i],
-    star: i % 4 === 0,
+    star: [0, 1, 4, 8].includes(i),
     trash: i === 15,
-    mine: i % 2 === 1,
-    status: [2, 6, 11, 14, 1].includes(i) ? 2 : i % 4 === 0 ? 1 : 0,
+    mine: [0, 4, 6, 8, 10, 12, 14].includes(i),
+    status: [6, 11, 14, 1].includes(i) ? 2 : [0, 4, 5, 8].includes(i) ? 1 : 0,
     version: 3,
-    users: ['Alex Reyes', 'Olivia Lane', 'Lena Krüger'],
+    users: [
+      ...new Set([
+        L('Alex Reyes|Lena Krüger|Sara Ortiz|Olivia Lane|Alex Reyes|Jon Reyes|Alex Reyes|Marco Bellini')[i] ||
+          'Alex Reyes',
+        'Olivia Lane',
+        'Lena Krüger',
+      ]),
+    ],
   }));
   let doc = docs[0],
     place = 0;
@@ -547,6 +565,25 @@ export function applications(root, view, only = '', files = [], decorate) {
     done('Arquivo adicionado');
   }
   function manager() {
+    const kind = (x) =>
+      /^(PNG|FIG|JPG|JPEG|SVG|GIF|WEBP)$/.test(x.ext)
+        ? 2
+        : /^(MP4|MOV|WEBM)$/.test(x.ext)
+          ? 3
+          : /^(ZIP|RAR|7Z|GZ)$/.test(x.ext)
+            ? 4
+            : 1;
+    const symbol = (x) =>
+      '<span class="symbol">' + icon(x.ext === 'FIG' ? 'fig' : 'doc') + E(x.ext.slice(0, 6)) + '</span>';
+    const modified = (x) => (!x.modified ? 'Agora' : x.modified === 'Ontem' ? 'Ontem' : 'Há ' + x.modified);
+    const meter =
+      '<h3>Armazenamento</h3><div><strong>11,2 GB</strong> de 15 GB usados</div><div class="quota"></div>' +
+      L('Imagens|Vídeos|Documentos|Compactados')
+        .map((t, i) =>
+          row('<i class="dot tone' + i + '"></i>', grow(t), ['4,8', '3,9', '1,6', '0,9'][i] + ' GB'),
+        )
+        .join('');
+
     const accepts = (x, i) =>
       i === 5
         ? x.trash
@@ -557,9 +594,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         (x) =>
           accepts(x, place) &&
           matches(x.name + projects[x.project]) &&
-          (!state.kind ||
-            state.kind ===
-              (/^(PNG|FIG|JPG|WEBP)$/.test(x.ext) ? 2 : x.ext === 'MP4' ? 3 : x.ext === 'ZIP' ? 4 : 1)),
+          (!state.kind || state.kind === kind(x)),
       );
     if (!rows.includes(doc)) doc = rows[0];
     const x = doc,
@@ -576,18 +611,20 @@ export function applications(root, view, only = '', files = [], decorate) {
         );
     return (
       head(
-        b('Nova pasta', () =>
+        b(icon('newFolder') + 'Nova pasta', () =>
           modal(
             'Nova pasta',
             field('name', 'Nome da pasta', '', 'text', 'required'),
             (v) => {
               projects.push(v.name);
               place = projects.length + 5;
+              query = '';
+              state.kind = 0;
               draw();
             },
             'Criar pasta',
           ),
-        ) + b('↑ Enviar', () => $('[name=upload]').click(), 'active'),
+        ) + b(icon('upload') + 'Enviar', () => $('[name=upload]').click(), 'active'),
       ) +
       card(
         'locais',
@@ -597,7 +634,9 @@ export function applications(root, view, only = '', files = [], decorate) {
             (t, i) =>
               (i === 6 ? '<h3>Projetos</h3>' : '') +
               b(
-                row(grow('▱ ' + E(t)), sm(docs.filter((x) => accepts(x, i)).length)),
+                icon(['folder', 'person', 'people', 'clock', 'star', 'trash'][i] || 'folder') +
+                  grow(E(t)) +
+                  sm(docs.filter((x) => accepts(x, i)).length),
                 () => {
                   place = i;
                   query = '';
@@ -608,20 +647,41 @@ export function applications(root, view, only = '', files = [], decorate) {
                 'tile ' + (i === place ? 'active' : ''),
               ),
           )
-          .join('') +
-          storage +
-          L('Imagens · 4,8 GB|Vídeos · 3,9 GB|Documentos · 1,6 GB|Compactados · 0,9 GB').map(sm).join(''),
+          .join('') + meter,
         3,
       ) +
       card(
         'lista',
         E(nav[place]),
-        row(grow(sm(rows.length + ' arquivos')), tabs('mode', ['Lista', 'Grade'])) +
+        sm(rows.length + (rows.length === 1 ? ' arquivo' : ' arquivos')) +
+          '<div class="modes">' +
+          ['Lista', 'Grade']
+            .map((t, i) =>
+              b(
+                icon(i ? 'grid' : 'list'),
+                () => {
+                  state.mode = i;
+                  draw();
+                },
+                (state.mode || 0) === i ? 'active' : '',
+                t,
+              ),
+            )
+            .join('') +
+          '</div>' +
+          '<div class="filters"><div class="lookup">' +
+          icon('search') +
           search('Buscar arquivos') +
+          '</div>' +
           tabs('kind', types) +
-          '<label class="drop">☁ Arraste arquivos ou clique aqui<input type="file" multiple name="upload"></label><div class="scroll ' +
-          (state.mode ? 'agrid' : '') +
-          '">' +
+          '</div>' +
+          '<div class="scroll"><label class="drop">' +
+          icon('cloud') +
+          'Arraste arquivos ou clique para enviar<input type="file" multiple name="upload"></label>' +
+          (state.mode
+            ? '<div class="agrid">'
+            : '<div class="columns"><span>Nome</span><span>Modificado</span><span>Tamanho</span><span>Status</span></div><div>') +
+          (!rows.length ? 'Nenhum arquivo encontrado.' : '') +
           rows
             .map(
               (y) =>
@@ -631,11 +691,13 @@ export function applications(root, view, only = '', files = [], decorate) {
                 grow(
                   b(
                     row(
-                      strong(E(y.ext)),
-                      grow(E(y.name) + sm(E(projects[y.project]))),
-                      sm(y.modified || 'Agora'),
+                      '<span class="filename">' +
+                        symbol(y) +
+                        grow(E(y.name) + sm(E(projects[y.project]) + ' · ' + E(y.users[0]))) +
+                        '</span>',
+                      sm(modified(y)),
                       sm(y.size),
-                      sm(status[y.status]),
+                      '<span class="approval level' + y.status + '">' + status[y.status] + '</span>',
                     ),
                     () => {
                       doc = y;
@@ -646,37 +708,40 @@ export function applications(root, view, only = '', files = [], decorate) {
                   ),
                 ) +
                 b(
-                  y.star ? '★' : '☆',
+                  icon('star'),
                   () => {
                     y.star = !y.star;
                     draw();
                   },
-                  '',
+                  y.star ? 'fav marked' : 'fav',
                   'Favorito',
                 ) +
                 '</div>',
             )
             .join('') +
-          '</div>',
+          '</div></div>',
         6,
       ) +
       card(
         'detalhes',
         x ? E(x.name) : 'Detalhes',
         x
-          ? '<div class="mailpreview">' +
-              E(x.ext) +
-              '</div>' +
+          ? symbol(x) +
               sm(E(projects[x.project])) +
               row(
-                b('Baixar', () => download(x.name, x.file || x.name), 'active'),
-                b('Compartilhar', share),
-                b(x.trash ? 'Restaurar' : 'Excluir', () => {
-                  x.trash = !x.trash;
-                  draw();
-                }),
+                b(icon('download') + 'Baixar', () => download(x.name, x.file || x.name), 'active'),
+                b(icon('share') + 'Compartilhar', share),
+                b(
+                  icon(x.trash ? 'inbox' : 'trash'),
+                  () => {
+                    x.trash = !x.trash;
+                    draw();
+                  },
+                  'fileDelete',
+                  x.trash ? 'Restaurar' : 'Excluir',
+                ),
               ) +
-              '<h3>Aprovação</h3>' +
+              '<h3>Aprovação</h3><div class="approvalTabs">' +
               status
                 .map((s, i) =>
                   b(
@@ -689,10 +754,43 @@ export function applications(root, view, only = '', files = [], decorate) {
                   ),
                 )
                 .join('') +
-              sm('Tamanho · ' + x.size) +
-              sm('Local · ' + (x.mine ? 'Meus arquivos' : 'Compartilhados')) +
+              '</div>' +
+              ['Tipo', 'Tamanho', 'Proprietário', 'Modificado', 'Local']
+                .map((t, i) =>
+                  row(
+                    grow(t),
+                    E(
+                      [
+                        x.ext + ' · ' + types[kind(x)],
+                        x.size,
+                        x.users[0],
+                        modified(x),
+                        x.trash ? 'Lixeira' : x.mine ? 'Meus arquivos' : 'Compartilhados',
+                      ][i],
+                    ),
+                  ),
+                )
+                .join('') +
               '<h3>Acesso</h3>' +
-              x.users.map((u, i) => row(face(i), E(u))).join('') +
+              x.users
+                .map(
+                  (u, i) =>
+                    '<div class="member">' +
+                    face([3, 4, 0][i] ?? i) +
+                    grow(
+                      E(u) +
+                        sm(
+                          i === 0
+                            ? 'Proprietário'
+                            : u === 'Olivia Lane'
+                              ? 'Gerente do estúdio'
+                              : 'Colaborador',
+                        ),
+                    ) +
+                    (i && i < 3 && !u.includes('@') ? sm(i === 1 ? 'Pode editar' : 'Pode ver') : '') +
+                    '</div>',
+                )
+                .join('') +
               b('Copiar link', async () => {
                 await navigator.clipboard.writeText(
                   location.href.split('?')[0] + '?arquivo=' + encodeURIComponent(x.name),
@@ -1629,13 +1727,16 @@ export function applications(root, view, only = '', files = [], decorate) {
   function draw() {
     const focused = $('input[type=search]') === document.activeElement,
       pos = focused ? document.activeElement.selectionStart : 0;
-    const listTop = $('.mailbox .scroll')?.scrollTop || 0,
+    const listTop = $('.scroll')?.scrollTop || 0,
       top = $('.history')?.scrollTop || 0;
+    const detailTop = $('#exemplo-detalhes')?.scrollTop || 0;
     actions = [];
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 20 ? ' mailbox' + (only ? ' isolated' : '') : '') +
+      ([20, 21].includes(view)
+        ? (view === 20 ? ' mailbox' : ' filemanager') + (only ? ' isolated' : '')
+        : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -1644,6 +1745,12 @@ export function applications(root, view, only = '', files = [], decorate) {
       if ($('.history') && state.lastMail === current) $('.history').scrollTop = top;
       state.lastMail = current;
       state.lastFolder = folder;
+    }
+    if (view === 21) {
+      if ($('.scroll') && state.place === place && !focused) $('.scroll').scrollTop = listTop;
+      if ($('#exemplo-detalhes') && state.doc === doc) $('#exemplo-detalhes').scrollTop = detailTop;
+      state.place = place;
+      state.doc = doc;
     }
     decorate?.();
     if (focused) {

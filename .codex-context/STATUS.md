@@ -1,5 +1,7 @@
 # Estado atual
 
+Gerenciador de arquivos conferido nos temas claro e escuro com a referência enviada. Em 1.518 px úteis os painéis medem 238, 962 e 270 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram os testes de aplicações, navegador e vínculos do catálogo. Testes unitários, governança e build estático também passaram.
+
 Correio conferido com a captura e a demonstração do Avava. Em 1.518 px úteis, os painéis medem 199, 334 e 937 px. Temas claro e escuro conferidos no Chromium e RTL sem transbordamento em 1.440, 390 e 320 px. O total de não lidas reflete as duas mensagens após abrir a primeira conversa. Passaram os testes unitários, de aplicações, navegador, vínculos do catálogo, governança e build estático.
 
 Avaliações conferida com os cinco prints e a referência pública. Em 1.518 px úteis a lista ocupa 1.004 px e a lateral 490 px. Testados filtros, seleção em lote, fotos, moderação, respostas com modelo, temas e RTL até 320 px. As imagens são locais. Passaram npm test, governança, Chromium, comércio e vínculos. Pacote do Site com 137 rotas verificado.

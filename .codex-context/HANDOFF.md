@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Gerenciador de arquivos usa AV-M021 em /catalogo/aplicacoes/arquivos. Preservar os três componentes exportáveis, as duas visualizações e o estado local de demonstração.
+
 Correio usa AV-M020 em /catalogo/aplicacoes/correio. Manter os três componentes exportáveis em apps.js e os estilos restritos a .mailbox em apps.css. Os envios são simulados.
 
 Avaliações usa AV-M018 em /catalogo/relatorios/comercio/avaliacoes. Preservar os 11 cartões, o carregamento em grupos de seis e os recursos locais incorporados por studio-docs.js. A moderação e os modelos são demonstrativos.

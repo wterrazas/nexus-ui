@@ -861,3 +861,396 @@
     font-size: 12px;
   }
 }
+.apps .filemanager {
+  --pad: clamp(14px, 1.57cqw, 24px);
+  grid-template-columns: clamp(202px, 15.7cqw, 240px) minmax(0, 1fr) clamp(254px, 17.8cqw, 272px);
+  gap: var(--pad);
+  font-weight: 450;
+  & header {
+    margin: 0 8px 2px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 16px;
+  }
+  & header button {
+    padding: 9px 18px;
+  }
+  & button,
+  .member,
+  .drop,
+  .filename,
+  .filters,
+  .modes,
+  .approvalTabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & button {
+    font-size: 14px;
+    padding: 7px 14px;
+    justify-content: center;
+  }
+  & svg {
+    flex: none;
+  }
+  & .component-example {
+    grid-column: auto;
+    height: max(690px, calc(100dvh - 184px));
+    border-radius: 26px;
+    background: linear-gradient(transparent, var(--wash)), var(--card);
+    padding: 18px var(--pad);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & h2 {
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  & small {
+    font-size: 13px;
+    margin: 2px 0;
+  }
+  & .arow {
+    margin: 0;
+  }
+  & .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  & h3,
+  & [data-key='locais'] h2,
+  & .columns {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin: 24px 0 10px;
+  }
+  & [data-key='locais'] {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & [data-key='locais'] h2 {
+    margin-top: 4px;
+  }
+  & [data-key='locais'] .tile {
+    font-size: 14px;
+    padding: 7px 10px;
+    gap: 9px;
+    margin-bottom: 2px;
+    border-radius: 12px;
+  }
+  & [data-key='locais'] .tile small {
+    font-size: 11px;
+    border-radius: 20px;
+    background: var(--edge);
+    padding: 2px 6px;
+    margin: 0;
+  }
+  & [data-key='locais'] strong {
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 550;
+  }
+  & .quota {
+    height: 8px;
+    border-radius: 9px;
+    background: linear-gradient(
+      to right,
+      #98dce6 32%,
+      #b4a6ff 32% 58%,
+      #ffb453 58% 69%,
+      #53d693 69% 75%,
+      var(--edge) 75%
+    );
+    margin: 10px 0 14px;
+  }
+  & .dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 8px var(--tone);
+  }
+  & .tone0 {
+    --tone: #98dce6;
+  }
+  & .tone1 {
+    --tone: #b4a6ff;
+  }
+  & .tone2 {
+    --tone: #ffb453;
+  }
+  & .tone3 {
+    --tone: #53d693;
+  }
+  & [data-key='locais'] .arow {
+    line-height: 24px;
+  }
+  & [data-key='lista'] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+    container-type: inline-size;
+  }
+  & [data-key='lista'] h2 {
+    padding-inline-end: 105px;
+  }
+  & .modes,
+  .approvalTabs {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    padding: 4px;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  & .modes {
+    position: absolute;
+    inset-inline-end: var(--pad);
+    top: 19px;
+  }
+  & :is(.modes, .approvalTabs) button {
+    border: none;
+    flex: 1;
+    padding: 9px 13px;
+  }
+  & :is(.modes, .approvalTabs) button:not(.active) {
+    background: transparent;
+    color: var(--soft);
+  }
+  & .filters {
+    margin: 20px 0 16px;
+    flex-wrap: wrap;
+  }
+  & .lookup {
+    flex: 1 1 175px;
+    position: relative;
+  }
+  & .lookup svg {
+    position: absolute;
+    inset-inline-start: 14px;
+    top: 14px;
+    color: var(--soft);
+  }
+  & .lookup input[type='search'] {
+    background: var(--card);
+    border-radius: 30px;
+    padding-inline-start: 40px;
+    margin: 0;
+    height: 43px;
+  }
+  & .scroll {
+    flex: 1;
+    max-height: none;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: 16px;
+  }
+  & .drop {
+    justify-content: center;
+    border-radius: 16px;
+    font-size: 15px;
+    padding: 15px;
+    border: 1px dashed var(--edge);
+    margin-bottom: 6px;
+  }
+  & .drop svg {
+    color: var(--accent);
+    width: 22px;
+    height: 22px;
+  }
+  & .drop input[type='file'] {
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  & .columns,
+  & .file .tile .arow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px 80px 91px;
+    gap: 8px;
+  }
+  & .columns {
+    padding: 10px 44px 8px 12px;
+    margin: 0;
+  }
+  & .file {
+    display: flex;
+    gap: 0;
+    border: 0;
+    border-top: 1px solid var(--edge);
+    border-radius: 13px;
+    align-items: center;
+  }
+  & .file.picked {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    box-shadow: none;
+  }
+  & .file .tile {
+    display: block;
+    padding: 10px 4px 10px 12px;
+    font-size: 14px;
+  }
+  & .file .tile small {
+    margin: 0;
+  }
+  & .filename {
+    gap: 12px;
+  }
+  & .symbol {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1px;
+    color: var(--accent);
+    background: color-mix(in srgb, #98dce6 12%, transparent);
+    font-size: 9px;
+    font-weight: 700;
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    flex: none;
+  }
+  & .approval {
+    background: var(--edge);
+    border-radius: 20px;
+    padding: 2px 7px;
+    font-size: 11px;
+    justify-self: start;
+  }
+  & .level1 {
+    background: #ffa92129;
+    color: color-mix(in srgb, #ff9c00 60%, var(--ink));
+  }
+  & .level2 {
+    background: #53d69330;
+    color: color-mix(in srgb, #00a86b 63%, var(--ink));
+  }
+  & .fav {
+    border: 0;
+    background: none;
+    padding: 9px;
+    color: var(--soft);
+  }
+  & .marked svg {
+    fill: #ffb453;
+    color: #ffb453;
+  }
+  & .agrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  }
+  & .agrid .file {
+    border: 1px solid var(--edge);
+    align-items: start;
+  }
+  & .agrid .file .tile .arow {
+    grid-template-columns: 1fr;
+  }
+  & [data-key='detalhes'] {
+    display: flex;
+    flex-direction: column;
+    padding-top: 21px;
+  }
+  & [data-key='detalhes'] > * {
+    flex: none;
+  }
+  & [data-key='detalhes'] > .symbol {
+    order: -1;
+    width: 100%;
+    height: 144px;
+    gap: 6px;
+    font-size: 12px;
+    border-radius: 16px;
+    margin-bottom: 15px;
+  }
+  & [data-key='detalhes'] > .symbol svg {
+    width: 44px;
+    height: 44px;
+  }
+  & [data-key='detalhes'] h2 {
+    font-size: 18px;
+  }
+  & [data-key='detalhes'] .arow {
+    min-height: 29px;
+    gap: 5px;
+  }
+  & [data-key='detalhes'] .arow:first-of-type {
+    margin-top: 14px;
+  }
+  & [data-key='detalhes'] button {
+    font-size: 12px;
+    padding: 5px 6px;
+    gap: 4px;
+  }
+  & [data-key='detalhes'] button svg {
+    width: 13px;
+  }
+  & .approvalTabs {
+    margin-bottom: 18px;
+  }
+  & .approvalTabs button {
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  & [data-key='detalhes'] .arow .grow {
+    color: var(--soft);
+  }
+  & .member {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:670px) {
+  .apps .filemanager .columns {
+    display: none;
+  }
+  .apps .filemanager .file .tile .arow {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .apps .filemanager .filename {
+    width: 100%;
+  }
+  .apps .filemanager .filters button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}
+@container (max-width:1000px) {
+  .apps .filemanager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .apps .filemanager header {
+    gap: 8px;
+  }
+  .apps .filemanager [data-key='locais'],
+  .apps .filemanager [data-key='detalhes'] {
+    height: auto;
+  }
+  .apps .filemanager [data-key='locais'] .tile {
+    display: inline-flex;
+    width: auto;
+  }
+}
+.apps .filemanager [data-key='detalhes'] .approvalTabs button {
+  white-space: nowrap;
+  flex-basis: 44%;
+  padding: 7px 5px;
+}
+.apps .filemanager [data-key='detalhes'] > .arow:first-of-type {
+  margin-inline: -6px;
+  gap: 3px;
+}
+.apps .filemanager [data-key='detalhes'] > .arow:first-of-type button {
+  font-size: 12px;
+  padding: 6px 5px;
+}

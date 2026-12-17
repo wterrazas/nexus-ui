@@ -90,6 +90,15 @@ try {
   await submit();
   await expect(p.locator('#exemplo-leitura')).toContainText('Teste');
   await open(1);
+  await click('Vídeos');
+  await expect(p.locator('.filemanager .file')).toHaveCount(1);
+  await click('Aprovado');
+  await expect(p.locator('.file .approval')).toHaveText('Aprovado');
+  await click('Excluir');
+  await expect(p.locator('.filemanager .file')).toHaveCount(0);
+  await p.locator('#exemplo-locais button').filter({ hasText: 'Lixeira' }).click();
+  await click('Restaurar');
+  await p.locator('#exemplo-locais button').filter({ hasText: 'Todos os arquivos' }).click();
   await click('Grade');
   await expect(p.locator('.agrid .file')).toHaveCount(15);
   await click('Restaurar v2');

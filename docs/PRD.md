@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.76 |
+| Versão do documento | 1.77 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Gerenciador de arquivos
+
+O gerenciador reúne locais, projetos e consumo de armazenamento, uma lista alternável para grade e os detalhes do arquivo selecionado. Permite combinar busca e filtros, criar pastas, enviar arquivos locais, marcar favoritos, alterar a aprovação, consultar acessos e restaurar versões ou itens da lixeira.
 
 ## Correio
 
