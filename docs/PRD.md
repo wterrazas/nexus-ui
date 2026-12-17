@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.78 |
+| Versão do documento | 1.79 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Conversas
+
+A página de conversas agrupa canais fixados, demais canais, mensagens diretas e clientes. Permite pesquisar, abrir conversas, fixar mensagens, enviar anexos, responder com atalhos e decidir sobre uma solicitação de aprovação na conversa.
 
 ## Ponto de venda
 

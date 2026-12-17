@@ -131,6 +131,13 @@ try {
   await submit();
   await expect(p.locator('.apps dialog')).toContainText('Recibo');
   await open(3);
+  await click('Desafixar');
+  await expect(p.locator('.pinned')).toHaveCount(0);
+  await fill('message', 'Rascunho');
+  await p.locator('.chatdesk .tile').filter({ hasText: '#studio' }).click();
+  await expect(p.locator('.chatdesk .tools')).toContainText('7 não lidas');
+  await p.locator('.chatdesk .tile').filter({ hasText: '#nordic-thread' }).click();
+  await expect(p.locator('[name=message]')).toHaveValue('Rascunho');
   await click('Aprovar');
   await expect(p.locator('.stream')).toContainText('Aprovado');
   await fill('message', 'Olá, equipe!');

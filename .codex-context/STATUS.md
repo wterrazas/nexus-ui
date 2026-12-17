@@ -1,5 +1,7 @@
 # Estado atual
 
+Conversas conferida em claro e escuro. Em 1.518 px úteis a lista mede 319 px e o histórico 1.175 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram os testes de aplicações, navegador e vínculos do catálogo, incluindo desafixar, alternar canais, contagem, rascunho, aprovação e envio por Enter. Testes unitários, governança e build estático passaram.
+
 Ponto de venda conferido nos temas claro e escuro. Em 1.518 px úteis o catálogo mede 1.096 px e a venda 398 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram navegador e testes de aplicações, incluindo filtro, SKU, cupom, suspensão, retomada e recibo. As fotos do acervo local são ilustrativas. Vínculos do catálogo, testes unitários, governança e build estático passaram.
 
 Gerenciador de arquivos conferido nos temas claro e escuro com a referência enviada. Em 1.518 px úteis os painéis medem 238, 962 e 270 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram os testes de aplicações, navegador e vínculos do catálogo. Testes unitários, governança e build estático também passaram.

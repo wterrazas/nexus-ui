@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.96 |
+| Versão do documento | 1.97 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Conversas
+
+AV-M023 preserva os componentes conversas e mensagens na exportação. Até 850 px úteis a navegação fica acima do histórico. Rascunho, anexo pendente, mensagem fixada e contagem de não lidas pertencem à conversa e ficam em memória. Chamadas e envio são simulados.
 
 ## Ponto de venda
 

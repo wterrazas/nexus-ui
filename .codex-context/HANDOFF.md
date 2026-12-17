@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Conversas usa AV-M023 em /catalogo/aplicacoes/conversas. Preservar os dois painéis exportáveis e os estados locais por conversa. A arte de exemplo abre o gerenciador de arquivos no portal.
+
 Ponto de venda usa AV-M022 em /catalogo/aplicacoes/vendas. Preservar catálogo e venda exportáveis com imagens locais. Pagamentos e caixa simulados em memória.
 
 Gerenciador de arquivos usa AV-M021 em /catalogo/aplicacoes/arquivos. Preservar os três componentes exportáveis, as duas visualizações e o estado local de demonstração.

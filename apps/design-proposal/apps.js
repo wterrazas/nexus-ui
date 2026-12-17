@@ -10,7 +10,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         .replaceAll('"', '&quot;'),
     range = (n) => Array.from({ length: n }, (_, i) => i),
     $ = (s) => root.querySelector(s);
-  const titles = L('E-mail|Gerenciador de arquivos|Ponto de venda|Chat|Publicações|Calendário'),
+  const titles = L('E-mail|Gerenciador de arquivos|Ponto de venda|Conversas|Publicações|Calendário'),
     subs = L(
       'Caixa compartilhada e conversas com clientes|Arquivos, recursos e pastas compartilhadas|Caixa 1 · Loja de Berlim · aberto desde 09:02|Conversas em tempo real com a equipe e clientes|Planeje, escreva e agende conteúdo|Sessões, prazos e reuniões do estúdio',
     );
@@ -253,6 +253,10 @@ export function applications(root, view, only = '', files = [], decorate) {
     card: 'M2 5h20v14H2zM2 10h20M6 15h4',
     cash: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 9h1m12 6h1',
     split: 'M12 3v5l-7 7v5m7-12 7 7v5M2 17l3 3 3-3m8 0 3 3 3-3',
+    plus: 'M12 3v18M3 12h18',
+    phone: 'M4 3h5l2 5-3 3q1 4 5 5l3-3 5 2v5Q5 24 3 5Z',
+    video: 'M2 6h13v12H2zM15 10l7-4v12l-7-4',
+    pin: 'M15 3l6 6-5 3-2 7-9-9 7-2zM9 15l-6 6',
     inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
     star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
@@ -1140,58 +1144,208 @@ export function applications(root, view, only = '', files = [], decorate) {
     '#nordic-thread|#studio|#kaya-launch|#fotos|Alex Reyes|Sara Ortiz|Jon Reyes|Fjord Outdoor|Kaya Ceramics',
   ).map((name, i) => ({
     name,
+    group: i < 2 ? 0 : i < 4 ? 1 : i < 7 ? 2 : 3,
     count: [0, 3, 0, 5, 1, 0, 0, 1, 0][i],
-    messages: (i
+    messages: i
       ? [
-          L(
-            '|Estou voltando. Vou pegar dois.|A nova fonte já está em teste.|Plano de fotos v2 anexado.|A Lena perguntou sobre o dia 24.|Sem problemas, melhoras!|Obrigado, pago esta semana.|Dá para incluir uma foto interna do casaco?|Vamos corrigir hoje.',
-          )[i],
+          {
+            author: L('|Jon Reyes|Alex Reyes|Jon Reyes|Alex Reyes|Você|Você|Erik Lund|Você')[i],
+            time: L('|11:22|09:02|11:12|11:58|18:10|12:31|09:20|11:30')[i],
+            text: L(
+              '|Estou voltando. Vou pegar dois.|A nova fonte já está em teste.|Plano de fotos v2 anexado.|A Lena perguntou sobre o dia 24.|Sem problemas, melhoras!|Obrigado, pago esta semana.|Dá para incluir uma foto interna do casaco?|Vamos corrigir hoje.',
+            )[i],
+          },
         ]
       : [
-          'Podemos preparar os cortes 9:16 em paralelo?',
-          'Já estou cuidando disso.',
-          '@Lena, aqui está a v3 com cores mais quentes. Os stories estão no mesmo arquivo.',
-          'Adorei! Podemos diminuir um pouco o logo na versão 9:16?',
-          '@Olivia, fechamos até 24 de fevereiro? O lançamento mudou para 8 de março.',
-        ]
-    ).map((text, j) => ({
-      text,
-      author: i ? name : ['Olivia Lane', 'Sara Ortiz', 'Alex Reyes', 'Lena Krüger', 'Lena Krüger'][j],
-    })),
+          ['Olivia Lane', '08:42', 'Podemos preparar os cortes 9:16 em paralelo?'],
+          ['Sara Ortiz', '08:51', 'Já estou cuidando disso.'],
+          [
+            'Alex Reyes',
+            '09:12',
+            '@Lena, aqui está a v3 com tons mais quentes. Os cortes para stories estão no mesmo arquivo.',
+            'design',
+          ],
+          ['Alex Reyes', '09:13', 'Podemos aprovar as artes da versão 3?', 'approval'],
+          ['Lena Krüger', '10:02', 'Adorei! Podemos diminuir um pouco o logo na versão 9:16?'],
+          [
+            'Lena Krüger',
+            '10:03',
+            '@Olivia, fechamos até 24 de fevereiro? O lançamento mudou para 8 de março.',
+          ],
+        ].map(([author, time, text, kind]) => ({ author, time, text, kind })),
   }));
   let room = rooms[0],
-    pin = room.messages[2],
     approval = 'Pendente';
+  room.pin = room.messages[2];
   function chat() {
-    const send = () => {
-      const t = $('[name=message]').value,
-        f = $('[name=chatfile]').files[0];
-      if (t.trim() || f) {
-        room.messages.push({ text: t, author: 'Você', file: f });
-        room.draft = '';
-        draw();
-        $('[name=message]').focus();
-      }
-    };
+    const portrait = (name) =>
+      face({ 'Alex Reyes': 3, 'Sara Ortiz': 2, 'Jon Reyes': 1, 'Olivia Lane': 4, Você: 4 }[name] ?? 0);
+    const avatar = (x) =>
+      x.group === 2
+        ? '<span class="presence">' + portrait(x.name) + '</span>'
+        : '<span class="roomIcon ' +
+          (x.group === 3 ? 'company' : '') +
+          '">' +
+          (x.group === 3
+            ? E(
+                x.name
+                  .split(' ')
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2),
+              )
+            : '#') +
+          '</span>';
     const choose = (x) => {
       room = x;
       x.count = 0;
+      state.find = false;
       draw();
       show('mensagens');
     };
+    const send = () => {
+      const text = $('[name=message]').value;
+      if (!text.trim() && !room.file) return;
+      room.messages.push({
+        text,
+        author: 'Você',
+        file: room.file,
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      });
+      room.file = null;
+      room.draft = '';
+      state.find = false;
+      draw();
+      $('[name=message]').focus({ preventScroll: true });
+    };
+    const insert = (t) => {
+      const el = $('[name=message]');
+      el.value = room.draft = t;
+      el.focus();
+    };
+    const groups = L('Fixadas|Canais|Diretas|Clientes')
+      .map((title, i) => {
+        const visible = rooms.filter(
+          (x) => x.group === i && matches([x.name, ...x.messages.map((m) => m.text)].join(' ')),
+        );
+        return visible.length
+          ? '<h3>' +
+              title +
+              '</h3>' +
+              visible
+                .map((x) => {
+                  const last = x.messages.at(-1);
+                  return b(
+                    avatar(x) +
+                      grow(
+                        '<span class="roomName">' +
+                          E(x.name) +
+                          sm(last?.time || '') +
+                          '</span>' +
+                          sm(
+                            last
+                              ? E(last.author.split(' ')[0] + ': ' + (last.text || last.file?.name))
+                              : 'Nova conversa',
+                          ),
+                      ) +
+                      (x.count ? '<span class="counter">' + x.count + '</span>' : ''),
+                    () => choose(x),
+                    'tile ' + (x === room ? 'picked' : ''),
+                  );
+                })
+                .join('')
+          : '';
+      })
+      .join('');
+    const request =
+      '<div class="request">' +
+      sm('Solicitação para Lena Krüger · até 24 fev. <span>' + approval + '</span>') +
+      (approval === 'Pendente'
+        ? row(
+            ...['Aprovar', 'Pedir ajustes'].map((t, i) =>
+              b(
+                t,
+                () => {
+                  approval = i ? 'Ajustes solicitados' : 'Aprovado';
+                  draw();
+                },
+                i ? '' : 'active',
+              ),
+            ),
+          )
+        : '') +
+      '</div>';
+    const design = b(
+      '<span>' +
+        icon('fig') +
+        'FIG</span>' +
+        grow(
+          'Campanha de primavera — artes v3' + sm('48,2 MB · 1920×1080 · Abrir no gerenciador de arquivos'),
+        ),
+      () =>
+        decorate
+          ? location.assign('/catalogo/aplicacoes/arquivos')
+          : modal('Campanha de primavera', 'FIG · 48,2 MB'),
+      'design',
+    );
+    const history = room.messages
+      .map((m, j) => {
+        const mine = m.author === 'Você';
+        return (
+          (room === rooms[0] && j === 4 ? '<div class="separator">Novas mensagens</div>' : '') +
+          '<article class="' +
+          (mine ? 'mine' : '') +
+          '">' +
+          portrait(m.author) +
+          '<div class="bubble ' +
+          (m === room.pin ? 'highlight' : '') +
+          '">' +
+          '<div class="actionsChat">' +
+          tool('reply', 'Responder à mensagem', () => insert('› ' + m.text + '\n' + (room.draft || ''))) +
+          tool('pin', 'Fixar mensagem', () => {
+            room.pin = m;
+            draw();
+          }) +
+          '</div>' +
+          '<strong>' +
+          E(m.author) +
+          '</strong> ' +
+          sm(m.time) +
+          '<p>' +
+          E(m.text).replace(/@[\p{L}\d_]+/gu, '<em>$&</em>') +
+          '</p>' +
+          (m.kind === 'design'
+            ? design
+            : m.kind === 'approval'
+              ? request
+              : m.file
+                ? b(icon('clip') + E(m.file.name), () => download(m.file.name, m.file))
+                : '') +
+          '</div></article>'
+        );
+      })
+      .join('');
+    const call = (video) =>
+      modal(video ? 'Videochamada simulada' : 'Chamada simulada', E(room.name) + b('Encerrar', draw));
+    const unread = sum(rooms.map((x) => x.count));
     return (
-      head(sm(sum(rooms.map((x) => x.count)) + ' não lidas')) +
+      head(sm(unread + (unread === 1 ? ' não lida' : ' não lidas'))) +
       card(
         'conversas',
         'Conversas',
         row(
-          grow(search('Buscar conversas')),
+          grow(icon('search') + search('Buscar conversas')),
           b(
-            '+',
+            icon('plus'),
             () =>
               modal('Nova conversa', field('name', 'Nome', '', 'text', 'required'), (v) => {
-                const x = { name: v.name, count: 0, messages: [] };
-                rooms.push(x);
+                const name = v.name.trim();
+                if (!name) return;
+                let x = rooms.find((r) => r.name.toLowerCase() === name.toLowerCase());
+                if (!x) {
+                  x = { name, group: name.startsWith('#') ? 1 : 2, count: 0, messages: [] };
+                  rooms.push(x);
+                }
                 query = '';
                 choose(x);
               }),
@@ -1199,127 +1353,77 @@ export function applications(root, view, only = '', files = [], decorate) {
             'Nova conversa',
           ),
         ) +
-          rooms
-            .map(
-              (x, i) =>
-                ([0, 2, 4, 7].includes(i)
-                  ? '<h3>' + { 0: 'Fixadas', 2: 'Canais', 4: 'Diretas', 7: 'Clientes' }[i] + '</h3>'
-                  : '') +
-                (matches(x.name + ' ' + x.messages.map((m) => m.text).join(' '))
-                  ? b(
-                      row(
-                        face(i),
-                        grow(strong(E(x.name)) + sm(E(x.messages.at(-1)?.text.slice(0, 42)))),
-                        x.count ? sm(x.count) : '',
-                      ),
-                      () => choose(x),
-                      'tile ' + (x === room ? 'picked' : ''),
-                    )
-                  : ''),
-            )
-            .join(''),
+          '<div class="scroll">' +
+          (groups || sm('Nenhuma conversa encontrada.')) +
+          '</div>',
         4,
       ) +
       card(
         'mensagens',
         E(room.name),
-        row(
-          grow(sm('4 membros · online')),
-          b(
-            '▣',
-            () => modal('Videochamada simulada', E(room.name) + b('Encerrar', draw)),
-            '',
-            'Videochamada',
-          ),
-          b('☎', () => modal('Chamada simulada', E(room.name) + b('Encerrar', draw)), '', 'Ligar'),
-          b(
-            '⌕',
-            () => {
-              state.find = !state.find;
-              draw();
-            },
-            '',
-            'Pesquisar mensagens',
-          ),
-        ) +
+        '<div class="channel">' +
+          avatar(room) +
+          grow(
+            '<div class="channelName">' +
+              E(room.name) +
+              '</div>' +
+              sm(
+                room === rooms[0]
+                  ? 'Compartilhado com Lena Krüger · 4 membros'
+                  : room.group < 2
+                    ? '4 membros'
+                    : room.group === 2
+                      ? 'Mensagem direta'
+                      : 'Cliente',
+              ),
+          ) +
+          (room.group < 2 ? '<div class="members">' + [4, 3, 2, 0].map(face).join('') + '</div>' : '') +
+          tool('search', 'Pesquisar mensagens', () => {
+            state.find = !state.find;
+            draw();
+            $('[name=find]')?.focus();
+          }) +
+          tool('phone', 'Ligar', () => call(false)) +
+          tool('video', 'Videochamada', () => call(true)) +
+          '</div>' +
           (state.find ? field('find', 'Pesquisar mensagens') : '') +
-          (pin && room.messages.includes(pin)
-            ? row(
-                grow('⌖ ' + E(pin.text)),
-                b('Desafixar', () => {
-                  pin = null;
+          (room.pin
+            ? '<div class="pinned">' +
+              icon('pin') +
+              grow('Fixada · ' + E(room.pin.text || room.pin.file?.name)) +
+              b(
+                'Desafixar',
+                () => {
+                  room.pin = null;
                   draw();
-                }),
-              )
+                },
+                'plain',
+              ) +
+              '</div>'
             : '') +
           '<div class="stream">' +
-          room.messages
-            .map(
-              (m, j) =>
-                '<article>' +
-                row(
-                  face(j),
-                  grow(strong(E(m.author))),
-                  b(
-                    '↩',
-                    () => {
-                      const box = $('[name=message]');
-                      box.value = room.draft = '› ' + m.text + '\n';
-                      box.focus();
-                    },
-                    '',
-                    'Responder à mensagem',
-                  ),
-                  b(
-                    '⌖',
-                    () => {
-                      pin = m;
-                      draw();
-                    },
-                    '',
-                    'Fixar mensagem',
-                  ),
-                ) +
-                '<p>' +
-                E(m.text) +
-                '</p>' +
-                (m.file ? b(E(m.file.name), () => download(m.file.name, m.file)) : '') +
-                (room === rooms[0] && j === 2
-                  ? b('FIG · Campanha de primavera v3 · 48 MB', () =>
-                      decorate
-                        ? location.assign('/catalogo/aplicacoes/arquivos')
-                        : modal('Campanha de primavera', 'FIG · 48 MB'),
-                    ) +
-                    '<h3>Aprovar artes v3?</h3>' +
-                    sm(approval) +
-                    (approval === 'Pendente'
-                      ? row(
-                          ...['Aprovar', 'Pedir ajustes'].map((t, k) =>
-                            b(t, () => {
-                              approval = k ? 'Ajustes solicitados' : 'Aprovado';
-                              draw();
-                            }),
-                          ),
-                        )
-                      : '')
-                  : '') +
-                '</article>',
-            )
-            .join('') +
-          '</div>' +
+          (history || sm('Envie a primeira mensagem.')) +
+          '</div><div class="composer">' +
           row(
-            ...['Estou cuidando', 'Combinado!', 'Podemos conversar?'].map((t) =>
-              b(t, () => {
-                $('[name=message]').value = room.draft = t;
-              }),
+            ...['Vou cuidar disso', 'Combinado!', 'Podemos fazer uma chamada?'].map((t) =>
+              b(t, () => insert(t)),
             ),
           ) +
+          (room.file
+            ? b(E(room.file.name) + ' ×', () => {
+                room.file = null;
+                draw();
+              })
+            : '') +
           row(
-            '<label class="clip">＋<input type="file" aria-label="Anexar" name="chatfile"></label>',
-            grow(area('message', room.draft, 'Mensagem')),
-            b('➤', send, 'active', 'Enviar'),
+            '<label class="clip">' +
+              icon('clip') +
+              '<input type="file" name="chatfile" aria-label="Anexar"></label>',
+            grow(area('message', room.draft, 'Mensagem para ' + E(room.name))),
+            b(icon('send'), send, 'active', 'Enviar'),
           ) +
-          sm('Enter envia · Shift + Enter quebra a linha'),
+          sm('Enter para enviar · Shift + Enter para pular uma linha') +
+          '</div>',
         8,
       )
     );
@@ -1784,12 +1888,13 @@ export function applications(root, view, only = '', files = [], decorate) {
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([20, 21, 22].includes(view)
-        ? [' mailbox', ' filemanager', ' register'][view - 20] + (only ? ' isolated' : '')
+      ([20, 21, 22, 23].includes(view)
+        ? [' mailbox', ' filemanager', ' register', ' chatdesk'][view - 20] + (only ? ' isolated' : '')
         : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
+    if (view === 23 && $('.scroll') && !focused) $('.scroll').scrollTop = listTop;
     if (view === 20) {
       if ($('.scroll') && state.lastFolder === folder && !focused) $('.scroll').scrollTop = listTop;
       if ($('.history') && state.lastMail === current) $('.history').scrollTop = top;
@@ -1849,6 +1954,10 @@ export function applications(root, view, only = '', files = [], decorate) {
     }
     if (view === 20 && el.name === 'attachment') {
       current.files.push(...el.files);
+      draw();
+    }
+    if (el.name === 'chatfile') {
+      room.file = el.files[0];
       draw();
     }
     if (el.name === 'upload') upload(el.files);
