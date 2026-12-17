@@ -234,6 +234,16 @@ try {
   await click('7D');
   await expect(p.locator('.shop .apexcharts-bar-area').first()).toBeAttached();
   await click('Último pagamento');
+  await expect(p.locator('#exemplo-distribuicao')).toContainText('€270,79');
+  await click('Repasse');
+  await expect(p.locator('.shop .events details')).toHaveCount(1);
+  await click('Todos');
+  await expect(p.locator('.shop .events details')).toHaveCount(4);
+  await click('Notas · 2');
+  await click('Adicionar nota');
+  await field('note').fill('Nota de teste');
+  await submit();
+  await expect(p.locator('#exemplo-historico')).toContainText('Nota de teste');
   await click('Reembolsar');
   await field('amount').fill('10');
   await submit();

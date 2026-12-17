@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.89 |
+| Versão do documento | 1.90 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Detalhe da transação
+
+AV-M015 mantém oito cartões exportáveis. A abertura direta usa o pagamento de demonstração de €330. O parâmetro id seleciona o registro da lista. O retorno aos pagamentos do cliente utiliza o filtro cliente em AV-M014. A demonstração calcula IVA, taxas e repasse e registra notas e reembolsos na sessão. A fatura é um arquivo de texto. Os envios não acessam serviços externos.
 
 ## Lista de transações
 

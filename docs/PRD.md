@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.71 |
+| Versão do documento | 1.72 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Detalhe da transação
+
+O detalhe reúne pagamento, pedido, distribuição dos valores, atividade, cliente, cartão, risco e endereços. Permite consultar e baixar a fatura, copiar dados, filtrar eventos, salvar notas e consultar outros pagamentos do cliente. Reembolsos e envios são simulações locais.
 
 ## Lista de transações
 

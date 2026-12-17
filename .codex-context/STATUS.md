@@ -1,5 +1,7 @@
 # Estado atual
 
+Detalhe da transação conferido com três prints. Com 1.518 px úteis, o pedido ocupa 876 px e a distribuição 619 px. Verificados temas, RTL e telas até 320 px, filtros de eventos, notas, reembolso, fatura e retorno à lista filtrada. Passaram npm test, governança, Chromium, comércio e vínculos. Pacote do Site com 137 rotas verificado.
+
 Lista de transações conferida com os três prints e a demonstração pública. Em 1.518 px úteis os indicadores medem 284 × 128 px e o gráfico ocupa 425 px de altura. Verificados os três períodos, filtros, ordenação, seleção, CSV, paginação, detalhe, temas e RTL até 320 px. Passaram 35 testes, governança, Chromium, comércio e catálogo (132 rotas e 937 exemplos). Compilação de 137 rotas e pacote verificados.
 
 Grade de projetos conferida com os três prints e a referência pública. Em 1.518 px úteis, o quadro mede 1.004 px e a lateral 490 px, com resumo de 194 px de altura. Verificados claro, escuro e RTL em 1.440, 390 e 320 px sem transbordamento da página. Passaram check-shop, test:browser, test:catalog-links, npm test, governança e sites:build. As capas foram recriadas e os retratos são locais. Sem aceite de equivalência integral.

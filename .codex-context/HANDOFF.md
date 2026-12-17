@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Detalhe da transação usa AV-M015 em /catalogo/relatorios/comercio/detalhe-da-transacao. Manter os oito cartões, a abertura direta do exemplo de €330 e a navegação bidirecional com a lista. Envios e reembolsos são locais.
+
 Lista de transações usa AV-M014 em /catalogo/relatorios/comercio/transacoes. Manter sete cartões, séries diárias de 90 dias, tabela paginada e vínculo pelo índice original com AV-M015. Os retratos são locais.
 
 Grade de projetos usa AV-M013 em /catalogo/relatorios/comercio/grade-de-projetos. Manter os cinco cartões de projectsPage e a exportação das capas em studio-docs.js. Revalidar com node scripts/check-shop.mjs. A busca parcial Orbi inclui também Orbit.

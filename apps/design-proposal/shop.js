@@ -247,7 +247,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
   }
   const param = new URLSearchParams(location.search);
   let record = decorate ? param.get('id') : null;
-  let state = {},
+  let state = view === 14 && decorate ? { find: param.get('cliente') || '' } : {},
     selected = new Set(),
     page = 0,
     limit = 10,
@@ -578,6 +578,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
         series,
         chart: {
           type: kind,
+          sparkline: { enabled: view === 15 },
           redrawOnWindowResize: false,
           redrawOnParentResize: false,
           height,
@@ -591,12 +592,14 @@ export function storefront(root, view, only = '', files = [], decorate) {
         },
         theme: { mode: dark ? 'dark' : 'light' },
         colors:
-          view === 14
-            ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
-            : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
+          view === 15
+            ? ['#96dce6']
+            : view === 14
+              ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
+              : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
         dataLabels: { enabled: false },
         grid: { strokeDashArray: 4, borderColor: dark ? '#ffffff15' : '#00000015' },
-        stroke: { width: view === 14 ? 2 : kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
+        stroke: { width: [14, 15].includes(view) ? 2 : kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
         fill: { opacity: kind === 'area' ? 0.18 : 0.9 },
         plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
         xaxis: {
@@ -620,8 +623,8 @@ export function storefront(root, view, only = '', files = [], decorate) {
         },
         yaxis: {
           ...(view === 14 ? { tickAmount: 5 } : {}),
-          max: view === 14 ? 4000 : view === 18 ? 4.7 : target || undefined,
-          min: view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
+          max: view === 15 ? 2 : view === 14 ? 4000 : view === 18 ? 4.7 : target || undefined,
+          min: view === 15 ? 0 : view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
           labels: {
             formatter: (v) =>
               view === 14 ? unit + fmt(v / 1000, 1) + ' mil' : unit + fmt(v, unit || view !== 18 ? 0 : 2),
@@ -632,7 +635,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
           shared: true,
           intersect: false,
           theme: dark ? 'dark' : 'light',
-          y: { formatter: (v) => unit + fmt(v, 2) },
+          y: { formatter: (v) => unit + fmt(v, view === 15 ? 0 : 2) },
         },
       });
       // Evita redimensionar gráficos removidos durante a troca de tema ou página.
@@ -2624,153 +2627,317 @@ export function storefront(root, view, only = '', files = [], decorate) {
         },
         'Reembolsar',
       );
+    const latest = x === db.latest,
+      failed = x.status === 3,
+      pending = x.status === 1,
+      captured = !failed && !pending;
+    const email = x.email || 'emma.l@mail.com',
+      time = x.time || 'dom., 18 out · 14:32',
+      hour = time.slice(-5),
+      channel = channels[x.channel];
+    const returned = x.status === 2 ? x.amount : x.refund || 0;
+    const charged = failed ? 0 : x.amount,
+      tax = failed ? 0 : Math.round((((charged - returned) * 19) / 119) * 100) / 100;
+    const payout = Math.max(0, charged - tax - fee(x) - returned);
+    const orderNo = latest ? 1042 : x.id - 47165;
+    const address = x.name + '\nTorstraße 112\n10119 Berlim, DE';
+    const copy = (text, label) =>
+      btn(
+        svg('M3 8h13v13H3zM8 8V3h13v13h-5'),
+        async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            notice('Copiado.');
+          } catch {
+            modal(label, E(text));
+          }
+        },
+        'tx-icon',
+        label,
+      );
+    const mail = svg('M2 5h20v14H2zM2 5l10 8 10-8');
+    const rows = latest
+      ? [
+          [2, 1, 'Branco · UE 42', 129],
+          [10, 2, 'Aveia · M · €89 cada', 178],
+          [7, 1, 'Natural', 59],
+        ]
+      : [[{ 89: 10, 329: 6, 49: 0, 59: 7 }[x.amount] ?? 3, 1, '', x.amount]];
+    const items = latest ? '4 itens' : '1 item';
+    const invoice = [
+      info,
+      'Pedido #' + orderNo,
+      ...rows.map(([i, n, , v]) => n + ' × ' + products[i] + ' · ' + eur(v)),
+      latest ? 'Desconto AUTUMN10 −€36,00' : '',
+      'IVA incluído ' + eur(vat),
+      'Total cobrado ' + eur(charged),
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const symbol = ['✓', '◷', '↶', '×', '!'][x.status];
     const payment = card(
       'pagamento',
       'Pagamento #' + id,
-      line(
-        tag(paymentStates[x.status], x.status),
-        sm((x.time || '18 out · 14:32') + ' · ' + channels[x.channel]),
-      ) +
-        line(big(eur(x.amount)), method(x) + ' · ' + x.name) +
-        wrap(
-          btn('Reenviar recibo', () => {
-            x.notes.unshift('Reenvio de recibo simulado.');
-            done('Recibo registrado.');
-          }),
-          btn('Baixar fatura', () => download(id + '.txt', info)),
-          btn('Ver fatura', () => modal('Fatura #1042', info)),
-          x.status === 0 ? btn('Reembolsar', refund) : '',
-        ) +
-        line(
-          'Taxa ' + eur(fee(x)),
-          'IVA ' + eur(vat),
-          'Líquido ' + eur(net(x) - ([2, 3].includes(x.status) ? 0 : vat)),
-        ) +
-        wrap(
-          ...['Criado · 14:32:02', 'Autorizado · 14:32:09', 'Capturado · 14:32:10', 'Repasse · 23 out'].map(
-            sm,
-          ),
-        ),
+      `<div class="paytop"><span class="disc">${symbol}</span><div><div class="flex"><b>Pagamento #${id}</b>${copy(id, 'Copiar ID')}${tag(paymentStates[x.status], x.status)}</div>${sm(time + ' · ' + channel)}</div>
+ <div class="amount">${eur(x.amount)}${sm(svg('M2 5h20v14H2zM2 9h20M15 15h4') + method(x) + ' · ' + x.name)}</div></div>
+ <div class="actions">${btn(mail + 'Reenviar recibo', () => {
+   x.notes.unshift('Reenvio de recibo simulado.');
+   done('Reenvio de recibo simulado.');
+ })}
+ ${btn(svg('M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5') + 'Baixar fatura', () => download(id + '.txt', invoice))}
+ ${btn(svg('M5 2h10l4 4v16H5zM14 2v6h5M9 12h6M9 16h5') + 'Ver fatura', () => modal('Fatura #' + orderNo, invoice))}
+ ${x.status === 0 ? btn(svg('M2 4v6h6M2 10a9 9 0 1 1 2 9') + 'Reembolsar', refund, 'refund') : ''}
+ ${sm('Taxa ' + eur(fee(x)))}${sm('IVA ' + eur(tax))}${sm('Líquido ' + eur(payout) + (captured && payout ? ' · 23 out' : ''))}</div>
+ <div class="steps">${[
+   ['Criado', hour + ':02 · ' + channel],
+   [failed ? 'Falhou' : 'Autorizado', pending ? 'Aguardando' : hour + ':09 · 3-D Secure'],
+   ['Capturado', captured ? hour + ':10 · captura automática' : '—'],
+   [
+     returned ? 'Reembolso' : 'Repasse',
+     returned ? eur(returned) : captured ? 'sex., 23 out · banco •• 7781' : '—',
+   ],
+ ]
+   .map(([t, d], i) => `<div class="${i === 0 || (captured && i < 3) ? 'reached' : ''}">${t}${sm(d)}</div>`)
+   .join('')}</div>`,
     );
     const order = card(
       'pedido',
-      'Pedido #1042',
-      sm('Pedido às 14:31') +
+      'Pedido #' + orderNo,
+      sm(items + (latest ? ' · realizado às 14:31' : ' · ' + time)) +
         table(
           'Item|Qtd.|Entrega|Total',
-          (x === db.latest
-            ? [
-                [2, 1, 'Enviado · DHL', 129],
-                [10, 2, 'Em preparação', 178],
-                [7, 1, 'Enviado · DHL', 59],
-              ]
-            : [[x.amount === 89 ? 10 : 6, 1, 'DHL', x.amount]]
-          ).map(([i, n, t, v]) => [wrap(pic(i, 'thumb'), products[i]), n, t, eur(v)]),
+          rows.map(([i, n, d, v]) => [
+            wrap(pic(i, i === 2 ? 'thumb' : 'thumb original'), '<div>' + products[i] + sm(d) + '</div>'),
+            n,
+            tag(
+              !captured ? 'Aguardando' : n === 2 ? 'Em preparação' : 'Enviado · DHL',
+              n === 2 || !captured ? 1 : 0,
+            ),
+            eur(v),
+          ]),
         ) +
-        sm('DHL Express · JD0146 · chegada em 20 out') +
-        line('Subtotal', eur(x.amount + (x === db.latest ? 36 : 0))) +
-        (x === db.latest ? line('Desconto AUTUMN10', '−€36,00') : '') +
-        line('Frete', 'Grátis') +
-        line('IVA incluído', eur(vat)) +
-        line('Total', eur(x.amount)),
+        (captured
+          ? sm(
+              svg(
+                'M1 6h13v11H1zM14 9h5l4 5v3h-9M7 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m14 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+              ) + 'DHL Express · rastreio JD0146 · chegada ter., 20 out',
+            )
+          : '') +
+        '<div class="totals">' +
+        line('Subtotal · ' + items, eur(x.amount + (latest ? 36 : 0))) +
+        (latest ? line('Desconto ' + tag('AUTUMN10', 4), '<span class="positive">−€36,00</span>') : '') +
+        line('Frete expresso', '<span><s>€9,90</s> Grátis</span>') +
+        line('IVA de 19% incluído', eur(vat)) +
+        line('Total cobrado', big(eur(charged))) +
+        '</div>',
+      7,
     );
+    const parts = [
+      ['Repasse', payout, '#56d695'],
+      ['IVA', tax, '#f8b757'],
+      ['Taxa', Math.min(fee(x), charged - returned), '#fa896d'],
+      ['Reembolso', returned, '#b4a4ef'],
+    ].filter(([, v]) => v > 0);
     const distribution = card(
       'distribuicao',
       'Distribuição do pagamento',
-      sm('EUR · ' + paymentStates[x.status]) +
-        line('Cobrado', eur(x.amount)) +
-        line('Taxa', eur(fee(x))) +
-        line('IVA', eur(vat)) +
-        line('Reembolsado', eur(x.refund || (x.status === 2 ? x.amount : 0))) +
-        line('Repasse', big(eur(Math.max(0, net(x) - vat)))) +
-        bar(82) +
-        sm('Conta •• 7781 · sexta, 23 out'),
+      sm('EUR · ' + (x.status === 0 ? 'liquidado' : paymentStates[x.status])) +
+        '<div class="ledger">' +
+        line('Cobrado', eur(charged)) +
+        line('Taxa · 1,9% + €0,25', '−' + eur(fee(x))) +
+        line('IVA 19%', '−' + eur(tax)) +
+        (returned ? line('Reembolsado', '−' + eur(returned)) : '') +
+        (charged - returned < fee(x)
+          ? line('Taxa absorvida pela loja', eur(fee(x) - charged + returned))
+          : '') +
+        line('Repasse', eur(payout)) +
+        '</div>' +
+        '<div class="portion">' +
+        parts.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join('') +
+        '</div>' +
+        wrap(
+          ...parts.map(([t, v, c]) =>
+            sm(`<i style="background:${c}"></i>${t} ${Math.round((100 * v) / charged)}%`),
+          ),
+        ) +
+        `<div class="bank"><span class="disc">${svg('M2 9l10-6 10 6zM5 11v7m5-7v7m4-7v7m5-7v7M2 21h20')}</span><div>${payout ? 'Crédito no banco •• 7781' : 'Sem repasse'}${sm(payout && captured ? 'sex., 23 out · em 5 dias' : paymentStates[x.status])}</div></div>`,
+      5,
     );
-    const log = L('payment_intent.created|charge.authorized|charge.captured|payout.scheduled');
+    const events = [
+      [
+        'payment_intent.created',
+        'Finalização · ' + channel + ' · ' + eur(x.amount),
+        '02',
+        { valor: x.amount, canal: channel },
+      ],
+      [
+        failed ? 'charge.failed' : 'charge.authorized',
+        failed ? 'Pagamento recusado' : '3-D Secure aprovado · CVC ✓ · AVS ✓ · +7 s',
+        '09',
+        failed ? { estado: 'falhou' } : { cartao: method(x), autenticacao: 'verificada', risco: 18 },
+      ],
+      [
+        'charge.captured',
+        'Captura automática · líquido ' + eur(payout) + ' · +1 s',
+        '10',
+        { liquido: +payout.toFixed(2) },
+      ],
+      [
+        returned ? 'charge.refunded' : 'payout.scheduled',
+        returned ? 'Reembolso · ' + eur(returned) : 'Lote PO-2210 · sex., 23 out · +1 s',
+        '11',
+        returned ? { reembolso: returned } : { lote: 'PO-2210', repasse: +payout.toFixed(2) },
+      ],
+    ].slice(0, pending ? 1 : failed ? 2 : 4);
+    const visible = events.filter(([key]) =>
+      state.event === 1 ? !key.startsWith('payout') : state.event === 2 ? key.startsWith('payout') : true,
+    );
+    const stats = (values) =>
+      '<div class="facts">' +
+      values.map(([t, v, d]) => '<div>' + sm(t) + big(v) + (d ? sm(d) : '') + '</div>').join('') +
+      '</div>';
     const history = card(
       'historico',
-      'Atividade',
-      tabs('log', ['Eventos · 4', 'Notas · ' + x.notes.length]) +
+      'Atividade ' + tag('Ao vivo'),
+      '<div class="switcher">' +
+        tabs('log', ['Eventos · ' + events.length, 'Notas · ' + x.notes.length]) +
+        '</div>' +
         (state.log
           ? btn('Adicionar nota', () =>
               modal('Nova nota', area('note', '', 'Nota'), (v) => {
-                if (v.note.trim()) x.notes.unshift(v.note);
+                if (v.note.trim()) x.notes.unshift(v.note.trim());
                 done('Nota salva.');
               }),
             ) + x.notes.map((t) => line(E(t))).join('')
           : tabs('event', ['Todos', 'Pagamento', 'Repasse', 'Webhooks']) +
-            line('Entregues 4/4', '9,0 s', '200 OK') +
-            log
-              .map((t, i) => {
-                const json = JSON.stringify({ event: t, transaction: id, method: method(x) }, null, 2);
-                return (state.event === 1 && i === 3) || (state.event === 2 && i !== 3)
-                  ? ''
-                  : '<details ' +
-                      (i === 1 ? 'open' : '') +
-                      '><summary>' +
-                      t +
-                      ' · 14:32:' +
-                      ['02', '09', '10', '11'][i] +
-                      '</summary><pre>' +
-                      E(json) +
-                      '</pre>' +
-                      btn('Copiar JSON', async () => {
+            stats([
+              ['Entregues', visible.length + ' / ' + visible.length],
+              ['Tempo total', fmt(visible.length ? +visible.at(-1)[2] - +visible[0][2] : 0, 1) + ' s'],
+              ['Webhooks', visible.length ? 'Todos 200 OK' : '—'],
+            ]) +
+            (visible.length
+              ? '<div class="events">' +
+                visible
+                  .map(([t, d, sec, data]) => {
+                    const json = JSON.stringify(
+                      state.event === 3 ? { evento: t, transacao: id, resposta: 200, dados: data } : data,
+                      null,
+                      2,
+                    );
+                    return `<details ${sec === '09' || visible.length === 1 ? 'open' : ''}><summary><div><code>${t}</code>${sm(d)}</div>${sm(hour + ':' + sec)}</summary><div><pre>${E(json)}</pre><div class="flex">${btn(
+                      '⧉  Copiar JSON',
+                      async () => {
                         try {
                           await navigator.clipboard.writeText(json);
                           notice('JSON copiado.');
                         } catch {
-                          notice('Selecione o texto para copiar.');
+                          modal('JSON', E(json));
                         }
-                      }) +
-                      btn('Reenviar webhook', () => notice('Reenvio simulado · 200 OK')) +
-                      '</details>';
-              })
-              .join('')),
+                      },
+                    )}${btn('↻  Reenviar webhook', () => notice('Reenvio simulado · 200 OK'))}${sm(sec === '09' ? 'Latência de 6,8 s · desafio 3DS' : 'HTTP 200 OK')}</div></div></details>`;
+                  })
+                  .join('') +
+                '</div>'
+              : sm('Nenhum evento neste filtro.'))),
+      7,
+    );
+    const customer = card(
+      'cliente',
+      'Cliente',
+      btn(
+        'Ver pagamentos →',
+        () => {
+          if (decorate)
+            location.assign('/catalogo/relatorios/comercio/transacoes?cliente=' + encodeURIComponent(email));
+          else {
+            go(14);
+            set('find', email);
+          }
+        },
+        'plain corner',
+      ) +
+        `<div class="tx-person">${avatar(x.portrait ?? 2)}<div>${x.name} ${tag('Ouro', 1)}${sm(email + ' · €260 para Platina')}</div>${btn(
+          mail,
+          () =>
+            modal(
+              'Mensagem para ' + x.name,
+              sm(email) + area('message', '', 'Mensagem'),
+              (v) => {
+                if (v.message.trim()) {
+                  x.notes.unshift('Mensagem simulada · ' + v.message);
+                  done('Envio simulado.');
+                }
+              },
+              'Simular envio',
+            ),
+          'tx-icon',
+          'Enviar mensagem',
+        )}</div>` +
+        stats([
+          ['Pedidos', '7', '+2 este ano'],
+          ['Total gasto', '€1,24 mil', 'média de €177'],
+          ['Desde', '2024', '2 anos'],
+        ]) +
+        sm('Pedidos · últimos 12 meses') +
+        graph(
+          [{ name: 'Pedidos', data: [0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 2] }],
+          L('Nov|Dez|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out'),
+          'bar',
+          122,
+          '',
+        ),
+      5,
+    );
+    const paymentCard = card(
+      'cartao',
+      x.method ? 'Método de pagamento' : 'Cartão de pagamento',
+      `<div class="tx-plastic"><div>◉ <b>${method(x).split(' •')[0]}</b></div><code>${x.method ? method(x) : '•••• •••• •••• ' + method(x).slice(-4)}</code><div><div>${sm('Titular')}${x.name.toUpperCase()}</div>${x.method ? '' : '<div>' + sm('Validade') + '09/28</div>'}</div></div>` +
+        sm(x.method ? channel : 'Deutsche Bank · Débito · DE · usado 5 vezes') +
+        (captured
+          ? ['3-D Secure', 'CVC', 'Endereço']
+              .map((t, i) =>
+                line(
+                  '<span class="check">' + t + '</span>',
+                  sm(['Autenticado', 'Confere', 'Código postal confere'][i]),
+                ),
+              )
+              .join('')
+          : line('Estado', paymentStates[x.status])),
+      4,
+    );
+    const risk = card(
+      'risco',
+      'Risco',
+      '<div class="corner">' +
+        tag('Aprovação automática') +
+        '</div><div class="tx-person"><b class="score">18</b><div>Risco baixo · 18 de 100' +
+        sm('Mais seguro que 92% dos pedidos') +
+        '</div></div>' +
+        line('IP compatível com o cartão', tag('DE')) +
+        line('Idade do e-mail', tag('3+ anos')) +
+        line('Pedidos em 24 h', tag('1')) +
+        line('Acima do valor habitual', tag('+40%', 1)),
+      4,
+    );
+    const addresses = card(
+      'endereco',
+      'Endereços',
+      sm('Berlim · Mitte') +
+        `<div class="address"><span class="disc">${svg('M2 7l10-5 10 5v11l-10 5-10-5zM2 7l10 5 10-5M12 12v11M7 5l10 5v5')}</span><div>${sm('Entrega')}${address.replaceAll('\n', '<br>')}</div>${copy(address, 'Copiar endereço')}</div><div class="address"><span class="disc">${svg('M2 5h20v14H2zM2 9h20M15 15h4')}</span><div>${sm('Cobrança')}Mesmo da entrega ${tag('Verificado')}</div></div>`,
+      4,
     );
     return (
-      head(btn('Todas as transações', () => go(14))) +
+      head(btn('←  Todas as transações', () => go(14), '', 'Todas as transações')) +
       payment +
-      column(8, order, history) +
-      column(
-        4,
-        distribution,
-        card(
-          'cliente',
-          'Cliente',
-          line(avatar(0), x.name, tag('Ouro')) +
-            line('7 pedidos', '€1,24 mil', 'Desde 2024') +
-            graph(
-              [{ name: 'Pedidos', data: [1, 2, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1] }],
-              dates(12),
-              'bar',
-              150,
-              '',
-            ),
-        ),
-      ) +
-      column(
-        5,
-        card(
-          'cartao',
-          'Cartão de pagamento',
-          big(method(x)) + sm(x.name) + line('3-D Secure', 'Autenticado') + line('CVC e AVS', 'Verificados'),
-        ),
-      ) +
-      column(
-        3,
-        card('risco', 'Risco', tag('Baixo · 18/100') + bar(18) + sm('IP e país de cobrança compatíveis')),
-      ) +
-      column(
-        4,
-        card(
-          'endereco',
-          'Endereço',
-          line('Entrega', 'Berlim, DE') + sm('Torstraße 112 · 10119') + line('Cobrança', 'Mesmo endereço'),
-        ),
-      )
+      order +
+      distribution +
+      history +
+      customer +
+      paymentCard +
+      risk +
+      addresses
     );
   }
-
   const period = (value, year = false) => {
     const i = state.period ?? 1,
       n = [7, 30, year ? 12 : 90][i],
@@ -3432,7 +3599,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
                 ? 'product-list projects-board'
                 : view === 14
                   ? 'product-list transaction-list'
-                  : '') +
+                  : view === 15
+                    ? 'product-list tx-detail'
+                    : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
