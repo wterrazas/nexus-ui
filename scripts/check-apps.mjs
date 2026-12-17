@@ -144,6 +144,16 @@ try {
   await p.locator('[name=message]').press('Enter');
   await expect(p.locator('.stream')).toContainText('Olá, equipe!');
   await open(4);
+  await expect(p.locator('.publishing .seven button')).toHaveCount(7);
+  await click('Blog');
+  await expect(p.locator('.hero')).toContainText('Kaya Ceramics');
+  await click('Todos os canais');
+  await click('Aprovar');
+  await expect(p.locator('#exemplo-aprovacao article')).toHaveCount(1);
+  await click('Pedir ajustes');
+  await expect(p.locator('#exemplo-agendadas strong')).toHaveText('4');
+  await expect(p.locator('#exemplo-rascunhos strong')).toHaveText('3');
+  await open(4);
   await click('Publicadas');
   await expect(p.locator('.hero')).toContainText('Alcance');
   await click('+ Nova publicação');

@@ -257,6 +257,12 @@ export function applications(root, view, only = '', files = [], decorate) {
     phone: 'M4 3h5l2 5-3 3q1 4 5 5l3-3 5 2v5Q5 24 3 5Z',
     video: 'M2 6h13v12H2zM15 10l7-4v12l-7-4',
     pin: 'M15 3l6 6-5 3-2 7-9-9 7-2zM9 15l-6 6',
+    instagram: 'M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 7h1',
+    linkedin: 'M3 3h18v18H3zM8 10v7M8 7v1M12 17v-7m0 3q5-6 5 0v4',
+    blog: 'M3 4h18v16H3zM7 9h10M7 12h10M7 15h10',
+    calendar: 'M3 5h18v16H3zM3 9h18M7 3v4M17 3v4M8 14l3 3 5-5',
+    eye: 'M1 12q11-16 22 0-11 16-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+    comment: 'M4 17a9 9 0 1 1 4 3l-6 2z',
     inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
     star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
@@ -1443,18 +1449,31 @@ export function applications(root, view, only = '', files = [], decorate) {
   ).map((title, i) => ({
     title,
     text: '',
-    channel: [0, 1, 0, 2, 0, 2, 1, 2, 1, 0, 2][i],
+    channel: [0, 1, 0, 2, 0, 2, 1, 2, 1, 0, 0][i],
     date: i === 5 || i === 6 ? '' : date([1, 2, 4, 7, 9, 0, 0, -3, -5, -7, -10][i]),
     time: ['09:00', '10:00', '12:00', '11:00', '17:00'][i] || '09:00',
     review: i === 1 || i === 2,
     live: i > 6,
+    cover: i,
+    reviewer: i === 1 ? 'Lena Krüger' : 'Erik Lund',
+    author: ['Jon Reyes', 'Alex Reyes', 'Jon Reyes', 'Alex Reyes', 'Jon Reyes', 'Sara Ortiz', 'Olivia Lane'][
+      i
+    ],
+    avatar: [1, 3, 1, 3, 1, 2, 4][i],
+    reach: [5.2, 9.1, 11.2, 7][i - 7],
   }));
   let cursor = today,
     drag;
   function postEdit(x) {
     const save = (v, draft) => {
       if (!v.title.trim()) return done('Informe o título');
-      const data = { ...v, channel: +v.channel, date: draft ? '' : v.date, live: false };
+      const data = {
+        ...v,
+        channel: +v.channel,
+        date: draft ? '' : v.date,
+        review: !draft && !!x?.review,
+        live: false,
+      };
       if (x) Object.assign(x, data);
       else posts.push(data);
       state = {};
@@ -1474,139 +1493,216 @@ export function applications(root, view, only = '', files = [], decorate) {
     );
   }
   function publish() {
-    const upcoming = posts.filter((x) => !x.live && x.date),
+    const sorted = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
+    const upcoming = posts.filter((x) => !x.live && x.date).sort(sorted),
+      live = posts
+        .filter((x) => x.live)
+        .sort(sorted)
+        .reverse(),
       drafts = posts.filter((x) => !x.date && !x.live),
       reviews = posts.filter((x) => x.review);
-    const controls = (x) =>
-      row(
-        b('Abrir', () => postEdit(x)),
-        x.live
-          ? ''
-          : b('Publicar agora', () => {
-              x.live = true;
-              x.review = false;
-              x.date = date(0);
-              done('Publicação simulada');
-            }),
-        b('Reagendar', () => postEdit(x)),
-        b('Excluir', () =>
-          modal(
-            'Excluir publicação',
-            E(x.title),
-            () => {
-              posts.splice(posts.indexOf(x), 1);
-              draw();
-            },
-            'Excluir',
-          ),
-        ),
-      );
-    const rows = (state.timeline ? posts.filter((x) => x.live) : upcoming)
-      .filter(
-        (x) => (!state.channel || x.channel === state.channel - 1) && (!state.day || x.date === state.day),
-      )
-      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (state.timeline ? -1 : 1));
-    const x = rows[0],
-      move = (n) => {
-        cursor = offset(cursor, n);
-        state.day = null;
-        draw();
-      };
+    const channelIcon = (i) => icon(['instagram', 'linkedin', 'blog'][i]);
+    const matchesChannel = (x) => !state.channel || [2, 0, 1][state.channel - 1] === x.channel;
+    const rows = (state.timeline ? live : upcoming).filter(
+      (x) => matchesChannel(x) && (!state.day || x.date === state.day),
+    );
+    const author = (x) => x.author || 'Olivia Lane';
+    const when = (x) =>
+      (x.date === date(1) ? 'Amanhã' : x.date === date(0) ? 'Hoje' : pretty(x.date)) + ' · ' + x.time;
+    const number = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil';
+    const reach = channels.map((_, i) => sum(live.filter((x) => x.channel === i).map((x) => x.reach || 0))),
+      total = sum(reach);
+    const published = live.filter((x) => x.date.slice(0, 7) === date(0).slice(0, 7)).length;
     const stats = [
-      ['publicadas', 'Publicadas', posts.filter((x) => x.live).length, 'Este mês'],
-      ['agendadas', 'Agendadas', upcoming.length, 'Próximas publicações'],
-      ['rascunhos', 'Rascunhos', drafts.length, 'Sem data'],
-      ['alcance', 'Alcance médio', '8,1 mil', '32,5 mil no total'],
+      [
+        'publicadas',
+        'Publicadas neste mês',
+        published,
+        (published >= 2 ? '+' : '') + (published - 2) + ' vs. mês anterior',
+        'send',
+      ],
+      [
+        'agendadas',
+        'Agendadas',
+        upcoming.length,
+        upcoming.length ? 'Próxima: ' + when(upcoming[0]) : 'Sem agendamentos',
+        'calendar',
+      ],
+      ['rascunhos', 'Rascunhos', drafts.length, 'Sem data', 'pen'],
+      ['alcance', 'Alcance médio', number(total / (live.length || 1)), number(total) + ' no total', 'eye'],
     ];
+    const move = (n) => {
+      cursor = offset(cursor, n);
+      state.day = null;
+      draw();
+    };
+    const now = (x) => {
+      x.live = true;
+      x.review = false;
+      x.date = date(0);
+      x.time = new Date().toTimeString().slice(0, 5);
+      state.day = null;
+      done('Publicação simulada');
+    };
+    const remove = (x) =>
+      modal(
+        'Excluir publicação',
+        E(x.title),
+        () => {
+          posts.splice(posts.indexOf(x), 1);
+          draw();
+        },
+        'Excluir',
+      );
+    const menu = (x) =>
+      modal(
+        x.title,
+        sm(when(x) + ' · ' + author(x) + ' · ' + channels[x.channel]) +
+          '<p>' +
+          E(x.text) +
+          '</p>' +
+          row(
+            b('Editar', () => postEdit(x)),
+            x.live ? '' : b('Publicar agora', () => now(x)),
+            b('Excluir', () => remove(x)),
+          ),
+      );
+    const cover = (x) => 'cover' + (x.cover ?? 6);
+    const line = (x) => {
+      const draft = !x.date;
+      return (
+        '<div class="postLine" ' +
+        (draft ? 'draggable="true" data-drag="' + posts.indexOf(x) + '"' : '') +
+        '>' +
+        (draft ? '⠿' : '') +
+        '<div class="thumb ' +
+        cover(x) +
+        '">' +
+        (x.cover === 6 || x.cover == null ? channelIcon(x.channel) : '') +
+        '</div>' +
+        grow(
+          sm(draft ? 'Sem data' : when(x)) +
+            b(E(x.title), () => (draft ? postEdit(x) : menu(x)), 'plain') +
+            row(
+              '<span class="chip c' + x.channel + '">' + channels[x.channel] + '</span>',
+              face(x.avatar ?? 4),
+              sm(author(x) + (x.review ? ' · Aguardando ' + x.reviewer.split(' ')[0] : '')),
+            ),
+        ) +
+        (draft
+          ? b('Escolher data', () => postEdit(x))
+          : '<span class="chip ' +
+            (x.review ? 'pending' : 'c0') +
+            '">' +
+            (x.review ? 'Em revisão' : x.live ? 'Publicada' : 'Agendada') +
+            '</span>' +
+            b('···', () => menu(x), 'more', 'Opções de ' + x.title)) +
+        '</div>'
+      );
+    };
+    const x = rows[0],
+      start = week(cursor),
+      remaining = x ? Math.max(0, Math.ceil((new Date(x.date + 'T' + x.time) - Date.now()) / 60000)) : 0;
+    const feature = x
+      ? '<div class="hero ' +
+        cover(x) +
+        '"><div class="stamp">' +
+        (x.live ? 'Publicada' : 'Próxima') +
+        ' <span>' +
+        (x.live
+          ? 'Alcance ' + number(x.reach || 0)
+          : remaining
+            ? 'em ' + Math.floor(remaining / 60) + ' h ' + (remaining % 60) + ' min'
+            : 'Agora') +
+        '</span></div>' +
+        '<h3>' +
+        E(x.title) +
+        '</h3>' +
+        sm(when(x) + ' · ' + author(x) + ' · ' + channels[x.channel]) +
+        row(
+          b('Abrir publicação', () => menu(x), 'active'),
+          x.live ? '' : b('Publicar agora', () => now(x)),
+          b('Reagendar', () => postEdit(x)),
+        ) +
+        '</div>'
+      : sm('Sem publicações para este filtro.');
     return (
-      head(b('+ Nova publicação', () => postEdit(), 'active')) +
-      stats.map(([id, t, n, d]) => card(id, t, '<strong>' + n + '</strong>' + sm(d), 3)).join('') +
+      head(b(icon('plus') + 'Nova publicação', () => postEdit(), 'active', '+ Nova publicação')) +
+      stats
+        .map(([id, t, n, d, k]) =>
+          card(
+            id,
+            t,
+            '<span class="disc">' + icon(k) + '</span><strong>' + n + '</strong>' + sm(d),
+            3,
+            'postStat',
+          ),
+        )
+        .join('') +
       card(
         'cronograma',
-        'Cronograma',
-        tabs('timeline', ['Próximas', 'Publicadas']) +
+        'Linha do tempo',
+        tabs('timeline', ['Próximas', 'Publicadas'], () => (state.day = null)) +
           row(
-            b('‹', () => move(-7)),
-            grow(pretty(dateKey(week(cursor))) + ' – ' + pretty(dateKey(offset(week(cursor), 6)))),
-            b('›', () => move(7)),
+            grow(
+              pretty(dateKey(start)) +
+                ' – ' +
+                pretty(dateKey(offset(start, 6))) +
+                (dateKey(start) === dateKey(week(today)) ? ' · esta semana' : ''),
+            ),
+            tool('prev', 'Semana anterior', () => move(-7)),
+            tool('next', 'Próxima semana', () => move(7)),
           ) +
           '<div class="seven">' +
           range(7)
             .map((i) => {
-              const d = offset(week(cursor), i),
-                key = dateKey(d);
+              const d = offset(start, i),
+                key = dateKey(d),
+                n = posts.filter((y) => y.date === key && matchesChannel(y)).length;
               return b(
-                L('Seg|Ter|Qua|Qui|Sex|Sáb|Dom')[i] +
-                  sm(d.getDate()) +
-                  sm(posts.filter((y) => y.date === key).length || '–'),
+                (key === date(0) ? 'Hoje' : L('Seg|Ter|Qua|Qui|Sex|Sáb|Dom')[i]) +
+                  '<strong>' +
+                  d.getDate() +
+                  '</strong>' +
+                  sm(n ? n + (n === 1 ? ' post' : ' posts') : '–'),
                 () => {
                   state.day = state.day === key ? null : key;
                   draw();
                 },
-                (state.day || date(0)) === key ? 'picked' : '',
+                state.day === key ? 'active' : key === date(0) ? 'today' : '',
               );
             })
             .join('') +
           '</div>' +
-          tabs('channel', ['Todos os canais', ...channels]) +
-          (x
-            ? '<div class="hero">' +
-              sm(
-                pretty(x.date) +
-                  ' · ' +
-                  x.time +
-                  ' · ' +
-                  channels[x.channel] +
-                  (x.live
-                    ? ' · Alcance ' + (['6,4', '11,2', '9,8', '5,1'][posts.indexOf(x) - 7] || '0') + ' mil'
-                    : ''),
-              ) +
-              '<h3>' +
-              E(x.title) +
+          tabs('channel', ['Todos os canais', ...[2, 0, 1].map((i) => channelIcon(i) + channels[i])]) +
+          feature +
+          (rows.length > 1
+            ? '<h3>' +
+              (state.timeline ? 'Publicadas' : 'Agendadas') +
               '</h3>' +
-              controls(x) +
-              '</div>'
-            : 'Sem publicações') +
-          rows
-            .slice(1)
-            .map((y) =>
-              row(
-                face(posts.indexOf(y)),
-                grow(
-                  sm(pretty(y.date) + ' · ' + y.time) +
-                    E(y.title) +
-                    sm(channels[y.channel] + (y.review ? ' · Em revisão' : '')),
-                ),
-                b('•••', () => modal(y.title, controls(y))),
-              ),
-            )
-            .join('') +
-          '<h3>Rascunhos</h3>' +
-          drafts
-            .map(
-              (y) =>
-                '<div draggable="true" data-drag="' +
-                posts.indexOf(y) +
-                '">' +
-                row(
-                  '⠿',
-                  grow(E(y.title)),
-                  b('Escolher data', () => postEdit(y)),
-                ) +
-                '</div>',
-            )
-            .join(''),
+              rows.slice(1).map(line).join('')
+            : '') +
+          (state.timeline
+            ? ''
+            : '<h3>Rascunhos <span>Arraste para definir a ordem de agendamento</span></h3>' +
+              drafts.filter(matchesChannel).map(line).join('')),
         8,
       ) +
       '<div class="astack">' +
       card(
         'aprovacao',
-        'Aguardando aprovação · ' + reviews.length,
+        'Aguardando aprovação <span>' + reviews.length + '</span>',
         reviews
           .map(
             (y) =>
               '<article>' +
-              E(y.title) +
+              row(
+                face(y.cover === 1 ? 0 : 3),
+                grow(
+                  E(y.title) +
+                    sm('Enviada para ' + y.reviewer + ' · ' + (y.cover === 1 ? 'há 2 dias' : 'ontem')),
+                ),
+              ) +
               row(
                 b(
                   'Aprovar',
@@ -1621,22 +1717,35 @@ export function applications(root, view, only = '', files = [], decorate) {
                   y.date = '';
                   draw();
                 }),
+                tool('comment', 'Comentar em ' + y.title, () =>
+                  modal('Comentário', E(y.title) + area('note', y.note, 'Comentário'), (v) => {
+                    y.note = v.note;
+                    done('Comentário salvo');
+                  }),
+                ),
               ) +
               '</article>',
           )
-          .join(''),
+          .join('') || sm('Nenhuma aprovação pendente.'),
       ) +
       card(
         'canais',
         'Alcance por canal',
-        sm('Últimos 30 dias · 32,5 mil') +
+        sm('Últimos 30 dias · ' + number(total)) +
           channels
-            .map(
-              (t, i) =>
-                row(grow(t), ['18,2', '9,1', '5,2'][i] + ' mil') +
-                '<div class="track"><i style="background:var(--accent);width:' +
-                [56, 28, 16][i] +
-                '%"></i></div>',
+            .map((t, i) =>
+              row(
+                '<span class="disc">' + channelIcon(i) + '</span>',
+                grow(
+                  t +
+                    '<div class="track"><i style="background:' +
+                    ['#90dbe8', '#54d991', '#b7a5ff'][i] +
+                    ';width:' +
+                    (100 * reach[i]) / (total || 1) +
+                    '%"></i></div>',
+                ),
+                number(reach[i]),
+              ),
             )
             .join(''),
       ) +
@@ -1888,8 +1997,9 @@ export function applications(root, view, only = '', files = [], decorate) {
     const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([20, 21, 22, 23].includes(view)
-        ? [' mailbox', ' filemanager', ' register', ' chatdesk'][view - 20] + (only ? ' isolated' : '')
+      ([20, 21, 22, 23, 24].includes(view)
+        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing'][view - 20] +
+          (only ? ' isolated' : '')
         : '') +
       '">' +
       body +

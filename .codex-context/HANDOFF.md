@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Publicações usa AV-M024 em /catalogo/aplicacoes/publicacoes. Manter os sete cartões exportáveis e a capa local registrada no servidor e em studio-docs.js. As ações são simuladas.
+
 Conversas usa AV-M023 em /catalogo/aplicacoes/conversas. Preservar os dois painéis exportáveis e os estados locais por conversa. A arte de exemplo abre o gerenciador de arquivos no portal.
 
 Ponto de venda usa AV-M022 em /catalogo/aplicacoes/vendas. Preservar catálogo e venda exportáveis com imagens locais. Pagamentos e caixa simulados em memória.

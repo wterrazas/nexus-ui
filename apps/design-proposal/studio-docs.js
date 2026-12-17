@@ -25,7 +25,9 @@ async function embeddedStyles(view, id) {
       css = css.replaceAll('/assets/sneakers.webp', await dataURL('/assets/sneakers.webp'));
     if (view === 12 || view === 17 || view === 18)
       css = css.replaceAll('/assets/grid-products.webp', await dataURL('/assets/grid-products.webp'));
-    if (view === 13)
+    if (view === 24)
+      css = css.replaceAll('/assets/post-parka.webp', await dataURL('/assets/post-parka.webp'));
+    if (view === 13 || view === 24)
       css = css.replaceAll('/assets/project-covers.webp', await dataURL('/assets/project-covers.webp'));
   }
   for (const file of ['team-portraits.webp', 'workspace-courtyard.webp', 'world.svg']) {

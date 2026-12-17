@@ -1960,3 +1960,376 @@
     max-width: calc(100% - 42px);
   }
 }
+.apps .publishing {
+  --pad: clamp(14px, 1.6cqw, 24px);
+  gap: var(--pad);
+  font-weight: 450;
+  font-size: 15px;
+  & header {
+    margin: 0 8px 2px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 16px;
+  }
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  & header button {
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+  & .component-example {
+    border-radius: 26px;
+    padding: 18px var(--pad) 22px;
+    background: linear-gradient(transparent, var(--wash)), var(--card);
+  }
+  & h2 {
+    font-weight: 500;
+    margin: 0;
+  }
+  & small {
+    font-size: 13px;
+    margin: 0;
+  }
+  & .arow {
+    gap: 8px;
+    margin: 0;
+  }
+  & .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  & .disc {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--wash);
+    color: var(--accent);
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+  & .disc svg {
+    width: 20px;
+    height: 20px;
+  }
+  & .postStat {
+    padding-block: 21px;
+    padding-inline-start: calc(var(--pad) + 60px);
+    min-height: 126px;
+  }
+  & .postStat .disc {
+    position: absolute;
+    inset-inline-start: var(--pad);
+    top: 21px;
+  }
+  & .postStat h2 {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & .postStat strong {
+    font-size: 32px;
+    display: block;
+    font-weight: 550;
+  }
+  & [data-key='publicadas'] small {
+    color: #289961;
+  }
+  & .astack {
+    gap: var(--pad);
+    align-self: stretch;
+    grid-template-rows: auto 1fr;
+  }
+  & [data-key='cronograma'] > h2 {
+    float: inline-start;
+    line-height: 43px;
+  }
+  & [data-key='cronograma'] > .arow:first-of-type {
+    width: fit-content;
+    margin-inline-start: auto;
+    padding: 4px;
+    border: 1px solid var(--edge);
+    border-radius: 30px;
+    background: var(--wash);
+    gap: 2px;
+  }
+  & [data-key='cronograma'] > .arow:first-of-type button {
+    border: 0;
+  }
+  & [data-key='cronograma'] > .arow:first-of-type button:not(.active) {
+    background: none;
+  }
+  & [data-key='cronograma'] > .arow:nth-of-type(2) {
+    clear: both;
+    margin: 22px 0 8px;
+  }
+  & .round,
+  & .more {
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    color: var(--soft);
+  }
+  & .seven {
+    gap: 6px;
+  }
+  & .seven button {
+    display: grid;
+    height: 82px;
+    border-radius: 16px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--soft);
+    gap: 0;
+  }
+  & .seven .active {
+    color: var(--card);
+  }
+  & .seven strong {
+    font-size: 17px;
+  }
+  & .seven small {
+    font-size: 11px;
+    text-transform: none;
+  }
+  & .seven .today {
+    border-color: #8bdcea;
+  }
+  & .seven + .arow {
+    margin: 24px 0;
+  }
+  & :is(.seven + .arow, [data-key='cronograma'] > .arow:first-of-type) button {
+    padding: 7px 14px;
+    font-size: 14px;
+  }
+  & .hero,
+  & .thumb {
+    background-image: url(/assets/project-covers.webp);
+    background-size: 200% auto;
+    background-position: 0 60%;
+  }
+  & .cover0 {
+    background-image: url(/assets/post-parka.webp);
+    background-size: cover;
+    background-position: center;
+  }
+  & .cover1 {
+    background-position: 0 60%;
+    filter: grayscale(1);
+  }
+  & .cover2 {
+    background-image: url(/assets/catalog.webp);
+    background-size: 400% auto;
+    background-position: 66.66% 35%;
+  }
+  & .cover3 {
+    background-position: 0 40%;
+  }
+  & .cover4 {
+    background-position: 100% 100%;
+  }
+  & .cover5 {
+    background-position: 0 20%;
+  }
+  & .cover6 {
+    background: var(--wash);
+    color: var(--accent);
+  }
+  & .hero {
+    min-height: 302px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    isolation: isolate;
+    border-radius: 26px;
+    overflow: hidden;
+    padding: 24px;
+    box-shadow: 0 14px 34px #0001;
+  }
+  & .hero:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#090f1988, transparent 25%, transparent 45%, #080b12ee);
+    z-index: -1;
+  }
+  & .stamp {
+    margin-bottom: auto;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: white;
+  }
+  & .stamp span {
+    display: inline-block;
+    background: #f1f3f6;
+    color: #131925;
+    padding: 2px 7px;
+    border-radius: 20px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  & .hero h3 {
+    font-size: 26px;
+    letter-spacing: -0.03em;
+    font-weight: 600;
+    color: white;
+    margin: 18px 0 2px;
+  }
+  & .hero small {
+    font-size: 15px;
+    color: #fffd;
+    margin-bottom: 16px;
+  }
+  & .hero button {
+    background: #10182744;
+    border-color: #fffd;
+  }
+  & .hero button.active {
+    background: #192334;
+    border-color: transparent;
+  }
+  & [data-key='cronograma'] > h3 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--soft);
+    margin: 24px 0 10px;
+  }
+  & h3 span {
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 450;
+    margin-inline-start: 8px;
+  }
+  & .postLine {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 98px;
+    padding: 12px 0;
+  }
+  & .postLine + .postLine,
+  & article + article,
+  & [data-key='canais'] .arow + .arow {
+    border-top: 1px solid var(--edge);
+  }
+  & .thumb {
+    width: 72px;
+    height: 52px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  & .postLine .plain {
+    padding: 2px 0;
+    font-size: 16px;
+    text-align: start;
+  }
+  & .postLine .face {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+  & .chip,
+  & [data-key='aprovacao'] h2 span {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: #ffb45335;
+  }
+  & .c0 {
+    background: #90dded33;
+  }
+  & .c1 {
+    background: #51dd9533;
+  }
+  & .c2 {
+    background: #b2a5ff33;
+  }
+  & [data-key='aprovacao'] h2 span {
+    vertical-align: middle;
+    background: #ffb453;
+    color: #171d27;
+  }
+  & article {
+    padding: 12px 0;
+    margin: 0;
+    background: none;
+    cursor: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  & article:first-of-type {
+    margin-top: 19px;
+  }
+  & article .face {
+    width: 40px;
+    height: 40px;
+  }
+  & article .arow + .arow {
+    margin-top: 12px;
+  }
+  & article .round {
+    margin-inline-start: auto;
+  }
+  & [data-key='canais'] .arow {
+    padding: 12px 0;
+    gap: 14px;
+  }
+  & [data-key='canais'] > small {
+    margin-bottom: 22px;
+  }
+  & .track {
+    margin: 8px 0 0;
+    height: 6px;
+  }
+  &.isolated .astack {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:1050px) {
+  .apps .publishing .postStat {
+    grid-column: span 6;
+  }
+  .apps .publishing :is(.astack, [data-key='cronograma']) {
+    grid-column: 1/-1;
+  }
+}
+@container (max-width:600px) {
+  .apps .publishing .postStat {
+    grid-column: 1/-1;
+  }
+  .apps .publishing .postLine {
+    flex-wrap: wrap;
+  }
+  .apps .publishing .postLine > .grow {
+    flex-basis: 55%;
+  }
+  .apps .publishing .seven {
+    gap: 2px;
+  }
+  .apps .publishing .seven button {
+    font-size: 9px;
+    padding: 2px;
+    border-radius: 9px;
+  }
+  .apps .publishing .seven small {
+    font-size: 9px;
+  }
+  .apps .publishing [data-key='cronograma'] > h2 {
+    float: none;
+  }
+  .apps .publishing .hero {
+    padding: 16px;
+  }
+}

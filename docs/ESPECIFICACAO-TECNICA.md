@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.97 |
+| Versão do documento | 1.98 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Publicações
+
+AV-M024 preserva sete componentes exportáveis. A linha do tempo usa datas relativas à abertura da página. Os indicadores refletem o estado em memória. A capa original post-parka.webp e as miniaturas locais são incorporadas ao HTML exportado. Não há envio a redes sociais.
 
 ## Conversas
 
