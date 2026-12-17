@@ -100,9 +100,32 @@ export function storefront(root, view, only = '', files = [], decorate) {
       notes: [],
     }));
   }
-  const stores = L(
-    'Nomad Gear|Maple Audio|Linen Lane|Kiln & Clay|Juniper Kids|Iris Beauty|Harbor Shoes|Gilded Bee|Nordic Thread|Atelier Brun|Lumen Home|Aurora Tech|Fjord Outdoor|Kaya Ceramics|Lume Studio|Forma|Mira|Pique|Brisa|Sable|Oakline|Vertex|Ferro|Orbi',
-  );
+  const stores = [
+    ['Nomad Gear', 'NG', 'Ar livre', 2024, 43, 47400, 558, 5.0, 2.9, 0],
+    ['Maple Audio', 'MA', 'Eletrônicos', 2023, 26, 45600, 600, 4.1, 1.6, 0],
+    ['Linen Lane', 'LL', 'Moda', 2022, 189, 43800, 654, 4.6, 7.3, 0],
+    ['Kiln & Clay', 'KC', 'Casa', 2021, 172, 41900, 722, 5.0, 6.0, 0],
+    ['Juniper Kids', 'JK', 'Infantil', 2025, 155, 40100, 427, 4.2, 4.7, 0],
+    ['Iris Beauty', 'IB', 'Beleza', 2024, 138, 38200, 449, 4.7, 3.4, 0],
+    ['Harbor Shoes', 'HS', 'Moda', 2023, 121, 36400, 479, 5.0, 2.1, 1],
+    ['Gilded Bee', 'GB', 'Beleza', 2022, 104, 34600, 516, 4.3, 7.8, 2],
+    ['Fjord Outdoor', 'FO', 'Ar livre', 2021, 87, 32700, 564, 4.8, 6.5, 0],
+    ['Ember Tea', 'ET', 'Alimentos', 2025, 70, 30900, 329, 3.9, 5.2, 0],
+    ['Driftwood', 'D', 'Casa', 2024, 53, 29000, 341, 4.4, 3.9, 0],
+    ['Cloudberry', 'C', 'Beleza', 2023, 36, 27200, 358, 4.9, 2.6, 0],
+    ['Basalt Bags', 'BB', 'Moda', 2022, 19, 25400, 379, 4.0, 1.3, 0],
+    ['Aurora Tech', 'AT', 'Eletrônicos', 2021, 182, 23500, 405, 4.5, 7.0, 1],
+    ['Fernhill', 'F', 'Beleza', 2025, 165, 21700, 231, 5.0, 5.7, 0],
+    ['Mono Supply', 'MS', 'Eletrônicos', 2024, 148, 19800, 233, 4.1, 4.4, 0],
+    ['Saltwater Goods', 'SG', 'Beleza', 2023, 131, 18000, 237, 4.6, 3.1, 0],
+    ['Pine & Co', 'PC', 'Casa', 2022, 114, 16200, 242, 5.0, 1.8, 0],
+    ['Velvet Fox', 'VF', 'Moda', 2021, 97, 14300, 247, 4.2, 7.5, 2],
+    ['Okra Studio', 'OS', 'Beleza', 2025, 80, 12500, 133, 4.7, 6.2, 0],
+    ['Lumen Home', 'LH', 'Casa', 2024, 63, 10600, 125, 5.0, 4.9, 1],
+    ['Atelier Brun', 'AB', 'Moda', 2023, 46, 8800, 116, 4.3, 3.6, 0],
+    ['Kaya Ceramics', 'KC', 'Casa', 2022, 29, 7000, 104, 4.8, 2.3, 0],
+    ['Nordic Thread', 'NT', 'Moda', 2021, 12, 5100, 88, 3.9, 1.0, 0],
+  ];
   const nations = L('Dinamarca|Itália|Espanha|Polônia|Suécia|Países Baixos|França|Alemanha');
   const topics = L('Qualidade|Caimento e tamanho|Entrega|Preço|Embalagem|Atendimento');
   const templates = L(
@@ -197,26 +220,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
       channel: 0,
       notes: ['Pagamento autorizado.', 'Envio expresso confirmado.'],
     },
-    sellers: stores.map((name, i) => ({
-      name,
-      nation: [8, 9, 17].includes(i) ? 7 : i === 10 ? 4 : i === 11 ? 5 : i % 8,
-      category: L('Ar livre|Eletrônicos|Moda|Casa|Infantil|Beleza|Moda|Beleza|Moda')[i % 9],
-      rating: [5, 4.1, 4.6, 5, 4.2, 4.7, 5, 4.3, 4.9][i % 9],
-      amount: i === 8 ? 44600 : Math.round((47400 - i * 1825) / 100) * 100,
-      orders: [558, 600, 654, 722, 427, 449, 479, 516, 603][i % 9],
-      returns: [2.9, 1.6, 7.3, 6, 4.7, 3.4, 2.1, 7.8, 1.6][i % 9],
-      status: [6, 10, 11].includes(i) ? 1 : [7, 19].includes(i) ? 2 : 0,
-      balance: i === 8 ? 18740 : Math.round((47400 - i * 1825) * 0.42),
-      notes: [],
-      payouts: [],
-      inventory: [12, 10, 9, 16, 7, 1, 6, 15].map((img, j) => ({
-        img: img % 16,
-        name: products[img],
-        price: [24, 89, 29, 119, 59, 99, 329, 69][j],
-        stock: [210, 42, 120, 6, 4, 15, 8, 12][j],
-        hidden: j >= 6,
-      })),
-    })),
+    sellers: seedSellers(),
     reviews: range(18).map((i) => ({
       name: L('Lena K.|Marco P.|Sofia R.|Emma L.|Ida J.|Jonas M.|Ana B.|Leo F.|Mia H.')[i % 9],
       rating: [5, 4, 3, 5, 2, 1, 4, 5, 4][i % 9],
@@ -236,6 +240,39 @@ export function storefront(root, view, only = '', files = [], decorate) {
     templates: [...templates],
     uses: [128, 64, 31],
   };
+  function seedSellers(previous = []) {
+    return stores.map(
+      ([name, initials, category, since, count, amount, orders, rating, returns, status], i) => {
+        const old = previous.find((x) => x.name === name);
+        return {
+          name,
+          initials,
+          category,
+          since,
+          count,
+          amount,
+          orders,
+          rating,
+          returns,
+          status: old?.status ?? status,
+          nation: i % 8,
+          balance: old?.payouts.length ? old.balance : Math.round(amount * 0.42),
+          notes: old?.notes || [],
+          payouts: old?.payouts || [],
+          inventory:
+            old?.inventory ??
+            [12, 10, 9, 16, 7, 1, 6, 15].map((img, j) => ({
+              img: img % 16,
+              name: products[img],
+              price: [24, 89, 29, 119, 59, 99, 329, 69][j],
+              stock: [210, 42, 120, 6, 4, 15, 8, 12][j],
+              hidden: j >= 6,
+            })),
+        };
+      },
+    );
+  }
+  if (!db.sellers[0].initials) db.sellers = seedSellers(db.sellers);
   function save() {
     if (decorate)
       try {
@@ -573,12 +610,12 @@ export function storefront(root, view, only = '', files = [], decorate) {
       const el = $('[data-chart="' + id + '"]');
       if (!el) return;
       const dark = root.closest('[data-bs-theme]')?.dataset.bsTheme !== 'light';
-      const target = view === 18 ? 4.5 : view === 16 && unit ? [140000, 600000, 1800000][state.period] : 0;
+      const target = view === 18 ? 4.5 : view === 16 && unit ? [150000, 600000, 1740000][state.period] : 0;
       const chart = new window.ApexCharts(el, {
         series,
         chart: {
           type: kind,
-          sparkline: { enabled: view === 15 },
+          sparkline: { enabled: view === 15 || (view === 16 && !unit) },
           redrawOnWindowResize: false,
           redrawOnParentResize: false,
           height,
@@ -592,19 +629,31 @@ export function storefront(root, view, only = '', files = [], decorate) {
         },
         theme: { mode: dark ? 'dark' : 'light' },
         colors:
-          view === 15
-            ? ['#96dce6']
-            : view === 14
-              ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
-              : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
+          view === 16
+            ? ['#96dce6', dark ? '#dce4ef' : '#1b2433']
+            : view === 15
+              ? ['#96dce6']
+              : view === 14
+                ? ['#96dce6', dark ? '#e2e8f0' : '#1b2433', '#b6a7ff']
+                : [dark ? '#96dce6' : '#167083', '#b8a6ee', '#fab965'],
         dataLabels: { enabled: false },
         grid: { strokeDashArray: 4, borderColor: dark ? '#ffffff15' : '#00000015' },
-        stroke: { width: [14, 15].includes(view) ? 2 : kind === 'bar' ? 0 : 2.5, curve: 'smooth' },
-        fill: { opacity: kind === 'area' ? 0.18 : 0.9 },
+        stroke: {
+          dashArray: view === 16 && unit ? [0, 5] : 0,
+          width:
+            view === 16 && unit ? [1.8, 1.5] : [14, 15, 16].includes(view) ? 2 : kind === 'bar' ? 0 : 2.5,
+          curve: 'smooth',
+        },
+        fill: {
+          ...(view === 16 ? { type: 'solid' } : {}),
+          opacity: view === 16 && unit ? [0.07, 1] : kind === 'area' ? 0.18 : 0.9,
+        },
         plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
         xaxis: {
           categories: labels,
-          labels: { rotate: 0, hideOverlappingLabels: true },
+          axisBorder: { show: view !== 16 },
+          axisTicks: { show: view !== 16 },
+          labels: { show: view !== 16, rotate: 0, hideOverlappingLabels: true },
           tickAmount: Math.min(10, labels.length),
         },
         annotations: {
@@ -612,9 +661,12 @@ export function storefront(root, view, only = '', files = [], decorate) {
             ? [
                 {
                   y: target,
-                  borderColor: '#8d9daf',
+                  borderColor: view === 16 ? '#ffb754' : '#8d9daf',
                   label: {
-                    text: 'Meta ' + unit + fmt(target, unit ? 0 : 2),
+                    text:
+                      view === 16
+                        ? 'Meta ' + (target > 1000000 ? '€1,74 mi' : k(target))
+                        : 'Meta ' + unit + fmt(target, unit ? 0 : 2),
                     style: { color: '#17202c', background: '#dce4ec' },
                   },
                 },
@@ -622,20 +674,30 @@ export function storefront(root, view, only = '', files = [], decorate) {
             : [],
         },
         yaxis: {
-          ...(view === 14 ? { tickAmount: 5 } : {}),
+          ...(view === 14
+            ? { tickAmount: 5 }
+            : view === 16 && unit
+              ? { tickAmount: [3, 6, 6][state.period] }
+              : {}),
           max: view === 15 ? 2 : view === 14 ? 4000 : view === 18 ? 4.7 : target || undefined,
-          min: view === 15 ? 0 : view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
+          min: [15, 16].includes(view) ? 0 : view === 14 ? -1000 : view === 18 ? 4.3 : undefined,
           labels: {
             formatter: (v) =>
-              view === 14 ? unit + fmt(v / 1000, 1) + ' mil' : unit + fmt(v, unit || view !== 18 ? 0 : 2),
+              view === 16 && unit
+                ? v >= 1000000
+                  ? '€' + fmt(v / 1000000, 2) + ' mi'
+                  : k(v)
+                : view === 14
+                  ? unit + fmt(v / 1000, 1) + ' mil'
+                  : unit + fmt(v, unit || view !== 18 ? 0 : 2),
           },
         },
-        legend: { position: 'top', horizontalAlign: 'left' },
+        legend: { show: view !== 16, position: 'top', horizontalAlign: 'left' },
         tooltip: {
           shared: true,
           intersect: false,
           theme: dark ? 'dark' : 'light',
-          y: { formatter: (v) => unit + fmt(v, view === 15 ? 0 : 2) },
+          y: { formatter: (v) => unit + fmt(v, view === 15 || !unit ? 0 : 2) },
         },
       });
       // Evita redimensionar gráficos removidos durante a troca de tema ou página.
@@ -2423,12 +2485,14 @@ export function storefront(root, view, only = '', files = [], decorate) {
     const footer =
       '<footer>' +
       sm('Exibindo ' + ranges) +
-      options(
-        'limit',
-        [10, 25, 50].map((t) => t + ' linhas'),
-        [10, 25, 50].indexOf(limit),
-        'Por página',
-      ) +
+      (view === 16
+        ? ''
+        : options(
+            'limit',
+            [10, 25, 50].map((t) => t + ' linhas'),
+            [10, 25, 50].indexOf(limit),
+            'Por página',
+          )) +
       wrap(
         arrow(-1, 'Página anterior'),
         ...range(pages).map((i) => btn(i + 1, () => goto(i), i === page ? 'chosen' : '')),
@@ -2960,144 +3024,308 @@ export function storefront(root, view, only = '', files = [], decorate) {
   };
   function sellers() {
     const data = db.sellers,
-      pending = data.filter((x) => x.status === 1),
       active = data.filter((x) => !x.status),
-      open = (x) => go(17, data.indexOf(x)),
-      name = (x) =>
-        line(
-          avatar(data.indexOf(x)),
-          btn(E(x.name), () => open(x), 'link'),
-          sm(x.category + ' · ' + nations[x.nation]),
-        );
+      pending = data.filter((x) => x.status === 1).reverse();
+    const code = (x) => L('DK|IT|ES|PL|SE|NL|FR|DE')[x.nation];
+    const open = (x) => go(17, data.indexOf(x));
+    const badge = (text, i) =>
+      `<span class="store-mark" style="background:${['#e9ebf0', '#c0f2f7', '#a6abb9', '#96dce6'][i % 4]}">${text}</span>`;
+    const name = (x, desc, i = data.indexOf(x)) =>
+      btn(
+        badge(x.initials, i) + '<span>' + E(x.name) + sm(x.category + ' · ' + desc) + '</span>',
+        () => open(x),
+        'store-name',
+        x.name,
+      );
     const change = (x, status) => {
       x.status = status;
-      done('Cadastro atualizado');
+      done('Cadastro atualizado.');
     };
     const rows = data
-        .filter(
-          (x) =>
-            matches(x.name, x.category, nations[x.nation]) &&
-            (!state.country || x.nation === state.country - 1) &&
-            (!state.status || x.status === state.status - 1),
-        )
-        .sort(
-          (a, b) =>
-            [b.amount - a.amount, b.orders - a.orders, b.rating - a.rating, a.name.localeCompare(b.name)][
-              state.sort || 0
-            ],
-        ),
-      shown = slice(rows, 8);
-    return (
-      head(
-        btn(pending.length + ' inscrições', () => jump('inscricoes')) +
-          btn('Vendedor do mês', () => go(17), 'solid'),
-      ) +
-      card(
-        'receita',
-        'Receita dos vendedores',
-        period(511300) +
-          sm('vs. €456,5 mil · Meta €600 mil') +
-          wrap(...L('Moda 16%|Casa 18%|Beleza 23%|Eletrônicos 13%|Outros 30%').map((x) => sm(x))),
-        6,
-      ) +
-      card(
-        'ativos',
-        'Vendedores ativos',
-        big(active.length) +
-          tag('+3') +
-          graph(
-            [{ name: 'Ativos', data: range(10).map((i) => active.length - 6 + Math.round(i * 0.66)) }],
-            dates(10),
-            'bar',
-            170,
-            '',
-          ) +
-          line(avatar(1), avatar(4), avatar(5), sm('Entraram este mês')),
-        3,
-      ) +
-      card(
-        'avaliacao',
-        'Nota média',
-        big('4,54') +
-          tag('+0,06') +
-          [68, 22, 10].map((p, i) => line((i === 2 ? '≤3' : 5 - i) + ' ★', p + '%') + bar(p)).join('') +
-          sm('18,4 mil avaliações'),
-        3,
-      ) +
-      card(
-        'pendentes',
-        'Aguardando análise',
-        big(pending.length) + sm('Mais antiga · 3 dias') + btn('Analisar agora', () => jump('inscricoes')),
-        6,
-        'silver',
-      ) +
-      card(
-        'ranking',
-        'Melhores vendedores',
-        line(
-          sm('30 dias · por receita'),
-          btn('Ver todos', () => jump('lista')),
+      .filter(
+        (x) =>
+          matches(x.name, x.category, nations[x.nation], code(x)) &&
+          (!state.country || x.nation === state.country - 1) &&
+          (!state.status || x.status === state.status - 1),
+      )
+      .sort(
+        (a, b) =>
+          [b.amount - a.amount, b.rating - a.rating, b.orders - a.orders, a.name.localeCompare(b.name)][
+            state.sort || 0
+          ],
+      );
+    const shown = slice(rows, 8),
+      ranges = (shown.length ? page * 8 + 1 : 0) + '–' + (page * 8 + shown.length) + ' de ' + rows.length;
+    const i = state.period,
+      n = [7, 30, 90][i];
+    const history = [
+      [
+        [15445, 35396, 56889, 76217, 91687, 110244, 124600],
+        [13791, 31023, 47917, 62634, 76448, 95612, 111073],
+      ],
+      [
+        [
+          16096, 36886, 59284, 79425, 95546, 114885, 129845, 148922, 171898, 195533, 215912, 231314, 249070,
+          261678, 277720, 297076, 316660, 332785, 344012, 357944, 367292, 380771, 398333, 416952, 433009,
+          445122, 460903, 472977, 489871, 511300,
+        ],
+        [
+          14371, 32329, 49934, 65270, 79666, 99637, 115748, 131657, 146448, 161237, 178597, 198306, 220995,
+          232776, 239402, 246577, 260592, 281974, 302980, 319448, 320175, 318926, 327203, 349453, 377710,
+          397291, 405709, 400474, 403048, 424597,
+        ],
+      ],
+      [
+        [
+          15570, 35682, 57348, 76832, 92427, 111134, 125605, 144060, 166286, 189149, 208862, 223761, 240937,
+          253134, 268652, 287376, 306320, 321919, 332780, 346256, 355300, 368338, 385327, 403338, 418870,
+          430588, 445854, 457533, 473876, 494605, 516561, 536053, 551590, 570385, 585127, 603865, 626136,
+          648667, 667753, 681982, 698685, 710669, 726088, 744595, 763084, 778080, 788442, 801756, 811014,
+          824471, 841827, 860003, 875561, 887387, 903038, 915390, 932492, 953795, 975980, 995420, 1010850,
+          1029689, 1044649, 1063600, 1085835, 1107958, 1126366, 1139906, 1156142, 1167931, 1183264, 1201567,
+          1219622, 1234063, 1244002, 1257243, 1266800, 1280740, 1298504, 1316874, 1332491, 1344462, 1360530,
+          1373564, 1391403, 1413224, 1435568, 1454892, 1470163, 1489000,
+        ],
+        [
+          13902, 31273, 48303, 63139, 77065, 96383, 111969, 127358, 141666, 155972, 172766, 191831, 213779,
+          225176, 231585, 238525, 252084, 272767, 293088, 309018, 309721, 308513, 316519, 338043, 365377,
+          384319, 392462, 387397, 389888, 410733, 445613, 476986, 489226, 488631, 483805, 498109, 533826,
+          573732, 595137, 591050, 582230, 584085, 611989, 652986, 681320, 681524, 663638, 658805, 676613,
+          715541, 750578, 759940, 745384, 731515, 747286, 785343, 827694, 848192, 840708, 825804, 832059,
+          873099, 920541, 949107, 945912, 927422, 925243, 955983, 1009153, 1042520, 1040990, 1016653, 1003259,
+          1025322, 1073917, 1119025, 1123124, 1096361, 1073223, 1086611, 1136882, 1189689, 1212314, 1189582,
+          1158839, 1161651, 1210815, 1276655, 1312613, 1303416,
+        ],
+      ],
+    ][i];
+    const legend = (t, c) => sm(`<i class="store-dot" style="background:${c}"></i>${t}`);
+    const metric = (v, d) =>
+      '<div class="store-metric">' + big(v) + '<span class="positive">' + d + '</span></div>';
+    const revenue = card(
+      'receita',
+      'Receita dos vendedores',
+      '<div class="periods">' +
+        tabs('period', ['7d', '30d', '90d']) +
+        '</div>' +
+        '<div class="store-metric">' +
+        big(['€124,6 mil', '€511,3 mil', '€1,49 mi'][i]) +
+        '<span class="positive">' +
+        svg('M2 19l7-7 4 4 9-10m-6 0h6v6') +
+        ' 12,0%</span>' +
+        sm(
+          'vs. ' +
+            ['€111,2 mil', '€456,5 mil', '€1,33 mi'][i] +
+            ' · meta ' +
+            ['€150 mil', '€600 mil', '€1,74 mi'][i],
         ) +
-          data
-            .slice(0, 5)
-            .map((x, i) => line('#' + (i + 1), name(x), k(x.amount), tag('+' + [20, 13, 6, 28, 21][i] + '%')))
-            .join(''),
-        6,
-      ) +
-      card(
-        'inscricoes',
-        'Inscrições para análise',
-        tag(pending.length) +
-          sm('Tempo médio de análise · 1 dia') +
-          (pending
-            .map((x) =>
-              line(
-                name(x),
-                btn('Aprovar', () => change(x, 0), 'solid'),
-                btn('Recusar', () => confirmAction('Recusar inscrição', x.name, () => change(x, 2))),
-              ),
-            )
-            .join('') || 'Fila vazia'),
-        6,
-      ) +
-      card(
-        'lista',
-        'Todos os vendedores',
+        '</div>' +
+        graph(
+          history.map((values, j) => ({
+            type: j ? 'line' : 'area',
+            name: j ? 'Período anterior' : 'Período atual',
+            data: values,
+          })),
+          dates(n),
+          'area',
+          212,
+        ) +
+        '<div class="shares"></div>' +
         wrap(
-          search('Buscar vendedor'),
-          options('country', ['Todos os países', ...nations], state.country),
-          options('status', ['Todos os estados', ...sellerStates], state.status),
-          options('sort', L('Receita|Pedidos|Nota|Nome'), state.sort),
-          btn('Exportar', () =>
-            csv('vendedores', [
-              ['Nome', 'Pedidos', 'Receita'],
-              ...rows.map((x) => [x.name, x.orders, x.amount]),
-            ]),
+          ...L('Moda 16%|Casa 18%|Beleza 23%|Eletrônicos 13%|Outros 30%').map((t, j) =>
+            legend(t, ['#95dce7', '#b6a7ff', '#59d694', '#ffb852', '#858b99'][j]),
+          ),
+        ),
+      6,
+    );
+    const current = card(
+      'ativos',
+      svg('M3 10v11h18V10M2 10l2-7h16l2 7Q19 16 15 10Q12 16 9 10Q5 16 2 10ZM2 10h20') + 'Vendedores ativos',
+      metric(active.length, (active.length >= 16 ? '+' : '') + (active.length - 16)) +
+        '<div class="joined">' +
+        badge('ET', 1) +
+        badge('JK', 0) +
+        badge('GB', 3) +
+        sm('Entraram este mês') +
+        '</div>' +
+        graph(
+          [{ name: 'Vendedores ativos', data: [9, 10, 11, 11, 13, 16, active.length] }],
+          dates(7),
+          'bar',
+          88,
+          '',
+        ),
+      3,
+    );
+    const rating = card(
+      'avaliacao',
+      svg('M12 2l3 7h8l-6 5 2 8-7-4-7 4 2-8-6-5h8z') + 'Nota média',
+      metric('4,54', '+0,06') +
+        '<div class="stars">★★★★<span>★</span></div>' +
+        [68, 22, 10]
+          .map(
+            (p, j) =>
+              '<div class="rating-row">' +
+              (j === 2 ? '≤3' : 5 - j) +
+              bar(p, j === 2 ? '#fa896d' : '#f7b65c') +
+              p +
+              '%</div>',
+          )
+          .join('') +
+        sm('18,4 mil avaliações'),
+      3,
+    );
+    const age = (x) => ({ 20: '2 h', 13: '1 dia', 6: '3 dias' })[data.indexOf(x)] || 'Hoje';
+    const queue = card(
+      'pendentes',
+      'Aguardando análise',
+      big(pending.length) +
+        wrap(
+          ...pending
+            .slice()
+            .reverse()
+            .map((x, j) => legend((j ? '' : 'Mais antiga · ') + age(x), j ? '#ffb656' : '#fa896d')),
+        ) +
+        btn('Analisar agora →', () => jump('inscricoes'), 'solid', 'Analisar agora'),
+      6,
+    );
+    const ranking = card(
+      'ranking',
+      'Melhores vendedores',
+      sm('30 dias · por receita') +
+        btn(
+          'Ver todos →',
+          () => {
+            state.find = '';
+            state.status = state.country = state.sort = page = 0;
+            draw();
+            jump('lista');
+          },
+          'plain',
+          'Ver todos',
+        ) +
+        active
+          .slice(0, 5)
+          .map((x, j) =>
+            line(
+              '#' + (j + 1),
+              name(x, code(x)),
+              '<div>' +
+                big(k(x.amount)) +
+                sm('+' + ([20, 13, 6, 28, 21][data.indexOf(x)] ?? 12) + '%') +
+                '</div>',
+            ),
+          )
+          .join(''),
+      5,
+    );
+    const applications = card(
+      'inscricoes',
+      'Solicitações para análise ' + tag(pending.length, 1),
+      sm('Tempo médio de análise · 1,4 dia') +
+        (pending
+          .map((x, j) =>
+            line(
+              '<div>' +
+                name(x, nations[x.nation] + ' · há ' + age(x), j) +
+                wrap(
+                  tag('✓ IVA'),
+                  tag('✓ Identidade'),
+                  x.name === 'Aurora Tech' ? tag('✓ Banco') : tag('Banco pendente', 1),
+                ) +
+                '</div>',
+              btn('Recusar', () => confirmAction('Recusar solicitação', x.name, () => change(x, 2))),
+              btn('Aprovar', () => change(x, 0), 'solid'),
+            ),
+          )
+          .join('') || sm('Nenhuma solicitação pendente.')),
+      7,
+    );
+    const report = (xs) =>
+      csv('vendedores', [['Nome', 'Pedidos', 'Receita'], ...xs.map((x) => [x.name, x.orders, x.amount])]);
+    const list = card(
+      'lista',
+      'Todos os vendedores',
+      sm(ranges + ' vendedores') +
+        '<div class="seller-filters">' +
+        wrap(
+          search('Buscar vendedores'),
+          tabs('status', [
+            'Todos ' + data.length,
+            'Ativos ' + active.length,
+            'Pendentes ' + pending.length,
+            'Suspensos ' + data.filter((x) => x.status === 2).length,
+          ]),
+          options('country', ['Todos os países', ...nations], state.country, 'País'),
+          options(
+            'sort',
+            L('Ordenar por receita|Ordenar por nota|Ordenar por pedidos|Ordenar por nome'),
+            state.sort,
+            'Ordenação',
           ),
         ) +
-          selectAll(shown) +
-          bulk([
-            ['Ativar', (xs) => xs.forEach((x) => (x.status = 0))],
-            ['Suspender', (xs) => xs.forEach((x) => (x.status = 2))],
-          ]) +
-          table(
-            ' |Vendedor|Estado|Receita|Pedidos|Devoluções|Nota| ',
-            shown.map((x) => [
-              pick(x, x.name),
-              name(x),
-              tag(sellerStates[x.status], x.status),
-              k(x.amount),
-              x.orders,
-              fmt(x.returns, 1) + '%',
-              fmt(x.rating, 1) + ' ★',
-              menu('•••', [
+        '</div>' +
+        bulk([
+          ['Ativar', (xs) => xs.forEach((x) => (x.status = 0))],
+          ['Suspender', (xs) => xs.forEach((x) => (x.status = 2))],
+          ['Exportar seleção', report],
+        ]) +
+        table(
+          selectAll(shown)
+            .replace('Selecionar exibidos', '')
+            .replace('type="checkbox"', 'type="checkbox" aria-label="Selecionar página"') +
+            '|Vendedor|País|Produtos|Receita · 30 dias|Pedidos|Nota|Devoluções|Repasse|Estado| ',
+          shown.map((x) => [
+            pick(x, x.name),
+            name(x, 'desde ' + x.since),
+            code(x),
+            x.count,
+            k(x.amount),
+            x.orders,
+            '<span class="star">★</span> ' + fmt(x.rating, 1),
+            `<span class="${x.returns >= 7 ? 'negative' : x.returns >= 4 ? 'warning' : ''}">${fmt(x.returns, 1)}%</span>`,
+            '€' + fmt(x.balance) + sm(['sex., 30 out', 'seg., 19 out', 'sex., 23 out'][data.indexOf(x) % 3]),
+            tag(sellerStates[x.status], x.status),
+            menu(
+              '···',
+              [
                 ['Ver perfil', () => open(x)],
+                [
+                  'Mensagem',
+                  () =>
+                    modal(
+                      'Mensagem para ' + x.name,
+                      area('message', '', 'Mensagem'),
+                      (v) => {
+                        if (v.message.trim()) {
+                          x.notes.unshift('Mensagem · ' + v.message);
+                          done('Envio simulado.');
+                        }
+                      },
+                      'Simular envio',
+                    ),
+                ],
                 [x.status ? 'Ativar' : 'Suspender', () => change(x, x.status ? 0 : 2)],
-              ]),
-            ]),
-          ) +
-          pager(rows, 8),
-      )
+                ['Exportar lista', () => report(rows)],
+              ],
+              'Ações de ' + x.name,
+            ),
+          ]),
+        ) +
+        tableFooter(rows, 8, ranges),
+    );
+    return (
+      head(
+        btn(pending.length + (pending.length === 1 ? ' solicitação' : ' solicitações'), () =>
+          jump('inscricoes'),
+        ) + btn('Vendedor do mês →', () => go(17), 'solid', 'Vendedor do mês'),
+      ) +
+      revenue +
+      current +
+      rating +
+      queue +
+      ranking +
+      applications +
+      list
     );
   }
   const labels = L('Agradecimento|Desculpas e solução|Ajuda com tamanho');
@@ -3124,7 +3352,7 @@ export function storefront(root, view, only = '', files = [], decorate) {
     delete state.template;
   }
   function seller() {
-    const x = db.sellers[Number(record ?? 8)] || db.sellers[8],
+    const x = db.sellers[Number(record ?? 23)] || db.sellers[23],
       items = x.inventory,
       contact = 'contato@' + slug(x.name) + '.example';
     const note = (title) =>
@@ -3158,7 +3386,9 @@ export function storefront(root, view, only = '', files = [], decorate) {
             x.category +
               ' · ' +
               nations[x.nation] +
-              ' · Desde 2022 · ' +
+              ' · Desde ' +
+              x.since +
+              ' · ' +
               fmt(x.rating, 1) +
               ' ★ · 2.184 avaliações',
           ),
@@ -3601,11 +3831,13 @@ export function storefront(root, view, only = '', files = [], decorate) {
                   ? 'product-list transaction-list'
                   : view === 15
                     ? 'product-list tx-detail'
-                    : '') +
+                    : view === 16
+                      ? 'product-list seller-list'
+                      : '') +
       '">' +
       content +
       '</div><dialog aria-label="Detalhes"></dialog><output role="status"></output>';
-    if ([11, 12, 14].includes(view)) {
+    if ([11, 12, 14, 16].includes(view)) {
       const master = $('thead input, [data-key=grade] > .tick input');
       if (master) master.indeterminate = !master.checked && !!$('tbody input:checked,.tiles input:checked');
     }

@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Lista de vendedores usa AV-M016 em /catalogo/relatorios/comercio/vendedores. Manter os sete cartões, três períodos de receita e tabela de oito linhas por página. O perfil padrão de Nordic Thread usa o índice 23.
+
 Detalhe da transação usa AV-M015 em /catalogo/relatorios/comercio/detalhe-da-transacao. Manter os oito cartões, a abertura direta do exemplo de €330 e a navegação bidirecional com a lista. Envios e reembolsos são locais.
 
 Lista de transações usa AV-M014 em /catalogo/relatorios/comercio/transacoes. Manter sete cartões, séries diárias de 90 dias, tabela paginada e vínculo pelo índice original com AV-M015. Os retratos são locais.

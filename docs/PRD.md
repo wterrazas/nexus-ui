@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.72 |
+| Versão do documento | 1.73 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de vendedores
+
+A página compara a receita dos vendedores em 7, 30 e 90 dias, exibe avaliações e destaca os cinco maiores vendedores ativos por receita. A análise das solicitações atualiza os indicadores e a tabela. A consulta inclui busca, filtros por país e estado, ordenação, seleção em lote e acesso aos perfis.
 
 ## Detalhe da transação
 

@@ -123,7 +123,7 @@
     },
     {
       "id": "relatorios.comercio.vendedores",
-      "label": "Vendedores",
+      "label": "Lista de vendedores",
       "source": "AV-M016",
       "parent": "relatorios.comercio",
       "type": "page",
