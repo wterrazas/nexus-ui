@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.81 |
+| Versão do documento | 1.82 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de dados
+
+Em Cadastros, a Lista de dados apresenta 36 clientes de demonstração. Permite combinar pesquisa e filtros por status, responsável e setor, ordenar as sete colunas, ajustar a densidade, selecionar por página, editar registros e exportar CSV. A exportação prioriza a seleção e, sem seleção, usa todos os resultados filtrados.
 
 ## Calendário
 

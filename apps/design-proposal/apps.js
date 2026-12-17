@@ -2057,6 +2057,358 @@ export function applications(root, view, only = '', files = [], decorate) {
       )
     );
   }
+  function clientList() {
+    const owners = L('Olivia|Sara|Alex|Jon'),
+      industries = L('Beleza|Ar livre|Hotelaria|Moda|Tecnologia|Design|Alimentação');
+    const states = L('Ativo|Lead|Pausado|Perdido');
+    const columns = L('Cliente|Status|Responsável|Setor|Projetos|Receita no ano|Último contato');
+    const names = L(
+      'Alma Bakery|Atelier Sora|Basalt Studio|Brisk Running|Cobalt Audio|Dune Leather|Ember Candles|Fjord Outdoor|Flint Knives|Grove Gardens|Halden|Harbor Shoes|Iris Beauty|Juniper Kids|Kaya Ceramics|Kiln & Clay|Linen Lane|Lume Studio|Maple Audio|Mira Optics|Nordic Thread|Nova Agency|Orbit Goods|Orbi Labs|Pique|Quartz Design|River House|Sand Studio|Sierra Sports|Sol Atelier|Terra Home|Union Labs|Velvet Fox|West End|Willow Works|Zenith',
+    );
+    const statuses = [
+      3,
+      1,
+      1,
+      3,
+      0,
+      1,
+      0,
+      0,
+      3,
+      0,
+      ...range(10).map(() => 0),
+      ...range(7).map(() => 1),
+      ...range(6).map(() => 2),
+      3,
+      3,
+      3,
+    ];
+    const clients = names.map((name, id) => ({
+      id,
+      name,
+      site: name.toLowerCase().replace(/[^a-z]/g, '') + '.com',
+      status: statuses[id],
+      owner: [0, 1, 2, 1, 0, 3, 2, 3, 0, 3][id] ?? id % 4,
+      industry: [0, 1, 2, 2, 3, 1, 3, 1, 2, 3][id] ?? id % 7,
+      projects: [0, 2, 4, 5, 0, 5, 5, 4, 3, 4][id] ?? id % 6,
+      revenue:
+        ([36, 53.6, 12.6, 67.5, 47.2, 20.5, 48.6, 64.2, 51.6, 53][id] ?? ((id * 173) % 690) / 10) * 1000,
+      contact:
+        id === 7
+          ? date(-1)
+          : id < 10
+            ? today.getFullYear() + '-' + L('09-28|09-21|10-03|09-17|10-20|10-11|09-07||10-18|09-20')[id]
+            : date(-id),
+    }));
+    const selected = new Set();
+    let status = -1,
+      owner = 0,
+      industry = 0,
+      compact = false,
+      sort = 0,
+      dir = 1,
+      page = 0,
+      size = 10,
+      nextId = clients.length;
+    const normalize = (t) =>
+      t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+    const values = (x) => [
+      x.name,
+      states[x.status],
+      owners[x.owner],
+      industries[x.industry],
+      x.projects,
+      x.revenue,
+      x.contact,
+    ];
+    const money = (n) =>
+      '€' +
+      (n >= 1000
+        ? (n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'
+        : n.toLocaleString('pt-BR'));
+    function csv(list) {
+      const cell = (v) =>
+        '"' +
+        String(v)
+          .replace(/^[\s]*[=+@-]/, "'$&")
+          .replaceAll('"', '""') +
+        '"';
+      download(
+        'clientes.csv',
+        '\ufeff' +
+          [columns.concat('Site'), ...list.map((x) => values(x).concat(x.site))]
+            .map((r) => r.map(cell).join(';'))
+            .join('\r\n'),
+      );
+    }
+    function edit(x) {
+      modal(
+        x ? 'Editar registro' : 'Novo registro',
+        field('name', 'Cliente', x?.name, 'text', 'required pattern=".*\\S.*"') +
+          field('site', 'Site', x?.site, 'text', 'required') +
+          '<label>Status' +
+          select('status', states, x?.status) +
+          '</label><label>Responsável' +
+          select('owner', owners, x?.owner) +
+          '</label><label>Setor' +
+          select('industry', industries, x?.industry) +
+          '</label>' +
+          row(
+            field('projects', 'Projetos', x?.projects ?? 0, 'number', 'required min="0"'),
+            field('revenue', 'Receita no ano (€)', x?.revenue ?? 0, 'number', 'required min="0" step="0.01"'),
+          ) +
+          field('contact', 'Último contato', x?.contact || date(0), 'date', 'required'),
+        (v) => {
+          for (const key of ['status', 'industry', 'owner', 'projects', 'revenue']) v[key] = +v[key];
+          if (x) Object.assign(x, v);
+          else {
+            clients.push({ ...v, id: nextId++ });
+            query = '';
+            owner = industry = page = 0;
+            status = -1;
+            sort = 0;
+            dir = 1;
+            state.locate = nextId - 1;
+          }
+          done('Registro salvo');
+        },
+      );
+    }
+    const options = (x) =>
+      modal(
+        x.name,
+        sm(E(x.site)) +
+          values(x)
+            .slice(1)
+            .map((v, i) => row(grow(columns[i + 1]), E(i === 4 ? money(v) : i === 5 ? pretty(v) : v)))
+            .join('') +
+          row(
+            b('Editar', () => edit(x), 'active'),
+            b('Registrar acompanhamento', () => {
+              x.contact = date(0);
+              done('Contato registrado');
+            }),
+            b('Excluir', () =>
+              modal(
+                'Excluir registro?',
+                E(x.name),
+                () => {
+                  clients.splice(clients.indexOf(x), 1);
+                  selected.delete(x.id);
+                  done('Registro excluído');
+                },
+                'Excluir',
+              ),
+            ),
+          ),
+      );
+    const check = (title, on, fn) =>
+      '<input type="checkbox" aria-label="' +
+      E(title) +
+      '" ' +
+      (on ? 'checked' : '') +
+      ' data-act="' +
+      act(fn) +
+      '">';
+    const toggle = (x) => (selected.has(x.id) ? selected.delete(x.id) : selected.add(x.id));
+    function render() {
+      const list = clients.filter(
+        (x) =>
+          (status < 0 || status === x.status) &&
+          (!owner || owner === x.owner + 1) &&
+          (!industry || industry === x.industry + 1) &&
+          normalize([x.name, x.site, industries[x.industry], owners[x.owner]].join(' ')).includes(
+            normalize(query),
+          ),
+      );
+      list.sort((a, b) => {
+        const u = values(a)[sort],
+          v = values(b)[sort];
+        return dir * (typeof u === 'number' ? u - v : u.localeCompare(v, 'pt-BR'));
+      });
+      const pages = Math.ceil(list.length / size);
+      if (state.locate != null) {
+        page = Math.floor(list.findIndex((x) => x.id === state.locate) / size);
+        delete state.locate;
+      }
+      page = Math.max(0, Math.min(page, pages - 1));
+      const first = page * size,
+        shown = list.slice(first, first + size),
+        all = shown.length > 0 && shown.every((x) => selected.has(x.id));
+      const jump = (n) => {
+        page = n;
+        draw();
+      };
+      const results = shown
+        .map(
+          (x) =>
+            '<tr class="status' +
+            x.status +
+            '"><td>' +
+            check('Selecionar ' + x.name, selected.has(x.id), () => {
+              toggle(x);
+              draw();
+            }) +
+            '</td><td>' +
+            b(
+              '<span class="initials shade' +
+                (x.id % 4) +
+                '">' +
+                E(
+                  x.name
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((t) => t[0])
+                    .join('')
+                    .toUpperCase(),
+                ) +
+                '</span><span>' +
+                E(x.name) +
+                sm(E(x.site)) +
+                '</span>',
+              () => options(x),
+              'plain identity',
+            ) +
+            '</td><td><span class="statePill">' +
+            states[x.status] +
+            '</span></td><td>' +
+            face([4, 2, 3, 1][x.owner]) +
+            owners[x.owner] +
+            '</td><td>' +
+            industries[x.industry] +
+            '</td><td>' +
+            x.projects +
+            '</td><td>' +
+            money(x.revenue) +
+            '</td><td>' +
+            (x.contact === date(0) ? 'Hoje' : x.contact === date(-1) ? 'Ontem' : pretty(x.contact)) +
+            '</td><td>' +
+            b('···', () => options(x), 'more', 'Ações de ' + x.name) +
+            '</td></tr>',
+        )
+        .join('');
+      return (
+        (only
+          ? ''
+          : '<header><h1>Lista de dados</h1>' +
+            sm('Pesquise, filtre e edite os registros do estúdio') +
+            '<div class="tools">' +
+            b(icon('download') + 'Exportar', () =>
+              csv(selected.size ? clients.filter((x) => selected.has(x.id)) : list),
+            ) +
+            b(icon('plus') + 'Novo registro', () => edit(), 'active') +
+            '</div></header>') +
+        card(
+          'clientes',
+          'Clientes',
+          sm(clients.length + ' empresas que trabalham com o estúdio') +
+            '<div class="density">' +
+            ['Confortável', 'Compacta']
+              .map((t, i) =>
+                b(
+                  t,
+                  () => {
+                    compact = !!i;
+                    draw();
+                  },
+                  compact === !!i ? 'active' : '',
+                ),
+              )
+              .join('') +
+            '</div>' +
+            '<div class="filters"><div>' +
+            icon('search') +
+            search('Buscar clientes, sites ou setores…') +
+            '</div>' +
+            select('ownerFilter', ['Todos os responsáveis', ...owners], owner) +
+            select('industryFilter', ['Todos os setores', ...industries], industry) +
+            '</div>' +
+            '<div class="statusBar">' +
+            L('Todos|Ativos|Leads|Pausados|Perdidos')
+              .map((t, i) =>
+                b(
+                  (i ? '<i></i>' : '') + t + ' ' + clients.filter((x) => !i || x.status === i - 1).length,
+                  () => {
+                    status = i - 1;
+                    jump(0);
+                  },
+                  'status' + (i - 1) + (status === i - 1 ? ' active' : ''),
+                ),
+              )
+              .join('') +
+            (selected.size
+              ? b('Limpar seleção (' + selected.size + ')', () => {
+                  selected.clear();
+                  draw();
+                }) + b('Exportar seleção', () => csv(clients.filter((x) => selected.has(x.id))))
+              : '') +
+            '</div>' +
+            '<div class="recordScroll"><table class="' +
+            (compact ? 'dense' : '') +
+            '" aria-label="Clientes"><thead><tr><th>' +
+            check('Selecionar página', all, () => {
+              shown.forEach((x) => (all ? selected.delete(x.id) : selected.add(x.id)));
+              draw();
+            }) +
+            '</th>' +
+            columns
+              .map(
+                (t, i) =>
+                  '<th ' +
+                  (sort === i ? 'aria-sort="' + (dir === 1 ? 'ascending' : 'descending') + '"' : '') +
+                  '>' +
+                  b(
+                    t + (sort === i ? (dir === 1 ? ' ↑' : ' ↓') : ' ↕'),
+                    () => {
+                      dir = sort === i ? -dir : 1;
+                      sort = i;
+                      jump(0);
+                    },
+                    'plain',
+                    t,
+                  ) +
+                  '</th>',
+              )
+              .join('') +
+            '<th></th></tr></thead><tbody>' +
+            (results || '<tr><td colspan="9">Nenhum cliente encontrado.</td></tr>') +
+            '</tbody></table></div>' +
+            '<div class="pager">' +
+            sm((list.length ? first + 1 : 0) + '–' + (first + shown.length) + ' de ' + list.length) +
+            '<label>Linhas por página' +
+            select('pageSize', ['10', '20', '50'], [10, 20, 50].indexOf(size)) +
+            '</label><div>' +
+            tool('prev', 'Página anterior', () => jump(page - 1)) +
+            range(pages)
+              .map((i) => b(i + 1, () => jump(i), i === page ? 'active' : ''))
+              .join('') +
+            tool('next', 'Próxima página', () => jump(page + 1)) +
+            '</div></div>',
+        )
+      );
+    }
+    root.oninput = (e) => {
+      if (e.target.type === 'search') {
+        query = e.target.value;
+        page = 0;
+        draw();
+      }
+    };
+    root.onchange = (e) => {
+      const el = e.target;
+      if (el.dataset.act != null) return actions[el.dataset.act]();
+      if (el.name === 'ownerFilter') owner = +el.value;
+      else if (el.name === 'industryFilter') industry = +el.value;
+      else if (el.name === 'pageSize') size = +el.selectedOptions[0].textContent;
+      else return;
+      page = 0;
+      draw();
+    };
+    return render;
+  }
   function draw() {
     const focused = $('input[type=search]') === document.activeElement,
       pos = focused ? document.activeElement.selectionStart : 0;
@@ -2066,13 +2418,16 @@ export function applications(root, view, only = '', files = [], decorate) {
     const gridTop = $('.register .products')?.scrollTop || 0,
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
-    const body = [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+    const body =
+      view === 28 ? renderClients() : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([20, 21, 22, 23, 24, 25].includes(view)
-        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
-          (only ? ' isolated' : '')
-        : '') +
+      (view === 28
+        ? ' clientList'
+        : [20, 21, 22, 23, 24, 25].includes(view)
+          ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
+            (only ? ' isolated' : '')
+          : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -2165,6 +2520,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderClients = view === 28 ? clientList() : null;
   if (view === 21)
     doc = docs.find((x) => x.name === new URLSearchParams(location.search).get('arquivo')) || doc;
   draw();

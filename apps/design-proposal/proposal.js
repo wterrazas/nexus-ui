@@ -273,7 +273,7 @@ async function start() {
     return;
   }
   const shop = entry?.parent === 'relatorios.comercio';
-  const apps = entry?.parent === 'aplicacoes';
+  const apps = entry?.parent === 'aplicacoes' || entry?.source === 'AV-M028';
   if ((apps || shop || /^AV-M00[4-7]$/.test(entry?.source)) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
     const view = apps || shop ? Number(entry.source.slice(-3)) : Number(entry.source.slice(-1)) - 3;
     const title = apps || shop ? entry.label : 'Visão geral ' + view;

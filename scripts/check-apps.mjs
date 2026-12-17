@@ -189,6 +189,45 @@ try {
   await expect(p.locator('.cal')).toContainText('Revisão final');
   const [file] = await Promise.all([p.waitForEvent('download'), click('Exportar .ics')]);
   expect(file.suggestedFilename()).toBe('agenda.ics');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/cadastros/lista');
+  const records = p.locator('.clientList tbody tr');
+  await expect(records).toHaveCount(10);
+  await click('Compacta');
+  await expect(p.locator('.clientList table')).toHaveClass('dense');
+  await click('Próxima página');
+  await expect(p.locator('.pager')).toContainText('11–20 de 36');
+  await click('Ativos 14');
+  await p.locator('[name=pageSize]').selectOption({ label: '20' });
+  await expect(records).toHaveCount(14);
+  await click('Todos 36');
+  await click('Cliente');
+  await expect(records.first()).toContainText('Zenith');
+  await p.locator('.clientList input[type=search]').fill('almabakery.com');
+  await expect(records).toHaveCount(1);
+  await p.getByLabel('Selecionar página').check();
+  const [csv] = await Promise.all([p.waitForEvent('download'), click('Exportar seleção')]);
+  expect(csv.suggestedFilename()).toBe('clientes.csv');
+  await click('Ações de Alma Bakery');
+  await click('Editar');
+  await fill('name', 'Alma teste');
+  await submit();
+  await expect(records.first()).toContainText('Alma teste');
+  await click('Novo registro');
+  await fill('name', 'Novo cliente');
+  await fill('site', 'novo.example');
+  await submit();
+  await expect(p.locator('.clientList')).toContainText('37 empresas');
+  await click('Ações de Novo cliente');
+  await click('Excluir');
+  await click('Excluir');
+  await expect(p.locator('.clientList')).toContainText('36 empresas');
+  const standalone = await browser.newPage();
+  await standalone.setContent(
+    await p.evaluate(async () => (await import('/studio-docs.js')).exportComponent('clientes')),
+  );
+  await expect(standalone.locator('tbody tr')).toHaveCount(10);
+  await standalone.close();
+
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

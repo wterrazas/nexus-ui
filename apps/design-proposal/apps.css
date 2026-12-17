@@ -2626,3 +2626,292 @@
     font-size: 13px;
   }
 }
+.apps .clientList {
+  --pad: clamp(14px, 1.6cqw, 24px);
+  font-size: 15px;
+  font-weight: 450;
+  gap: var(--pad);
+  & header {
+    margin: 0 8px 2px;
+    gap: 20px;
+  }
+  & header small {
+    font-size: 16px;
+  }
+  & button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+  & header button {
+    padding: 9px 18px;
+  }
+  & .component-example {
+    border-radius: 26px;
+    padding: 18px var(--pad) 0;
+    background: linear-gradient(transparent, var(--wash)), var(--card);
+    overflow: hidden;
+  }
+  & h2 {
+    margin: 0;
+    font-weight: 500;
+  }
+  & small {
+    font-size: 13px;
+    margin: 0;
+  }
+  & .density,
+  & .filters,
+  & .statusBar,
+  & .pager,
+  & .pager > div,
+  & .pager label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  & .density {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: var(--pad);
+    padding: 4px;
+    background: var(--wash);
+    border-radius: 26px;
+    border: 1px solid var(--edge);
+    gap: 2px;
+  }
+  & .density button {
+    padding: 6px 14px;
+    border: 0;
+  }
+  & .density button:not(.active) {
+    background: none;
+    color: var(--soft);
+  }
+  & .filters {
+    gap: 12px;
+    margin: 22px 0 16px;
+  }
+  & .filters > div {
+    position: relative;
+    flex: 1 1 250px;
+  }
+  & .filters svg {
+    position: absolute;
+    inset-inline-start: 14px;
+    top: 14px;
+    color: var(--soft);
+  }
+  & .filters input[type='search'],
+  & select {
+    height: 43px;
+    border-radius: 26px;
+    background: var(--card);
+    padding: 8px 14px;
+    margin: 0;
+    font-size: 15px;
+  }
+  & .filters input[type='search'] {
+    padding-inline-start: 40px;
+  }
+  & select {
+    width: auto;
+    cursor: pointer;
+  }
+  & .statusBar {
+    margin-bottom: 22px;
+  }
+  & .status0 {
+    --tone: #53d693;
+    --label: #167849;
+  }
+  & .status1 {
+    --tone: #b4a6ff;
+    --label: #5a40c5;
+  }
+  & .status2 {
+    --tone: #ffb453;
+    --label: #965600;
+  }
+  & .status3 {
+    --tone: #ff8565;
+    --label: #bd3612;
+  }
+  & .statusBar i {
+    background: var(--tone);
+    box-shadow: 0 0 8px var(--tone);
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+  }
+  & .recordScroll {
+    overflow: auto;
+    max-height: 76vh;
+    scrollbar-width: thin;
+    margin-inline: calc(-1 * var(--pad));
+  }
+  & table {
+    min-width: 1080px;
+  }
+  & th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--card);
+    padding-block: 12px;
+  }
+  & th button {
+    padding: 0;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    font-weight: 650;
+    color: var(--soft);
+  }
+  & td {
+    padding-block: 12px;
+    height: 67px;
+  }
+  & .dense td {
+    height: 46px;
+    padding-block: 5px;
+  }
+  & :is(th, td):first-child {
+    padding-inline-start: var(--pad);
+    width: 4%;
+  }
+  & :is(th, td):last-child {
+    padding-inline-end: var(--pad);
+    text-align: end;
+  }
+  & th:nth-child(2) {
+    width: 21%;
+  }
+  & th:nth-child(3) {
+    width: 9%;
+  }
+  & th:nth-child(4) {
+    width: 11%;
+  }
+  & th:nth-child(5) {
+    width: 12%;
+  }
+  & :is(th, td):is(:nth-child(6), :nth-child(7)) {
+    text-align: end;
+    padding-inline-end: 18px;
+  }
+  & input[type='checkbox'] {
+    margin: 0;
+    accent-color: #20788a;
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  & tr:has(td input:checked) {
+    background: #91ddec1c;
+  }
+  & .identity {
+    font-size: 15px;
+    padding: 0;
+    gap: 12px;
+    text-align: start;
+  }
+  & .initials {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 12px;
+    color: #141e30;
+    background: #e9ecf1;
+  }
+  & .dense .initials {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+  & .dense .identity small {
+    display: none;
+  }
+  & .shade1 {
+    background: #98dce6;
+  }
+  & .shade2 {
+    background: #a6acbb;
+  }
+  & .shade3 {
+    background: #bef2f8;
+  }
+  & .statePill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 12px;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 18%, transparent);
+  }
+  & .face {
+    width: 24px;
+    height: 24px;
+    margin-inline-end: 8px;
+  }
+  & .more,
+  & .pager button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 13px;
+  }
+  & .pager {
+    padding: 16px 0;
+    gap: 22px;
+  }
+  & .pager select {
+    height: 30px;
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-size: 13px;
+  }
+  & .pager > div {
+    margin-inline-start: auto;
+    gap: 3px;
+  }
+  & .pager button {
+    border: none;
+    width: 36px;
+  }
+  & .pager button:not(.active) {
+    background: none;
+    color: var(--soft);
+  }
+  &:dir(rtl) .pager svg {
+    transform: scaleX(-1);
+  }
+}
+[data-bs-theme='light'] .clientList .statePill {
+  color: var(--label);
+}
+@container (max-width:650px) {
+  .apps .clientList .density {
+    position: static;
+    margin-top: 12px;
+    width: fit-content;
+  }
+  .apps .clientList .filters select {
+    flex: 1 1 160px;
+    font-size: 13px;
+  }
+  .apps .clientList header,
+  .apps .clientList .pager {
+    gap: 8px;
+  }
+  .apps .clientList .pager > div {
+    margin: auto;
+  }
+}

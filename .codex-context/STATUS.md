@@ -1,5 +1,7 @@
 # Estado atual
 
+Lista de dados conferida em claro e escuro, com 1.518 px úteis no desktop e RTL sem transbordamento da página em 1.440, 390 e 320 px. Testados densidade, filtros, paginação, ordenação, seleção, CSV, criação, edição, exclusão e HTML autônomo. Após atualizar o identificador interativo em governance, passaram os vínculos das 132 rotas, os testes unitários, de navegador e de aplicações, a governança e o build estático.
+
 Calendário verificado nos temas claro e escuro. Em 1.518 px úteis os filtros medem 254 px e a agenda 1.241 px. RTL sem transbordamento da página em 1.440, 390 e 320 px. Testados os quatro modos, filtros, navegação, validação de horário, criação e download .ics. Passaram aplicações, navegador e vínculos do catálogo. Testes unitários, governança e build estático passaram.
 
 Publicações conferida nos temas claro e escuro. Em 1.518 px úteis a linha do tempo mede 1.004 px e a lateral 490 px. RTL sem transbordamento em 1.440, 390 e 320 px. Passaram testes unitários, aplicações, navegador, vínculos, governança e build. Conferidos filtro por canal, aprovação, pedido de ajustes e criação de rascunho.

@@ -214,7 +214,7 @@
     },
     {
       "id": "paginas.cadastros.lista",
-      "label": "Consulta de registros",
+      "label": "Lista de dados",
       "source": "AV-M028",
       "parent": "paginas.cadastros",
       "type": "page",

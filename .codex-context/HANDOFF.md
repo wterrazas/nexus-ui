@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Lista de dados usa AV-M028 em /catalogo/paginas/cadastros/lista. Preservar o componente clientes no registro de reutilização e a família consulta-de-registros para a referência estática.
+
 Calendário usa AV-M025 em /catalogo/aplicacoes/agenda. Preservar os dois componentes exportáveis e o escopo dos estilos para evitar interferência do calendário do painel.
 
 Publicações usa AV-M024 em /catalogo/aplicacoes/publicacoes. Manter os sete cartões exportáveis e a capa local registrada no servidor e em studio-docs.js. As ações são simuladas.
