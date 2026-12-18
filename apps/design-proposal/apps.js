@@ -2570,6 +2570,440 @@ export function applications(root, view, only = '', files = [], decorate) {
       '</div></div>'
     );
   }
+  function personalAccount() {
+    const pronouns = L('Ela/dela|Ele/dele|Elu/delu|Não informar'),
+      languages = L('Inglês|Português|Alemão|Espanhol'),
+      zones = L('Berlim · CET|São Paulo · BRT|Londres · GMT|Nova York · ET');
+    const email = 'olivia@avava.studio';
+    let saved = {
+      fullName: 'Olivia Lane',
+      display: 'Olivia',
+      job: 'Diretora do estúdio',
+      pronoun: 0,
+      phone: '+49 30 5550 1201',
+      bio: 'Cuido do estúdio, dos clientes, da equipe e da agenda. Adoro quando um ensaio começa na hora certa.',
+      email,
+      language: 0,
+      zone: 0,
+      format: 0,
+      week: 0,
+      theme: 2,
+      visibility: 0,
+      showPhone: false,
+      showTime: true,
+      skills: L('Produção|Atendimento|Orçamentos|Planejamento'),
+      top: [],
+      photo: '',
+      cover: '',
+    };
+    let d = structuredClone(saved),
+      status = 'Todas as alterações salvas';
+    const clock = () =>
+      new Date().toLocaleString(['en-US', 'pt-BR', 'de-DE', 'es-ES'][d.language], {
+        timeZone: ['Europe/Berlin', 'America/Sao_Paulo', 'Europe/London', 'America/New_York'][d.zone],
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: !!d.format,
+      });
+    const preview = () =>
+      '<h3>Avava · Pessoas · Estúdio</h3><div class="personalName">' +
+      E(d.display || d.fullName) +
+      '</div>' +
+      sm(E(d.job) + (d.pronoun === 3 ? '' : ' · ' + pronouns[d.pronoun])) +
+      '<p>' +
+      E(d.bio) +
+      '</p><div class="personalTags">' +
+      [...d.top, ...d.skills.filter((s) => !d.top.includes(s))]
+        .map((s) => '<span>' + E(s) + '</span>')
+        .join('') +
+      '</div>' +
+      (d.showPhone ? sm(E(d.phone)) : '') +
+      (d.showTime ? sm(zones[d.zone].split(' ·')[0] + ' · ' + clock() + ' local') : '');
+    function strength() {
+      const steps = [
+        ['Adicionar foto', true],
+        ['Adicionar capa', true],
+        ['Escrever pelo menos 40 caracteres sobre você', d.bio.trim().length >= 40],
+        ['Adicionar telefone', !!d.phone.trim()],
+        ['Informar pronomes', d.pronoun !== 3],
+        ['Adicionar 5 competências', d.skills.length >= 5],
+        ['Destacar 3 competências', d.top.length === 3],
+      ];
+      const left = steps.filter((x) => !x[1]).length,
+        score = steps.reduce((n, [, ok], i) => n + (ok ? (i < 5 ? 12 : 20) : 0), 0);
+      return (
+        '<div class="strengthRing" style="--score:' +
+        score +
+        '%"><b>' +
+        score +
+        '%</b></div>' +
+        sm(left ? left + (left === 1 ? ' etapa restante' : ' etapas restantes') : 'Perfil completo') +
+        '<div class="steps">' +
+        steps
+          .map(
+            ([label, ok], i) =>
+              '<div><b class="' +
+              (ok ? 'checked' : '') +
+              '">' +
+              (ok ? '✓' : '') +
+              '</b>' +
+              label +
+              (!ok ? '<span class="end">+' + (i < 5 ? 12 : 20) + '%</span>' : '') +
+              '</div>',
+          )
+          .join('') +
+        '</div>'
+      );
+    }
+    const image = (k) =>
+      d[k]
+        ? '<img alt="" class="personal' + k + '" src="' + d[k] + '">'
+        : k === 'photo'
+          ? face(4)
+          : '<div class="personalcover"></div>';
+    const dirty = () => {
+      status = 'Alterações não salvas';
+      draw();
+    };
+    const refresh = () => {
+      status = 'Alterações não salvas';
+      for (const [selector, value] of [
+        ['.personalPreview', preview()],
+        ['.strengthBody', strength()],
+        ['.bioLength', d.bio.length + ' / 160'],
+        ['.saveStatus', status],
+        ['.emailCheck', d.email === email ? '✓ Verificado' : 'Confirmação pendente'],
+      ]) {
+        const el = $(selector);
+        if (el) el.innerHTML = value;
+      }
+    };
+    function addSkill(value) {
+      const skill = value.trim();
+      if (!skill || d.skills.some((s) => s.toLowerCase() === skill.toLowerCase()))
+        return done('Informe uma competência nova');
+      d.skills.push(skill);
+      dirty();
+      $('[name=newSkill]')?.focus({ preventScroll: true });
+    }
+    root.onkeydown = (e) => {
+      if (e.key === 'Enter' && e.target.name === 'newSkill') {
+        e.preventDefault();
+        addSkill(e.target.value);
+      }
+    };
+    root.oninput = ({ target: t }) => {
+      if (['fullName', 'display', 'job', 'phone', 'bio', 'email'].includes(t.name)) {
+        d[t.name] = t.value;
+        refresh();
+      }
+    };
+    root.onchange = async ({ target: t }) => {
+      const k = t.name;
+      if (!Object.hasOwn(d, k)) return;
+      if (t.type === 'file') {
+        const file = t.files[0];
+        if (!file) return;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2097152)
+          return done('Use PNG, JPEG ou WebP de até 2 MB');
+        const draft = d;
+        try {
+          const bitmap = await createImageBitmap(file);
+          bitmap.close();
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (d === draft) {
+              d[k] = reader.result;
+              dirty();
+            }
+          };
+          reader.readAsDataURL(file);
+        } catch {
+          done('Imagem inválida');
+        }
+      } else if (['checkbox', 'radio', 'select-one'].includes(t.type)) {
+        d[k] = t.type === 'checkbox' ? t.checked : +t.value;
+        dirty();
+        root
+          .querySelector('[name="' + k + '"]:checked,[name="' + k + '"]:not([type=radio])')
+          ?.focus({ preventScroll: true });
+      }
+    };
+    const save = () => {
+      for (const field of root.querySelectorAll('.personal input')) if (!field.reportValidity()) return;
+      saved = structuredClone(d);
+      status = 'Todas as alterações salvas';
+      draw();
+    };
+    const dropdown = (k, title, opts) =>
+      '<label>' +
+      title +
+      select(k, opts, d[k]).replace('aria-label="' + opts[0] + '"', 'aria-label="' + title + '"') +
+      '</label>';
+    const choices = (k, items) =>
+      '<div class="personalChoices">' +
+      items
+        .map(
+          ([title, hint], i) =>
+            '<label><input type="radio" name="' +
+            k +
+            '" value="' +
+            i +
+            '" ' +
+            (d[k] === i ? 'checked' : '') +
+            '><span>' +
+            title +
+            (hint ? sm(hint) : '') +
+            '</span></label>',
+        )
+        .join('') +
+      '</div>';
+    const toggle = (k, label, hint) =>
+      '<label class="personalToggle"><input type="checkbox" role="switch" name="' +
+      k +
+      '" ' +
+      (d[k] ? 'checked' : '') +
+      '><span>' +
+      label +
+      sm(hint) +
+      '</span></label>';
+    const upload = (k, t) =>
+      '<input hidden type="file" name="' +
+      k +
+      '" accept="image/png,image/jpeg,image/webp">' +
+      b(icon('image') + t, () => $('[name=' + k + ']').click());
+    return () => {
+      const header = only
+        ? ''
+        : '<header><h1>Configurações da conta</h1>' +
+          sm('Sessão de ' + E(saved.fullName) + ' · ' + E(saved.email)) +
+          '</header><nav>' +
+          ['conta', 'seguranca', 'planos', 'notificacoes', 'conexoes']
+            .map(
+              (slug, i) =>
+                '<a ' +
+                (i ? '' : 'aria-current="page"') +
+                ' href="/catalogo/paginas/area-pessoal/' +
+                slug +
+                '">' +
+                icon(['person', 'shield', 'card', 'bell', 'clip'][i]) +
+                ['Conta', 'Segurança', 'Cobrança e planos', 'Notificações', 'Conexões'][i] +
+                '</a>',
+            )
+            .join('') +
+          '</nav>';
+      const profile = card(
+        'perfil',
+        'Perfil',
+        image('cover') +
+          image('photo') +
+          '<div class="personalPreview">' +
+          preview() +
+          '</div>' +
+          b(
+            'Ver perfil público →',
+            () =>
+              modal(
+                'Perfil público',
+                '<div class="publicSample personal">' +
+                  image('cover') +
+                  image('photo') +
+                  preview() +
+                  '</div>',
+              ),
+            'plain',
+          ),
+        12,
+        'personalCard personalTheme' + d.theme,
+      );
+      const progress = card(
+        'completude',
+        'Progresso do perfil',
+        '<div class="strengthBody">' + strength() + '</div>',
+        12,
+        'strengthCard',
+      );
+      const media = card(
+        'midia',
+        'Foto e capa' + sm('Visíveis no perfil, nas conversas e nas tarefas'),
+        '<div class="personalMedia">' +
+          row(image('photo'), grow(upload('photo', 'Alterar foto') + sm('Quadrada · 400 px ou mais'))) +
+          '<div>' +
+          image('cover') +
+          row(upload('cover', 'Substituir capa'), sm('Horizontal · 1600 × 600 px')) +
+          '</div></div>',
+      );
+      const info = card(
+        'dados',
+        'Informações pessoais' + sm('Como o estúdio e os clientes veem você'),
+        '<div class="personalGrid">' +
+          field('fullName', 'Nome completo', d.fullName, 'text', 'required') +
+          field('display', 'Nome de exibição · usado no chat', d.display) +
+          field('job', 'Cargo', d.job) +
+          dropdown('pronoun', 'Pronomes', pronouns) +
+          field('phone', 'Telefone', d.phone, 'tel') +
+          '<label class="wide"><span class="end bioLength">' +
+          d.bio.length +
+          ' / 160</span>Sobre' +
+          area('bio', d.bio, 'Sobre').replace('<textarea', '<textarea maxlength="160"') +
+          '</label></div>',
+      );
+      const mail = card(
+        'email',
+        '<span class="end emailCheck">' +
+          (d.email === email ? '✓ Verificado' : 'Confirmação pendente') +
+          '</span>E-mail' +
+          sm('Usado para entrar e receber notificações'),
+        field('email', 'E-mail principal', d.email, 'email', 'required') +
+          sm('A confirmação do novo endereço é simulada.'),
+      );
+      const prefs = card(
+        'preferencias',
+        'Preferências' + sm('Idioma, horário e aparência do estúdio'),
+        '<div class="personalGrid">' +
+          dropdown('language', 'Idioma', languages) +
+          dropdown('zone', 'Fuso horário', zones) +
+          '<div>Formato da hora' +
+          choices('format', [['24 horas'], ['12 horas']]) +
+          '</div><div>Início da semana' +
+          choices('week', [['Segunda-feira'], ['Domingo']]) +
+          '</div><div class="wide">Prévia · ' +
+          clock() +
+          ' · semana começa ' +
+          (d.week ? 'no domingo' : 'na segunda-feira') +
+          '</div><div class="wide">Tema · prévia no cartão de perfil' +
+          choices('theme', [
+            ['Escuro', 'Padrão do estúdio'],
+            ['Claro', 'Ambientes iluminados'],
+            ['Sistema', 'Segue o dispositivo'],
+          ]) +
+          '</div></div>',
+      );
+      const visibility = card(
+        'visibilidade',
+        'Visibilidade do perfil' + sm('Quem pode abrir seu perfil público'),
+        choices('visibility', [
+          ['Todo o estúdio', 'Todos os membros'],
+          ['Minhas equipes', 'Só quem trabalha com você'],
+          ['Estúdio e clientes', 'Inclui clientes dos projetos'],
+        ]) +
+          toggle(
+            'showPhone',
+            'Mostrar meu telefone',
+            d.showPhone ? 'Visível no perfil' : 'Oculto · você ainda recebe mensagens',
+          ) +
+          toggle(
+            'showTime',
+            'Mostrar meu horário local',
+            'Ajuda a escolher a melhor hora para entrar em contato.',
+          ),
+      );
+      const skills = card(
+        'competencias',
+        'Competências' + sm('Marque até três estrelas para destacar as competências no início do perfil.'),
+        '<div class="personalTags">' +
+          d.skills
+            .map((s) => {
+              const top = d.top.includes(s);
+              return (
+                '<span>' +
+                b(
+                  (top ? '★ ' : '☆ ') + E(s),
+                  () => {
+                    if (!top && d.top.length === 3) return done('Escolha até três destaques');
+                    d.top = top ? d.top.filter((x) => x !== s) : [...d.top, s];
+                    dirty();
+                  },
+                  '',
+                  (top ? 'Desmarcar ' : 'Destacar ') + s,
+                ) +
+                b(
+                  '×',
+                  () => {
+                    d.skills = d.skills.filter((x) => x !== s);
+                    d.top = d.top.filter((x) => x !== s);
+                    dirty();
+                  },
+                  '',
+                  'Remover ' + s,
+                ) +
+                '</span>'
+              );
+            })
+            .join('') +
+          '</div><div class="skillEntry">' +
+          field(
+            'newSkill',
+            'Nova competência',
+            '',
+            'text',
+            'placeholder="Digite e pressione Enter" maxlength="60"',
+          ) +
+          b('Adicionar', () => addSkill($('[name=newSkill]').value)) +
+          '</div>' +
+          row(
+            'Sugestões',
+            ...L('Elenco|Locações|Contratos|Agendamento')
+              .filter((s) => !d.skills.includes(s))
+              .map((s) => b(s, () => addSkill(s))),
+          ),
+      );
+      const accountData = card(
+        'dados-e-conta',
+        'Seus dados e sua conta',
+        '<div class="accountLine"><span class="disc">' +
+          icon('download') +
+          '</span>' +
+          grow('Baixar meus dados' + sm('Perfil, preferências e competências em JSON, sem imagens.')) +
+          b('Solicitar exportação', () => {
+            const { photo, cover, ...text } = d;
+            download(
+              'minha-conta.json',
+              new Blob([JSON.stringify(text, null, 2)], { type: 'application/json' }),
+            );
+          }) +
+          '</div><div class="accountLine"><span class="disc">' +
+          icon('trash') +
+          '</span>' +
+          grow(
+            'Excluir minha conta' +
+              sm('Transfira a propriedade do espaço para outro administrador antes de excluir a conta.'),
+          ) +
+          '<button disabled>Excluir conta</button></div>',
+        12,
+        'personalDanger',
+      );
+      const footer = card(
+        'rodape',
+        'Alterações',
+        row(
+          '<span role="status" class="saveStatus">' + status + '</span>',
+          b('Descartar', () => {
+            d = structuredClone(saved);
+            status = 'Alterações descartadas';
+            draw();
+          }),
+          b('Salvar alterações', save, 'active'),
+        ),
+        12,
+        'personalFooter',
+      );
+      return (
+        header +
+        (only ? profile + progress : '<div class="summaryStack">' + profile + progress + '</div>') +
+        '<div class="fieldsStack">' +
+        media +
+        info +
+        mail +
+        prefs +
+        visibility +
+        skills +
+        accountData +
+        footer +
+        '</div>'
+      );
+    };
+  }
   function account() {
     const roles = L('Admin|Editor|Leitor|Cliente'),
       teams = L('Design|Operações|Foto'),
@@ -6073,49 +6507,53 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view >= 32 && view <= 40
-        ? renderAccount()
-        : view === 31
-          ? renderUsers()
-          : view === 29
-            ? renderForm()
-            : view === 28
-              ? renderClients()
-              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 42
+        ? renderPersonal()
+        : view >= 32 && view <= 40
+          ? renderAccount()
+          : view === 31
+            ? renderUsers()
+            : view === 29
+              ? renderForm()
+              : view === 28
+                ? renderClients()
+                : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view >= 32 && view <= 40
-        ? ' clientForm account' +
-          (view >= 37
-            ? ' security publicProfile' +
-              (view === 40
-                ? ' crewPage networkPage'
-                : view === 39
-                  ? ' crewPage projectPage'
-                  : view === 38
-                    ? ' crewPage'
-                    : '')
-            : view === 36
-              ? ' security connections'
-              : view === 35
-                ? ' security notices'
-                : view === 34
-                  ? ' security billing'
-                  : view === 33
-                    ? ' security'
-                    : '') +
-          (only ? ' isolated' : '')
-        : view === 31
-          ? ' clientList members'
-          : view === 29
-            ? ' clientForm' + (only ? ' isolated' : '')
-            : view === 28
-              ? ' clientList'
-              : [20, 21, 22, 23, 24, 25].includes(view)
-                ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                    view - 20
-                  ] + (only ? ' isolated' : '')
-                : '') +
+      (view === 42
+        ? ' clientForm account personal' + (only ? ' isolated' : '')
+        : view >= 32 && view <= 40
+          ? ' clientForm account' +
+            (view >= 37
+              ? ' security publicProfile' +
+                (view === 40
+                  ? ' crewPage networkPage'
+                  : view === 39
+                    ? ' crewPage projectPage'
+                    : view === 38
+                      ? ' crewPage'
+                      : '')
+              : view === 36
+                ? ' security connections'
+                : view === 35
+                  ? ' security notices'
+                  : view === 34
+                    ? ' security billing'
+                    : view === 33
+                      ? ' security'
+                      : '') +
+            (only ? ' isolated' : '')
+          : view === 31
+            ? ' clientList members'
+            : view === 29
+              ? ' clientForm' + (only ? ' isolated' : '')
+              : view === 28
+                ? ' clientList'
+                : [20, 21, 22, 23, 24, 25].includes(view)
+                  ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                      view - 20
+                    ] + (only ? ' isolated' : '')
+                  : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -6209,6 +6647,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderPersonal = view === 42 ? personalAccount() : null;
   const renderAccount = view >= 32 && view <= 40 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;

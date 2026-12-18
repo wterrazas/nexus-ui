@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Minha conta usa AV-M042. Preservar os dez componentes, a prévia local de Olivia e a exclusão bloqueada para a proprietária. A administração da conta de Alex continua separada.
+
 Conexões do perfil usa AV-M040. Preservar os 14 componentes e a busca conjunta no diretório e na rede. A página de integrações continua em AV-M036.
 
 Usuários > Projetos usa AV-M039. Preservar os onze componentes, o cabeçalho compartilhado, os filtros combináveis e os totais anuais.

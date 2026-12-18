@@ -5458,3 +5458,321 @@
     }
   }
 }
+.studio.apps .clientForm.account.personal {
+  & .summaryStack {
+    align-self: start;
+  }
+  & nav,
+  & .arow,
+  & .personalChoices,
+  & .personalTags,
+  & .accountLine {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  & .personalGrid,
+  & .personalMedia {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  & .personalMedia {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: center;
+  }
+  & .personalMedia .arow {
+    justify-content: space-between;
+    gap: 12px;
+  }
+  & .personalcover {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    display: block;
+    background: url(/assets/workspace-courtyard.webp) center/cover;
+    border-radius: 16px;
+    margin-bottom: 8px;
+  }
+  & .face,
+  & .personalphoto {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+  }
+  & .personalCard {
+    overflow: hidden;
+    padding-top: 0;
+  }
+  & .personalCard .personalcover {
+    width: calc(100% + 2 * var(--pad));
+    margin-inline: calc(-1 * var(--pad));
+    border-radius: 0;
+    height: 128px;
+  }
+  & .personalCard :is(.face, .personalphoto) {
+    width: 96px;
+    height: 96px;
+    outline: 5px solid var(--card);
+    position: relative;
+    margin: -56px 0 16px;
+  }
+  & .personalCard h2,
+  & .personalFooter h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & .personalName {
+    font-size: 26px;
+    line-height: 1.2;
+  }
+  & .personalPreview {
+    overflow-wrap: anywhere;
+  }
+  & .personalCard .plain {
+    color: color-mix(in srgb, #16869c 75%, var(--ink));
+    float: inline-end;
+    margin-top: 4px;
+    padding: 0;
+  }
+  & .personalTags {
+    gap: 8px;
+    margin: 16px 0;
+  }
+  & .personalTags span {
+    display: inline-flex;
+    align-items: center;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 25px;
+    padding: 6px 12px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  & .personalTags button {
+    background: none;
+    border: 0;
+    padding: 0 3px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .strengthCard h2 {
+    margin-bottom: 2px;
+  }
+  & .strengthRing {
+    position: absolute;
+    inset-inline-end: var(--pad);
+    top: 16px;
+    border-radius: 50%;
+    background: conic-gradient(#94dce6 var(--score), var(--wash) 0);
+    padding: 6px;
+  }
+  & .strengthRing b {
+    display: grid;
+    place-content: center;
+    background: var(--card);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 13px;
+  }
+  & .steps {
+    margin-top: 30px;
+  }
+  & .steps div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 33px;
+    font-size: 14px;
+  }
+  & .steps b {
+    border: 1px solid var(--edge);
+    width: 18px;
+    height: 18px;
+    flex: none;
+    display: grid;
+    place-content: center;
+    border-radius: 50%;
+  }
+  & .steps .checked {
+    background: #94dce6;
+    color: #121924;
+  }
+  & .steps span,
+  & .emailCheck {
+    font-size: 11px;
+    background: #67d6df24;
+    border-radius: 15px;
+    padding: 2px 8px;
+    margin-inline-start: auto;
+  }
+  & .emailCheck {
+    background: #52db8529;
+  }
+  & textarea {
+    height: 66px;
+  }
+  & .personalChoices {
+    gap: 16px;
+    margin-top: 10px;
+  }
+  & .personalChoices label,
+  & .personalToggle {
+    display: flex;
+    gap: 9px;
+    align-items: start;
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  & .personalChoices label:has(small) {
+    padding: 18px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    flex: 1 1 175px;
+  }
+  & .personalChoices label:has(small):has(:checked) {
+    background: #8ee2ed1c;
+    border-color: #86dce9;
+  }
+  & .personalChoices input {
+    margin-top: 3px;
+  }
+  & .personalToggle {
+    margin-top: 14px;
+  }
+  & .personalToggle input[type='checkbox'] {
+    appearance: none;
+    background: var(--wash);
+    border-radius: 20px;
+    border: 1px solid var(--edge);
+    cursor: pointer;
+    flex: none;
+    &:before {
+      content: '';
+      display: block;
+      width: 10px;
+      height: 10px;
+      margin: 2px;
+      border-radius: 50%;
+      background: var(--soft);
+    }
+    &:checked {
+      background: #93dce8;
+    }
+    &:checked:before {
+      margin-inline-start: 16px;
+      background: #151d27;
+    }
+    width: 30px;
+    height: 16px;
+    margin: 3px 0;
+    padding: 0;
+    accent-color: #83deea;
+  }
+  & .skillEntry {
+    display: flex;
+    align-items: end;
+    margin-bottom: 16px;
+  }
+  & .skillEntry label {
+    flex: 1;
+  }
+  & .skillEntry button {
+    height: 42px;
+  }
+  & .personalDanger {
+    border: 1px solid #fb846780;
+  }
+  & .personalDanger .accountLine {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .personalDanger button:disabled {
+    color: #f7795e;
+    border-color: currentColor;
+  }
+  & .personalFooter .arow {
+    gap: 12px;
+    color: var(--ink);
+  }
+  & .saveStatus:before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5bd594;
+    margin-inline-end: 8px;
+  }
+}
+@container (max-width:1100px) {
+  .studio.apps .clientForm.account.personal {
+    grid-template-columns: minmax(0, 1fr);
+    & .summaryStack {
+      position: static;
+    }
+  }
+}
+@container (max-width:650px) {
+  .studio.apps .clientForm.account.personal {
+    & .personalGrid,
+    & .personalMedia {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .personalCard .plain {
+      float: none;
+      margin: 5px 0;
+    }
+    & .strengthRing {
+      position: static;
+      width: fit-content;
+    }
+    & .saveStatus {
+      width: 100%;
+    }
+  }
+}
+.apps .publicSample {
+  overflow-wrap: anywhere;
+}
+.apps .publicSample .personalcover {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  background: url(/assets/workspace-courtyard.webp) center/cover;
+  border-radius: 14px;
+}
+.apps .publicSample :is(.personalphoto, .face) {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: -30px 16px 10px;
+  position: relative;
+}
+.apps .publicSample .personalTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.apps .personalCard:is(.personalTheme0, .personalTheme1) {
+  color: var(--ink);
+  --card: light-dark(#fff, #1a1f29);
+  --ink: light-dark(#121926, #f2f4fb);
+  --soft: light-dark(#566175, #bcc5d7);
+  --wash: light-dark(#18203508, #ffffff09);
+  --edge: light-dark(#18203522, #ffffff22);
+}
+.apps .personalTheme0 {
+  color-scheme: dark;
+}
+.apps .personalTheme1 {
+  color-scheme: light;
+}

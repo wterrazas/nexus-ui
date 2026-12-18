@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.93 |
+| Versão do documento | 1.94 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Minha conta
+
+A pessoa pode editar o perfil, a foto e a capa, escolher preferências, configurar a visibilidade e destacar até três competências. A prévia e o progresso acompanham as edições. A exclusão permanece bloqueada enquanto a pessoa for proprietária do espaço.
 
 ## Conexões do perfil
 

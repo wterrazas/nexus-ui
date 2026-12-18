@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.111 |
+| Versão do documento | 1.112 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Minha conta
+
+AV-M042 em `/catalogo/paginas/area-pessoal/conta` usa dez componentes. O estado salvo e a edição ficam na memória da página. A prévia aceita JPEG, PNG e WebP até 2 MB. O JSON local exclui imagens. O tema altera a prévia, sem modificar o catálogo.
 
 ## Conexões do perfil
 

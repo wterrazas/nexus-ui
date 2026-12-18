@@ -1,5 +1,7 @@
 # Estado atual
 
+Minha conta AV-M042 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados prévia, foto, progresso, competências principais, salvar, descartar, telefone e download JSON.
+
 Rede do perfil AV-M040 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados busca, categorias, ordenação, seguir, conectar e mensagem simulada.
 
 Projetos AV-M039 conferido no Chromium em 1.440, 390 e 320 px com RTL. Validados filtros por cliente, estado e função, limpeza, ordenação e abertura do projeto. Capas do acervo local.
