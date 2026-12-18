@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Em breve AV-M054. Preservar os oito componentes, o contador e as simulações locais. O campo invitee evita conflito com o seletor de clientes de outras aplicações.
+
 Manutenção AV-M053. Preservar os sete componentes, o destino #apoio-manutencao e a simulação local de cinco etapas.
 
 Página de erro AV-M052. Preservar os atalhos compartilhados, a imagem local lost-studio.webp e o relato simulado.

@@ -7750,9 +7750,17 @@
 
 .studio.apps .appgrid.lostPage.maintenance {
   align-items: stretch;
-  & .component-example { align-self: stretch; }
-  & .notifyForm input { background: var(--card); border: 1px solid var(--edge); }
-  & .advanceWindow { float: inline-end; margin-top: 4px; }
+  & .component-example {
+    align-self: stretch;
+  }
+  & .notifyForm input {
+    background: var(--card);
+    border: 1px solid var(--edge);
+  }
+  & .advanceWindow {
+    float: inline-end;
+    margin-top: 4px;
+  }
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
   & .component-example {
@@ -8027,6 +8035,222 @@
     }
     & .windowHelp .serviceRow > div {
       min-width: 145px;
+    }
+  }
+}
+
+.studio.apps .portalSample,
+.studio.apps .appgrid.launch.maintenance figure div {
+  background: url(/assets/portal-door.webp) center/cover;
+}
+.studio.apps .portalSample {
+  height: 260px;
+  border-radius: 16px;
+}
+.studio.apps .appgrid.lostPage.maintenance.launch {
+  & .windowLead {
+    color: color-mix(in srgb, #8860ff 72%, var(--ink));
+  }
+  & .portalClock > div {
+    min-width: 0;
+  }
+  & .notifyForm {
+    margin-top: 24px;
+  }
+  & .portalCrowd:not([hidden]),
+  & .portalActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    gap: 8px;
+  }
+  & .portalCrowd span {
+    display: grid;
+    place-items: center;
+    background: #97dfea;
+    border: 2px solid var(--card);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    color: #131928;
+    font-weight: 600;
+  }
+  & .portalCrowd span:not(:first-child) {
+    margin-inline-start: -23px;
+  }
+  & .portalCrowd span:nth-child(even),
+  & .portalCrowd span:last-of-type {
+    background: #a8afbe;
+  }
+  & .portalCrowd small {
+    margin-inline-start: 6px;
+  }
+  & .portalInside {
+    margin: -7px 0;
+  }
+  & .component-example:is(.portalTile, .portalAccess) > h2 {
+    display: none;
+  }
+  & .component-example.portalTile {
+    padding: 0;
+  }
+  & button.portalFeature,
+  & button.portalVote {
+    display: block;
+    width: 100%;
+    text-align: start;
+    white-space: normal;
+    font-weight: 500;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    height: auto;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  & button.portalFeature {
+    padding: 22px 24px;
+    height: 100%;
+    border-radius: 26px;
+  }
+  & .portalFeature span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--wash);
+    border-radius: 50%;
+    margin-bottom: 14px;
+    color: var(--accent);
+  }
+  & .portalFeature small {
+    margin-top: 10px;
+  }
+  & .portalPlan > small {
+    margin: -17px 0 22px;
+  }
+  & button.portalVote {
+    display: flex;
+    align-items: start;
+    gap: 12px;
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    background: var(--wash);
+    padding: 16px 18px;
+    min-height: 79px;
+  }
+  & .portalVote + .portalVote {
+    margin-top: 8px;
+  }
+  & .portalVote:before {
+    content: '−';
+    background: #91dfea;
+    color: #152032;
+    border-radius: 50%;
+    line-height: 15px;
+    width: 15px;
+    text-align: center;
+    flex: none;
+    margin-top: 3px;
+  }
+  & .portalVote[aria-pressed='true']:before {
+    content: '✓';
+  }
+  & .portalVote[aria-pressed='true'],
+  & button.portalVote:hover,
+  & button.portalFeature:hover {
+    background: #91dfea25;
+    border-color: #91dfea;
+  }
+  & .component-example.portalAccess {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+    background: linear-gradient(var(--wash), color-mix(in srgb, var(--ink) 9%, transparent));
+    padding: clamp(20px, 3.2cqw, 48px);
+  }
+  & .portalAccess strong {
+    display: block;
+    font-size: 26px;
+    font-weight: 500;
+    margin: 8px 0;
+  }
+  & fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 14px;
+    min-width: 0;
+  }
+  & legend {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & .portalBeta label {
+    display: inline-block;
+    position: relative;
+    margin: 6px 8px 0 0;
+  }
+  & .portalBeta input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    cursor: pointer;
+    margin: 0;
+  }
+  & .portalBeta span {
+    display: block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    border: 1px solid;
+    font-size: 13px;
+  }
+  & .portalBeta input:focus-visible + span {
+    outline: 3px solid var(--accent);
+  }
+  & .portalBeta input:checked + span,
+  & .portalActions button[type='submit'] {
+    background: var(--ink);
+    color: var(--card);
+    border-color: var(--ink);
+  }
+  & .portalActions button {
+    background: none;
+    border: 0;
+    font-size: 13px;
+  }
+  & .portalActions button[type='submit'] {
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 15px;
+  }
+  & .portalBeta [role='status']:not(:empty) {
+    margin-top: 14px;
+  }
+  @container (max-width:1000px) {
+    &:not(.isolated) .component-example.portalTile {
+      grid-column: span 6;
+    }
+  }
+  @container (max-width:720px) {
+    & .component-example.portalAccess {
+      grid-template-columns: 1fr;
+    }
+    & .notifyForm {
+      flex-wrap: wrap;
+    }
+    & .notifyForm input {
+      flex-basis: 180px;
+    }
+  }
+  @container (max-width:480px) {
+    &:not(.isolated) .component-example.portalTile {
+      grid-column: 1/-1;
+    }
+    & .portalClock b {
+      font-size: 24px;
     }
   }
 }

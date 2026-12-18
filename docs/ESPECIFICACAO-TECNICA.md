@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.122 |
+| Versão do documento | 1.123 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Em breve
+
+AV-M054 usa oito componentes no renderizador de aplicações. O lançamento demonstrativo está previsto para 5 de janeiro de 2027 às 13h de Brasília. O relógio usa a diferença entre a data do lançamento e o instante atual. A imagem portal-door.webp é incorporada ao HTML exportado. Os dados dos formulários ficam na página.
 
 ## Manutenção programada
 

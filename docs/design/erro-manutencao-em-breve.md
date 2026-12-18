@@ -10,6 +10,6 @@
 
 **Manutenção.** O usuário pode simular o avanço da janela em cinco etapas, com duas já concluídas. O progresso acrescenta atualizações ao histórico da janela e repõe a disponibilidade na reabertura. O pedido de aviso demonstra a validação de e-mail e confirma a ação na própria página.
 
-**Em breve.** A amostra permite testar lista de espera, aprovação visual, comentário e download de materiais. A votação aceita uma prioridade por vez e permite trocar ou retirar o voto. O pedido de acesso exige tamanho da equipe e ao menos um interesse.
+**Em breve.** A amostra permite testar lista de espera, aprovação visual, comentário e download de materiais. A votação aceita uma prioridade por vez e permite trocar ou retirar o voto. O pedido de acesso ao beta exige tamanho da equipe e ao menos um cliente convidado. A prévia do Portal do cliente inclui um contador até 5 de janeiro de 2027 e um cronograma em quatro etapas.
 
 As demonstrações usam dados locais em memória. O download de materiais gera um CSV com o inventário fictício. [Evidências e pendências](../../.codex-context/STATUS.md)

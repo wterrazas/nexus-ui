@@ -3034,6 +3034,203 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     };
   }
+  function launchPage() {
+    const deadline = new Date('2027-01-05T13:00:00-03:00').getTime();
+    const roadmap = [
+      ['Design', 'Pesquisa com 12 estúdios, protótipos e testes', 'Ago. 2026'],
+      ['Beta privado', '40 estúdios por semana e avaliações às sextas', 'Dez. 2026'],
+      ['Beta público', 'Acesso para os planos Studio e Agência', '28 dez.'],
+      ['Lançamento', 'Portal do cliente em todos os planos', '5 jan. 2027'],
+    ];
+    const choices = [
+      ['Planejamento de ensaios', 'Organize equipe, equipamentos e horários.'],
+      ['Faturas por projeto', 'Fature as horas trabalhadas e as entregas.'],
+      ['Aplicativo móvel', 'Aprove e comente pelo celular.'],
+      ['Seleção com IA', 'Faça uma pré-seleção automática de fotos.'],
+      ['Painéis de inspiração', 'Reúna referências com seus clientes.'],
+    ];
+    const comments = ['Revisar o enquadramento antes da entrega.'];
+    const features = [
+      [
+        'projetos',
+        'grid',
+        'Projetos em um só lugar',
+        'Cada cliente vê seus projetos, as etapas e o que precisa fazer.',
+        () => modal('Projetos', '3 em preparação · 2 em aprovação · 1 pronto para entrega'),
+      ],
+      [
+        'aprovacao',
+        'check',
+        'Aprovação de fotos',
+        'Aprove ou peça ajustes em cada foto sem trocar dezenas de e-mails.',
+        () =>
+          modal(
+            'Prévia da capa',
+            '<div class="portalSample" role="img" aria-label="Porta iluminada"></div>',
+            () => decision('Prévia aprovada'),
+            'Aprovar prévia',
+            b('Pedir ajustes', () => decision('Ajustes solicitados')),
+          ),
+      ],
+      [
+        'comentarios',
+        'comment',
+        'Comentários no trabalho',
+        'Comente diretamente na imagem e mantenha as respostas junto à foto.',
+        () =>
+          modal(
+            'Comentários',
+            comments.map((c) => '<p>' + E(c) + '</p>').join('') +
+              '<label>Seu comentário<textarea name="note" maxlength="300" required></textarea></label>',
+            ({ note }) => {
+              if (note.trim()) {
+                comments.push(note.trim());
+                $('#exemplo-comentarios small').textContent =
+                  comments.length + ' comentários · ' + note.trim();
+              }
+            },
+            'Comentar',
+          ),
+      ],
+      [
+        'entrega',
+        'download',
+        'Arquivos finais',
+        'Um link por entrega, sem marca d’água, com validade e confirmação de download.',
+        () => download('materiais.txt', 'Capa de apresentação\nGuia de aplicação\nChecklist de entrega'),
+      ],
+    ];
+    function decision(text) {
+      $('dialog').close();
+      $('#exemplo-aprovacao small').textContent = text;
+    }
+    function tick() {
+      const timer = $('.portalClock');
+      if (!root.isConnected) return;
+      if (Date.now() >= deadline && $('.portalBeta')) {
+        $('.portalAccess > div').textContent = 'A fase beta terminou. O portal está disponível para todos.';
+        $('.portalBeta').remove();
+      }
+      if (!timer) return;
+      const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (!seconds) {
+        timer.textContent = 'Portal lançado';
+        $('.launch header').textContent = 'Avava · Portal do cliente';
+        $('.launch figcaption').textContent = 'Portal do cliente';
+        $('.windowEnd').textContent = 'Disponível em todos os planos.';
+        $('.notifyForm').hidden = true;
+        $('.portalCrowd').hidden = true;
+        return;
+      }
+      [
+        Math.floor(seconds / 86400),
+        Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60,
+        seconds % 60,
+      ].forEach((v, i) => (timer.querySelectorAll('b')[i].textContent = String(v).padStart(2, '0')));
+      setTimeout(tick, 1000);
+    }
+    queueMicrotask(tick);
+    root.onsubmit = (e) => {
+      if (!e.target.matches('.notifyForm,.portalBeta')) return;
+      e.preventDefault();
+      if (e.target.matches('.notifyForm')) {
+        e.target.innerHTML = '<span role="status">Inscrição simulada. Nenhum e-mail foi enviado.</span>';
+        $('.portalCrowd small').textContent = '1.285 estúdios na lista';
+      } else {
+        const ok = e.target.querySelector('input[name=invitee]:checked');
+        e.target.querySelector('[role=status]').textContent = ok
+          ? 'Pedido de acesso registrado na simulação.'
+          : 'Escolha pelo menos um cliente.';
+      }
+    };
+    function vote(i) {
+      root
+        .querySelectorAll('.portalVote')
+        .forEach((el, j) =>
+          el.setAttribute('aria-pressed', String(j === i && el.getAttribute('aria-pressed') !== 'true')),
+        );
+      const active = $('.portalVote[aria-pressed=true]');
+      $('.voteHint').textContent = active
+        ? 'Seu voto · ' + choices[i][0] + ' · clique novamente para retirar'
+        : 'Escolha uma opção. Você pode mudar seu voto a qualquer momento.';
+    }
+    const options = (name, list) =>
+      list
+        .map(
+          (label, i) =>
+            `<label><input type="${name === 'invitee' ? 'checkbox' : 'radio'}" name="${name}" value="${i}" ${name === 'size' && !i ? 'checked' : ''}><span>${label}</span></label>`,
+        )
+        .join('');
+    const current =
+      Date.now() >= deadline ? 3 : Date.now() >= Date.parse('2026-12-28T00:00:00-03:00') ? 2 : 1;
+    return () =>
+      [
+        card(
+          'aviso',
+          'Em breve',
+          `<header>Avava · Em breve<span>Nº 08</span></header><div class="lostGrid"><div><h3 class="windowLead">Apresentamos</h3><h1>Portal do cliente</h1>
+      <p>Seus clientes poderão acompanhar projetos, aprovar fotos e baixar os arquivos finais sem procurar pelo “final_v3.zip” no e-mail.</p>
+      <div class="windowClock portalClock" role="timer">${['Dias', 'Horas', 'Min', 'Seg'].map((unit) => '<div><b>00</b>' + unit + '</div>').join('')}</div>
+      <small class="windowEnd">Lançamento em 5 jan. 2027 · beta ${current === 1 ? 'privado' : 'público'} aberto</small>
+      <form class="notifyForm"><input type="email" required aria-label="E-mail para a lista de espera" placeholder="voce@estudio.com"><button type="submit">Entrar na lista</button></form>
+      <div class="portalCrowd">${L('NT|KC|FO|LC|MO')
+        .map((t) => '<span>' + t + '</span>')
+        .join('')}<small>1.284 estúdios na lista</small></div></div>
+      <figure><div role="img" aria-label="Porta entreaberta com luz dourada"></div><figcaption>Prévia<span>Beta</span></figcaption></figure></div>`,
+          12,
+          'lostHero',
+        ),
+        only ? '' : '<h3 class="portalInside">O que vem por aí</h3>',
+        ...features.map(([id, symbol, title, detail, open]) =>
+          card(
+            id,
+            title,
+            b('<span>' + icon(symbol) + '</span>' + title + sm(detail), open, 'portalFeature', title),
+            3,
+            'portalTile',
+          ),
+        ),
+        card(
+          'roadmap',
+          'Cronograma',
+          sm('Em que etapa estamos') +
+            roadmap
+              .map(
+                ([title, desc, date], i) =>
+                  `<div class="serviceRow"><span class="stepMark ${i < current ? 'complete' : i === current ? 'active' : ''}">${i < current ? '✓' : i + 1}</span><div>${title}${sm(desc)}</div><small>${date} · ${i < current ? 'concluído' : i === current ? 'agora' : 'a seguir'}</small></div>`,
+              )
+              .join(''),
+          6,
+          'portalPlan',
+        ),
+        card(
+          'votacao',
+          'Qual deve ser o próximo recurso?',
+          '<small class="voteHint" role="status">Escolha uma opção. Você pode mudar seu voto a qualquer momento.</small>' +
+            choices
+              .map(([name, detail], i) =>
+                b('<span>' + name + sm(detail) + '</span>', () => vote(i), 'portalVote').replace(
+                  '<button ',
+                  '<button aria-pressed="false" ',
+                ),
+              )
+              .join(''),
+          6,
+          'portalPlan',
+        ),
+        card(
+          'acesso',
+          'Beta privado',
+          `<div><h3>Beta privado</h3><strong>Quer acesso antecipado?</strong>Recebemos 40 estúdios por semana. Conte um pouco sobre o seu.</div>
+      <form class="portalBeta"><fieldset><legend>Tamanho do estúdio</legend>${options('size', L('Só eu|2–5|6–20|21+'))}</fieldset>
+      <fieldset><legend>Quais clientes você convidaria primeiro?</legend>${options('invitee', L('Nordic Thread|Kaya Ceramics|Fjord Outdoor|Lumen Coffee'))}</fieldset>
+      <div class="portalActions"><button type="submit">Solicitar acesso ao beta</button>${b('Diário de desenvolvimento', () => modal('Diário de desenvolvimento', roadmap.map(([title, text, date]) => '<p>' + date + ' · ' + title + '<br>' + text + '</p>').join('')))}${b('Dúvidas frequentes', () => modal('Dúvidas frequentes', '<b>Quem pode participar?</b><p>O beta privado recebe 40 estúdios por semana.</p><b>Os clientes veem todos os projetos?</b><p>Cada cliente vê apenas os projetos compartilhados com ele.</p>'))}</div><div role="status"></div></form>`,
+          12,
+          'portalAccess',
+        ),
+      ].join('');
+  }
   function maintenancePage() {
     const steps = [
       [
@@ -9553,39 +9750,41 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 53
-        ? renderMaintenance()
-        : view === 52
-          ? renderMissing()
-          : view === 51
-            ? renderEditor()
-            : view === 49
-              ? renderJournal()
-              : view === 48
-                ? renderSecurity()
-                : view === 46
-                  ? renderAccount()
-                  : view === 45
-                    ? renderNotifications()
-                    : view === 44
-                      ? renderAccount()
-                      : view === 43
-                        ? renderSecurity()
-                        : view === 42 || view === 47
-                          ? renderPersonal()
-                          : view >= 32 && view <= 40
-                            ? renderAccount()
-                            : view === 31
-                              ? renderUsers()
-                              : view === 29
-                                ? renderForm()
-                                : view === 28
-                                  ? renderClients()
-                                  : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 54
+        ? renderLaunch()
+        : view === 53
+          ? renderMaintenance()
+          : view === 52
+            ? renderMissing()
+            : view === 51
+              ? renderEditor()
+              : view === 49
+                ? renderJournal()
+                : view === 48
+                  ? renderSecurity()
+                  : view === 46
+                    ? renderAccount()
+                    : view === 45
+                      ? renderNotifications()
+                      : view === 44
+                        ? renderAccount()
+                        : view === 43
+                          ? renderSecurity()
+                          : view === 42 || view === 47
+                            ? renderPersonal()
+                            : view >= 32 && view <= 40
+                              ? renderAccount()
+                              : view === 31
+                                ? renderUsers()
+                                : view === 29
+                                  ? renderForm()
+                                  : view === 28
+                                    ? renderClients()
+                                    : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 53
-        ? ' lostPage maintenance' + (only ? ' isolated' : '')
+      (view === 53 || view === 54
+        ? ' lostPage maintenance' + (view === 54 ? ' launch' : '') + (only ? ' isolated' : '')
         : view === 52
           ? ' lostPage' + (only ? ' isolated' : '')
           : view === 51
@@ -9740,6 +9939,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderLaunch = view === 54 ? launchPage() : null;
   const renderMaintenance = view === 53 ? maintenancePage() : null;
   const renderMissing = view === 52 ? missingPage(files) : null;
   const renderEditor = view === 51 ? storyEditor(files) : null;

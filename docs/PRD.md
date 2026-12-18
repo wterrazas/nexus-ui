@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.104 |
+| Versão do documento | 1.105 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Em breve
+
+AV-M054 apresenta o Portal do cliente com contagem regressiva, lista de espera, quatro prévias interativas, cronograma, votação reversível e pedido de acesso ao beta. O pedido exige a seleção de pelo menos um cliente. As inscrições são simuladas.
 
 ## Manutenção programada
 
