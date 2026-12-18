@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.98 |
+| Versão do documento | 1.99 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Atualizar perfil
+
+O botão Editar meu perfil em Usuários > Perfil abre o assistente da área pessoal. As seis etapas cobrem foto e capa, apresentação, até cinco competências, projeto em destaque, disponibilidade e conclusão. A prévia exibe as duas primeiras competências. O perfil completo mostra todas. A publicação é simulada.
 
 ## Conexões pessoais
 

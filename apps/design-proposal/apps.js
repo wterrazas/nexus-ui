@@ -3399,6 +3399,270 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     };
   }
+  function updateProfile(d, image) {
+    const steps = L('Foto e capa|Sobre você|Competências|Destaque|Disponibilidade|Concluir'),
+      skills = [...d.skills, ...L('Elenco|Locações|Contratos|Agendamento')],
+      days = L('Seg|Ter|Qua|Qui|Sex|Sáb|Dom'),
+      works = [
+        ['Campanha de primavera', 'Nordic Thread', 0],
+        ['Site v2', 'Kaya Ceramics', 1],
+        ['Lookbook de parkas', 'Fjord Outdoor', 2],
+        ['Renovação da marca', 'Lumen Coffee', 5],
+      ];
+    Object.assign(d, {
+      city: 'Berlim',
+      open: true,
+      work: 0,
+      days: days.slice(0, 5),
+      from: '09:00',
+      to: '18:00',
+    });
+    let step = 0,
+      published = false;
+    const schedule = () =>
+      days.filter((day) => d.days.includes(day)).join(' ') + ' · ' + d.from + '–' + d.to + ' · ' + E(d.city);
+    const details = (full = false) =>
+      '<div class="wizLabel">Avava · Pessoas</div><div class="personalName">' +
+      E(d.fullName) +
+      '</div>' +
+      sm(E(d.job + ' · ' + d.city).toUpperCase()) +
+      '<p>' +
+      E(d.bio) +
+      '</p><span class="secBadge ' +
+      (d.open ? 'complete' : '') +
+      '">' +
+      (d.open ? '● Disponível para novos projetos' : 'Indisponível para novos projetos') +
+      '</span><div class="personalTags">' +
+      d.skills
+        .slice(0, full ? 5 : 2)
+        .map((t) => '<span>' + t + '</span>')
+        .join('') +
+      '</div>' +
+      sm(icon('star') + ' Destaque · ' + works[d.work][0]) +
+      sm(icon('clock') + ' ' + schedule());
+    function refresh() {
+      published = false;
+      const preview = $('.personalPreview');
+      if (preview) preview.innerHTML = details();
+      if ($('.bioCount')) $('.bioCount').textContent = d.bio.length + ' / 160';
+    }
+    root.oninput = ({ target: t }) => {
+      if (['fullName', 'job', 'city', 'bio', 'from', 'to', 'open', 'work'].includes(t.name)) {
+        d[t.name] = t.name === 'open' ? t.checked : t.name === 'work' ? +t.value : t.value;
+        refresh();
+      }
+    };
+    async function load(k, file) {
+      if (!file) return;
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2097152)
+        return done('Use PNG, JPEG ou WebP de até 2 MB');
+      try {
+        const bitmap = await createImageBitmap(file);
+        bitmap.close();
+        const reader = new FileReader();
+        reader.onload = () => {
+          d[k] = reader.result;
+          published = false;
+          draw();
+        };
+        reader.onerror = () => done('Não foi possível ler a imagem');
+        reader.readAsDataURL(file);
+      } catch {
+        done('Imagem inválida');
+      }
+    }
+    root.onchange = ({ target: t }) => {
+      if (t.type === 'file') load(t.name, t.files[0]);
+    };
+    root.ondrop = (e) => {
+      e.preventDefault();
+      if (e.target.closest('.dropCover')) load('cover', e.dataTransfer.files[0]);
+    };
+    function go(next) {
+      step = next;
+      draw();
+      $('.wizSteps .active')?.focus({ preventScroll: true });
+    }
+    function publish() {
+      if (!d.fullName.trim() || !d.job.trim() || !d.city.trim()) {
+        go(1);
+        return done('Preencha nome, cargo e cidade.');
+      }
+      if (!d.days.length || !d.from || !d.to || d.to <= d.from) {
+        go(4);
+        return done('Escolha um dia e informe um horário final posterior ao inicial.');
+      }
+      published = true;
+      done('Perfil publicado nesta demonstração');
+    }
+    const chips = (values, key, limit) =>
+      '<div class="wizChips">' +
+      values
+        .map((t) => {
+          const on = d[key].includes(t);
+          return b(t, () => {
+            d[key] = on ? d[key].filter((x) => x !== t) : [...d[key], t];
+            published = false;
+            draw();
+          }).replace(
+            '<button',
+            '<button aria-pressed="' + on + '" ' + (!on && d[key].length >= limit ? 'disabled' : ''),
+          );
+        })
+        .join('') +
+      '</div>';
+    const pick = (k, label) =>
+      '<input type="file" hidden name="' +
+      k +
+      '" aria-label="' +
+      label +
+      '" accept="image/jpeg,image/png,image/webp">';
+    function content() {
+      switch (step) {
+        case 0:
+          return (
+            '<h3>Mostre quem você é</h3>Uma foto e uma capa ajudam os clientes a reconhecer você.<div class="wizMedia"><div>' +
+            image('photo') +
+            pick('photo', 'Foto do perfil') +
+            b(icon('image') + ' Trocar foto', () => $('[name=photo]').click()) +
+            sm('Quadrada · 800 × 800 px') +
+            '</div>' +
+            pick('cover', 'Capa do perfil') +
+            b(
+              image('cover') + '<span>' + icon('image') + ' Arraste uma capa ou clique para escolher</span>',
+              () => $('[name=cover]').click(),
+              'dropCover',
+            ) +
+            '</div>' +
+            L(
+              'Centralize o rosto e use luz frontal|Escolha um fundo simples e uma foto individual|Use um trabalho seu como capa, em vez de um logotipo',
+            )
+              .map((t) => '<div class="wizTip">' + icon('check') + t + '</div>')
+              .join('')
+          );
+        case 1:
+          return (
+            '<h3>Seu papel no estúdio</h3><div class="personalGrid">' +
+            field('fullName', 'Nome', d.fullName, 'text', 'maxlength="80"') +
+            field('job', 'Cargo', d.job, 'text', 'maxlength="80"') +
+            field('city', 'Cidade', d.city, 'text', 'maxlength="60"') +
+            '<label class="securitySwitch"><input type="checkbox" role="switch" name="open" ' +
+            (d.open ? 'checked' : '') +
+            '>Disponível para novos projetos</label><label class="wide"><span class="bioCount">' +
+            d.bio.length +
+            ' / 160</span>Sobre você<textarea name="bio" maxlength="160">' +
+            E(d.bio) +
+            '</textarea></label></div>'
+          );
+        case 2:
+          return (
+            '<h3>Suas competências</h3>Escolha até cinco. As duas primeiras aparecem no cartão.' +
+            chips(skills, 'skills', 5) +
+            sm(d.skills.length + ' de 5 selecionadas')
+          );
+        case 3:
+          return (
+            '<h3>Qual projeto deve aparecer primeiro?</h3>Escolha o trabalho que mais representa você.<div class="personalGrid">' +
+            works
+              .map(
+                ([name, client, index], i) =>
+                  '<label class="wizWork"><input type="radio" name="work" value="' +
+                  i +
+                  '" ' +
+                  (d.work === i ? 'checked' : '') +
+                  '><span class="projectCover cover' +
+                  index +
+                  '"></span>' +
+                  grow(name + sm(client)) +
+                  '</label>',
+              )
+              .join('') +
+            '</div>'
+          );
+        case 4:
+          return (
+            '<h3>Quando podem falar com você?</h3>' +
+            sm('Dias de trabalho') +
+            chips(days, 'days', 7) +
+            '<div class="personalGrid">' +
+            field('from', 'Das', d.from, 'time') +
+            field('to', 'Até', d.to, 'time') +
+            '</div>'
+          );
+        default:
+          return (
+            '<div class="wizReady"><span>' +
+            icon('check') +
+            '</span><h3>' +
+            (published ? 'Perfil publicado nesta demonstração' : 'Seu perfil está pronto') +
+            '</h3>Confira a prévia. Você pode alterar tudo depois nas configurações da conta.</div>'
+          );
+      }
+    }
+    return () => {
+      const header = only
+        ? ''
+        : '<header><h1>Atualizar perfil</h1>' +
+          sm('Etapa ' + (step + 1) + ' de 6 · alterações salvas nesta sessão') +
+          '<span class="wizScore">Perfil completo em ' +
+          (69 + step * 2) +
+          '%</span></header>';
+      const form = card(
+        'perfil',
+        'Atualizar perfil',
+        '<progress max="6" value="' +
+          (step + 1) +
+          '" aria-label="Progresso"></progress><div class="wizSteps">' +
+          steps
+            .map((t, i) =>
+              b('<span>' + (i + 1) + '</span>' + t, () => go(i), step === i ? 'active' : 'plain'),
+            )
+            .join('') +
+          '</div>' +
+          (step < 5 ? '<div class="wizLabel">Etapa ' + (step + 1) + ' · ' + steps[step] + '</div>' : '') +
+          content() +
+          '<div class="wizFooter">' +
+          (step ? b('← Voltar', () => go(step - 1)) : '<button disabled>← Voltar</button>') +
+          (step < 5
+            ? b('Pular por enquanto', () => go(step + 1), 'plain') +
+              b('Continuar →', () => go(step + 1), 'active nextStep')
+            : published
+              ? '<button disabled>Publicado</button>'
+              : b('Publicar perfil', publish, 'active')) +
+          '</div>',
+        12,
+        'wizForm',
+      );
+      const preview = card(
+        'previa',
+        'Prévia ao vivo',
+        image('cover') +
+          image('photo') +
+          '<div class="personalPreview">' +
+          details() +
+          '</div>' +
+          b('Abrir perfil completo →', () =>
+            modal(
+              'Perfil completo',
+              '<div class="publicSample personal">' +
+                image('cover') +
+                image('photo') +
+                details(true) +
+                '</div>',
+            ),
+          ),
+        12,
+        'personalCard',
+      );
+      return (
+        header +
+        form +
+        (preview
+          ? '<div class="wizPreview"><div class="wizLabel">Prévia ao vivo</div>' + preview + '</div>'
+          : '')
+      );
+    };
+  }
   function personalAccount() {
     const pronouns = L('Ela/dela|Ele/dele|Elu/delu|Não informar'),
       languages = L('Inglês|Português|Alemão|Espanhol'),
@@ -3490,6 +3754,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         : k === 'photo'
           ? face(4)
           : '<div class="personalcover"></div>';
+    if (view === 47) return updateProfile(d, image);
     const dirty = () => {
       status = 'Alterações não salvas';
       draw();
@@ -4693,7 +4958,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             route('lista', '← Todas as pessoas') +
             (isTeams || isProjects || isNetwork
               ? ''
-              : '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a>') +
+              : '<a href="/catalogo/paginas/area-pessoal/editar-perfil">⚙ Editar meu perfil</a>') +
             '</div></header>';
         const hero = card(
           'perfil',
@@ -8020,7 +8285,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             ? renderAccount()
             : view === 43
               ? renderSecurity()
-              : view === 42
+              : view === 42 || view === 47
                 ? renderPersonal()
                 : view >= 32 && view <= 40
                   ? renderAccount()
@@ -8033,48 +8298,55 @@ export function applications(root, view, only = '', files = [], decorate) {
                         : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 46
-        ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
-        : view === 45
-          ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-          : view === 44
-            ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
-            : view === 43
-              ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-              : view === 42
-                ? ' clientForm account personal' + (only ? ' isolated' : '')
-                : view >= 32 && view <= 40
-                  ? ' clientForm account' +
-                    (view >= 37
-                      ? ' security publicProfile' +
-                        (view === 40
-                          ? ' crewPage networkPage'
-                          : view === 39
-                            ? ' crewPage projectPage'
-                            : view === 38
-                              ? ' crewPage'
-                              : '')
-                      : view === 36
-                        ? ' security connections'
-                        : view === 35
-                          ? ' security notices'
-                          : view === 34
-                            ? ' security billing'
-                            : view === 33
-                              ? ' security'
-                              : '') +
-                    (only ? ' isolated' : '')
-                  : view === 31
-                    ? ' clientList members'
-                    : view === 29
-                      ? ' clientForm' + (only ? ' isolated' : '')
-                      : view === 28
-                        ? ' clientList'
-                        : [20, 21, 22, 23, 24, 25].includes(view)
-                          ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                              view - 20
-                            ] + (only ? ' isolated' : '')
-                          : '') +
+      (view === 47
+        ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+        : view === 46
+          ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
+          : view === 45
+            ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+            : view === 44
+              ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
+              : view === 43
+                ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                : view === 42
+                  ? ' clientForm account personal' + (only ? ' isolated' : '')
+                  : view >= 32 && view <= 40
+                    ? ' clientForm account' +
+                      (view >= 37
+                        ? ' security publicProfile' +
+                          (view === 40
+                            ? ' crewPage networkPage'
+                            : view === 39
+                              ? ' crewPage projectPage'
+                              : view === 38
+                                ? ' crewPage'
+                                : '')
+                        : view === 36
+                          ? ' security connections'
+                          : view === 35
+                            ? ' security notices'
+                            : view === 34
+                              ? ' security billing'
+                              : view === 33
+                                ? ' security'
+                                : '') +
+                      (only ? ' isolated' : '')
+                    : view === 31
+                      ? ' clientList members'
+                      : view === 29
+                        ? ' clientForm' + (only ? ' isolated' : '')
+                        : view === 28
+                          ? ' clientList'
+                          : [20, 21, 22, 23, 24, 25].includes(view)
+                            ? [
+                                ' mailbox',
+                                ' filemanager',
+                                ' register',
+                                ' chatdesk',
+                                ' publishing',
+                                ' planner',
+                              ][view - 20] + (only ? ' isolated' : '')
+                            : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -8170,7 +8442,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
   const renderSecurity = view === 43 ? personalSecurity() : null;
-  const renderPersonal = view === 42 ? personalAccount() : null;
+  const renderPersonal = view === 42 || view === 47 ? personalAccount() : null;
   const renderAccount = view === 46 || view === 44 || (view >= 32 && view <= 40) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;

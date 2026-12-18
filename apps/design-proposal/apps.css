@@ -3174,7 +3174,7 @@
     box-shadow: 0 0 8px #54da95;
     margin-inline-end: 8px;
   }
-  &:not(.notices) [data-key='previa'] {
+  &:not(.notices, .profileWizard) [data-key='previa'] {
     background: linear-gradient(#9da8be25, #949caf50);
   }
   &:not(.notices) [data-key='previa'] h2 {
@@ -6521,6 +6521,235 @@
     & .browseTools > * {
       min-width: 0;
       max-width: 100%;
+    }
+  }
+}
+.studio.apps .clientForm.account.security.profileWizard {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4.94fr);
+  align-items: start;
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & header {
+    margin-bottom: 24px;
+  }
+  & .wizScore {
+    margin-inline-start: auto;
+    background: var(--wash);
+    padding: 7px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 24px;
+    font-size: 14px;
+  }
+  & .wizScore:before {
+    content: '● ';
+    color: #91ddea;
+  }
+  & .wizForm {
+    padding-bottom: 0;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .wizForm h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & progress {
+    display: block;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--edge);
+    accent-color: #91ddea;
+  }
+  & progress::-webkit-progress-bar {
+    background: var(--edge);
+  }
+  & progress::-webkit-progress-value {
+    background: #91ddea;
+  }
+  & .wizSteps,
+  & .wizFooter,
+  & .wizChips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  & .wizSteps {
+    margin: 16px 0 22px;
+    gap: 4px;
+  }
+  & .wizSteps button {
+    padding: 7px 12px;
+  }
+  & .wizSteps span {
+    border: 1px solid;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  & .wizLabel {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--soft);
+    margin-bottom: 8px;
+  }
+  & .wizForm h3 {
+    font-size: 20px;
+    letter-spacing: normal;
+    text-transform: none;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 0 0 5px;
+  }
+  & .wizMedia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.08fr);
+    gap: 24px;
+    margin: 16px 0;
+    text-align: center;
+  }
+  & .wizMedia :is(.face, .personalphoto) {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 8px;
+  }
+  & input[hidden] {
+    display: none;
+  }
+  & button.dropCover {
+    display: block;
+    padding: 0 0 16px;
+    border: 1px dashed var(--edge);
+    border-radius: 16px;
+    overflow: hidden;
+    white-space: normal;
+  }
+  & .dropCover .personalcover {
+    border-radius: 0;
+  }
+  & .wizTip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--soft);
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  & .wizTip svg {
+    background: #91ddea;
+    color: #182332;
+    border-radius: 50%;
+    padding: 2px;
+  }
+  & .wizFooter {
+    margin: 22px calc(-1 * var(--pad)) 0;
+    padding: 18px var(--pad);
+    border-top: 1px solid var(--edge);
+  }
+  & .wizFooter button {
+    padding: 9px 18px;
+    font-size: 15px;
+  }
+  & .nextStep {
+    margin-inline-start: auto;
+  }
+  & .personalGrid,
+  & .wizChips {
+    margin-top: 16px;
+  }
+  & .personalGrid textarea {
+    height: 88px;
+  }
+  & .bioCount {
+    float: inline-end;
+  }
+  & .wizChips {
+    margin-bottom: 8px;
+  }
+  & .wizChips button,
+  & .wizMedia button:not(.dropCover),
+  & .personalCard button {
+    font-size: 13px;
+    padding: 4px 9px;
+  }
+  & .wizChips [aria-pressed='true'] {
+    background: var(--edge);
+    color: var(--ink);
+  }
+  & label.wizWork {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  & .wizWork:has(:checked) {
+    border-color: #91ddea;
+    background: #91ddea18;
+  }
+  & .wizWork .projectCover {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    flex: none;
+  }
+  & .wizReady {
+    text-align: center;
+    padding: 16px 0;
+  }
+  & .wizReady span {
+    display: grid;
+    place-items: center;
+    background: #192333;
+    color: white;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+  }
+  & .personalPreview > small {
+    margin: 8px 0 16px;
+  }
+  & .personalPreview svg {
+    vertical-align: middle;
+    width: 14px;
+  }
+  & .personalPreview p {
+    margin: 10px 0 18px;
+  }
+}
+@container (max-width:1000px) {
+  .studio.apps .clientForm.account.security.profileWizard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:650px) {
+  .studio.apps .clientForm.account.security.profileWizard {
+    & .wizMedia,
+    & .personalGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .wizScore {
+      margin: 0;
+    }
+    & .wizSteps button,
+    & .wizFooter button {
+      padding: 6px 8px;
+      font-size: 13px;
     }
   }
 }

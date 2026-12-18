@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Atualizar perfil (AV-M047) abre pela área pessoal e pelo botão Editar meu perfil em Usuários > Perfil. Preservar os dois componentes, as seis etapas e a prévia em memória.
+
 Conexões pessoais usa AV-M046. Preservar os oito componentes, o histórico local e a separação das integrações pessoais e do estúdio. AV-M036 mantém a visão administrativa de Alex.
 
 Notificações pessoais usa AV-M045. Preservar nove componentes, avisos obrigatórios e testes locais. A tela administrativa de Alex permanece em AV-M035.

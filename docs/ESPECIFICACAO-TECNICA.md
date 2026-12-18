@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.116 |
+| Versão do documento | 1.117 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Atualizar perfil
+
+AV-M047 usa updateProfile() em /catalogo/paginas/area-pessoal/editar-perfil. O formulário e a prévia compartilham um rascunho em memória enquanto a página permanece aberta. Imagens PNG, JPEG e WebP de até 2 MB são decodificadas localmente. A conclusão valida identificação, dias e intervalo de trabalho.
 
 ## Conexões pessoais
 
