@@ -232,6 +232,10 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    shield: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6Z M8 11l3 3 5-5',
+    key: 'M9 12a7 7 0 1 1 3 3l-7 7H2v-4Z',
+    screen: 'M4 4h16v13H4zM2 20h20',
+    bell: 'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4',
     folder: 'M2 6h8l2 2h10v12H2zM4 6V4h7l2 2h6v2',
     person: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21a9 8 0 0 1 18 0',
     people: 'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 21a8 8 0 0 1 16 0M16 4a4 4 0 0 1 0 8q6 1 7 9',
@@ -2551,6 +2555,364 @@ export function applications(root, view, only = '', files = [], decorate) {
       '</div></div>'
     );
   }
+  function account() {
+    const roles = L('Admin|Editor|Leitor|Cliente'),
+      teams = L('Design|Operações|Foto'),
+      zones = L('Berlim · CET|São Paulo · BRT|Londres · GMT|Nova York · ET'),
+      languages = L('Inglês|Português|Alemão|Espanhol');
+    const events = [
+      ['Editou Kaya — Site v2', 'Projetos · Status alterado para revisão', 'Há 2 h'],
+      ['Entrou em Berlim', 'Chrome no macOS · 2FA', 'Há 2 h', true],
+      ['Enviou 24 arquivos para Nordic Thread / Spring KV', 'Gerenciador de arquivos', 'Ontem'],
+      ['Agendou “O novo site da Kaya está no ar”', 'Publicação · 10 nov., 11:00', '31 out.'],
+      ['Entrou em Berlim', 'Safari no iPhone', '31 out.', true],
+    ];
+    const clients = L('Nordic Thread|Kaya Ceramics|Fjord Outdoor');
+    let saved = {
+        name: 'Alex Reyes',
+        job: 'Líder de design',
+        email: 'alex@avava.studio',
+        phone: '+49 30 5550 1840',
+        zone: 0,
+        language: 0,
+        bio: 'Lidero o design da Nordic Thread e da Kaya. Fale comigo sobre tratamento de cor e tipografia.',
+        role: 0,
+        team: 0,
+        limited: false,
+        clients: [0, 1],
+      },
+      data = structuredClone(saved),
+      suspended = false,
+      deleted = false;
+    const link = (slug, t) => '<a href="/catalogo/paginas/usuarios/' + slug + '">' + t + '</a>';
+    const back = link('lista', '← Todos os usuários');
+    const line = (main, detail, action = '') =>
+      '<div class="accountLine">' + grow(main + sm(detail)) + action + '</div>';
+    const heading = (n, t, detail) => '<span class="step">' + n + '</span>' + t + sm(detail);
+    const dropdown = (key, label, items) => '<label>' + label + select(key, items, data[key]) + '</label>';
+    const dirty = () => JSON.stringify(data) !== JSON.stringify(saved);
+    function update() {
+      const count = $('.bioCount'),
+        status = $('.saveStatus');
+      if (count) count.textContent = data.bio.length + ' / 160';
+      if (status) status.textContent = dirty() ? 'Alterações não salvas' : 'Todas as alterações salvas';
+    }
+    root.oninput = (e) => {
+      const el = e.target;
+      if (el.closest('dialog') || !Object.hasOwn(data, el.name)) return;
+      if (el.name === 'clients')
+        data.clients = range(clients.length).filter((i) => $('[name=clients][value="' + i + '"]').checked);
+      else data[el.name] = el.matches('select,[type=radio]') ? +el.value : el.value;
+      if (el.name === 'role' && data.role === 3) {
+        data.limited = true;
+        draw();
+      }
+      update();
+    };
+    root.onchange = null;
+    function save() {
+      const invalid = $('.account input:invalid');
+      if (invalid) return invalid.reportValidity();
+      if (data.limited && !data.clients.length) return done('Selecione pelo menos um cliente');
+      saved = structuredClone(data);
+      done('Conta salva nesta demonstração');
+    }
+    const message = () =>
+      modal(
+        'Mensagem para ' + saved.name,
+        area('note').replace('<textarea', '<textarea required') + sm('Simulação local, sem envio externo.'),
+        () => done('Envio simulado'),
+        'Simular envio',
+      );
+    const confirm = (title, fn) =>
+      modal(
+        title + '?',
+        'Esta ação afeta apenas a demonstração.',
+        () => {
+          fn();
+          draw();
+        },
+        'Confirmar',
+      );
+    function summary() {
+      const contact = (k, t, d) =>
+        '<div class="accountLine"><span class="disc">' + icon(k) + '</span>' + grow(t + sm(d)) + '</div>';
+      return card(
+        'resumo',
+        'Sobre',
+        '<blockquote>“' +
+          E(saved.bio) +
+          '”</blockquote><h3>Contato</h3>' +
+          contact('envelope', E(saved.email), 'E-mail') +
+          contact('phone', E(saved.phone) || '—', 'Telefone') +
+          contact(
+            'pin',
+            zones[saved.zone].split(' · ')[0],
+            zones[saved.zone].split(' · ')[1] + ' · 9:00–18:00',
+          ) +
+          '<h3>Projetos atuais · 7 no total</h3>' +
+          L('Nordic — Campanha de primavera|Kaya — Site v2|Fjord — Lookbook de parkas')
+            .map((t, i) => {
+              const n = [72, 88, 45][i];
+              return (
+                '<div class="accountLine"><span class="projectLetter">' +
+                t[0] +
+                '</span>' +
+                grow(
+                  '<span class="end">' +
+                    n +
+                    '%</span>' +
+                    t +
+                    '<div class="projectTrack"><div style="width:' +
+                    n +
+                    '%"></div></div>',
+                ) +
+                '</div>'
+              );
+            })
+            .join('') +
+          '<h3>Competências</h3><div class="skills">' +
+          L('Direção de arte|Tratamento de cor|Tipografia|Figma|Sistemas de marca|Lookbooks')
+            .map((t) => '<span>' + t + '</span>')
+            .join('') +
+          '</div><h3>Segurança</h3>' +
+          [
+            ['shield', '2FA ativo', 'Aplicativo autenticador'],
+            ['screen', 'Chrome · macOS', 'Há 2 h · Berlim'],
+            ['key', 'Senha', 'Alterada em 19 out.'],
+          ]
+            .map(([k, t, d]) => '<div class="accountLine">' + icon(k) + grow(t) + sm(d) + '</div>')
+            .join('') +
+          '<div class="tools">' +
+          b(icon('key') + 'Redefinir senha', () =>
+            confirm('Simular redefinição de senha', () =>
+              events.unshift(['Redefinição de senha solicitada', 'Simulação local', 'Agora']),
+            ),
+          ) +
+          link('seguranca', icon('shield') + 'Segurança') +
+          '</div>',
+        4,
+        'accountSide',
+      );
+    }
+    return () => {
+      if (deleted)
+        return card(
+          only || 'acoes',
+          'Conta excluída',
+          b('Desfazer', () => {
+            deleted = false;
+            draw();
+          }) + back,
+          12,
+          'wide',
+        );
+      const name = E(saved.name),
+        city = zones[saved.zone].split(' · ')[0];
+      const time = new Date().toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: ['Europe/Berlin', 'America/Sao_Paulo', 'Europe/London', 'America/New_York'][saved.zone],
+      });
+      const top = only
+        ? ''
+        : '<header><div class="accountAvatar' +
+          (suspended ? ' offline' : '') +
+          '">' +
+          face(3) +
+          '</div>' +
+          grow('<h1>' + name + '</h1>' + sm(E(saved.job) + ' · ' + E(saved.email))) +
+          '<div class="tools">' +
+          back +
+          b(icon('comment') + 'Mensagem para ' + name.split(' ')[0], message, 'active') +
+          '</div></header>';
+      const identity = card(
+        'identidade',
+        'Resumo da conta',
+        '<div class="badges"><span class="complete">' +
+          (suspended ? 'Suspenso' : 'Ativo') +
+          '</span><span>' +
+          roles[saved.role] +
+          '</span><span>Equipe de ' +
+          teams[saved.team] +
+          '</span></div>' +
+          [
+            ['Projetos', '7'],
+            ['Tarefas · nov.', '46 <span>↗ 12%</span>'],
+            ['Ingresso', 'Mar. 2024'],
+            [
+              city + ' · local',
+              time +
+                ' <span>' +
+                (+time.slice(0, 2) >= 9 && +time.slice(0, 2) < 18 ? 'Em expediente' : 'Fora do expediente') +
+                '</span>',
+            ],
+          ]
+            .map(([t, v]) => '<div>' + sm(t) + v + '</div>')
+            .join(''),
+        12,
+        'wide accountStats',
+      );
+      const nav = only
+        ? ''
+        : '<nav aria-label="Seções do usuário">' +
+          L('Conta|Segurança|Cobrança e planos|Notificações|Conexões')
+            .map((t, i) =>
+              link(
+                L('conta|seguranca|planos|notificacoes|conexoes')[i],
+                icon(L('person|shield|card|bell|clip')[i]) + t,
+              ),
+            )
+            .join('') +
+          '</nav>';
+      const profile = card(
+        'perfil',
+        heading(1, 'Perfil', 'Como esta pessoa aparece no estúdio'),
+        '<div class="basicFields">' +
+          field(
+            'name',
+            'Nome completo <em>*</em>',
+            data.name,
+            'text',
+            'required maxlength="70" pattern=".*\\S.*"',
+          ) +
+          field('job', 'Cargo', data.job) +
+          field('email', 'E-mail <em>*</em>', data.email, 'email', 'required') +
+          field('phone', 'Telefone', data.phone, 'tel') +
+          dropdown('zone', 'Fuso horário', zones) +
+          dropdown('language', 'Idioma', languages) +
+          '<label class="wide"><span class="end bioCount">' +
+          data.bio.length +
+          ' / 160</span>Sobre<textarea name="bio" maxlength="160">' +
+          E(data.bio) +
+          '</textarea></label></div>',
+      );
+      const access = card(
+        'acesso',
+        heading(2, 'Função e acesso', 'O que esta pessoa pode ver e alterar'),
+        '<div class="ownerChoices">' +
+          roles
+            .map(
+              (r, i) =>
+                '<label><input type="radio" name="role" value="' +
+                i +
+                '" ' +
+                (data.role === i ? 'checked' : '') +
+                '>' +
+                grow(
+                  r +
+                    sm(
+                      L(
+                        'Gerencia pessoas, cobranças e configurações|Cria e edita projetos, publicações e arquivos|Pode apenas consultar o espaço de trabalho|Acessa os projetos compartilhados com sua empresa',
+                      )[i],
+                    ),
+                ) +
+                '</label>',
+            )
+            .join('') +
+          '</div><div class="basicFields">' +
+          dropdown('team', 'Equipe', teams) +
+          '<div>Acesso a clientes<div class="choices">' +
+          ['Todos', 'Selecionados']
+            .map((t, i) =>
+              b(
+                t,
+                () => {
+                  if (!i && data.role === 3) return done('Clientes precisam de acesso restrito');
+                  data.limited = !!i;
+                  draw();
+                },
+                data.limited === !!i ? 'chosen' : '',
+              ),
+            )
+            .join('') +
+          '</div></div></div>' +
+          (data.limited
+            ? '<div class="scope">' +
+              clients
+                .map(
+                  (c, i) =>
+                    '<label><input type="checkbox" name="clients" value="' +
+                    i +
+                    '" ' +
+                    (data.clients.includes(i) ? 'checked' : '') +
+                    '>' +
+                    c +
+                    '</label>',
+                )
+                .join('') +
+              '</div>'
+            : ''),
+      );
+      const activity = card(
+        'atividade',
+        heading(3, 'Atividade', 'Ações e acessos recentes'),
+        '<div class="activityTabs">' +
+          tabs('activity', L('Tudo|Trabalho|Entradas')) +
+          '</div>' +
+          events
+            .filter((e) => !state.activity || !!e[3] === (state.activity === 2))
+            .map(([t, d, when]) => line(t, d, sm(when)))
+            .join(''),
+        12,
+        'accountActivity',
+      );
+      const danger = card(
+        'acoes',
+        heading(icon('alert'), 'Ações críticas', 'As alterações têm efeito imediato nesta demonstração'),
+        line(
+          suspended ? 'Reativar conta' : 'Suspender conta',
+          'Bloqueia o acesso sem excluir dados.',
+          b(
+            suspended ? 'Reativar' : 'Suspender',
+            () => confirm(suspended ? 'Reativar conta' : 'Suspender conta', () => (suspended = !suspended)),
+            'warn',
+          ),
+        ) +
+          line(
+            'Transferir propriedade',
+            'Somente o proprietário atual pode transferir a conta.',
+            '<button disabled>Transferir</button>',
+          ) +
+          line(
+            'Excluir usuário',
+            'Libera uma licença. Projetos e arquivos ficam com o estúdio.',
+            b('Excluir usuário', () => confirm('Excluir usuário', () => (deleted = true)), 'remove'),
+          ),
+        12,
+        'accountDanger',
+      );
+      const footer = card(
+        'rodape',
+        'Salvar conta',
+        '<div class="saveStatus" role="status">' +
+          (dirty() ? 'Alterações não salvas' : 'Todas as alterações salvas') +
+          '</div><div class="tools">' +
+          back +
+          b('Cancelar', () => {
+            data = structuredClone(saved);
+            draw();
+          }) +
+          b(icon('check') + 'Salvar', save, 'active') +
+          '</div>',
+        12,
+        'wide accountSave',
+      );
+      return (
+        top +
+        identity +
+        nav +
+        summary() +
+        '<div class="fieldsStack">' +
+        profile +
+        access +
+        activity +
+        danger +
+        '</div>' +
+        footer
+      );
+    };
+  }
   function userList() {
     const roles = L('Proprietário|Admin|Editor|Leitor|Cliente'),
       teams = L('Operações|Design|Foto|Fjord Outdoor|Nordic Thread|Kaya Ceramics|Mira Optics'),
@@ -2698,7 +3060,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             (x.id ? '' : ' ' + badge('Você', 5)) +
             sm(E(x.email)) +
             '</span>',
-          () => edit(x),
+          () => (x.id === 1 ? location.assign('/catalogo/paginas/usuarios/conta') : edit(x)),
           'plain identity',
         );
       const cells = (x) => [
@@ -3151,25 +3513,30 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 31
-        ? renderUsers()
-        : view === 29
-          ? renderForm()
-          : view === 28
-            ? renderClients()
-            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 32
+        ? renderAccount()
+        : view === 31
+          ? renderUsers()
+          : view === 29
+            ? renderForm()
+            : view === 28
+              ? renderClients()
+              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 31
-        ? ' clientList members'
-        : view === 29
-          ? ' clientForm' + (only ? ' isolated' : '')
-          : view === 28
-            ? ' clientList'
-            : [20, 21, 22, 23, 24, 25].includes(view)
-              ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
-                (only ? ' isolated' : '')
-              : '') +
+      (view === 32
+        ? ' clientForm account' + (only ? ' isolated' : '')
+        : view === 31
+          ? ' clientList members'
+          : view === 29
+            ? ' clientForm' + (only ? ' isolated' : '')
+            : view === 28
+              ? ' clientList'
+              : [20, 21, 22, 23, 24, 25].includes(view)
+                ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                    view - 20
+                  ] + (only ? ' isolated' : '')
+                : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -3262,6 +3629,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderAccount = view === 32 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

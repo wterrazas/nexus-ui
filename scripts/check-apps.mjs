@@ -273,6 +273,25 @@ try {
   await p.locator('.members input[type=search]').fill('lena@');
   await expect(members).toHaveCount(1);
   await expect(members).toContainText('Lena Krüger');
+  await p.locator('.members input[type=search]').fill('alex@');
+  await p.locator('.identity').first().click();
+  await expect(p.locator('.account section')).toHaveCount(7);
+  await fill('name', 'Alex Teste');
+  await p.locator('[name=role][value="1"]').check();
+  await click('Selecionados');
+  await p.locator('[name=clients]').first().uncheck();
+  await click('Salvar');
+  await expect(p.locator('.account h1')).toHaveText('Alex Teste');
+  await expect(p.locator('.badges')).toContainText('Editor');
+  await click('Entradas');
+  await expect(p.locator('.accountActivity .accountLine')).toHaveCount(2);
+  await click('Suspender');
+  await click('Confirmar');
+  await expect(p.locator('.badges')).toContainText('Suspenso');
+  await click('Excluir usuário');
+  await click('Confirmar');
+  await click('Desfazer');
+  await expect(p.locator('.account h1')).toHaveText('Alex Teste');
 
   expect(errors).toEqual([]);
 } finally {

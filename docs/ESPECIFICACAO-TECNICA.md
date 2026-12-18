@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.102 |
+| Versão do documento | 1.103 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Conta do usuário
+
+AV-M032 em `/catalogo/paginas/usuarios/conta` possui sete componentes. A função account mantém edição e cópia salva em memória, sem alterar permissões reais. A identidade de Alex na tabela abre a conta. O menu de ações mantém a edição rápida.
 
 ## Lista de usuários
 

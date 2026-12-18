@@ -70,7 +70,7 @@ const reuse = navigation.entries.filter(entry => entry.type === 'page').map(entr
   const family = components.find(item => item.documentation === entry.route);
   const source = [...Object.values(componentFamilies), ...prototypeFamilies].find(item=>item.id===family.id);
   const view = Number(entry.source.slice(-3));
-  const interactive = (view >= 4 && view <= 7) || (view >= 9 && view <= 18) || (view >= 20 && view <= 25) || view === 28 || view === 29 || view === 31;
+  const interactive = (view >= 4 && view <= 7) || (view >= 9 && view <= 18) || (view >= 20 && view <= 25) || view === 28 || view === 29 || view === 31 || view === 32;
   return {
     route: entry.route, title: entry.label, family: family.id,
     ...(interactive ? { renderer: view <= 7 ? 'studio.js' : view <= 18 ? 'shop.js' : 'apps.js', module: '/studio-docs.js', method: 'exportComponent' } : {}),

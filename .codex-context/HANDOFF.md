@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Conta usa AV-M032. Manter o vínculo com Alex na lista, os sete componentes e as ações locais de demonstração.
+
 Usuários > Lista usa AV-M031. Ao alterar a tabela compartilhada, validar também Cadastros > Lista de dados.
 
 Formulário de cadastro usa AV-M029 em /catalogo/paginas/cadastros/formulario. Preservar os nove componentes e o estado local de demonstração.

@@ -3433,3 +3433,318 @@
     min-height: 0;
   }
 }
+.studio.apps .clientForm.account {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .wide,
+  & nav {
+    grid-column: 1/-1;
+  }
+  & .fieldsStack:empty {
+    display: none;
+  }
+  & header {
+    flex-wrap: wrap;
+  }
+  & header h1 {
+    margin: 0;
+  }
+  & .accountAvatar .face {
+    display: block;
+    width: 72px;
+    height: 72px;
+    filter: grayscale(1);
+  }
+  & .accountAvatar {
+    width: 72px;
+    height: 72px;
+    flex: none;
+    position: relative;
+  }
+  & .accountAvatar:not(.offline):after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #58d499;
+  }
+  & .accountStats,
+  & .accountSave,
+  & .badges,
+  & nav,
+  & .skills,
+  & .scope {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  & .accountStats,
+  & .accountSave {
+    gap: 32px;
+    min-height: 92px;
+  }
+  & .accountStats h2,
+  & .accountSave h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  & .accountStats {
+    font-size: 20px;
+  }
+  & .accountStats span {
+    font-size: 13px;
+  }
+  & .badges,
+  & .saveStatus {
+    margin-inline-end: auto;
+  }
+  & .badges span {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 18px;
+  }
+  & .badges span:nth-child(2) {
+    background: #aa99fa30;
+    color: color-mix(in srgb, #9370ff 70%, var(--ink));
+  }
+  & .badges span:last-child,
+  & .skills span,
+  & .disc {
+    background: var(--wash);
+  }
+  & nav {
+    border-bottom: 1px solid var(--edge);
+    margin: 16px 0 20px;
+    gap: 0;
+  }
+  & nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    color: var(--soft);
+    text-decoration: none;
+  }
+  & nav a:first-child,
+  & nav a:hover {
+    border-bottom: 2px solid #91ddeb;
+    color: var(--ink);
+  }
+  & .accountSide {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  & blockquote {
+    margin: 0;
+    font-style: italic;
+    color: var(--soft);
+  }
+  & h3 {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    color: var(--soft);
+    text-transform: uppercase;
+    margin: 24px 0 6px;
+  }
+  & .accountLine {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .accountLine + .accountLine {
+    border-top: 1px solid var(--edge);
+  }
+  & .disc,
+  & .projectLetter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    color: #208ba0;
+  }
+  & .projectLetter {
+    width: 32px;
+    height: 32px;
+    background: #94deea;
+    color: #111927;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  & .projectTrack {
+    height: 8px;
+    background: var(--edge);
+    margin-top: 6px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  & .projectTrack div {
+    background: #96dce8;
+    height: 100%;
+  }
+  & .end {
+    float: inline-end;
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & .skills span {
+    padding: 6px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 26px;
+    font-size: 14px;
+  }
+  & .accountSide .tools {
+    width: 100%;
+    margin-inline: 0;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  & .accountSide .tools > * {
+    flex: 1;
+  }
+  & .tools {
+    flex-wrap: wrap;
+  }
+  & .tools a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+  }
+  & .ownerChoices label {
+    font-size: 15px;
+  }
+  & .choices {
+    width: fit-content;
+  }
+  & .choices button {
+    padding: 9px 16px;
+    flex: auto;
+  }
+  & .scope {
+    margin-top: 16px;
+  }
+  & .scope input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0 8px;
+    vertical-align: middle;
+  }
+  & textarea {
+    height: 65px;
+  }
+  & .activityTabs {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: var(--pad);
+  }
+  & .activityTabs .arow {
+    border: 1px solid var(--edge);
+    background: var(--wash);
+    border-radius: 24px;
+    padding: 4px;
+    gap: 0;
+  }
+  & .activityTabs button {
+    border: 0;
+  }
+  & .activityTabs button:not(.active) {
+    background: none;
+  }
+  & .accountActivity .accountLine {
+    position: relative;
+    border: none;
+    align-items: start;
+    padding: 0 0 20px 0;
+    padding-inline-start: 24px;
+  }
+  & .accountActivity .accountLine:last-child {
+    padding-bottom: 0;
+  }
+  & .accountActivity .accountLine:before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #90dcea;
+    position: absolute;
+    inset-inline-start: 2px;
+    top: 7px;
+  }
+  & .accountActivity .accountLine:not(:last-child):after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 17px;
+    bottom: -5px;
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .accountDanger {
+    border-color: #fc876a66;
+  }
+  & .accountDanger .step,
+  & .warn {
+    color: #ed6743;
+    border-color: currentColor;
+  }
+  & .accountDanger button {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  & .remove {
+    background: #fc8969;
+    color: #111927;
+  }
+  & .accountDanger button:disabled {
+    opacity: 0.5;
+  }
+  & .grow {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+@container (max-width:1040px) {
+  .studio.apps .clientForm.account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:650px) {
+  .studio.apps .clientForm.account {
+    & .activityTabs {
+      position: static;
+      margin-bottom: 15px;
+      width: fit-content;
+    }
+    & .accountStats,
+    & .accountSave {
+      gap: 14px;
+    }
+    & .accountLine,
+    & .tools {
+      flex-wrap: wrap;
+    }
+    & .activityTabs button {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    & header .grow {
+      flex-basis: 60%;
+    }
+  }
+}

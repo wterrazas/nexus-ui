@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.84 |
+| Versão do documento | 1.85 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Conta do usuário
+
+O perfil de Alex Reyes apresenta contatos, projetos, competências e segurança. A edição permite alterar dados pessoais, função, equipe e clientes autorizados. O histórico separa trabalho e entradas. Suspensão e exclusão exigem confirmação e são apenas demonstrativas.
 
 ## Lista de usuários
 
