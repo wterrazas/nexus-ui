@@ -2592,6 +2592,442 @@ export function applications(root, view, only = '', files = [], decorate) {
           )
           .join('') +
         '</nav>';
+  function personalNotifications() {
+    const channels = L('Aplicativo|E-mail|Push|Desktop');
+    const events = L(
+      'Adição a um projeto|Mudanças de status|Prazo em 24 horas|Convites para reuniões|10 minutos antes|Mensagens diretas|Menções|Mensagens de clientes|Falha no pagamento|Poucas vagas disponíveis|Novo acesso',
+    );
+    const groups = { 0: 'Projetos', 3: 'Calendário', 5: 'Conversas', 8: 'Cobrança', 10: 'Segurança' };
+    const hours = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0') + ':00');
+    const durations = L('1 dia|1 semana|Até reativar');
+    const presets = L('Tudo|Recomendado|Menções e mensagens|Mínimo');
+    const recommended = [15, 1, 7, 3, 13, 15, 7, 7, 3, 3, 15];
+    const sources = [
+      'Fjord — Lookbook de parkas',
+      '#random',
+      'Equipe de retoque',
+      'Nordic Thread',
+      '#kaya-website',
+      'Revisão de portfólio',
+      'Ana',
+      'Studio',
+    ];
+    let p = {
+      channels: [true, true, true, false],
+      rules: [...recommended],
+      preset: 1,
+      start: 19,
+      end: 8,
+      weekend: true,
+      clients: true,
+      digest: 1,
+      sendAt: 8,
+      sound: 0,
+      badge: true,
+      text: false,
+      muted: sources
+        .slice(0, 3)
+        .map((name, i) => ({ name, until: i === 1 ? 0 : Date.now() + [36, 0, 24][i] * 3600000 })),
+    };
+    let saved = structuredClone(p),
+      until = 0,
+      timeout,
+      audio;
+    const fmt = (time) =>
+      new Date(time).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    function pause(i) {
+      const now = new Date(),
+        end = new Date();
+      if (i === 0) end.setTime(+now + 3600000);
+      else {
+        end.setHours(i === 1 ? 17 : 8, 0, 0, 0);
+        if (i === 2 || end <= now) end.setDate(end.getDate() + 1);
+      }
+      until = +end;
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        until = 0;
+        if (root.isConnected) draw();
+      }, until - Date.now());
+      draw();
+    }
+    function play(i) {
+      if (i === 3) return;
+      audio ??= new AudioContext();
+      audio.resume();
+      const osc = audio.createOscillator(),
+        gain = audio.createGain(),
+        t = audio.currentTime;
+      osc.frequency.value = [880, 510, 180][i];
+      osc.frequency.exponentialRampToValueAtTime([1320, 220, 95][i], t + 0.1);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + [0.6, 0.16, 0.22][i]);
+      osc.connect(gain).connect(audio.destination);
+      osc.start();
+      osc.stop(t + 0.65);
+    }
+    const options = (items, active, fn) =>
+      row(
+        ...items.map((item, i) =>
+          b(
+            item,
+            () => {
+              fn(i);
+              draw();
+            },
+            active === i ? 'active' : '',
+          ),
+        ),
+      );
+    const choose = (i) => {
+      p.preset = i;
+      p.rules = recommended.map((v, j) =>
+        j === 10 || i === 0 ? 15 : i === 1 ? v : i === 2 ? (j >= 5 && j <= 7 ? v : 0) : j === 8 ? 3 : 0,
+      );
+    };
+    const switcher = (name, label, hint = '', value = p[name], disabled = false) =>
+      '<label class="personalToggle"><input type="checkbox" role="switch" name="' +
+      name +
+      '" aria-label="' +
+      label +
+      '" ' +
+      (disabled ? 'disabled ' : '') +
+      (value ? 'checked' : '') +
+      '><span>' +
+      (hint ? label + sm(hint) : '') +
+      '</span></label>';
+    const dropdown = (name, label, opts = hours, value = p[name]) =>
+      '<label>' +
+      label +
+      select(name, opts, value).replace('aria-label="' + opts[0] + '"', 'aria-label="' + label + '"') +
+      '</label>';
+    const muted = () => p.muted.filter((m) => !m.until || m.until > Date.now());
+    const addMute = () => {
+      const name = $('[name=muteName]').value.trim(),
+        duration = +$('[name=duration]').value;
+      if (!name || muted().some((m) => m.name.toLowerCase() === name.toLowerCase()))
+        return done('Escolha outro projeto, conversa ou equipe');
+      p.muted = [...muted(), { name, until: duration === 2 ? 0 : Date.now() + [1, 7][duration] * 86400000 }];
+      done('Silenciado');
+    };
+    root.onkeydown = (e) => {
+      if (e.target.name === 'muteName' && e.key === 'Enter') {
+        e.preventDefault();
+        addMute();
+      }
+    };
+    root.onchange = ({ target: t }) => {
+      const k = t.name;
+      if (k.startsWith('channel')) p.channels[+k.slice(7)] = t.checked;
+      else if (k.startsWith('rule')) {
+        const [i, j] = k.slice(4).split('-').map(Number);
+        p.rules[i] ^= 1 << j;
+        p.preset = -1;
+      } else if (Object.hasOwn(p, k)) p[k] = t.type === 'checkbox' ? t.checked : +t.value;
+      else return;
+      draw();
+      root
+        .querySelector('[name="' + k + '"]' + (k === 'sound' ? ':checked' : ''))
+        ?.focus({ preventScroll: true });
+    };
+    const panel = (id, title, body, c = '') => card(id, title, body, 12, 'securityCard ' + c);
+    const line = (pic, title, hint, action = '') =>
+      '<div class="accountLine">' + pic + grow(title + sm(hint)) + action + '</div>';
+    const disc = (k) => '<span class="disc">' + icon(k) + '</span>';
+    return () => {
+      const paused = until > Date.now();
+      const quiet = (h) => (p.start > p.end ? h >= p.start || h < p.end : h >= p.start && h < p.end);
+      const focus = panel(
+        'foco',
+        'Agora',
+        '<div class="focusTop">' +
+          disc('bell') +
+          grow(
+            '<h3>Agora</h3><div>' +
+              (paused ? 'Foco até ' + fmt(until) : 'Notificações ativadas') +
+              '</div>' +
+              sm('Cerca de 57 por dia · maior volume às 09:00 e às 15:00'),
+          ) +
+          (paused
+            ? b('Retomar notificações', () => {
+                clearTimeout(timeout);
+                until = 0;
+                draw();
+              })
+            : row(...L('Foco por 1 hora|Até 17:00|Até amanhã').map((s, i) => b(s, () => pause(i))))) +
+          '</div><div class="hourChart">' +
+          [0, 0, 0, 0, 0, 0, 1, 2, 5, 9, 7, 6, 4, 5, 8, 9, 7, 6, 4, 2, 1, 1, 0, 0]
+            .map(
+              (v, i) =>
+                '<div><i title="' +
+                hours[i] +
+                '" class="' +
+                (quiet(i) ? 'quiet' : '') +
+                '" style="height:' +
+                v * 9 +
+                'px"></i>' +
+                (i % 3 === 0 ? sm(hours[i].slice(0, 2)) : '') +
+                '</div>',
+            )
+            .join('') +
+          '</div>' +
+          sm('Picos às 09:00 e às 15:00 · as barras violetas indicam o horário de silêncio.'),
+        'focusNow',
+      );
+      const channelCard = panel(
+        'canais',
+        'Canais' + sm('Onde você recebe notificações'),
+        channels
+          .map((name, i) =>
+            line(
+              disc(['bell', 'envelope', 'mobile', 'screen'][i]),
+              name,
+              [
+                'Sino na barra superior · sempre disponível',
+                'olivia@avava.studio',
+                'iPhone 15 · aplicativo Avava',
+                p.channels[3] ? 'Navegador · permissão simulada' : 'Navegador · requer permissão',
+              ][i],
+              b(
+                'Enviar teste',
+                () => {
+                  if (p.channels[i]) play(p.sound);
+                  done(p.channels[i] ? 'Teste simulado · ' + name : 'Ative o canal ' + name);
+                },
+                '',
+                'Enviar teste · ' + name,
+              ) + switcher('channel' + i, name, '', p.channels[i], !i),
+            ),
+          )
+          .join(''),
+      );
+      const rules = panel(
+        'regras',
+        'O que receber e onde' + sm('Escolha um perfil e ajuste cada evento.'),
+        '<div class="activityTabs">' +
+          options(presets, p.preset, choose) +
+          '</div><div class="noticeScroll"><table><thead><tr><th>Evento</th>' +
+          channels.map((c) => '<th>' + c + '</th>').join('') +
+          '</tr></thead><tbody>' +
+          events
+            .map(
+              (event, i) =>
+                (groups[i]
+                  ? '<tr class="groupTitle"><th colspan="5">' +
+                    groups[i] +
+                    (i === 10 ? ' · sempre ativo' : '') +
+                    '</th></tr>'
+                  : '') +
+                '<tr><td>' +
+                event +
+                '</td>' +
+                channels
+                  .map(
+                    (c, j) =>
+                      '<td><input type="checkbox" aria-label="' +
+                      event +
+                      ' · ' +
+                      c +
+                      '" name="rule' +
+                      i +
+                      '-' +
+                      j +
+                      '" ' +
+                      (p.rules[i] & (1 << j) ? 'checked ' : '') +
+                      (!p.channels[j] || i === 10 ? 'disabled' : '') +
+                      '></td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('') +
+          '</tbody></table></div>',
+      );
+      const mute = panel(
+        'silenciar',
+        'Silenciados' + sm(muted().length + ' itens · efeito imediato'),
+        muted()
+          .map((m) =>
+            line(
+              '<span class="disc">' +
+                E(
+                  m.name.startsWith('#')
+                    ? '#'
+                    : m.name
+                        .split(' ')
+                        .filter((x) => x !== '—')
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join('')
+                        .toUpperCase(),
+                ) +
+                '</span>',
+              E(m.name),
+              m.until ? 'Até ' + fmt(m.until) : 'Até reativar',
+              b(
+                'Reativar',
+                () => {
+                  p.muted = p.muted.filter((x) => x !== m);
+                  draw();
+                },
+                '',
+                'Reativar ' + m.name,
+              ),
+            ),
+          )
+          .join('') +
+          '<div class="muteRow">' +
+          field(
+            'muteName',
+            'Silenciar projeto, conversa ou equipe',
+            '',
+            'text',
+            'placeholder="Comece a digitar…" list="muteChoices" maxlength="80"',
+          ) +
+          '<datalist id="muteChoices">' +
+          sources.map((s) => '<option value="' + s + '"></option>').join('') +
+          '</datalist>' +
+          dropdown('duration', 'Por', durations, 0) +
+          b('Silenciar', addMute) +
+          '</div>',
+      );
+      const schedule = panel(
+        'agenda',
+        'Horário de foco' +
+          sm(
+            'Dias úteis · ' +
+              hours[p.start] +
+              '–' +
+              hours[p.end] +
+              (p.weekend ? ' · fim de semana em silêncio' : ''),
+          ),
+        '<div class="personalGrid">' +
+          dropdown('start', 'Dias úteis, das') +
+          dropdown('end', 'Até') +
+          '</div>' +
+          switcher('weekend', 'Silenciar no fim de semana', 'Sábado e domingo, o dia inteiro.') +
+          switcher('clients', 'Permitir menções de clientes', 'Mensagens de clientes chegam durante o foco.'),
+      );
+      const digest = panel(
+        'resumo',
+        'Resumo por e-mail' + sm('Um resumo no lugar de vários e-mails.'),
+        '<div class="digestBar">' +
+          options(['Desligado', 'Diário', 'Semanal'], p.digest, (i) => (p.digest = i)) +
+          '</div>' +
+          (p.digest
+            ? dropdown('sendAt', 'Enviar às') +
+              '<div class="digestSample">' +
+              (!p.channels[1]
+                ? 'E-mail desativado'
+                : p.digest === 1
+                  ? 'Seu dia na Avava · 12 atualizações'
+                  : 'Sua semana na Avava · 12 atualizações') +
+              sm('olivia@avava.studio · ' + hours[p.sendAt]) +
+              '<p>5 mensagens · 3 atualizações de projetos · 4 reuniões · lançamento da Kaya em 21 out.</p></div>'
+            : sm('Resumo desativado')),
+      );
+      const sound = panel(
+        'som',
+        'Sons e indicadores' + sm('Como você percebe uma notificação.'),
+        L('Toque|Estalo|Batida suave|Sem som')
+          .map(
+            (s, i) =>
+              '<div class="accountLine"><label class="grow"><input type="radio" name="sound" value="' +
+              i +
+              '" ' +
+              (p.sound === i ? 'checked' : '') +
+              '> ' +
+              s +
+              '</label>' +
+              (i < 3 ? b('▷', () => play(i), 'round', 'Ouvir ' + s) : '') +
+              '</div>',
+          )
+          .join('') +
+          switcher('badge', 'Indicador no ícone do aplicativo', 'Mostra a quantidade de itens não lidos.') +
+          switcher(
+            'text',
+            'Exibir o texto no push',
+            p.text ? 'Lena · Podemos ver as fotos?' : 'Nova mensagem de Lena · texto oculto.',
+          ),
+      );
+      const preview = panel(
+        'previa',
+        'Prévia da caixa de entrada' + sm('O que chegaria com estas configurações.'),
+        [
+          [
+            7,
+            face(5),
+            'Lena (Nordic Thread) · Podemos ver as quatro fotos extras hoje?',
+            'Há 2 min',
+            'Nordic Thread',
+          ],
+          [6, face(3), 'Alex mencionou você em #kaya-website', 'Há 18 min', '#kaya-website'],
+          [1, disc('grid'), 'Fjord — Lookbook de parkas em revisão', 'Há 1 h', sources[0]],
+          [4, disc('calendar'), 'Revisão de portfólio começa em 10 minutos', 'Há 2 h', sources[5]],
+          [5, face(4), 'Ana · A segunda versão está pronta', 'Há 3 h', 'Ana'],
+          [9, disc('card'), 'Restam 2 vagas no plano Studio', 'Ontem', 'Studio'],
+        ]
+          .map(([i, img, title, time, source]) => {
+            const off =
+              muted().some((m) => m.name.toLowerCase() === source.toLowerCase()) ||
+              (paused && !(i === 7 && p.clients));
+            const enabled = channels.filter((c, j) => p.channels[j] && p.rules[i] & (1 << j));
+            return line(
+              img,
+              title,
+              time + ' · ' + (off || !enabled.length ? 'Silenciado' : enabled.join(', ')),
+            );
+          })
+          .join(''),
+      );
+      const footer = panel(
+        'rodape',
+        'Alterações',
+        row(
+          '<span class="saveStatus">' +
+            (JSON.stringify(p) === JSON.stringify(saved)
+              ? 'Todas as alterações salvas'
+              : 'Alterações não salvas') +
+            ' · foco e silêncio têm efeito imediato</span>',
+          b('Descartar', () => {
+            p = structuredClone(saved);
+            done('Alterações descartadas');
+          }),
+          b(
+            'Salvar alterações',
+            () => {
+              saved = structuredClone(p);
+              done('Preferências salvas');
+            },
+            'active',
+          ),
+        ),
+        'wide personalFooter',
+      );
+      return (
+        personalHeader(3, 'Notificações', 'Olivia Lane', 'olivia@avava.studio') +
+        (only
+          ? focus + channelCard + rules + mute + schedule + digest + sound + preview
+          : '<div class="fieldsStack">' +
+            focus +
+            channelCard +
+            rules +
+            mute +
+            '</div><div class="summaryStack">' +
+            schedule +
+            digest +
+            sound +
+            preview +
+            '</div>') +
+        footer
+      );
+    };
+  }
   function personalSecurity() {
     let changed = false,
       two = false,
@@ -7265,61 +7701,65 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 44
-        ? renderAccount()
-        : view === 43
-          ? renderSecurity()
-          : view === 42
-            ? renderPersonal()
-            : view >= 32 && view <= 40
-              ? renderAccount()
-              : view === 31
-                ? renderUsers()
-                : view === 29
-                  ? renderForm()
-                  : view === 28
-                    ? renderClients()
-                    : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 45
+        ? renderNotifications()
+        : view === 44
+          ? renderAccount()
+          : view === 43
+            ? renderSecurity()
+            : view === 42
+              ? renderPersonal()
+              : view >= 32 && view <= 40
+                ? renderAccount()
+                : view === 31
+                  ? renderUsers()
+                  : view === 29
+                    ? renderForm()
+                    : view === 28
+                      ? renderClients()
+                      : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 44
-        ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
-        : view === 43
-          ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-          : view === 42
-            ? ' clientForm account personal' + (only ? ' isolated' : '')
-            : view >= 32 && view <= 40
-              ? ' clientForm account' +
-                (view >= 37
-                  ? ' security publicProfile' +
-                    (view === 40
-                      ? ' crewPage networkPage'
-                      : view === 39
-                        ? ' crewPage projectPage'
-                        : view === 38
-                          ? ' crewPage'
-                          : '')
-                  : view === 36
-                    ? ' security connections'
-                    : view === 35
-                      ? ' security notices'
-                      : view === 34
-                        ? ' security billing'
-                        : view === 33
-                          ? ' security'
-                          : '') +
-                (only ? ' isolated' : '')
-              : view === 31
-                ? ' clientList members'
-                : view === 29
-                  ? ' clientForm' + (only ? ' isolated' : '')
-                  : view === 28
-                    ? ' clientList'
-                    : [20, 21, 22, 23, 24, 25].includes(view)
-                      ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                          view - 20
-                        ] + (only ? ' isolated' : '')
-                      : '') +
+      (view === 45
+        ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+        : view === 44
+          ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
+          : view === 43
+            ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+            : view === 42
+              ? ' clientForm account personal' + (only ? ' isolated' : '')
+              : view >= 32 && view <= 40
+                ? ' clientForm account' +
+                  (view >= 37
+                    ? ' security publicProfile' +
+                      (view === 40
+                        ? ' crewPage networkPage'
+                        : view === 39
+                          ? ' crewPage projectPage'
+                          : view === 38
+                            ? ' crewPage'
+                            : '')
+                    : view === 36
+                      ? ' security connections'
+                      : view === 35
+                        ? ' security notices'
+                        : view === 34
+                          ? ' security billing'
+                          : view === 33
+                            ? ' security'
+                            : '') +
+                  (only ? ' isolated' : '')
+                : view === 31
+                  ? ' clientList members'
+                  : view === 29
+                    ? ' clientForm' + (only ? ' isolated' : '')
+                    : view === 28
+                      ? ' clientList'
+                      : [20, 21, 22, 23, 24, 25].includes(view)
+                        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                            view - 20
+                          ] + (only ? ' isolated' : '')
+                        : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -7413,6 +7853,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderNotifications = view === 45 ? personalNotifications() : null;
   const renderSecurity = view === 43 ? personalSecurity() : null;
   const renderPersonal = view === 42 ? personalAccount() : null;
   const renderAccount = view === 44 || (view >= 32 && view <= 40) ? account() : null;

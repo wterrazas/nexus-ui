@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Notificações pessoais usa AV-M045. Preservar nove componentes, avisos obrigatórios e testes locais. A tela administrativa de Alex permanece em AV-M035.
+
 Cobrança e planos pessoais usa AV-M044. Preservar os nove componentes, o histórico de 12 meses, a comparação independente do ciclo contratado e os cartões fictícios. A administração de Alex permanece em AV-M034.
 
 Segurança da conta pessoal usa AV-M043. Manter oito componentes e dados fictícios. A tela de administração da segurança de Alex permanece separada.

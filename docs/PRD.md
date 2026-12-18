@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.96 |
+| Versão do documento | 1.97 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Notificações pessoais
+
+Olivia pode pausar alertas, configurar horários de foco, escolher canais por evento e conferir na prévia quais mensagens receberia. A matriz mantém os alertas de segurança obrigatórios. A página inclui resumo por e-mail, amostras de som, indicadores e silenciamento temporário.
 
 ## Cobrança e planos da conta pessoal
 

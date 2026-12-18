@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.114 |
+| Versão do documento | 1.115 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Notificações pessoais
+
+AV-M045 usa personalNotifications() em /catalogo/paginas/area-pessoal/notificacoes. A matriz combina quatro canais com regras por evento. A prévia considera canais disponíveis, pausa e silenciamentos. O protótipo conserva preferências em memória, reproduz sons via Web Audio e simula testes sem solicitar permissões ou enviar mensagens externas.
 
 ## Cobrança e planos pessoais
 
