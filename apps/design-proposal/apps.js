@@ -232,6 +232,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    mobile: 'M6 2h12v20H6ZM6 5h12M6 19h12',
     shield: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6Z M8 11l3 3 5-5',
     key: 'M9 12a7 7 0 1 1 3 3l-7 7H2v-4Z',
     screen: 'M4 4h16v13H4zM2 20h20',
@@ -2584,7 +2585,14 @@ export function applications(root, view, only = '', files = [], decorate) {
       data = structuredClone(saved),
       suspended = false,
       deleted = false;
-    const link = (slug, t) => '<a href="/catalogo/paginas/usuarios/' + slug + '">' + t + '</a>';
+    const link = (slug, t) =>
+      '<a ' +
+      (slug === (view === 33 ? 'seguranca' : 'conta') ? 'aria-current="page" ' : '') +
+      'href="/catalogo/paginas/usuarios/' +
+      slug +
+      '">' +
+      t +
+      '</a>';
     const back = link('lista', '← Todos os usuários');
     const line = (main, detail, action = '') =>
       '<div class="accountLine">' + grow(main + sm(detail)) + action + '</div>';
@@ -2634,6 +2642,304 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    function securityPanel() {
+      const devices = L('Chrome · macOS|Safari · iPhone 15|Firefox · Windows');
+      const places = L('Berlim, DE|Berlim, DE|Lisboa, PT');
+      const log = L(
+        'Hoje 09:12|Hoje 07:58|1 nov. 22:41|1 nov. 22:39|1 nov. 22:38|31 out. 08:31|29 out. 14:20|27 out. 10:43',
+      ).map((time, i) => ({
+        time,
+        device: [0, 1, 2, 2, 2, 1, 0, 1][i],
+        error: i === 3 ? 'Código 2FA incorreto' : i === 4 ? 'Senha incorreta' : '',
+      }));
+      const policy = { force: false, require2fa: true, network: false, timeout: 1 };
+      let baseline = JSON.stringify(policy),
+        sessions = [0, 1, 2],
+        enabled = true,
+        codes = 8,
+        requested = false,
+        sent = false;
+      const status = () =>
+        baseline === JSON.stringify(policy) ? 'Todas as alterações salvas' : 'Alterações não salvas';
+      root.oninput = (e) => {
+        const el = e.target;
+        if (!Object.hasOwn(policy, el.name)) return;
+        policy[el.name] = el.checked;
+        const output = $('.saveStatus');
+        if (output) output.textContent = status();
+      };
+      const toggle = (key, title, detail) =>
+        '<label class="securitySwitch"><input type="checkbox" role="switch" name="' +
+        key +
+        '" ' +
+        (policy[key] ? 'checked' : '') +
+        '>' +
+        grow(title + sm(detail)) +
+        '</label>';
+      const tag = (text, c = '') => '<span class="secBadge ' + c + '">' + text + '</span>';
+      const item = (k, t, d, a) =>
+        '<div class="accountLine"><span class="disc">' + icon(k) + '</span>' + grow(t + sm(d)) + a + '</div>';
+      const title = (t, d, a = '') => '<span class="secAction">' + a + '</span>' + t + sm(d);
+      const panel = (id, t, html) => card(id, t, html, 12, 'securityCard');
+      return () => {
+        const unusual = sessions.includes(2),
+          score = 1 + Number(!unusual) + Number(enabled) + Number(codes > 0);
+        const password = panel(
+          'senha',
+          title(
+            'Senha',
+            'Como e quando esta pessoa usa a senha para entrar',
+            sent
+              ? tag('Envio simulado', 'complete')
+              : b(icon('send') + 'Enviar link de redefinição', () =>
+                  confirm('Simular envio do link de redefinição', () => (sent = true)),
+                ),
+          ),
+          '<div class="passwordInfo">' +
+            [
+              ['Última alteração', 'Há 15 dias', '19 out. 2026 · por Alex'],
+              ['Validade', 'Mais 75 dias', 'A cada 90 dias'],
+              ['Força', 'Forte', '16 caracteres'],
+            ]
+              .map(([k, v, d]) => '<div>' + sm(k) + v + sm(d) + '</div>')
+              .join('') +
+            '</div><h3>Política do estúdio</h3><div class="policyList">' +
+            L(
+              '12 caracteres ou mais|Troca a cada 90 dias|Sem repetir as últimas 5 senhas|Fora das listas de vazamentos',
+            )
+              .map((t) => '<div>' + icon('check') + t + '</div>')
+              .join('') +
+            '</div>' +
+            toggle(
+              'force',
+              'Exigir troca de senha no próximo acesso',
+              'Caso contrário, a senha atual permanece válida até expirar.',
+            ),
+        );
+        const two = panel(
+          'dois-fatores',
+          title(
+            'Autenticação de dois fatores',
+            'Uma segunda etapa após a senha',
+            tag(enabled ? 'Ativa' : 'Inativa', enabled ? 'complete' : 'attention'),
+          ),
+          item(
+            'mobile',
+            'Aplicativo autenticador',
+            enabled ? 'Adicionado em mar. 2024 · 1Password' : 'Configuração pendente',
+            enabled
+              ? tag('Principal', 'primary')
+              : b('Simular configuração', () => {
+                  enabled = true;
+                  codes = 10;
+                  draw();
+                }),
+          ) +
+            item(
+              'comment',
+              'Mensagem de texto',
+              enabled ? '+49 ··· ··18 40' : 'Não configurada',
+              enabled ? tag('Reserva') : '',
+            ) +
+            item(
+              'key',
+              'Chave de segurança',
+              requested ? 'Solicitação simulada' : 'Não adicionada',
+              requested
+                ? tag('Solicitada')
+                : b('Solicitar', () => confirm('Simular solicitação da chave', () => (requested = true))),
+            ) +
+            '<div class="secActions">' +
+            grow('Códigos de recuperação · ' + strong(codes + ' de 10 disponíveis')) +
+            (enabled
+              ? b('↻ Gerar novos', () =>
+                  confirm('Substituir os códigos de recuperação', () => (codes = 10)),
+                ) +
+                b(
+                  'Redefinir 2FA',
+                  () =>
+                    confirm('Redefinir 2FA', () => {
+                      enabled = false;
+                      codes = 0;
+                      requested = false;
+                    }),
+                  'warn',
+                )
+              : '') +
+            '</div>' +
+            toggle(
+              'require2fa',
+              'Exigir 2FA para este usuário',
+              'O acesso fica bloqueado até a configuração do 2FA.',
+            ),
+        );
+        const active = panel(
+          'sessoes',
+          title(
+            'Sessões ativas',
+            sessions.length +
+              (sessions.length === 1 ? ' dispositivo conectado' : ' dispositivos conectados') +
+              (unusual ? ' · 1 requer atenção' : ''),
+            sessions.length
+              ? b('Encerrar todas', () => confirm('Encerrar todas as sessões', () => (sessions = [])), 'warn')
+              : '',
+          ),
+          sessions
+            .map((i) =>
+              item(
+                ['screen', 'mobile', 'alert'][i],
+                devices[i] + (i === 2 ? ' ' + tag('Local incomum', 'attention') : ''),
+                places[i] + ' · ' + L('192.0.2.10 · Agora|192.0.2.44 · Há 3 h|198.51.100.7 · Há 2 dias')[i],
+                i === 0
+                  ? tag('Este dispositivo', 'complete')
+                  : b(
+                      'Encerrar',
+                      () =>
+                        confirm(
+                          'Encerrar sessão em ' + devices[i],
+                          () => (sessions = sessions.filter((n) => n !== i)),
+                        ),
+                      '',
+                      'Encerrar ' + devices[i],
+                    ),
+              ),
+            )
+            .join('') || 'Nenhuma sessão ativa.',
+        );
+        const history = panel(
+          'historico',
+          'Histórico de acessos' + sm('Últimos 30 dias'),
+          '<div class="activityTabs">' +
+            tabs('failed', ['Todos', 'Falhas · 2']) +
+            '</div><div class="accessLog"><table aria-label="Histórico de acessos"><thead><tr>' +
+            L('Quando|Dispositivo|Local|Método|Resultado')
+              .map((t) => '<th>' + t + '</th>')
+              .join('') +
+            '</tr></thead><tbody>' +
+            log
+              .filter((e) => !state.failed || e.error)
+              .map(
+                (e) =>
+                  '<tr><td>' +
+                  [
+                    e.time,
+                    devices[e.device],
+                    places[e.device],
+                    e.error === 'Senha incorreta' ? 'Senha' : 'Senha + 2FA',
+                    e.error ? tag('Falha', 'failed') + ' ' + e.error : tag('Sucesso', 'complete'),
+                  ].join('</td><td>') +
+                  '</td></tr>',
+              )
+              .join('') +
+            '</tbody></table></div>',
+        );
+        const rules = panel(
+          'regras',
+          'Regras de acesso' + sm('Onde e por quanto tempo a sessão pode permanecer ativa'),
+          toggle(
+            'network',
+            'Apenas redes do estúdio',
+            'Bloquear acessos fora do escritório e da VPN do estúdio.',
+          ) +
+            sm('Encerrar por inatividade · todos os dispositivos') +
+            '<div class="choices">' +
+            L('8 horas|24 horas|7 dias|30 dias')
+              .map((t, i) =>
+                b(
+                  t,
+                  () => {
+                    policy.timeout = i;
+                    draw();
+                  },
+                  policy.timeout === i ? 'chosen' : '',
+                ),
+              )
+              .join('') +
+            '</div>',
+        );
+        const meter = card(
+          'pontuacao',
+          '<span class="scoreRing" style="--score:' +
+            score * 25 +
+            '%"><b>' +
+            score +
+            '/4</b></span>' +
+            sm('Pontuação de segurança') +
+            ['', 'Baixa', 'Regular', 'Boa', 'Excelente'][score] +
+            sm(
+              score === 4
+                ? 'Sem pendências'
+                : score === 3
+                  ? '1 ajuste necessário'
+                  : 4 - score + ' ajustes necessários',
+            ),
+          [
+            ['Dois fatores', enabled ? 'Aplicativo autenticador' : 'Configuração pendente', enabled],
+            ['Senha atualizada', 'Alterada há 15 dias', true],
+            ['Dispositivos conhecidos', unusual ? '1 sessão incomum' : 'Nenhuma sessão incomum', !unusual],
+            ['Códigos de recuperação', codes + ' de 10 disponíveis', codes > 0],
+          ]
+            .map(
+              ([t, d, ok]) =>
+                '<div class="accountLine">' + icon(ok ? 'check' : 'alert') + grow(t + sm(d)) + '</div>',
+            )
+            .join(''),
+          12,
+          'securityScore',
+        );
+        const overview = panel(
+          'visao-geral',
+          'Visão geral',
+          [
+            ['Último acesso', 'Hoje 09:12'],
+            ['Dois fatores', enabled ? 'Ativos' : 'Inativos'],
+            ['Sessões ativas', sessions.length],
+            ['Idade da senha', '15 dias'],
+            ['Falhas · 30 dias', 2],
+          ]
+            .map(([t, v]) => '<div class="accountLine">' + grow(t) + v + '</div>')
+            .join('') +
+            '<div class="tools">' +
+            link('conta', 'Abrir conta') +
+            b('Mensagem', message) +
+            '</div>',
+        );
+        const footer = card(
+          'rodape',
+          'Salvar segurança',
+          '<div class="saveStatus" role="status">' +
+            status() +
+            '</div><div class="tools">' +
+            back +
+            b(
+              icon('check') + 'Salvar alterações',
+              () => {
+                baseline = JSON.stringify(policy);
+                done('Regras salvas nesta demonstração');
+              },
+              'active',
+            ) +
+            '</div>',
+          12,
+          'wide accountSave',
+        );
+        return (
+          '<div class="fieldsStack">' +
+          password +
+          two +
+          active +
+          history +
+          rules +
+          '</div><div class="summaryStack">' +
+          meter +
+          overview +
+          '</div>' +
+          footer
+        );
+      };
+    }
+    const security = view === 33 ? securityPanel() : null;
+
     function summary() {
       const contact = (k, t, d) =>
         '<div class="accountLine"><span class="disc">' + icon(k) + '</span>' + grow(t + sm(d)) + '</div>';
@@ -2765,6 +3071,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') +
           '</nav>';
+      if (security) return top + identity + nav + security();
       const profile = card(
         'perfil',
         heading(1, 'Perfil', 'Como esta pessoa aparece no estúdio'),
@@ -3512,20 +3819,19 @@ export function applications(root, view, only = '', files = [], decorate) {
     const gridTop = $('.register .products')?.scrollTop || 0,
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
-    const body =
-      view === 32
-        ? renderAccount()
-        : view === 31
-          ? renderUsers()
-          : view === 29
-            ? renderForm()
-            : view === 28
-              ? renderClients()
-              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+    const body = [32, 33].includes(view)
+      ? renderAccount()
+      : view === 31
+        ? renderUsers()
+        : view === 29
+          ? renderForm()
+          : view === 28
+            ? renderClients()
+            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 32
-        ? ' clientForm account' + (only ? ' isolated' : '')
+      ([32, 33].includes(view)
+        ? ' clientForm account' + (view === 33 ? ' security' : '') + (only ? ' isolated' : '')
         : view === 31
           ? ' clientList members'
           : view === 29
@@ -3629,7 +3935,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = view === 32 ? account() : null;
+  const renderAccount = [32, 33].includes(view) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

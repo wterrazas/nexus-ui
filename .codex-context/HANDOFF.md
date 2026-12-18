@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Segurança usa AV-M033. Preservar a navegação com Conta, os nove componentes e as simulações locais sem serviços de autenticação.
+
 Usuários > Conta usa AV-M032. Manter o vínculo com Alex na lista, os sete componentes e as ações locais de demonstração.
 
 Usuários > Lista usa AV-M031. Ao alterar a tabela compartilhada, validar também Cadastros > Lista de dados.

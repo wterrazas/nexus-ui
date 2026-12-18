@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.103 |
+| Versão do documento | 1.104 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Segurança do usuário
+
+AV-M033 em `/catalogo/paginas/usuarios/seguranca` compartilha o cabeçalho e a navegação de Conta. O painel mantém regras e sessões em memória, usa endereços IP reservados para documentação e calcula a pontuação a partir de quatro verificações. Nenhuma credencial é gerada ou enviada.
 
 ## Conta do usuário
 

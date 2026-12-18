@@ -293,6 +293,33 @@ try {
   await click('Desfazer');
   await expect(p.locator('.account h1')).toHaveText('Alex Teste');
 
+  await p.locator('.account nav').getByText('Segurança').click();
+  await expect(p.locator('.security section')).toHaveCount(9);
+  const score = p.locator('.scoreRing');
+  await expect(score).toHaveText('3/4');
+  await p.locator('[name=network]').check();
+  await click('7 dias');
+  await click('Falhas · 2');
+  await expect(p.locator('.accessLog tbody tr')).toHaveCount(2);
+  await click('Encerrar Firefox · Windows');
+  await click('Confirmar');
+  await expect(score).toHaveText('4/4');
+  await click('Redefinir 2FA');
+  await click('Confirmar');
+  await expect(score).toHaveText('2/4');
+  await click('Simular configuração');
+  await expect(score).toHaveText('4/4');
+  await expect(p.locator('[name=network]')).toBeChecked();
+  await expect(p.locator('.choices .chosen')).toHaveText('7 dias');
+  await expect(p.locator('.saveStatus')).toHaveText('Alterações não salvas');
+  await click('Salvar alterações');
+  await expect(p.locator('.saveStatus')).toHaveText('Todas as alterações salvas');
+  await click('Encerrar todas');
+  await click('Confirmar');
+  await expect(p.locator('#exemplo-sessoes')).toContainText('Nenhuma sessão ativa');
+  await click('Enviar link de redefinição');
+  await click('Confirmar');
+  await expect(p.locator('#exemplo-senha')).toContainText('Envio simulado');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

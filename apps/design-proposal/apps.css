@@ -3535,7 +3535,7 @@
     color: var(--soft);
     text-decoration: none;
   }
-  & nav a:first-child,
+  & nav a[aria-current],
   & nav a:hover {
     border-bottom: 2px solid #91ddeb;
     color: var(--ink);
@@ -3745,6 +3745,240 @@
     }
     & header .grow {
       flex-basis: 60%;
+    }
+  }
+}
+.studio.apps .clientForm.account.security {
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .summaryStack {
+    align-self: start;
+  }
+  & .securityCard,
+  & .securityScore {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  & .securityCard button {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  & .secAction {
+    float: inline-end;
+    margin: 6px 0 8px 8px;
+  }
+  & .passwordInfo,
+  & .policyList {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  & .passwordInfo {
+    font-size: 22px;
+    line-height: 1.65;
+  }
+  & .passwordInfo small {
+    font-size: 13px;
+  }
+  & .passwordInfo div:last-child small:last-child,
+  & .policyList svg {
+    color: color-mix(in srgb, #25b672 75%, var(--ink));
+  }
+  & .policyList {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 10px;
+  }
+  & .policyList svg {
+    border: 1px solid;
+    border-radius: 50%;
+    margin-inline-end: 9px;
+  }
+  & .securitySwitch {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 24px;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  & .securitySwitch small {
+    margin-top: 6px;
+  }
+  & .securitySwitch input[type='checkbox'] {
+    appearance: none;
+    width: 30px;
+    flex: none;
+    height: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--soft);
+    padding: 2px;
+    margin: 4px 0;
+    cursor: pointer;
+  }
+  & .securitySwitch input:before {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--soft);
+  }
+  & .securitySwitch input:checked {
+    background: #94ddeb;
+    border-color: #94ddeb;
+  }
+  & .securitySwitch input:checked:before {
+    margin-inline-start: auto;
+    background: #131c28;
+  }
+  & .secBadge {
+    font-size: 11px;
+    display: inline-block;
+    background-color: var(--wash);
+    border-radius: 14px;
+    padding: 2px 7px;
+    vertical-align: middle;
+  }
+  & .secBadge.complete {
+    background: #53d6932b;
+  }
+  & .primary {
+    background: #95dcea38;
+    color: color-mix(in srgb, #208fa4 75%, var(--ink));
+  }
+  & .attention {
+    background: #ffb45335;
+    color: color-mix(in srgb, #e58e11 70%, var(--ink));
+  }
+  & .failed {
+    background: #fd89672b;
+    color: #e45936;
+  }
+  & .secActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  & .secActions .grow {
+    min-width: 150px;
+  }
+  & .accessLog {
+    overflow: auto;
+    max-height: 325px;
+    margin-inline: calc(-1 * var(--pad));
+  }
+  & .accessLog table {
+    min-width: 780px;
+  }
+  & .accessLog th {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--soft);
+    text-transform: uppercase;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    padding-block: 12px;
+  }
+  & .accessLog td {
+    height: 47px;
+  }
+  & .accessLog :is(td, th):first-child {
+    padding-inline-start: var(--pad);
+  }
+  & [data-key='historico'] {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  & [data-key='regras'] .securitySwitch {
+    margin-bottom: 24px;
+  }
+  & .securityScore {
+    background:
+      linear-gradient(160deg, transparent, var(--wash)), color-mix(in srgb, var(--card) 81%, #737e99);
+  }
+  & .securityScore h2 {
+    font-size: 22px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+  & .securityScore h2 small:first-of-type {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  & .scoreRing {
+    float: inline-start;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-block-start: 6px;
+    margin-inline-end: 16px;
+    border-radius: 50%;
+    background: conic-gradient(#94ddea var(--score), var(--edge) 0);
+  }
+  & .scoreRing b {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #19242d;
+    color: white;
+    width: 52px;
+    height: 52px;
+    font-size: 16px;
+  }
+  & [data-key='visao-geral'] .accountLine {
+    padding-block: 10px;
+  }
+  & [data-key='visao-geral'] .grow {
+    color: var(--soft);
+  }
+  & [data-key='visao-geral'] .tools {
+    margin-top: 14px;
+    display: flex;
+    width: 100%;
+  }
+  & [data-key='visao-geral'] .tools > * {
+    flex: 1;
+  }
+  & .accountLine button {
+    flex: none;
+  }
+}
+[data-bs-theme='light'] .studio.apps .account.security .securityScore {
+  background: linear-gradient(#e4e7ee, #ced3de);
+}
+@container (max-width:1040px) {
+  .studio.apps .clientForm.account.security {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:600px) {
+  .studio.apps .clientForm.account.security {
+    & .passwordInfo,
+    & .policyList {
+      grid-template-columns: 1fr;
+    }
+    & .secAction:not(:empty) {
+      float: none;
+      display: block;
+      margin: 0 0 10px;
+    }
+    & .choices {
+      flex-wrap: wrap;
+    }
+    & .choices button {
+      padding: 6px;
+      font-size: 12px;
+    }
+    & .accountLine .grow {
+      min-width: 125px;
     }
   }
 }
