@@ -227,6 +227,27 @@ try {
   );
   await expect(standalone.locator('tbody tr')).toHaveCount(10);
   await standalone.close();
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/cadastros/formulario');
+  await expect(p.locator('.clientForm section')).toHaveCount(9);
+  await fill('name', 'Cliente Teste');
+  await expect(p.locator('.liveCard')).toContainText('Cliente Teste');
+  await click('USD');
+  await click('Lead');
+  await fill('tag', 'VIP');
+  await p.locator('[name=tag]').press('Enter');
+  await expect(p.locator('.liveCard')).toContainText('VIP');
+  await click('Salvar rascunho');
+  await click('Cancelar');
+  await expect(p.locator('[name=name]')).toHaveValue('Nordic Thread');
+  await click('Restaurar rascunho');
+  await click('Adicionar contato');
+  await expect(p.locator('.progressCard')).toContainText('4 de 5');
+  await click('Remover contato 3');
+  await click('Salvar');
+  await expect(p.locator('#exemplo-historico')).toContainText('Registro atualizado');
+  await click('Excluir cliente');
+  await click('Excluir');
+  await click('Desfazer');
 
   expect(errors).toEqual([]);
 } finally {

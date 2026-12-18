@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.82 |
+| Versão do documento | 1.83 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Formulário de cadastro
+
+A edição de clientes reúne dados básicos, responsável, informações comerciais, contatos e notas. A prévia e o progresso acompanham as alterações. O exemplo permite restaurar rascunho e desfazer a exclusão durante a sessão da página.
 
 ## Lista de dados
 

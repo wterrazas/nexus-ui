@@ -263,6 +263,8 @@ export function applications(root, view, only = '', files = [], decorate) {
     calendar: 'M3 5h18v16H3zM3 9h18M7 3v4M17 3v4M8 14l3 3 5-5',
     eye: 'M1 12q11-16 22 0-11 16-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     comment: 'M4 17a9 9 0 1 1 4 3l-6 2z',
+    image: 'M2 3h20v18H2zM2 20l12-11 8 7M10 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+    check: 'M3 12l6 6L21 6',
     inbox: 'M3 4h18v16H3z M3 14h5l2 3h4l2-3h5',
     star: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z',
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6h6',
@@ -2057,6 +2059,409 @@ export function applications(root, view, only = '', files = [], decorate) {
       )
     );
   }
+  function registration() {
+    const keys = L('cadastro|equipe|comercial|contatos|notas|salvar|previa|completude|historico'),
+      labels = L(
+        'Dados básicos|Responsável|Comercial|Contatos|Notas|Salvar|Prévia ao vivo|Preenchimento|Histórico',
+      ),
+      descriptions = L(
+        'Nome, site e status|Quem cuida deste cliente|Receita e condições de pagamento|Pessoas com quem você trabalha|Informações para a equipe',
+      ),
+      owners = L('Olivia Lane|Alex Reyes|Jon Reyes|Sara Ortiz'),
+      portraits = [4, 3, 1, 2],
+      sectors = L('Moda|Tecnologia|Beleza|Hotelaria|Design|Alimentação|Ar livre'),
+      statuses = L('Ativo|Lead|Pausado|Perdido'),
+      currencies = L('EUR|USD|GBP'),
+      terms = L('À vista|15 dias|30 dias|60 dias|90 dias'),
+      history = [
+        ['Status alterado para Ativo', 1, 'há 2 dias'],
+        ['Lena Krüger adicionada', 0, '2 de out.'],
+        ['Registro criado', 0, '7 de mar.'],
+      ];
+    let saved = {
+        name: 'Nordic Thread',
+        site: 'nordicthread.com',
+        industry: 0,
+        status: 0,
+        owner: 1,
+        tags: ['Contrato mensal', 'Escandinávia'],
+        revenue: '86400',
+        currency: 0,
+        terms: 2,
+        primary: 0,
+        contacts: [
+          ['Lena Krüger', 'lena@nordicthread.com', 'Gerente de marca'],
+          ['Emil Haas', 'emil@nordicthread.com', 'Diretor de e-commerce'],
+        ],
+        notes: 'Campanha de primavera em revisão. Prefere ligações às terças-feiras.',
+      },
+      data = structuredClone(saved),
+      draft,
+      feedback = 'Todas as alterações salvas';
+    const dirty = () => {
+      feedback = 'Alterações não salvas';
+    };
+    const update = (fn) => () => {
+      fn();
+      dirty();
+      draw();
+    };
+    const parts = (i, body) =>
+      card(
+        keys[i],
+        (i < 5 ? '<span class="step">' + (i + 1) + '</span>' : '') +
+          labels[i] +
+          (i < 5 ? sm(descriptions[i] + (i === 3 ? ' · ' + data.contacts.length : '')) : ''),
+        body,
+      );
+    const choices = (key, items) =>
+      '<div class="choices">' +
+      items
+        .map((v, i) =>
+          b(
+            v,
+            update(() => (data[key] = i)),
+            data[key] === i ? 'chosen' : '',
+          ),
+        )
+        .join('') +
+      '</div>';
+    const prefixed = (key, title, prefix, attrs) =>
+      '<label>' +
+      title +
+      '<span class="prefix"><span>' +
+      prefix +
+      '</span><input name="' +
+      key +
+      '" value="' +
+      E(data[key]) +
+      '" ' +
+      attrs +
+      '></span></label>';
+    const initials = () =>
+      E(
+        data.name
+          .trim()
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((t) => t[0])
+          .join('')
+          .toUpperCase() || '—',
+      );
+    const logo = () => (data.logo ? '<img src="' + E(data.logo) + '" alt="Logotipo">' : initials());
+    const preview = () =>
+      row(
+        '<span class="monogram">' + logo() + '</span>',
+        grow('<strong>' + E(data.name) + '</strong>' + sm(E(data.site) + ' · ' + sectors[data.industry])),
+      ) +
+      row('<span class="badge">' + statuses[data.status] + '</span>', 'Responsável · ' + owners[data.owner]) +
+      '<div class="figures">' +
+      [
+        '3',
+        new Intl.NumberFormat('pt-BR', {
+          style: 'currency',
+          currency: currencies[data.currency],
+          notation: 'compact',
+          maximumFractionDigits: 1,
+          minimumFractionDigits: 0,
+        }).format(+data.revenue),
+        data.contacts.length,
+      ]
+        .map(
+          (val, i) =>
+            '<div><strong>' +
+            val +
+            '</strong>' +
+            sm(['projetos', 'receita no ano', 'contatos'][i]) +
+            '</div>',
+        )
+        .join('') +
+      '</div>' +
+      data.tags.map((t) => '<span class="badge">' + E(t) + '</span>').join('');
+    const progress = () => {
+      const complete = [
+        !!data.name.trim() && /^[^\s/]+\.[^\s/]+/.test(data.site),
+        data.owner >= 0,
+        data.revenue !== '' && +data.revenue >= 0,
+        data.contacts.length > 0 &&
+          data.contacts.every((c) => c.every((v) => v.trim()) && /^[^@\s]+@[^@\s]+$/.test(c[1])),
+        !!data.notes.trim(),
+      ];
+      const n = complete.filter(Boolean).length;
+      return (
+        sm(n + ' de 5 seções') +
+        '<div class="track"><i style="width:' +
+        20 * n +
+        '%"></i></div>' +
+        complete
+          .map((ok, i) =>
+            row(
+              grow(labels[i]),
+              '<span class="' +
+                (ok ? 'complete' : 'pending') +
+                '">' +
+                (ok ? 'Concluída' : 'Pendente') +
+                '</span>',
+            ),
+          )
+          .join('')
+      );
+    };
+    function refresh() {
+      for (const [selector, content] of [
+        ['.liveCard', preview()],
+        ['.progressCard', progress()],
+        ['.saveState', feedback],
+      ]) {
+        if ($(selector)) $(selector).innerHTML = content;
+      }
+      if ($('h1')) $('h1').textContent = data.name || 'Cliente';
+    }
+    function loadLogo(file) {
+      if (!file) return;
+      if (!['image/png', 'image/svg+xml'].includes(file.type)) return done('Escolha uma imagem PNG ou SVG.');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = update(() => (data.logo = reader.result));
+        img.onerror = () => done('Imagem inválida');
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function save() {
+      const invalid = $('input:invalid');
+      if (invalid) {
+        invalid.reportValidity();
+        return;
+      }
+      saved = structuredClone(data);
+      draft = null;
+      feedback = 'Todas as alterações salvas';
+      history.unshift(['Registro atualizado', 0, 'agora']);
+      draw();
+    }
+    root.oninput = (e) => {
+      const el = e.target;
+      if (el.name === 'logo' || el.name === 'tag') return;
+      if (el.dataset.person != null) data.contacts[el.dataset.person][el.dataset.col] = el.value;
+      else if (el.name)
+        data[el.name] =
+          el.type === 'radio' || el.tagName === 'SELECT'
+            ? +el.value
+            : el.name === 'site'
+              ? el.value.replace(/^https?:\/\//i, '')
+              : el.value;
+      if (el.name === 'site') el.value = data.site;
+      dirty();
+      refresh();
+    };
+    root.onchange = (e) => {
+      if (e.target.name === 'logo') loadLogo(e.target.files[0]);
+    };
+    root.ondrop = (e) => {
+      e.preventDefault();
+      if (e.target.closest('.logoDrop')) loadLogo(e.dataTransfer.files[0]);
+    };
+    root.onkeydown = (e) => {
+      if (e.key === 'Enter' && e.target.name === 'tag') {
+        e.preventDefault();
+        const t = e.target.value.trim();
+        if (t && !data.tags.includes(t)) {
+          data.tags.push(t);
+          dirty();
+          draw();
+          $('[name=tag]').focus();
+        }
+      }
+    };
+    return () => {
+      const basics =
+        '<label class="logoDrop">' +
+        (data.logo ? logo() : icon('image')) +
+        'Enviar logotipo' +
+        sm('Arraste um logotipo quadrado em PNG ou SVG. Sem imagem, usamos as iniciais.') +
+        '<input name="logo" type="file" accept="image/png,image/svg+xml"></label>' +
+        (data.logo
+          ? b(
+              'Remover logotipo',
+              update(() => delete data.logo),
+            )
+          : '') +
+        '<div class="basicFields">' +
+        field(
+          'name',
+          'Nome do cliente <em>*</em>',
+          data.name,
+          'text',
+          'required maxlength="80" pattern=".*\\S.*"',
+        ) +
+        prefixed('site', 'Site <em>*</em>', 'https://', 'required pattern="[^\\s\\/]+\\.[^\\s\\/]+.*"') +
+        '<label>Setor' +
+        select('industry', sectors, data.industry) +
+        '</label><div>Status' +
+        choices('status', statuses) +
+        '</div></div>';
+      const team =
+        'Responsável<div class="ownerChoices">' +
+        owners
+          .map(
+            (t, i) =>
+              '<label><input type="radio" name="owner" value="' +
+              i +
+              '" ' +
+              (i === data.owner ? 'checked' : '') +
+              '>' +
+              face(portraits[i]) +
+              t +
+              '</label>',
+          )
+          .join('') +
+        '</div>Etiquetas · ' +
+        data.tags.length +
+        row(
+          ...data.tags.map((t, i) =>
+            b(
+              E(t) + ' ×',
+              update(() => data.tags.splice(i, 1)),
+              '',
+              'Remover ' + t,
+            ),
+          ),
+        ) +
+        '<input name="tag" aria-label="Nova etiqueta" maxlength="40" placeholder="Adicione uma etiqueta e pressione Enter">';
+      const finance =
+        '<div class="finance">' +
+        prefixed(
+          'revenue',
+          'Receita no ano',
+          ['€', '$', '£'][data.currency],
+          'type="number" min="0" step="0.01"',
+        ) +
+        '<div>Moeda' +
+        choices('currency', currencies) +
+        '</div><label>Condições de pagamento' +
+        select('terms', terms, data.terms) +
+        '</label></div>';
+      const contacts =
+        b(
+          icon('plus') + 'Adicionar contato',
+          update(() => data.contacts.push(['', '', ''])),
+          'addPerson',
+        ) +
+        data.contacts
+          .map(
+            (c, i) =>
+              '<div class="person"><input type="radio" aria-label="Contato principal ' +
+              (i + 1) +
+              '" name="primary" value="' +
+              i +
+              '" ' +
+              (data.primary === i ? 'checked' : '') +
+              '>' +
+              c
+                .map((value, j) => {
+                  const t = ['Nome', 'E-mail', 'Cargo'][j];
+                  return (
+                    '<input type="' +
+                    (j === 1 ? 'email' : 'text') +
+                    '" required data-person="' +
+                    i +
+                    '" data-col="' +
+                    j +
+                    '" placeholder="' +
+                    t +
+                    '" aria-label="' +
+                    t +
+                    ' do contato ' +
+                    (i + 1) +
+                    '" value="' +
+                    E(value) +
+                    '">'
+                  );
+                })
+                .join('') +
+              b(
+                icon('cross'),
+                update(() => {
+                  data.contacts.splice(i, 1);
+                  if (data.primary > i) data.primary--;
+                  else if (data.primary === i) data.primary = 0;
+                }),
+                '',
+                'Remover contato ' + (i + 1),
+              ) +
+              '</div>',
+          )
+          .join('') +
+        sm('O círculo preenchido indica o contato principal.');
+      const controls = row(
+        grow('<span class="saveState">' + feedback + '</span>'),
+        b('Cancelar', () => {
+          data = structuredClone(saved);
+          feedback = 'Alterações canceladas';
+          draw();
+        }),
+        draft
+          ? b('Restaurar rascunho', () => {
+              data = structuredClone(draft);
+              feedback = 'Rascunho restaurado';
+              draw();
+            })
+          : '',
+        b('Salvar rascunho', () => {
+          draft = structuredClone(data);
+          feedback = 'Rascunho salvo';
+          draw();
+        }),
+        b(icon('check') + 'Salvar', save, 'active'),
+      );
+      const log =
+        history
+          .map(([text, i, time]) => row(face(portraits[i]), grow(text + sm(owners[i] + ' · ' + time))))
+          .join('') +
+        b(
+          icon('trash') + 'Excluir cliente',
+          () =>
+            modal(
+              'Excluir cliente?',
+              E(data.name) + ' será removido desta demonstração.',
+              () => {
+                root.innerHTML =
+                  '<div class="clientForm"><p>Cliente excluído.</p>' + b('Desfazer', draw) + '</div>';
+              },
+              'Excluir',
+            ),
+          'removeClient',
+        );
+      return (
+        (only
+          ? ''
+          : '<header><h1>' +
+            E(data.name) +
+            '</h1>' +
+            sm('Clientes · editar registro') +
+            '<div class="tools"><a href="/catalogo/paginas/cadastros/lista">←　Lista de dados</a></div></header>') +
+        '<div class="fieldsStack">' +
+        [
+          basics,
+          team,
+          finance,
+          contacts,
+          '<label>Nota' + area('notes', data.notes, 'Notas') + '</label>',
+          controls,
+        ]
+          .map((html, i) => parts(i, html))
+          .join('') +
+        '</div>' +
+        '<div class="summaryStack">' +
+        parts(6, '<div class="liveCard">' + preview() + '</div>') +
+        parts(7, '<div class="progressCard">' + progress() + '</div>') +
+        parts(8, log) +
+        '</div>'
+      );
+    };
+  }
   function clientList() {
     const owners = L('Olivia|Sara|Alex|Jon'),
       industries = L('Beleza|Ar livre|Hotelaria|Moda|Tecnologia|Design|Alimentação');
@@ -2419,15 +2824,21 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 28 ? renderClients() : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 29
+        ? renderForm()
+        : view === 28
+          ? renderClients()
+          : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 28
-        ? ' clientList'
-        : [20, 21, 22, 23, 24, 25].includes(view)
-          ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
-            (only ? ' isolated' : '')
-          : '') +
+      (view === 29
+        ? ' clientForm' + (only ? ' isolated' : '')
+        : view === 28
+          ? ' clientList'
+          : [20, 21, 22, 23, 24, 25].includes(view)
+            ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
+              (only ? ' isolated' : '')
+            : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -2520,6 +2931,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;
   if (view === 21)
     doc = docs.find((x) => x.name === new URLSearchParams(location.search).get('arquivo')) || doc;

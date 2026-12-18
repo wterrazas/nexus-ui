@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Formulário de cadastro usa AV-M029 em /catalogo/paginas/cadastros/formulario. Preservar os nove componentes e o estado local de demonstração.
+
 Lista de dados usa AV-M028 em /catalogo/paginas/cadastros/lista. Preservar o componente clientes no registro de reutilização e a família consulta-de-registros para a referência estática.
 
 Calendário usa AV-M025 em /catalogo/aplicacoes/agenda. Preservar os dois componentes exportáveis e o escopo dos estilos para evitar interferência do calendário do painel.

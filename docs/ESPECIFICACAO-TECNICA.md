@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.100 |
+| Versão do documento | 1.101 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Formulário de cadastro
+
+AV-M029 em `/catalogo/paginas/cadastros/formulario` reúne nove componentes. A função `registration()` mantém em memória o registro, o rascunho e o histórico. A prévia usa o logotipo PNG ou SVG ou as iniciais do cliente. Não há gravação na Lista de dados.
 
 ## Lista de dados
 
