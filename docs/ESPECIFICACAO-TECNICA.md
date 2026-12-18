@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.119 |
+| Versão do documento | 1.120 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Escrever publicação
+
+AV-M051 usa storyEditor() e journal.js na rota /catalogo/paginas/area-pessoal/editar-artigo. Os sete componentes usam o identificador artigo para abrir itens da lista. O editor aceita colagem como texto simples, preserva um conjunto limitado de elementos de formatação e decodifica imagens locais de até 2 MB. A cópia do rascunho permanece em memória até sair da página. A simulação de agendamento exige uma data futura.
 
 ## Lista de artigos
 

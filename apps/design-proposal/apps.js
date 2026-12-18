@@ -3033,6 +3033,496 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     };
   }
+  function storyEditor({ contributors, stories, topics }) {
+    const source = stories.find((s) => s.id === new URLSearchParams(location.search).get('artigo'));
+    const projects = ['Nenhum', ...new Set(stories.map((s) => s.project))];
+    const empty = () => ({
+      title: '',
+      intro: '',
+      body: '',
+      text: '',
+      heading: false,
+      category: 0,
+      cover: '',
+      alt: '',
+      author: 0,
+      co: [],
+      tags: [],
+      project: 0,
+      slug: '',
+      custom: false,
+      mode: 0,
+      schedule: '',
+      seo: '',
+      description: '',
+    });
+    let d = empty(),
+      saved,
+      notice = 'Rascunho',
+      selection;
+    if (source) {
+      Object.assign(d, {
+        title: source.title,
+        intro: source.summary,
+        body: source.body.map((p) => '<p>' + E(p) + '</p>').join(''),
+        text: source.body.join(' '),
+        category: source.topic,
+        author: source.author,
+        project: projects.indexOf(source.project),
+        tags: [...source.tags],
+        slug: source.id,
+        custom: true,
+        mode: source.status === 2 ? 1 : 0,
+      });
+      saved = structuredClone(d);
+    }
+    const slug = (t) =>
+      t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .slice(0, 90)
+        .replace(/^-|-$/g, '');
+    const words = () => {
+      const n = d.text.trim().split(/\s+/).filter(Boolean).length;
+      return (
+        n + (n === 1 ? ' palavra' : ' palavras') + ' · ' + Math.max(1, Math.ceil(n / 200)) + ' min de leitura'
+      );
+    };
+    const seo = () =>
+      sm('avava.studio') +
+      '<strong>' +
+      E(d.seo || d.title || 'Título do artigo') +
+      '</strong>' +
+      sm(
+        E(
+          d.description ||
+            d.intro ||
+            d.text.slice(0, 160) ||
+            'Uma breve descrição acompanha o link compartilhado.',
+        ),
+      );
+    const checks = () => [
+      ['Categoria escolhida', d.category],
+      ['Título escrito', d.title.trim()],
+      ['Resumo escrito', d.intro.trim()],
+      ['Pelo menos um subtítulo', d.heading],
+      ['Imagem de capa · opcional', d.cover],
+      ...(d.cover ? [['Texto alternativo da capa', d.alt.trim()]] : []),
+    ];
+    const checklist = () =>
+      checks()
+        .map(
+          ([label, ok]) =>
+            '<div><b class="' + (ok ? 'checked' : '') + '">' + (ok ? '✓' : '') + '</b>' + label + '</div>',
+        )
+        .join('');
+    function refresh() {
+      notice = 'Rascunho';
+      for (const [sel, value] of [
+        ['.storyWords', words()],
+        ['.seoSample', seo()],
+        ['.steps', checklist()],
+        ['.storyState', notice],
+      ]) {
+        const node = $(sel);
+        if (node) node.innerHTML = value;
+      }
+      for (const name of ['title', 'seo', 'description'])
+        if ($('#count-' + name)) $('#count-' + name).textContent = d[name].length;
+    }
+    function change(fn) {
+      fn();
+      notice = 'Rascunho';
+      draw();
+    }
+    function capture() {
+      const el = $('.storyBody');
+      const copy = el.cloneNode(true);
+      for (const node of copy.querySelectorAll('*')) {
+        if (!/^(P|BR|DIV|H2|H3|UL|OL|LI|B|STRONG|EM|I|BLOCKQUOTE|A|IMG|SPAN)$/.test(node.tagName)) {
+          node.replaceWith(node.textContent);
+          continue;
+        }
+        const link = node.getAttribute('href'),
+          src = node.getAttribute('src');
+        for (const attr of [...node.attributes]) node.removeAttribute(attr.name);
+        if (node.tagName === 'A' && /^https?:\/\//i.test(link)) node.setAttribute('href', link);
+        if (node.tagName === 'IMG' && /^data:image\/(png|webp|jpeg);base64,/.test(src))
+          node.setAttribute('src', src);
+      }
+      d.body = copy.innerHTML;
+      d.text = el.innerText;
+      d.heading = [...copy.querySelectorAll('h2,h3')].some((h) => h.textContent.trim());
+      refresh();
+    }
+    function remember() {
+      const sel = getSelection();
+      if (sel.rangeCount && $('.storyBody')?.contains(sel.getRangeAt(0).commonAncestorContainer))
+        selection = sel.getRangeAt(0).cloneRange();
+    }
+    function format(command, value) {
+      const el = $('.storyBody');
+      el.focus();
+      if (selection && el.contains(selection.commonAncestorContainer)) {
+        const sel = getSelection();
+        sel.removeAllRanges();
+        sel.addRange(selection);
+      }
+      document.execCommand(command, false, value);
+      capture();
+      remember();
+    }
+    async function uploadStory(file, inline = false) {
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 2097152)
+        return done('Escolha uma imagem PNG, JPEG ou WebP de até 2 MB.');
+      const draft = d;
+      try {
+        const bitmap = await createImageBitmap(file);
+        bitmap.close();
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (draft !== d) return;
+          if (inline) format('insertImage', reader.result);
+          else
+            change(() => {
+              d.cover = reader.result;
+              d.alt = '';
+            });
+        };
+        reader.readAsDataURL(file);
+      } catch {
+        done('Arquivo de imagem inválido.');
+      }
+    }
+    root.onpaste = (e) => {
+      if (e.target.closest('.storyBody')) {
+        e.preventDefault();
+        document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+      }
+    };
+    root.ondrop = (e) => {
+      e.preventDefault();
+      if (e.target.closest('.storyDrop')) uploadStory(e.dataTransfer.files[0]);
+    };
+    root.onmousedown = (e) => {
+      if (e.target.closest('.storyBar')) {
+        remember();
+        if (e.target.closest('button')) e.preventDefault();
+      }
+    };
+    root.oninput = ({ target: t }) => {
+      if (t.closest('.storyBody')) return capture();
+      if (!['title', 'intro', 'slug', 'seo', 'description', 'alt', 'schedule'].includes(t.name)) return;
+      d[t.name] = t.value;
+      if (t.name === 'slug') d.custom = !!d.slug;
+      if (t.name === 'title' && !d.custom) {
+        d.slug = slug(d.title);
+        if ($('[name=slug]')) $('[name=slug]').value = d.slug;
+      }
+      refresh();
+    };
+    root.onchange = ({ target: t }) => {
+      if (t.type === 'file') uploadStory(t.files[0], t.name === 'inlinePhoto');
+      if (t.name === 'block') format('formatBlock', ['p', 'h2', 'h3'][+t.value]);
+      if (['mode', 'author', 'project'].includes(t.name))
+        change(() => {
+          d[t.name] = +t.value;
+          d.co = d.co.filter((i) => i !== d.author);
+        });
+    };
+    function addTag(t) {
+      const value = t.trim().replace(/^#+/, '').toLowerCase();
+      if (value && !d.tags.includes(value)) change(() => d.tags.push(value));
+      $('[name=tag]')?.focus();
+    }
+    root.onkeydown = (e) => {
+      if (e.target.name === 'tag' && e.key === 'Enter') {
+        e.preventDefault();
+        addTag(e.target.value);
+      }
+    };
+    const save = () => {
+      saved = structuredClone(d);
+      notice = 'Rascunho salvo';
+      done('Rascunho salvo nesta página.');
+    };
+    function preview() {
+      modal(
+        d.title || 'Sem título',
+        '<div class="storySample">' +
+          (d.cover ? '<img src="' + d.cover + '" alt="' + E(d.alt) + '">' : '') +
+          sm([d.author, ...d.co].map((i) => contributors[i][0]).join(', ') + ' · ' + words()) +
+          '<p>' +
+          E(d.intro) +
+          '</p>' +
+          d.body +
+          sm(d.tags.map((t) => '#' + E(t)).join(' ')) +
+          '</div>',
+      );
+    }
+    function publish(schedule) {
+      if (schedule && (!d.schedule || !(Date.parse(d.schedule) > Date.now()))) {
+        d.mode = 1;
+        done('Escolha uma data e hora futuras.');
+        $('[name=schedule]')?.focus();
+        return;
+      }
+      const missing = checks()
+        .filter(([, ok], i) => !ok && i !== 4)
+        .map(([name]) => name);
+      if (!d.text.trim()) missing.push('Texto do artigo');
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug)) missing.push('URL válida');
+      if (missing.length)
+        return modal(
+          'Antes de publicar',
+          '<ul>' + missing.map((t) => '<li>' + t + '</li>').join('') + '</ul>',
+        );
+      modal(
+        schedule ? 'Agendar publicação?' : 'Publicar agora?',
+        E(d.title) +
+          (schedule ? sm(new Date(d.schedule).toLocaleString('pt-BR')) : '') +
+          sm('Simulação local. Nada será enviado ao Diário.'),
+        () => {
+          d.mode = schedule ? 1 : 2;
+          notice = schedule ? 'Agendado · simulação' : 'Publicado · simulação';
+          done(notice);
+        },
+        'Confirmar',
+      );
+    }
+    const counter = (k, max) =>
+      '<span class="storyCount"><span id="count-' + k + '">' + d[k].length + '</span> / ' + max + '</span>';
+    const multiline = (k, title, hint, max) =>
+      '<label>' +
+      (max ? counter(k, max) : '') +
+      title +
+      '<textarea name="' +
+      k +
+      '" placeholder="' +
+      hint +
+      '" maxlength="' +
+      (max || 300) +
+      '">' +
+      E(d[k]) +
+      '</textarea></label>';
+    const picker = (k) =>
+      '<input hidden type="file" name="' + k + '" accept="image/png,image/jpeg,image/webp">';
+    function toolbar() {
+      return (
+        '<div class="storyBar">' +
+        select('block', L('Normal|Subtítulo|Título menor')) +
+        b('<b>B</b>', () => format('bold'), '', 'Negrito') +
+        b('<i>I</i>', () => format('italic'), '', 'Itálico') +
+        b(
+          icon('clip'),
+          () =>
+            modal(
+              'Inserir link',
+              field('address', 'Endereço', '', 'url', 'required pattern="https?://.+"'),
+              (v) => {
+                if (selection && !selection.collapsed) format('createLink', v.address);
+                else format('insertHTML', '<a href="' + E(v.address) + '">' + E(v.address) + '</a>');
+              },
+              'Inserir',
+            ),
+          '',
+          'Inserir link',
+        ) +
+        b('❞', () => format('formatBlock', 'blockquote'), '', 'Citação') +
+        b('1☰', () => format('insertOrderedList'), '', 'Lista numerada') +
+        b('•☰', () => format('insertUnorderedList'), '', 'Lista com marcadores') +
+        picker('inlinePhoto') +
+        b(icon('image'), () => $('[name=inlinePhoto]').click(), '', 'Inserir imagem') +
+        b(
+          'Tₓ',
+          () => {
+            format('removeFormat');
+            format('formatBlock', 'p');
+          },
+          '',
+          'Limpar formatação',
+        ) +
+        '</div>'
+      );
+    }
+    return () => {
+      selection = null;
+      const header = only
+        ? ''
+        : '<header><h1>Escrever publicação</h1><div><span class="storyState">' +
+          notice +
+          '</span> <span class="storyWords">' +
+          words() +
+          '</span></div><div class="tools"><a href="/catalogo/paginas/area-pessoal/lista-de-artigos">← Diário</a>' +
+          b('Prévia', preview) +
+          b(icon('calendar') + ' Agendar…', () => {
+            change(() => (d.mode = 1));
+            $('[name=schedule]').focus();
+          }) +
+          b(d.mode === 1 ? 'Agendar' : 'Publicar', () => publish(d.mode === 1), 'active') +
+          '</div></header>';
+      const editor = card(
+        'editor',
+        'Escrever publicação',
+        picker('cover') +
+          b(
+            d.cover
+              ? '<img src="' + d.cover + '" alt="' + E(d.alt) + '">'
+              : icon('image') +
+                  'Arraste uma foto de capa ou clique para escolher' +
+                  sm('2176 × 518 · JPG, PNG ou WebP até 2 MB'),
+            () => $('[name=cover]').click(),
+            'storyDrop',
+            'Escolher capa',
+          ) +
+          (d.cover
+            ? field('alt', 'Texto alternativo da capa', d.alt) +
+              b('Remover capa', () => change(() => (d.cover = '')))
+            : '') +
+          '<div>' +
+          sm('Categoria') +
+          '<div class="storyChips">' +
+          topics
+            .slice(1)
+            .map((t, i) =>
+              b(t, () => change(() => (d.category = i + 1)), d.category === i + 1 ? 'active' : ''),
+            )
+            .join('') +
+          '</div></div>' +
+          field(
+            'title',
+            counter('title', 90) + 'Título',
+            d.title,
+            'text',
+            'maxlength="90" placeholder="Dê um título ao artigo"',
+          ) +
+          multiline('intro', 'Resumo', 'Apresente o artigo em uma frase') +
+          '<div>' +
+          sm('Texto') +
+          toolbar() +
+          '<div class="storyBody" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do artigo">' +
+          d.body +
+          '</div></div>' +
+          '<div class="storyFoot">' +
+          b(
+            'Descartar rascunho',
+            () =>
+              modal(
+                'Descartar rascunho?',
+                'O conteúdo atual e a cópia salva serão removidos desta página.',
+                () => {
+                  saved = null;
+                  change(() => (d = empty()));
+                },
+                'Descartar',
+              ),
+            'warn',
+          ) +
+          (saved ? b('Restaurar rascunho', () => change(() => (d = structuredClone(saved)))) : '') +
+          b('Salvar rascunho', save) +
+          '</div>',
+        12,
+        'storyMain',
+      );
+      const publishing = card(
+        'publicar',
+        'Publicação',
+        '<div class="personalChoices">' +
+          ['Rascunho', 'Agendar', 'Publicar agora']
+            .map(
+              (t, i) =>
+                '<label><input type="radio" name="mode" value="' +
+                i +
+                '" ' +
+                (i === d.mode ? 'checked' : '') +
+                '><span>' +
+                t +
+                sm(
+                  [
+                    'Somente a equipe pode ver',
+                    'Disponível no horário escolhido',
+                    'Visível no Diário imediatamente',
+                  ][i],
+                ) +
+                '</span></label>',
+            )
+            .join('') +
+          '</div>' +
+          (d.mode === 1 ? field('schedule', 'Data e hora', d.schedule, 'datetime-local') : '') +
+          '<label>URL<span class="slugField"><span>/diario/</span><input name="slug" maxlength="90" placeholder="sem-titulo" value="' +
+          E(d.slug) +
+          '"></span></label>',
+      );
+      const authors = card(
+        'autoria',
+        'Autoria',
+        '<label>Autor' +
+          select(
+            'author',
+            contributors.map((c) => c[0]),
+            d.author,
+          ) +
+          '</label>' +
+          sm('Coautores · ' + (d.co.length || 'nenhum')) +
+          '<div class="storyChips">' +
+          contributors
+            .map(([name, , img], i) =>
+              i === d.author
+                ? ''
+                : b(
+                    face(img) + name.split(' ')[0],
+                    () =>
+                      change(() => (d.co = d.co.includes(i) ? d.co.filter((k) => k !== i) : [...d.co, i])),
+                    d.co.includes(i) ? 'active' : '',
+                  ),
+            )
+            .join('') +
+          '</div>',
+      );
+      const tags = card(
+        'etiquetas',
+        'Etiquetas',
+        '<input name="tag" maxlength="40" aria-label="Nova etiqueta" placeholder="Digite e pressione Enter"><div class="storyChips">' +
+          d.tags
+            .map((t) => b(E(t) + ' ×', () => change(() => (d.tags = d.tags.filter((x) => x !== t)))))
+            .join('') +
+          '</div>' +
+          sm('Sugestões') +
+          '<div class="storyChips">' +
+          L('ensaio|processo|clientes|fluxo|estudio')
+            .filter((t) => !d.tags.includes(t))
+            .map((t) => b('＋ ' + t, () => addTag(t)))
+            .join('') +
+          '</div>',
+      );
+      const project = card('projeto', 'Projeto relacionado', select('project', projects, d.project));
+      const searchPanel = card(
+        'busca',
+        'SEO e compartilhamento',
+        field(
+          'seo',
+          counter('seo', 60) + 'Título da busca',
+          d.seo,
+          'text',
+          'maxlength="60" placeholder="Título da busca"',
+        ) +
+          multiline('description', 'Descrição da busca', 'Descrição da busca', 160) +
+          '<div class="seoSample">' +
+          seo() +
+          '</div>',
+      );
+      const ready = card(
+        'prontidao',
+        'Tudo pronto para publicar?',
+        '<div class="steps">' + checklist() + '</div>',
+      );
+      const side = publishing + authors + tags + project + searchPanel + ready;
+      return only ? editor + side : header + editor + '<div class="summaryStack">' + side + '</div>';
+    };
+  }
   function journal({ contributors, stories, topics }) {
     const base = '/catalogo/paginas/area-pessoal/',
       storage = 'nexus-ui-article-bookmarks';
@@ -8725,85 +9215,91 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 49
-        ? renderJournal()
-        : view === 48
-          ? renderSecurity()
-          : view === 46
-            ? renderAccount()
-            : view === 45
-              ? renderNotifications()
-              : view === 44
-                ? renderAccount()
-                : view === 43
-                  ? renderSecurity()
-                  : view === 42 || view === 47
-                    ? renderPersonal()
-                    : view >= 32 && view <= 40
-                      ? renderAccount()
-                      : view === 31
-                        ? renderUsers()
-                        : view === 29
-                          ? renderForm()
-                          : view === 28
-                            ? renderClients()
-                            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 51
+        ? renderEditor()
+        : view === 49
+          ? renderJournal()
+          : view === 48
+            ? renderSecurity()
+            : view === 46
+              ? renderAccount()
+              : view === 45
+                ? renderNotifications()
+                : view === 44
+                  ? renderAccount()
+                  : view === 43
+                    ? renderSecurity()
+                    : view === 42 || view === 47
+                      ? renderPersonal()
+                      : view >= 32 && view <= 40
+                        ? renderAccount()
+                        : view === 31
+                          ? renderUsers()
+                          : view === 29
+                            ? renderForm()
+                            : view === 28
+                              ? renderClients()
+                              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 49
-        ? ' clientForm account journal' + (only ? ' isolated' : '')
-        : view === 48
-          ? ' clientForm account personal personalSecurity security passwordPage' + (only ? ' isolated' : '')
-          : view === 47
-            ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
-            : view === 46
-              ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
-              : view === 45
-                ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-                : view === 44
-                  ? ' clientForm account personal security billing personalBilling' +
-                    (only ? ' isolated' : '')
-                  : view === 43
-                    ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-                    : view === 42
-                      ? ' clientForm account personal' + (only ? ' isolated' : '')
-                      : view >= 32 && view <= 40
-                        ? ' clientForm account' +
-                          (view >= 37
-                            ? ' security publicProfile' +
-                              (view === 40
-                                ? ' crewPage networkPage'
-                                : view === 39
-                                  ? ' crewPage projectPage'
-                                  : view === 38
-                                    ? ' crewPage'
-                                    : '')
-                            : view === 36
-                              ? ' security connections'
-                              : view === 35
-                                ? ' security notices'
-                                : view === 34
-                                  ? ' security billing'
-                                  : view === 33
-                                    ? ' security'
-                                    : '') +
-                          (only ? ' isolated' : '')
-                        : view === 31
-                          ? ' clientList members'
-                          : view === 29
-                            ? ' clientForm' + (only ? ' isolated' : '')
-                            : view === 28
-                              ? ' clientList'
-                              : [20, 21, 22, 23, 24, 25].includes(view)
-                                ? [
-                                    ' mailbox',
-                                    ' filemanager',
-                                    ' register',
-                                    ' chatdesk',
-                                    ' publishing',
-                                    ' planner',
-                                  ][view - 20] + (only ? ' isolated' : '')
-                                : '') +
+      (view === 51
+        ? ' clientForm account personal storyEditor' + (only ? ' isolated' : '')
+        : view === 49
+          ? ' clientForm account journal' + (only ? ' isolated' : '')
+          : view === 48
+            ? ' clientForm account personal personalSecurity security passwordPage' +
+              (only ? ' isolated' : '')
+            : view === 47
+              ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+              : view === 46
+                ? ' clientForm account personal security connections myConnections' +
+                  (only ? ' isolated' : '')
+                : view === 45
+                  ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+                  : view === 44
+                    ? ' clientForm account personal security billing personalBilling' +
+                      (only ? ' isolated' : '')
+                    : view === 43
+                      ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                      : view === 42
+                        ? ' clientForm account personal' + (only ? ' isolated' : '')
+                        : view >= 32 && view <= 40
+                          ? ' clientForm account' +
+                            (view >= 37
+                              ? ' security publicProfile' +
+                                (view === 40
+                                  ? ' crewPage networkPage'
+                                  : view === 39
+                                    ? ' crewPage projectPage'
+                                    : view === 38
+                                      ? ' crewPage'
+                                      : '')
+                              : view === 36
+                                ? ' security connections'
+                                : view === 35
+                                  ? ' security notices'
+                                  : view === 34
+                                    ? ' security billing'
+                                    : view === 33
+                                      ? ' security'
+                                      : '') +
+                            (only ? ' isolated' : '')
+                          : view === 31
+                            ? ' clientList members'
+                            : view === 29
+                              ? ' clientForm' + (only ? ' isolated' : '')
+                              : view === 28
+                                ? ' clientList'
+                                : [20, 21, 22, 23, 24, 25].includes(view)
+                                  ? [
+                                      ' mailbox',
+                                      ' filemanager',
+                                      ' register',
+                                      ' chatdesk',
+                                      ' publishing',
+                                      ' planner',
+                                    ][view - 20] + (only ? ' isolated' : '')
+                                  : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -8898,6 +9394,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderEditor = view === 51 ? storyEditor(files) : null;
   const renderJournal = view === 49 ? journal(files) : null;
   const renderSecurity = view === 43 || view === 48 ? personalSecurity() : null;
   const renderPersonal = view === 42 || view === 47 ? personalAccount() : null;

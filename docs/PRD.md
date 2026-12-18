@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.101 |
+| Versão do documento | 1.102 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Escrever publicação
+
+O editor abre artigos do Diário ou inicia um rascunho. A redação inclui capa, categoria, título, resumo e texto formatado. A equipe pode revisar a prévia, definir autoria, etiquetas, projeto e metadados de busca. A publicação simulada exige texto, subtítulo, resumo, título, categoria e URL válida. A capa é opcional e, quando presente, requer descrição.
 
 ## Lista de artigos
 

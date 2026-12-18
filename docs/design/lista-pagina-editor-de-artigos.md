@@ -10,6 +10,6 @@
 
 **Página de artigo.** O identificador na URL seleciona a publicação, seu autor e o projeto relacionado. O sumário move o foco para o título da seção. Curtidas, acompanhamento e comentários são simulados. Quando a área de transferência está indisponível, o link é selecionado em um campo de texto.
 
-**Editor de artigo.** O checklist acompanha título, categoria, corpo, URL e texto alternativo da capa. O rascunho fica em memória na página e pode ser restaurado com autoria, etiquetas, associação a projeto e metadados. Um agendamento fictício exige data e hora futuras. Os formulários usam texto local e a capa de até 2 MB pode ser PNG, JPEG ou WebP.
+**Editor de artigo.** O checklist acompanha título, categoria, resumo, subtítulo e capa. A validação também exige texto, URL válida e descrição quando há uma capa. O rascunho fica em memória na página e pode ser restaurado com autoria, etiquetas, associação a projeto e metadados. Um agendamento fictício exige data e hora futuras. Os formulários usam texto local e a capa de até 2 MB pode ser PNG, JPEG ou WebP.
 
 Os HTMLs incorporam os estilos, o comportamento e a imagem de capa. Para navegar entre os downloads, coloque os arquivos correspondentes na mesma pasta. [Evidências e pendências](../../.codex-context/STATUS.md)

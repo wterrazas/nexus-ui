@@ -7287,3 +7287,242 @@
     }
   }
 }
+.studio.apps .clientForm.account.personal.storyEditor {
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  align-items: start;
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & header .tools {
+    margin-inline-start: auto;
+    flex-wrap: wrap;
+  }
+  & header .tools button {
+    padding: 9px 18px;
+  }
+  & .summaryStack {
+    position: static;
+  }
+  & .storyState {
+    padding: 4px 8px;
+    border-radius: 20px;
+    background: #f4ac462b;
+    color: color-mix(in srgb, #dc8615 70%, var(--ink));
+    font-size: 12px;
+  }
+  & .storyWords {
+    color: var(--soft);
+    font-size: 16px;
+  }
+  & .storyMain {
+    display: grid;
+    gap: 22px;
+    padding: var(--pad) var(--pad) 0;
+  }
+  & .storyMain > h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & input[hidden] {
+    display: none;
+  }
+  & button.storyDrop {
+    width: 100%;
+    height: 176px;
+    padding: 0;
+    flex-direction: column;
+    white-space: normal;
+    overflow: hidden;
+    border: 1px dashed var(--edge);
+    border-radius: 16px;
+    background: var(--wash);
+    font-size: 15px;
+  }
+  & .storyDrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  & .storyDrop svg {
+    width: 28px;
+    height: 28px;
+    color: color-mix(in srgb, #16869c 80%, var(--ink));
+  }
+  & .storyChips,
+  & .storyBar,
+  & .storyFoot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  & .storyChips .face {
+    width: 24px;
+    height: 24px;
+  }
+  & [data-key='autoria'] button {
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  & .storyCount {
+    float: inline-end;
+  }
+  & input[name='title'] {
+    height: 60px;
+    font-size: clamp(20px, 2cqw, 28px);
+  }
+  & .storyBar {
+    padding: 4px 10px;
+    gap: 2px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 12px 12px 0 0;
+  }
+  & .storyBar button,
+  & .storyBar select {
+    width: auto;
+    background: none;
+    border: none;
+    padding: 4px 7px;
+    height: 32px;
+    font-size: 14px;
+    margin: 0;
+  }
+  & .storyBar button:hover {
+    background: var(--edge);
+  }
+  & .storyBar select {
+    margin-inline-end: 10px;
+  }
+  & .storyBody {
+    min-height: 288px;
+    background: var(--card);
+    border: 1px solid var(--edge);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 16px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+  & .storyBody:empty:before {
+    content: 'Escreva um parágrafo…';
+    color: var(--soft);
+    pointer-events: none;
+  }
+  & .storyFoot {
+    margin: 0 calc(-1 * var(--pad));
+    padding: 16px var(--pad);
+    border-top: 1px solid var(--edge);
+    justify-content: space-between;
+  }
+  & .storyFoot button {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  & .personalChoices {
+    display: grid;
+    gap: 8px;
+  }
+  & .personalChoices label:has(small) {
+    padding: 16px 18px;
+    font-size: 15px;
+  }
+  & [data-key='publicar'] > label,
+  & [data-key='busca'] > label + label,
+  & [data-key='autoria'] > small,
+  & [data-key='etiquetas'] > small {
+    display: block;
+    margin-top: 16px;
+  }
+  & .slugField {
+    display: flex;
+    align-items: center;
+    background: var(--wash);
+    border-radius: 12px;
+    margin-top: 8px;
+  }
+  & .slugField span {
+    padding: 0 14px;
+    font-size: 15px;
+  }
+  & .slugField input {
+    margin: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    min-width: 0;
+  }
+  & .seoSample {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    background: var(--wash);
+    overflow-wrap: anywhere;
+  }
+  & .seoSample strong {
+    font-weight: 500;
+    color: color-mix(in srgb, #16869c 80%, var(--ink));
+  }
+  & .steps {
+    margin-top: 0;
+  }
+  & .steps div {
+    min-height: 35px;
+  }
+}
+.apps :is(.storyBody, .storySample) {
+  & img {
+    max-width: 100%;
+    height: auto;
+  }
+  & blockquote {
+    border-inline-start: 3px solid #92dcea;
+    padding-inline-start: 14px;
+    margin: 12px 0;
+  }
+  & h2,
+  & h3 {
+    margin: 12px 0;
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 22px;
+  }
+  & h3 {
+    font-size: 18px;
+  }
+  & a {
+    text-decoration: underline;
+  }
+  overflow-wrap: anywhere;
+}
+@container (max-width:950px) {
+  .studio.apps .clientForm.account.personal.storyEditor {
+    grid-template-columns: minmax(0, 1fr);
+    & header .tools {
+      margin: 0;
+    }
+  }
+}
+@container (max-width:570px) {
+  .studio.apps .clientForm.account.personal.storyEditor {
+    & .storyMain {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & header .tools :is(a, button) {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    & .storyChips button {
+      padding: 6px 10px;
+    }
+  }
+}
+.studio.apps .clientForm.account.personal.storyEditor .slugField span {
+  white-space: nowrap;
+}
+.studio.apps .clientForm.account.personal.storyEditor .seoSample strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.5;
+}

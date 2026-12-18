@@ -78,7 +78,7 @@ export function displayStudio(main, view, renderer = studio) {
     for (const card of root.querySelectorAll('section[data-key]'))
       card.dataset.nexusComponent = root.dataset.nexusComponent + '/' + card.dataset.key;
   };
-  renderer(root, view, '', view === 49 ? { contributors, stories, topics } : files, identify);
+  renderer(root, view, '', (view === 49 || view === 51) ? { contributors, stories, topics } : files, identify);
   identify();
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -106,7 +106,7 @@ export async function exportComponent(id = '', root = document.querySelector('.s
 ${lib.replace(/<\/script/gi, '<\\/script')}
 </script>`;
   }
-  const attachments = view === 49 ? { contributors, stories, topics } :
+  const attachments = (view === 49 || view === 51) ? { contributors, stories, topics } :
     view === 1 && (!id || id === 'aprovacoes')
       ? await Promise.all(files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })))
       : [];
