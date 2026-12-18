@@ -2587,7 +2587,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       deleted = false;
     const link = (slug, t) =>
       '<a ' +
-      (slug === (view === 34 ? 'planos' : view === 33 ? 'seguranca' : 'conta')
+      (slug === (view === 35 ? 'notificacoes' : view === 34 ? 'planos' : view === 33 ? 'seguranca' : 'conta')
         ? 'aria-current="page" '
         : '') +
       'href="/catalogo/paginas/usuarios/' +
@@ -2644,6 +2644,418 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    function notificationsPanel() {
+      const channels = L('No app|E-mail|Push'),
+        presets = L('Tudo|Recomendado|Focado|Mínimo'),
+        frequencies = L('Desligado|Diário|Semanal');
+      const hours = range(24).map((i) => String(i).padStart(2, '0') + ':00');
+      // Channel order is app, email, push. Each event has a suggested selection and estimated weekly frequency.
+      const groups = [
+        [
+          'Projetos',
+          [
+            ['Adição a um projeto', 'Alguém adiciona Alex a um projeto', '110', false, 4],
+            ['Mudanças de status', 'Projetos que Alex gerencia ou acompanha', '101', false, 13],
+            ['Prazo em 24 horas', 'Tarefas e projetos de Alex', '111', true, 6],
+          ],
+        ],
+        [
+          'Agenda',
+          [
+            ['Convites para reuniões', 'Novos eventos e alterações', '110', false, 12],
+            ['10 minutos antes', 'Lembrete antes de cada evento', '101', true, 30],
+            ['Conflito de horários', 'Dois eventos se sobrepõem', '111', true, 3],
+          ],
+        ],
+        [
+          'Conversas',
+          [
+            ['Mensagens diretas', 'Conversas individuais', '101', false, 57],
+            ['Menções', '@nome em qualquer canal', '111', true, 18],
+            ['Mensagens de clientes', 'Mensagens enviadas por convidados', '111', true, 14],
+          ],
+        ],
+        [
+          'Publicações',
+          [
+            ['Publicação realizada', 'Conteúdo agendado publicado', '100', false, 17],
+            ['Falha na publicação', 'Um canal rejeitou uma publicação', '111', true, 2],
+          ],
+        ],
+        [
+          'Cobrança',
+          [
+            ['Nova fatura', 'Uma fatura está disponível', '110', false, 1],
+            ['Falha no pagamento', 'A cobrança não foi concluída', '111', true, 1],
+            ['Poucas licenças disponíveis', 'Restam duas licenças ou menos', '110', false, 1],
+          ],
+        ],
+        [
+          'Segurança',
+          [
+            ['Acesso em novo dispositivo', 'Sempre enviado para proteger a conta', '111', true, 2],
+            ['Redefinição de senha ou 2FA', 'Sempre enviado', '111', true, 1],
+          ],
+          true,
+        ],
+      ];
+      const devices = [
+        ['mobile', 'iPhone 15 · App Avava', 'Último push há 12 min'],
+        ['screen', 'Chrome · MacBook Pro', 'Navegador · último envio há 2 h'],
+        ['mobile', 'iPad Air · App Avava', 'Sem uso há 34 dias'],
+      ];
+      const mask = (event, preset) =>
+        ['111', event[2], event[3] ? '111' : '100', event[3] ? '100' : '000'][preset];
+      const defaults = (i) =>
+        groups.map(([, rows, locked]) => rows.map((e) => (locked ? '111' : mask(e, i))));
+      const p = {
+        matrix: defaults(1),
+        digest: 1,
+        hour: 8,
+        start: 20,
+        end: 8,
+        weekend: true,
+        important: true,
+      };
+      let baseline = JSON.stringify(p),
+        pauseUntil = 0;
+      const status = () =>
+        JSON.stringify(p) === baseline ? 'Todas as alterações salvas' : 'Alterações não salvas';
+      const panel = (id, t, body, cls = '') => card(id, t, body, 12, 'securityCard ' + cls);
+      const time = (key, label) =>
+        '<label>' +
+        label +
+        select(key, hours, p[key]).replace('aria-label="00:00"', 'aria-label="' + label + '"') +
+        '</label>';
+      const toggle = (key, t, d) =>
+        '<label class="securitySwitch"><input name="' +
+        key +
+        '" type="checkbox" role="switch" ' +
+        (p[key] ? 'checked' : '') +
+        '>' +
+        grow(t + sm(d)) +
+        '</label>';
+      const count = (bits) => bits.join('').split('1').length - 1;
+      function group([name, events, locked], g) {
+        const values = p.matrix[g],
+          n = count(values);
+        const modes = [
+          events.map(() => '111'),
+          events.map((e) => (e[3] ? '111' : '000')),
+          events.map(() => '000'),
+        ];
+        const mode = modes.findIndex((m) => m.join() === values.join()) + 1;
+        const menu = locked
+          ? ''
+          : select(
+              'group' + g,
+              ['Personalizado', 'Tudo', 'Só importantes', 'Desligado'],
+              mode,
+              'data-group="' + g + '"',
+            )
+              .replace('aria-label="Personalizado"', 'aria-label="' + name + '"')
+              .replace('value="0"', 'value="0" disabled');
+        return (
+          '<tbody><tr class="groupTitle"><th colspan="4"><div>' +
+          strong(name) +
+          sm(locked ? 'Sempre ativo · não pode ser desativado' : n + ' de ' + events.length * 3 + ' ativos') +
+          menu +
+          '</div></th></tr>' +
+          events
+            .map(
+              ([title, detail, , important], i) =>
+                '<tr><td>' +
+                title +
+                (important && !locked ? ' <span class="secBadge attention">Importante</span>' : '') +
+                sm(detail) +
+                '</td>' +
+                channels
+                  .map(
+                    (channel, j) =>
+                      '<td data-channel="' +
+                      channel +
+                      '"><input type="checkbox" name="event-' +
+                      g +
+                      '-' +
+                      i +
+                      '-' +
+                      j +
+                      '" aria-label="' +
+                      title +
+                      ' · ' +
+                      channel +
+                      '" ' +
+                      (values[i][j] === '1' ? 'checked ' : '') +
+                      (locked ? 'disabled' : '') +
+                      '></td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('') +
+          '</tbody>'
+        );
+      }
+      root.oninput = null;
+      root.onchange = ({ target: el }) => {
+        const key = el.name;
+        if (key.startsWith('event-')) {
+          const [, g, i, j] = key.split('-').map(Number);
+          if (groups[g][2]) return;
+          const bits = p.matrix[g][i].split('');
+          bits[j] = el.checked ? '1' : '0';
+          p.matrix[g][i] = bits.join('');
+        } else if (el.dataset.group != null) {
+          const g = +el.dataset.group;
+          if (groups[g][2] || !+el.value) return;
+          p.matrix[g] = groups[g][1].map((e) =>
+            +el.value === 1 || (+el.value === 2 && e[3]) ? '111' : '000',
+          );
+        } else if (Object.hasOwn(p, key)) p[key] = el.type === 'checkbox' ? el.checked : +el.value;
+        else return;
+        draw();
+        $('[name="' + key + '"]')?.focus({ preventScroll: true });
+      };
+      function pause(i) {
+        const now = new Date();
+        pauseUntil =
+          i === 1
+            ? new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime()
+            : Date.now() + (i === 0 ? 1 : 168) * 3600000;
+        const until = pauseUntil;
+        setTimeout(
+          () => {
+            if (root.isConnected && pauseUntil === until && $('.notices')) draw();
+          },
+          until - Date.now() + 100,
+        );
+        draw();
+      }
+      return () => {
+        const preset = presets.findIndex((_, i) => JSON.stringify(defaults(i)) === JSON.stringify(p.matrix));
+        const matrix = panel(
+          'preferencias',
+          'Eventos e canais' + sm('Escolha onde receber cada tipo de atualização'),
+          '<div class="activityTabs">' +
+            row(
+              ...presets.map((t, i) =>
+                b(
+                  t,
+                  () => {
+                    p.matrix = defaults(i);
+                    draw();
+                  },
+                  preset === i ? 'active' : '',
+                ),
+              ),
+            ) +
+            '</div><div class="noticeScroll"><table aria-label="Preferências de notificações"><thead><tr><th>Evento</th>' +
+            channels.map((t) => '<th>' + t + '</th>').join('') +
+            '</tr></thead>' +
+            groups.map(group).join('') +
+            '</table></div>',
+        );
+        const digest = panel(
+          'resumo',
+          'Resumo por e-mail' + sm('Um resumo em vez de vários e-mails'),
+          '<div class="choices digestOptions">' +
+            frequencies
+              .map((t, i) =>
+                b(
+                  t,
+                  () => {
+                    p.digest = i;
+                    draw();
+                  },
+                  p.digest === i ? 'chosen' : '',
+                ),
+              )
+              .join('') +
+            '</div>' +
+            (p.digest
+              ? '<div class="digestBody"><div>' +
+                time('hour', 'Enviar às') +
+                sm('E-mails sem prioridade são agrupados no resumo.') +
+                '</div><div class="digestSample">' +
+                row(
+                  '<span class="projectLetter">A</span>',
+                  grow(
+                    (p.digest === 1 ? 'Seu dia' : 'Sua semana') +
+                      ' no Avava · 9 atualizações' +
+                      sm(
+                        'Para ' +
+                          E(saved.email) +
+                          ' · ' +
+                          (p.digest === 1 ? 'diariamente' : 'às segundas') +
+                          ' às ' +
+                          hours[p.hour],
+                      ),
+                  ),
+                ) +
+                '<ul><li>3 novas mensagens em Nordic Thread e Kaya</li><li>2 projetos mudaram de status · Fjord em revisão</li><li>4 reuniões · primeira às 09:00</li></ul></div></div>'
+              : 'Os e-mails serão enviados individualmente.'),
+        );
+        const quiet = panel(
+          'silencio',
+          'Horário de silêncio' +
+            sm(
+              (p.start === p.end
+                ? 'Sem pausa diária'
+                : 'Push e e-mail aguardam das ' + hours[p.start] + ' às ' + hours[p.end]) +
+                (p.weekend ? ' · pausa no fim de semana' : ''),
+            ),
+          '<div class="timeTrack" dir="ltr">' +
+            range(24)
+              .map(
+                (h) =>
+                  '<i class="' +
+                  ((p.start > p.end ? h >= p.start || h < p.end : h >= p.start && h < p.end) ? 'quiet' : '') +
+                  '"></i>',
+              )
+              .join('') +
+            '</div><div class="timeAxis" dir="ltr">' +
+            L('00|06|12|18|24').map(sm).join('') +
+            '</div><div class="basicFields">' +
+            time('start', 'Das') +
+            time('end', 'Até') +
+            '</div>' +
+            toggle('weekend', 'Silenciar no fim de semana', 'Sábado e domingo, o dia todo') +
+            toggle(
+              'important',
+              'Permitir avisos importantes',
+              'Itens marcados como importantes chegam mesmo durante o silêncio.',
+            ),
+        );
+        const paused = pauseUntil > Date.now();
+        const totals = channels.map((_, j) =>
+          groups.reduce(
+            (sum, [, rows, locked], g) =>
+              sum +
+              rows.reduce((s, e, i) => s + ((!paused || locked) && p.matrix[g][i][j] === '1' ? e[4] : 0), 0),
+            0,
+          ),
+        );
+        const volume = panel(
+          'volume',
+          sm('Visão geral') +
+            '≈ ' +
+            Math.round(totals.reduce((a, v) => a + v, 0) / 7) +
+            ' notificações por dia' +
+            sm(paused ? 'Somente alertas de segurança' : 'Estimativa por canal para a semana'),
+          channels
+            .map(
+              (t, j) =>
+                '<div class="accountLine">' +
+                icon(['screen', 'envelope', 'mobile'][j]) +
+                grow(t) +
+                sm(
+                  totals[j] +
+                    (j === 1 && p.digest ? ' · resumo ' + frequencies[p.digest].toLowerCase() : ' na semana'),
+                ) +
+                '</div>',
+            )
+            .join('') +
+            '<div class="pauseBox">' +
+            (paused
+              ? sm(
+                  'Pausa até ' +
+                    new Date(pauseUntil).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+                ) +
+                b(
+                  'Retomar',
+                  () => {
+                    pauseUntil = 0;
+                    draw();
+                  },
+                  'active',
+                )
+              : sm('Pausar notificações') +
+                row(...L('1 hora|Até amanhã|1 semana').map((t, i) => b(t, () => pause(i), 'active')))) +
+            '</div>',
+          'securityScore',
+        );
+        const push = panel(
+          'dispositivos',
+          '<small class="end">' + devices.length + ' dispositivos</small>Dispositivos para push',
+          devices
+            .map(
+              (d, i) =>
+                '<div class="accountLine"><span class="disc">' +
+                icon(d[0]) +
+                '</span>' +
+                grow(d[1] + sm(d[2])) +
+                tool('send', 'Testar ' + d[1], () => {
+                  d[2] = 'Teste simulado agora';
+                  done('Teste local · nenhum push enviado');
+                }) +
+                tool('cross', 'Remover ' + d[1], () =>
+                  confirm('Remover ' + d[1], () => devices.splice(i, 1)),
+                ) +
+                '</div>',
+            )
+            .join('') || 'Nenhum dispositivo cadastrado.',
+        );
+        const examples = [
+          [2, 2, face(0), 'Lena (Nordic Thread) · Podemos ver as 4 fotos extras hoje?', 'Há 4 min'],
+          [1, 1, 'calendar', 'A revisão do portfólio começa em 10 minutos', 'Há 1 h'],
+          [2, 1, face(4), 'Olivia mencionou Alex em #kaya-website', 'Há 2 h'],
+          [0, 1, 'grid', 'Fjord — Lookbook em revisão', 'Há 3 h'],
+          [3, 0, 'send', '“O novo site da Kaya está no ar” foi publicado', 'Ontem'],
+        ];
+        let unread = 0;
+        const samples = examples
+          .map(([g, i, k, t, d], idx) => {
+            const targets = channels.filter((_, j) => p.matrix[g][i][j] === '1');
+            if (!targets.length || paused) return '';
+            if (idx < 3) unread++;
+            return (
+              '<div class="accountLine">' +
+              (k.startsWith('<') ? k : '<span class="disc">' + icon(k) + '</span>') +
+              grow(t + sm(d + ' · ' + targets.join(', '))) +
+              (idx < 3 ? '<i class="unreadDot"></i>' : '') +
+              '</div>'
+            );
+          })
+          .join('');
+        const preview = panel(
+          'previa',
+          '<span class="end secBadge primary">' + unread + ' não lidas</span>O que Alex recebe',
+          samples || 'Nenhum aviso nesta prévia.',
+        );
+        const footer = card(
+          'rodape',
+          'Salvar preferências',
+          '<div class="saveStatus" role="status">' +
+            status() +
+            '</div><div class="tools">' +
+            back +
+            b(
+              icon('check') + 'Salvar alterações',
+              () => {
+                baseline = JSON.stringify(p);
+                done('Preferências salvas nesta demonstração');
+              },
+              'active',
+            ) +
+            '</div>',
+          12,
+          'wide accountSave',
+        );
+        return (
+          '<div class="fieldsStack">' +
+          matrix +
+          digest +
+          quiet +
+          '</div><div class="summaryStack">' +
+          volume +
+          push +
+          preview +
+          '</div>' +
+          footer
+        );
+      };
+    }
+    const notices = view === 35 ? notificationsPanel() : null;
     function billingPanel() {
       const plans = ['Solo', 'Studio', 'Agency'],
         prices = [12, 18, 28],
@@ -3526,6 +3938,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') +
           '</nav>';
+      if (notices) return top + identity + nav + notices();
       if (billing) return top + identity + nav + billing();
       if (security) return top + identity + nav + security();
       const profile = card(
@@ -4271,11 +4684,13 @@ export function applications(root, view, only = '', files = [], decorate) {
       pos = focused ? document.activeElement.selectionStart : 0;
     const listTop = $('.scroll')?.scrollTop || 0,
       top = $('.history')?.scrollTop || 0;
+    const noticeScroll = $('.noticeScroll'),
+      noticeOffset = noticeScroll ? [noticeScroll.scrollLeft, noticeScroll.scrollTop] : null;
     const detailTop = $('#exemplo-detalhes')?.scrollTop || 0;
     const gridTop = $('.register .products')?.scrollTop || 0,
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
-    const body = [32, 33, 34].includes(view)
+    const body = [32, 33, 34, 35].includes(view)
       ? renderAccount()
       : view === 31
         ? renderUsers()
@@ -4286,9 +4701,15 @@ export function applications(root, view, only = '', files = [], decorate) {
             : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([32, 33, 34].includes(view)
+      ([32, 33, 34, 35].includes(view)
         ? ' clientForm account' +
-          (view === 34 ? ' security billing' : view === 33 ? ' security' : '') +
+          (view === 35
+            ? ' security notices'
+            : view === 34
+              ? ' security billing'
+              : view === 33
+                ? ' security'
+                : '') +
           (only ? ' isolated' : '')
         : view === 31
           ? ' clientList members'
@@ -4304,6 +4725,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
+    if (noticeOffset) $('.noticeScroll')?.scrollTo(...noticeOffset);
     if (view === 23 && $('.scroll') && !focused) $('.scroll').scrollTop = listTop;
     if (view === 20) {
       if ($('.scroll') && state.lastFolder === folder && !focused) $('.scroll').scrollTop = listTop;
@@ -4393,7 +4815,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = [32, 33, 34].includes(view) ? account() : null;
+  const renderAccount = [32, 33, 34, 35].includes(view) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

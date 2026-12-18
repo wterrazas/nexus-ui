@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.105 |
+| Versão do documento | 1.106 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Notificações do usuário
+
+AV-M035 em `/catalogo/paginas/usuarios/notificacoes` usa oito componentes. notificationsPanel mantém preferências em memória, estima o volume semanal por canal e recupera a posição da matriz após mudanças. Em telas estreitas os canais ficam abaixo de cada evento.
 
 ## Cobrança e planos do usuário
 

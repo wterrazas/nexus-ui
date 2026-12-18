@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Notificações usa AV-M035. Preservar oito componentes, alertas obrigatórios e testes locais sem envio real de push.
+
 Usuários > Cobrança e planos usa AV-M034. Preservar os nove componentes, os cartões simulados e a geração local de demonstrativos sem dados de pagamento reais.
 
 Usuários > Segurança usa AV-M033. Preservar a navegação com Conta, os nove componentes e as simulações locais sem serviços de autenticação.

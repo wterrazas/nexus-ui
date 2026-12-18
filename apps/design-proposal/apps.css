@@ -3174,10 +3174,10 @@
     box-shadow: 0 0 8px #54da95;
     margin-inline-end: 8px;
   }
-  & [data-key='previa'] {
+  &:not(.notices) [data-key='previa'] {
     background: linear-gradient(#9da8be25, #949caf50);
   }
-  & [data-key='previa'] h2 {
+  &:not(.notices) [data-key='previa'] h2 {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -4218,6 +4218,255 @@
     }
     & .billChart small {
       font-size: 10px;
+    }
+  }
+}
+.studio.apps .clientForm.account.notices {
+  & [data-key='preferencias'] {
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  & .noticeScroll {
+    margin-inline: calc(-1 * var(--pad));
+    max-height: 900px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  & table {
+    min-width: 630px;
+    width: 100%;
+  }
+  & thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--card);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--soft);
+    height: 42px;
+  }
+  & :is(th, td):first-child {
+    padding-inline-start: var(--pad);
+    text-align: start;
+  }
+  & :is(th, td):not(:first-child) {
+    text-align: center;
+    width: 16%;
+  }
+  & td {
+    height: 70px;
+  }
+  & .groupTitle th {
+    background: var(--wash);
+    font-size: 15px;
+    font-weight: 450;
+    height: 62px;
+    color: var(--ink);
+    letter-spacing: 0;
+    text-transform: none;
+    padding-inline-end: var(--pad);
+  }
+  & .groupTitle div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  & .groupTitle select {
+    margin: 0;
+    margin-inline-start: auto;
+    width: auto;
+    height: 30px;
+    font-size: 13px;
+    padding-block: 2px;
+    border-radius: 8px;
+  }
+  & .noticeScroll input[type='checkbox'] {
+    appearance: auto;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: #90ddeb;
+    cursor: pointer;
+    padding: 0;
+    vertical-align: middle;
+  }
+  & .noticeScroll input:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  & .noticeScroll tr:focus-within {
+    background: #95deeb16;
+  }
+  & .activityTabs button {
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  & .digestOptions {
+    position: absolute;
+    top: 18px;
+    inset-inline-end: var(--pad);
+  }
+  & .digestBody {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 24px;
+  }
+  & .digestSample {
+    border-radius: 16px;
+    border: 1px solid var(--edge);
+    background: var(--wash);
+    padding: 16px;
+  }
+  & .digestSample ul {
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 10px 0 0;
+    padding-inline-start: 16px;
+  }
+  & .digestSample .projectLetter {
+    border-radius: 50%;
+  }
+  & .timeTrack,
+  & .timeAxis {
+    display: flex;
+    justify-content: space-between;
+  }
+  & .timeTrack {
+    background: var(--edge);
+    height: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  & .timeTrack i {
+    flex: 1;
+  }
+  & .quiet {
+    background: #96dce8;
+  }
+  & .timeAxis {
+    margin: 4px 0 22px;
+  }
+  & .securityScore .accountLine {
+    padding: 11px 0;
+  }
+  & .pauseBox {
+    margin-top: 22px;
+  }
+  & .pauseBox .arow {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  & .round {
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  & .summaryStack .face {
+    width: 32px;
+    height: 32px;
+  }
+  & .unreadDot {
+    background: #91ddeb;
+    box-shadow: 0 0 10px #91ddeb;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+    flex: none;
+  }
+  & .summaryStack {
+    top: 16px;
+  }
+  & .summaryStack .accountLine {
+    gap: 12px;
+  }
+  & .summaryStack .accountLine .grow {
+    min-width: 85px;
+  }
+  & .summaryStack .end {
+    font-size: 12px;
+  }
+}
+@container (max-width:1160px) {
+  .studio.apps .clientForm.account.notices {
+    & .activityTabs {
+      position: static;
+      width: fit-content;
+      max-width: 100%;
+      margin-bottom: 12px;
+    }
+    & .activityTabs .arow {
+      flex-wrap: wrap;
+    }
+  }
+}
+@container (max-width:720px) {
+  .studio.apps .clientForm.account.notices {
+    & .digestBody {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .digestOptions {
+      position: static;
+      margin-bottom: 14px;
+    }
+    & .activityTabs button {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    & .summaryStack .end {
+      float: none;
+      display: block;
+      width: fit-content;
+    }
+    & .noticeScroll {
+      max-height: 65vh;
+    }
+  }
+}
+@container (max-width:720px) {
+  .studio.apps .clientForm.account.notices .noticeScroll {
+    & table {
+      min-width: 0;
+      display: block;
+    }
+    & thead {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    & tbody {
+      display: block;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & tr > :first-child {
+      grid-column: 1/-1;
+      height: auto;
+      white-space: normal;
+      padding: 14px var(--pad);
+      border-bottom: 0;
+    }
+    & td[data-channel] {
+      width: auto;
+      height: auto;
+      padding: 6px 0 14px;
+    }
+    & td[data-channel]:before {
+      display: block;
+      content: attr(data-channel);
+      color: var(--soft);
+      font-size: 12px;
+      margin-bottom: 6px;
     }
   }
 }

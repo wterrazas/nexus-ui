@@ -1,5 +1,7 @@
 # Estado atual
 
+Notificações AV-M035 conferida em claro, escuro e RTL sem transbordamento externo em 1.440, 390 e 320 px. Validados perfis, segurança obrigatória, canais, resumo semanal, silêncio, pausa, testes de push, remoção de dispositivo e salvamento. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos de 132 rotas e 937 exemplos.
+
 Cobrança e planos AV-M034 conferida em claro, escuro e RTL sem transbordamento externo em 1.440, 390 e 320 px. Validados licenças, desconto, crédito, cartão fictício, pagamento, filtro de pendências e PDF com pdfinfo e pdftotext. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos de 132 rotas e 937 exemplos.
 
 Segurança AV-M033 conferida nos temas claro e escuro e em RTL a 1.440, 390 e 320 px. Testados filtro de falhas, pontuação, encerramento de sessões, recuperação simulada, 2FA e salvamento de regras. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos das 132 rotas e 937 exemplos.
