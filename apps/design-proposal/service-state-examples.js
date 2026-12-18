@@ -10,7 +10,7 @@ const status = name => `<p class="nexus-dashboard-status mb-0" role="status" dat
 const action = (label, name, value = '', attrs = '') => btn(label, `data-service-action="${name}" data-value="${value}" ${attrs}`);
 const destination = (label, route, file, attributes = '') =>
   `<a class="d-inline-block py-1" href="${route}" data-example-file="${file}" ${attributes}>${label}</a>`;
-const destinations = [
+export const destinations = [
   ['painel', 'Painel', '/catalogo/relatorios/paineis/visao-geral', 'visao-geral', 'Resumo operacional e indicadores.', 'visão geral indicadores'],
   ['projetos', 'Projetos', '/catalogo/relatorios/comercio/grade-de-projetos', 'grade-de-projetos', 'Carteira, etapas e responsáveis.', 'carteira equipes'],
   ['agenda', 'Agenda', '/catalogo/aplicacoes/agenda', 'agenda', 'Calendário com os próximos compromissos.', 'calendário compromissos'],

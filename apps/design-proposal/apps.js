@@ -232,6 +232,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    help: 'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2c-1.5 1-2 1.3-2 3M12 17h.01',
     bookmark: 'M6 3h12v18l-6-4-6 4z',
     plug: 'M14 8l3-3m-1 5 5-5M8 14l-5 5m3-7 6 6 5-5-6-6zM8 4l2 2M4 8l2 2m10 7 2 2',
     fix: 'M14 5a6 6 0 0 0-2 7L4 19a2 2 0 0 0 3 3l8-8a6 6 0 0 0 7-8l-4 4-4-1-1-4 4-3z',
@@ -3030,6 +3031,138 @@ export function applications(root, view, only = '', files = [], decorate) {
             preview +
             '</div>') +
         footer
+      );
+    };
+  }
+  function missingPage(destinations) {
+    const icons = L('grid|folder|calendar|comment|people|help');
+    const descriptions = L(
+      'Visão geral e relatórios|Grade de projetos|Ensaios e reuniões|Equipe e clientes|Pessoas e funções|Respostas e guias',
+    );
+    const offline = location.protocol === 'file:' || location.pathname.endsWith('.html');
+    const prefix = location.pathname.split('/').pop().startsWith('nexus-') ? 'nexus-' : '';
+    const href = ([, , route, file]) =>
+      offline
+        ? './' + prefix + file + '.html' + (route.includes('#') ? route.slice(route.indexOf('#')) : '')
+        : route;
+    const dashboard = href(destinations[0]);
+    const request =
+      'ERR 404 · req_' +
+      crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0') +
+      ' · ' +
+      new Date().toISOString().slice(0, 19).replace('T', ' ') +
+      ' UTC';
+    const normal = (t) =>
+      t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    function filter(submitted = false) {
+      const term = normal($('.lostSearch input').value);
+      const results = [];
+      destinations.forEach((place, i) => {
+        const [key, name, , , , keywords] = place;
+        const match = normal([name, place[4], keywords, descriptions[i]].join(' ')).includes(term);
+        const node = $('#exemplo-' + key);
+        if (node) node.hidden = !match;
+        if (match) results.push(place);
+      });
+      const message = results.length
+        ? results.length + (results.length === 1 ? ' atalho encontrado.' : ' atalhos encontrados.')
+        : 'Nenhum atalho encontrado. Tente outro termo.';
+      $('.lostResults').innerHTML =
+        !submitted && !term
+          ? ''
+          : message +
+            (only ? results.map((p) => ' <a href="' + href(p) + '">' + p[1] + '</a>').join('') : '');
+    }
+    root.oninput = (e) => {
+      if (e.target.closest('.lostSearch')) filter();
+    };
+    root.onsubmit = (e) => {
+      if (e.target.matches('.lostSearch')) {
+        e.preventDefault();
+        filter(true);
+      }
+    };
+    function back() {
+      const prev = document.referrer && new URL(document.referrer);
+      if (
+        prev &&
+        prev.origin === location.origin &&
+        prev.pathname.startsWith('/catalogo/') &&
+        prev.href !== location.href &&
+        history.length > 1
+      )
+        history.back();
+      else location.assign(dashboard);
+    }
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(request);
+        $('.copyResult').textContent = 'Copiado';
+      } catch {
+        modal('Copiar diagnóstico', field('diagnostic', 'Selecione e copie', request, 'text', 'readonly'));
+        $('[name=diagnostic]').select();
+      }
+    }
+    const report = () =>
+      modal(
+        'Relatar link quebrado',
+        sm(request) +
+          field('broken', 'Link com problema', location.pathname, 'text', 'required maxlength="400"') +
+          '<label>O que aconteceu?' +
+          area('reason', '', 'Descreva o problema') +
+          '</label>' +
+          sm('Demonstração local. Nenhum dado será enviado.'),
+        () => done('Relato simulado. Nenhum dado foi enviado.'),
+        'Simular envio',
+      );
+    return () => {
+      const hero = card(
+        'erro',
+        'Página não encontrada',
+        '<header><span>Avava · Página perdida</span><span>ERR 404</span></header><div class="lostGrid"><div><div class="big404">404</div><h1>Esta página saiu de cena</h1><p>O link pode estar desatualizado ou a página mudou de lugar. Busque um destino ou use um dos atalhos abaixo.</p>' +
+          '<form class="lostSearch"><label>' +
+          icon('search') +
+          '<input type="search" aria-label="Buscar atalhos" placeholder="Buscar páginas, projetos ou pessoas"></label><button type="submit">Buscar</button></form><div class="lostResults" role="status"></div>' +
+          '<div class="lostActions"><a href="' +
+          dashboard +
+          '">Ir para o painel</a>' +
+          b('Voltar', back) +
+          '</div></div>' +
+          '<figure><div role="img" aria-label="Cadeira vazia sob a luz de um estúdio fotográfico"></div><figcaption><span>Fora do roteiro</span><span>ERR 404</span></figcaption></figure></div>',
+        12,
+        'lostHero',
+      );
+      const links = destinations
+        .map((place, i) =>
+          card(
+            place[0],
+            place[1],
+            '<a href="' +
+              href(place) +
+              '"><span>' +
+              icon(icons[i]) +
+              '</span>' +
+              place[1] +
+              sm(descriptions[i]) +
+              '</a>',
+            2,
+            'lostLink',
+          ),
+        )
+        .join('');
+      const footer =
+        '<div class="lostFooter"><code>' +
+        request +
+        '</code><span class="copyResult" role="status"></span>' +
+        b('Copiar', copy) +
+        b('Relatar link quebrado', report, 'plain') +
+        '</div>';
+      return (
+        hero + (only ? '' : '<h3>Destinos populares</h3>') + links + (!only || only === 'erro' ? footer : '')
       );
     };
   }
@@ -9215,91 +9348,95 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 51
-        ? renderEditor()
-        : view === 49
-          ? renderJournal()
-          : view === 48
-            ? renderSecurity()
-            : view === 46
-              ? renderAccount()
-              : view === 45
-                ? renderNotifications()
-                : view === 44
-                  ? renderAccount()
-                  : view === 43
-                    ? renderSecurity()
-                    : view === 42 || view === 47
-                      ? renderPersonal()
-                      : view >= 32 && view <= 40
-                        ? renderAccount()
-                        : view === 31
-                          ? renderUsers()
-                          : view === 29
-                            ? renderForm()
-                            : view === 28
-                              ? renderClients()
-                              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 52
+        ? renderMissing()
+        : view === 51
+          ? renderEditor()
+          : view === 49
+            ? renderJournal()
+            : view === 48
+              ? renderSecurity()
+              : view === 46
+                ? renderAccount()
+                : view === 45
+                  ? renderNotifications()
+                  : view === 44
+                    ? renderAccount()
+                    : view === 43
+                      ? renderSecurity()
+                      : view === 42 || view === 47
+                        ? renderPersonal()
+                        : view >= 32 && view <= 40
+                          ? renderAccount()
+                          : view === 31
+                            ? renderUsers()
+                            : view === 29
+                              ? renderForm()
+                              : view === 28
+                                ? renderClients()
+                                : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 51
-        ? ' clientForm account personal storyEditor' + (only ? ' isolated' : '')
-        : view === 49
-          ? ' clientForm account journal' + (only ? ' isolated' : '')
-          : view === 48
-            ? ' clientForm account personal personalSecurity security passwordPage' +
-              (only ? ' isolated' : '')
-            : view === 47
-              ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
-              : view === 46
-                ? ' clientForm account personal security connections myConnections' +
-                  (only ? ' isolated' : '')
-                : view === 45
-                  ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-                  : view === 44
-                    ? ' clientForm account personal security billing personalBilling' +
-                      (only ? ' isolated' : '')
-                    : view === 43
-                      ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-                      : view === 42
-                        ? ' clientForm account personal' + (only ? ' isolated' : '')
-                        : view >= 32 && view <= 40
-                          ? ' clientForm account' +
-                            (view >= 37
-                              ? ' security publicProfile' +
-                                (view === 40
-                                  ? ' crewPage networkPage'
-                                  : view === 39
-                                    ? ' crewPage projectPage'
-                                    : view === 38
-                                      ? ' crewPage'
-                                      : '')
-                              : view === 36
-                                ? ' security connections'
-                                : view === 35
-                                  ? ' security notices'
-                                  : view === 34
-                                    ? ' security billing'
-                                    : view === 33
-                                      ? ' security'
-                                      : '') +
-                            (only ? ' isolated' : '')
-                          : view === 31
-                            ? ' clientList members'
-                            : view === 29
-                              ? ' clientForm' + (only ? ' isolated' : '')
-                              : view === 28
-                                ? ' clientList'
-                                : [20, 21, 22, 23, 24, 25].includes(view)
-                                  ? [
-                                      ' mailbox',
-                                      ' filemanager',
-                                      ' register',
-                                      ' chatdesk',
-                                      ' publishing',
-                                      ' planner',
-                                    ][view - 20] + (only ? ' isolated' : '')
-                                  : '') +
+      (view === 52
+        ? ' lostPage' + (only ? ' isolated' : '')
+        : view === 51
+          ? ' clientForm account personal storyEditor' + (only ? ' isolated' : '')
+          : view === 49
+            ? ' clientForm account journal' + (only ? ' isolated' : '')
+            : view === 48
+              ? ' clientForm account personal personalSecurity security passwordPage' +
+                (only ? ' isolated' : '')
+              : view === 47
+                ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+                : view === 46
+                  ? ' clientForm account personal security connections myConnections' +
+                    (only ? ' isolated' : '')
+                  : view === 45
+                    ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+                    : view === 44
+                      ? ' clientForm account personal security billing personalBilling' +
+                        (only ? ' isolated' : '')
+                      : view === 43
+                        ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                        : view === 42
+                          ? ' clientForm account personal' + (only ? ' isolated' : '')
+                          : view >= 32 && view <= 40
+                            ? ' clientForm account' +
+                              (view >= 37
+                                ? ' security publicProfile' +
+                                  (view === 40
+                                    ? ' crewPage networkPage'
+                                    : view === 39
+                                      ? ' crewPage projectPage'
+                                      : view === 38
+                                        ? ' crewPage'
+                                        : '')
+                                : view === 36
+                                  ? ' security connections'
+                                  : view === 35
+                                    ? ' security notices'
+                                    : view === 34
+                                      ? ' security billing'
+                                      : view === 33
+                                        ? ' security'
+                                        : '') +
+                              (only ? ' isolated' : '')
+                            : view === 31
+                              ? ' clientList members'
+                              : view === 29
+                                ? ' clientForm' + (only ? ' isolated' : '')
+                                : view === 28
+                                  ? ' clientList'
+                                  : [20, 21, 22, 23, 24, 25].includes(view)
+                                    ? [
+                                        ' mailbox',
+                                        ' filemanager',
+                                        ' register',
+                                        ' chatdesk',
+                                        ' publishing',
+                                        ' planner',
+                                      ][view - 20] + (only ? ' isolated' : '')
+                                    : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -9394,6 +9531,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderMissing = view === 52 ? missingPage(files) : null;
   const renderEditor = view === 51 ? storyEditor(files) : null;
   const renderJournal = view === 49 ? journal(files) : null;
   const renderSecurity = view === 43 || view === 48 ? personalSecurity() : null;

@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Página de erro AV-M052. Preservar os atalhos compartilhados, a imagem local lost-studio.webp e o relato simulado.
+
 Escrever publicação (AV-M051) abre no Editor de artigo pelo Diário. Preservar a integração de journal.js, a prévia, o checklist e a cópia local do rascunho.
 
 Lista de artigos (AV-M049) implementada na área pessoal. Preservar os identificadores de journal.js usados nas telas de leitura e edição, os 12 componentes iniciais e a lista de leitura da sessão.

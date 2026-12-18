@@ -1,3 +1,4 @@
+import { destinations } from './service-state-examples.js';
 import { contributors, stories, topics } from './journal.js';
 import { studio } from './studio.js';
 
@@ -19,6 +20,7 @@ async function embeddedStyles(view, id) {
     const extra = await fetch(view >= 20 ? '/apps.css' : '/shop.css');
     if (!extra.ok) throw Error();
     css += await extra.text();
+    if (view === 52) css = css.replaceAll('/assets/lost-studio.webp', await dataURL('/assets/lost-studio.webp'));
     if (view === 49) for (const name of ['journal-top', 'journal-grid']) {
       const path = '/assets/' + name + '.webp';
       css = css.replaceAll(path, await dataURL(path));
@@ -78,7 +80,7 @@ export function displayStudio(main, view, renderer = studio) {
     for (const card of root.querySelectorAll('section[data-key]'))
       card.dataset.nexusComponent = root.dataset.nexusComponent + '/' + card.dataset.key;
   };
-  renderer(root, view, '', (view === 49 || view === 51) ? { contributors, stories, topics } : files, identify);
+  renderer(root, view, '', view === 52 ? destinations : (view === 49 || view === 51) ? { contributors, stories, topics } : files, identify);
   identify();
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -106,7 +108,7 @@ export async function exportComponent(id = '', root = document.querySelector('.s
 ${lib.replace(/<\/script/gi, '<\\/script')}
 </script>`;
   }
-  const attachments = (view === 49 || view === 51) ? { contributors, stories, topics } :
+  const attachments = view === 52 ? destinations : (view === 49 || view === 51) ? { contributors, stories, topics } :
     view === 1 && (!id || id === 'aprovacoes')
       ? await Promise.all(files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })))
       : [];

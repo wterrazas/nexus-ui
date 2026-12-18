@@ -749,6 +749,28 @@ try {
   await click('Descartar rascunho');
   await submit();
   await expect(storyBody).toBeEmpty();
+  const errorUrl = 'http://127.0.0.1:' + server.address().port + '/catalogo/paginas/area-pessoal/erro';
+  await p.goto(errorUrl);
+  const shortcuts = p.locator('.lostLink:visible');
+  await expect(shortcuts).toHaveCount(6);
+  const recoverySearch = p.locator('.lostSearch input');
+  await recoverySearch.fill('calendario');
+  await recoverySearch.press('Enter');
+  await expect(shortcuts).toHaveCount(1);
+  await expect(shortcuts).toContainText('Agenda');
+  await recoverySearch.fill('xyz123');
+  await expect(p.locator('.lostResults')).toContainText('Nenhum');
+  await recoverySearch.fill('');
+  await expect(shortcuts).toHaveCount(6);
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+  await click('Copiar');
+  await expect(p.locator('[name=diagnostic]')).toHaveValue(/ERR 404 .* UTC/);
+  await click('Fechar');
+  await click('Relatar link quebrado');
+  await submit();
+  await expect(p.locator('.apps output')).toContainText('Relato simulado');
+  await click('Voltar');
+  await expect(p).toHaveURL(/paineis.*visao-geral/);
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.120 |
+| Versão do documento | 1.121 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Página de erro
+
+AV-M052 compartilha os destinos de service-state-examples.js entre a página e os exemplos. A busca ignora acentos. O diagnóstico inclui identificador local e data UTC, com seleção manual se a área de transferência estiver indisponível. A rota de demonstração preserva o tratamento global de URLs desconhecidas.
 
 ## Escrever publicação
 

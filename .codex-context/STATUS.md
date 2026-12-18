@@ -1,5 +1,7 @@
 # Estado atual
 
+Página de erro (AV-M052) verificada no Chromium nos temas claro e escuro, em RTL e até 320 px. Testados os seis atalhos, a busca sem acentos, o estado vazio, a cópia manual, o relato simulado e o retorno ao painel. Passaram npm test, governança, test:browser, check-apps.mjs, sites:build e test:catalog-links.
+
 Editor de artigo (AV-M051) implementado em sete componentes. Chromium validou temas claro e escuro, RTL e larguras até 320 px. Testes cobrem edição, geração de URL, capa, coautoria, etiquetas, SEO, prévia, restauração, agendamento e publicação simulada. Exportação HTML verificada sem o rascunho local. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
 
 Lista de artigos (AV-M049) validada no Chromium nos temas claro e escuro, em RTL e até 320 px. Testados filtros, favoritos, leitura, editor, newsletter simulada e cartão em HTML isolado. Passaram test:browser, check-apps.mjs e test:catalog-links. Também passaram npm test, sites:build e governance/check.py.

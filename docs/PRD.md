@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.102 |
+| Versão do documento | 1.103 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Página de erro
+
+Na página de erro AV-M052, o usuário pode filtrar seis destinos por nome ou assunto, voltar ao catálogo, acessar o painel e copiar o diagnóstico. O relato de link quebrado é uma simulação local.
 
 ## Escrever publicação
 
