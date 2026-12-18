@@ -232,6 +232,10 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    plug: 'M14 8l3-3m-1 5 5-5M8 14l-5 5m3-7 6 6 5-5-6-6zM8 4l2 2M4 8l2 2m10 7 2 2',
+    fix: 'M14 5a6 6 0 0 0-2 7L4 19a2 2 0 0 0 3 3l8-8a6 6 0 0 0 7-8l-4 4-4-1-1-4 4-3z',
+    sync: 'M4 10a8 8 0 0 1 14-4l2 2m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-2m0 5v-5h5',
+    bolt: 'M14 2 4 14h7l-1 8 10-12h-7z',
     copy: 'M3 7h13v14H3zM8 7V3h13v13h-5',
     google: 'M20 6A10 10 0 1 0 22 12H12',
     apple: 'M12 6C4 2-1 11 6 20Q8 23 12 21Q18 24 21 16Q15 12 20 7Q17 4 12 6M12 4Q13 1 16 1',
@@ -3897,6 +3901,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    if (view === 46) return connectionsPanel();
     if (view === 44) return billingPanel();
     function profile() {
       let following = false;
@@ -5007,6 +5012,110 @@ export function applications(root, view, only = '', files = [], decorate) {
         ['Plugin do Figma', '9f2a', 0, 'Usado há 2 h · expira em 15 jan. 2027'],
         ['Script de relatórios', 'c41d', 1, 'Usado há 34 dias · expira em 5 nov. 2026'],
       ];
+      const personal = view === 46;
+      const grants = [
+        ['Zapier', 'Ler projetos e criar tarefas · usado há 3 dias'],
+        ['Make', 'Ler calendário · usado há 2 semanas'],
+      ];
+      if (personal) {
+        const config = {
+          google: ['olivia@avava.studio', '2 min', 'Sincronizar calendários', 'Trabalho|Ensaios|Pessoal', 3],
+          slack: [
+            'avava.slack.com · @olivia',
+            '10 min',
+            'Enviar ao Slack',
+            'Menções|Mensagens de clientes|Prazos|Status da agenda',
+            11,
+          ],
+          fig: [
+            'Equipe Avava · 23 arquivos vinculados',
+            '1 h',
+            'Mostrar nos projetos',
+            'Prévia de arquivos|Comentários',
+            1,
+          ],
+          video: [
+            'olivia@avava.studio',
+            '5 h',
+            'Novas reuniões',
+            'Adicionar link do Zoom|Salvar gravações em Arquivos',
+            1,
+          ],
+          notion: [
+            'Espaço Avava',
+            '3 dias',
+            'Vincular aos projetos',
+            'Briefings|Notas de reuniões',
+            1,
+            0,
+            'Acesso expirado em 15 out. Os briefings dos projetos deixaram de ser atualizados.',
+          ],
+          dropbox: [
+            'Conectado por Olivia · mar. 2024',
+            '3 dias',
+            'Sincronizar pastas',
+            '/Clientes|/Arquivo|/Ensaios',
+            5,
+            14,
+            'Token expirado em 15 out. Os arquivos dos clientes deixaram de sincronizar para todos.',
+          ],
+          instagram: [
+            '@avava.studio · 3 publicações agendadas',
+            '30 min',
+            'Usar para',
+            'Publicar posts|Métricas',
+            3,
+            4,
+          ],
+          linkedin: ['Página Avava Studio', '2 h', 'Usar para', 'Publicar posts|Métricas', 1, 4],
+          people: ['avava-studio.hubspot.com', '45 min', 'Sincronizar', 'Clientes|Negócios|Contatos', 3, 6],
+        };
+        Object.assign(
+          apps.find((a) => a.key === 'behance'),
+          {
+            name: 'Linear',
+            key: 'grid',
+            category: 5,
+            detail: 'Tarefas vinculadas aos projetos',
+            permissions: ['Ler tarefas'],
+          },
+        );
+        for (const app of apps) {
+          const [detail, when, group, options, mask, users, warning] = config[app.key] || [
+            app.detail,
+            '',
+            'Sincronizar',
+            app.permissions.join('|'),
+            1,
+          ];
+          Object.assign(app, {
+            detail,
+            when: when ? 'há ' + when : 'agora',
+            group,
+            options: L(options),
+            mask,
+            users,
+            warning,
+            connected: !!when,
+            expired: !!warning,
+            paused: false,
+          });
+        }
+        activity[0][1] = 'Slack enviou 3 notificações para você';
+        activity.splice(
+          4,
+          2,
+          ['notion', 'Acesso ao Notion expirado', '15 out.'],
+          ['people', 'HubSpot importou 2 novos clientes', '14 out.'],
+          ['fig', 'Figma vinculou 2 arquivos à Nordic Thread', '13 out.'],
+        );
+        tokens.splice(
+          0,
+          2,
+          ['Relatório do estúdio', '7b1e', 0, 'Usado ontem · expira em jan. 2027'],
+          ['Plugin do Figma', '9f2a', 1, 'Usado há 34 dias · expira em 5 nov. 2026'],
+        );
+      }
       let seq = 0,
         dirty = false;
       const log = (key, text) => {
@@ -5039,6 +5148,16 @@ export function applications(root, view, only = '', files = [], decorate) {
       };
       root.onchange = (e) => {
         const el = e.target;
+        if (el.dataset.service != null) {
+          const app = apps[+el.dataset.service];
+          app.mask ^= 1 << Number(el.value);
+          log(app.key, app.name + ' · ' + app.options[+el.value] + (el.checked ? ' ativado' : ' desativado'));
+          draw();
+          $('[data-service="' + el.dataset.service + '"][value="' + el.value + '"]')?.focus({
+            preventScroll: true,
+          });
+          return;
+        }
         if (el.dataset.app == null) return;
         toggle(apps[+el.dataset.app]);
         $('[data-app="' + el.dataset.app + '"]')?.focus({ preventScroll: true });
@@ -5095,7 +5214,8 @@ export function applications(root, view, only = '', files = [], decorate) {
           () => {
             app.connected = true;
             app.paused = app.expired = false;
-            app.detail = 'Conectado por Alex · agora';
+            if (personal) app.when = 'agora';
+            else app.detail = 'Conectado por Alex · agora';
             log(app.key, app.name + ' conectado');
             done('Conexão simulada com ' + app.name);
           },
@@ -5122,6 +5242,190 @@ export function applications(root, view, only = '', files = [], decorate) {
           },
           'Criar token',
         );
+      function personalPage(linked, available, filtered, login, tokenPanel) {
+        const pending = linked.filter((a) => a.expired);
+        function restore(a) {
+          a.expired = a.paused = false;
+          a.when = 'agora';
+          log(a.key, a.name + ' reconectado');
+        }
+        const summary = panel(
+          'estado',
+          'Resumo de conexões',
+          '<div class="accountLine" role="status">' +
+            disc('plug') +
+            grow(
+              '<span class="eyebrow">Conectados</span><div>' +
+                linked.length +
+                (linked.length === 1 ? ' aplicativo conectado' : ' aplicativos conectados') +
+                '</div>' +
+                sm(
+                  pending.length
+                    ? pending.length + ' com pendências · ' + pending.map((a) => a.name).join(', ')
+                    : 'Nenhuma pendência',
+                ),
+            ) +
+            (pending.length
+              ? b(
+                  icon('fix') + 'Corrigir tudo',
+                  () =>
+                    confirm('Reconectar ' + pending.map((a) => a.name).join(' e '), () =>
+                      pending.forEach(restore),
+                    ),
+                  'active',
+                )
+              : '') +
+            '</div>',
+        );
+        function integration(a) {
+          const sync = () => {
+            if (a.expired) return confirm('Reconectar ' + a.name, () => restore(a));
+            a.when = 'agora';
+            log(a.key, a.name + ' sincronizado');
+            done(a.name + ' sincronizado agora');
+          };
+          return (
+            '<div class="integrationRow"><div class="accountLine">' +
+            disc(a.key) +
+            grow(
+              a.name +
+                ' ' +
+                (a.expired
+                  ? tag('Requer atenção', 'attention')
+                  : a.paused
+                    ? tag('Pausado')
+                    : tag('Conectado', 'complete')) +
+                (a.users ? ' ' + tag(a.users + ' pessoas') : '') +
+                sm(a.detail + ' · sincronizado ' + a.when),
+            ) +
+            b(
+              icon('sync') + (a.paused ? 'Retomar' : 'Sincronizar agora'),
+              () => (a.paused ? toggle(a) : sync()),
+              '',
+              'Sincronizar ' + a.name,
+            ) +
+            b('···', () => manage(a), 'appOptions', 'Opções de ' + a.name) +
+            '</div>' +
+            (a.expired
+              ? '<div class="expired">' +
+                icon('alert') +
+                grow(a.warning) +
+                b('Reconectar', sync, 'active', 'Reconectar ' + a.name) +
+                '</div>'
+              : '') +
+            '<div class="appPrefs"><div class="eyebrow">' +
+            a.group +
+            '</div><div class="syncOptions">' +
+            a.options
+              .map(
+                (opt, i) =>
+                  '<label class="securitySwitch"><input type="checkbox" role="switch" data-service="' +
+                  a.id +
+                  '" value="' +
+                  i +
+                  '" ' +
+                  (a.mask & (1 << i) ? 'checked' : '') +
+                  '>' +
+                  opt +
+                  '</label>',
+              )
+              .join('') +
+            '</div><div class="scopeList">Permissões ' +
+            a.permissions.map((p) => tag(p)).join('') +
+            '</div></div></div>'
+          );
+        }
+        const ordered = (list, keys) =>
+          list.slice().sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key));
+        const group = (studio, title, subtitle) =>
+          panel(
+            studio ? 'integracoes' : 'aplicativos',
+            title + sm(subtitle),
+            ordered(
+              linked.filter((a) => !!a.users === studio),
+              L('google|slack|fig|video|notion|dropbox|instagram|linkedin|people'),
+            )
+              .map(integration)
+              .join('') || 'Nenhum aplicativo conectado.',
+          );
+        const catalog = panel(
+          'catalogo',
+          'Explorar' + sm(available.length + ' aplicativos disponíveis para o Avava'),
+          '<div class="browseTools"><div class="browseTabs">' +
+            tabs('category', categories) +
+            '</div><div class="appSearch">' +
+            icon('search') +
+            search('Buscar aplicativos') +
+            '</div></div><div class="basicFields">' +
+            (ordered(filtered, L('drive|teams|calendar|pinterest|film|cash|grid'))
+              .map((a) =>
+                item(
+                  a.key,
+                  a.name,
+                  categories[a.category] + ' · ' + a.detail,
+                  b('Conectar', () => connect(a), 'active', 'Conectar ' + a.name),
+                ),
+              )
+              .join('') || 'Nenhum aplicativo encontrado.') +
+            '</div>',
+        );
+        const third = panel(
+          'terceiros',
+          'Acesso de terceiros' + sm('Aplicativos que usam sua conta via OAuth'),
+          grants
+            .map(([name, detail], i) =>
+              item(
+                name === 'Zapier' ? 'bolt' : 'share',
+                name,
+                detail,
+                b(
+                  'Revogar',
+                  () =>
+                    confirm('Revogar acesso de ' + name, () => {
+                      grants.splice(i, 1);
+                      log('key', 'Acesso de ' + name + ' revogado');
+                    }),
+                  'warn',
+                  'Revogar ' + name,
+                ),
+              ),
+            )
+            .join('') || 'Nenhum acesso ativo.',
+        );
+        const recent = panel(
+          'atividade',
+          'Atividade' + sm('Últimos 7 dias'),
+          activity
+            .map(
+              ([, text, time]) =>
+                '<div class="syncEvent ' +
+                (time === '15 out.' ? 'issue' : '') +
+                '">' +
+                sm(time) +
+                E(text) +
+                '</div>',
+            )
+            .join(''),
+        );
+        return (
+          personalHeader(4, 'Conexões', 'Olivia Lane', 'olivia@avava.studio') +
+          '<div class="fieldsStack">' +
+          summary +
+          group(false, 'Meus aplicativos', 'Integrações pessoais que afetam apenas você') +
+          group(
+            true,
+            'Integrações do estúdio',
+            'Somente a proprietária pode alterar · compartilhadas com toda a equipe',
+          ) +
+          catalog +
+          '</div><div class="summaryStack">' +
+          login +
+          third +
+          tokenPanel +
+          recent +
+          '</div>'
+        );
+      }
       return () => {
         const linked = apps.filter((a) => a.connected),
           available = apps.filter((a) => !a.connected);
@@ -5132,7 +5436,9 @@ export function applications(root, view, only = '', files = [], decorate) {
         );
         const login = panel(
           'entrada',
-          'Contas de acesso' + sm('Como Alex entra no estúdio · também há uma senha definida'),
+          personal
+            ? 'Entrar com' + sm('Você também tem uma senha')
+            : 'Contas de acesso' + sm('Como Alex entra no estúdio · também há uma senha definida'),
           accounts
             .map((name) => {
               const on = signed.has(name),
@@ -5141,7 +5447,7 @@ export function applications(root, view, only = '', files = [], decorate) {
               return item(
                 k,
                 name + (name === [...signed][0] ? ' ' + tag('Principal', 'primary') : ''),
-                on ? E(saved.email) : 'Sem conexão',
+                on ? (personal ? 'olivia@avava.studio' : E(saved.email)) : 'Sem conexão',
                 b(
                   action,
                   () =>
@@ -5150,7 +5456,7 @@ export function applications(root, view, only = '', files = [], decorate) {
                       else signed.add(name);
                       log(k, 'Conta ' + name + (on ? ' desconectada' : ' conectada'));
                     }),
-                  '',
+                  personal && !on ? 'active' : '',
                   action + ' ' + name,
                 ),
               );
@@ -5184,11 +5490,15 @@ export function applications(root, view, only = '', files = [], decorate) {
             '</div>',
         );
         const tokenPanel = panel(
-          'tokens',
+          personal ? 'chaves' : 'tokens',
           '<span class="secAction">' +
             b(icon('plus') + 'Novo token', newToken) +
             '</span>Tokens de API' +
-            sm('Tokens pessoais para scripts e plugins · somente administradores'),
+            sm(
+              personal
+                ? 'Tokens pessoais para scripts e plugins'
+                : 'Tokens pessoais para scripts e plugins · somente administradores',
+            ),
           tokens
             .map(([name, id, scope, detail], i) =>
               item(
@@ -5209,6 +5519,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') || 'Nenhum token ativo.',
         );
+        if (personal) return personalPage(linked, available, filtered, login, tokenPanel);
         const summary = panel(
           'resumo',
           sm('Aplicativos conectados') +
@@ -7701,65 +8012,69 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 45
-        ? renderNotifications()
-        : view === 44
-          ? renderAccount()
-          : view === 43
-            ? renderSecurity()
-            : view === 42
-              ? renderPersonal()
-              : view >= 32 && view <= 40
-                ? renderAccount()
-                : view === 31
-                  ? renderUsers()
-                  : view === 29
-                    ? renderForm()
-                    : view === 28
-                      ? renderClients()
-                      : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 46
+        ? renderAccount()
+        : view === 45
+          ? renderNotifications()
+          : view === 44
+            ? renderAccount()
+            : view === 43
+              ? renderSecurity()
+              : view === 42
+                ? renderPersonal()
+                : view >= 32 && view <= 40
+                  ? renderAccount()
+                  : view === 31
+                    ? renderUsers()
+                    : view === 29
+                      ? renderForm()
+                      : view === 28
+                        ? renderClients()
+                        : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 45
-        ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-        : view === 44
-          ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
-          : view === 43
-            ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-            : view === 42
-              ? ' clientForm account personal' + (only ? ' isolated' : '')
-              : view >= 32 && view <= 40
-                ? ' clientForm account' +
-                  (view >= 37
-                    ? ' security publicProfile' +
-                      (view === 40
-                        ? ' crewPage networkPage'
-                        : view === 39
-                          ? ' crewPage projectPage'
-                          : view === 38
-                            ? ' crewPage'
-                            : '')
-                    : view === 36
-                      ? ' security connections'
-                      : view === 35
-                        ? ' security notices'
-                        : view === 34
-                          ? ' security billing'
-                          : view === 33
-                            ? ' security'
-                            : '') +
-                  (only ? ' isolated' : '')
-                : view === 31
-                  ? ' clientList members'
-                  : view === 29
-                    ? ' clientForm' + (only ? ' isolated' : '')
-                    : view === 28
-                      ? ' clientList'
-                      : [20, 21, 22, 23, 24, 25].includes(view)
-                        ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                            view - 20
-                          ] + (only ? ' isolated' : '')
-                        : '') +
+      (view === 46
+        ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
+        : view === 45
+          ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+          : view === 44
+            ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
+            : view === 43
+              ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+              : view === 42
+                ? ' clientForm account personal' + (only ? ' isolated' : '')
+                : view >= 32 && view <= 40
+                  ? ' clientForm account' +
+                    (view >= 37
+                      ? ' security publicProfile' +
+                        (view === 40
+                          ? ' crewPage networkPage'
+                          : view === 39
+                            ? ' crewPage projectPage'
+                            : view === 38
+                              ? ' crewPage'
+                              : '')
+                      : view === 36
+                        ? ' security connections'
+                        : view === 35
+                          ? ' security notices'
+                          : view === 34
+                            ? ' security billing'
+                            : view === 33
+                              ? ' security'
+                              : '') +
+                    (only ? ' isolated' : '')
+                  : view === 31
+                    ? ' clientList members'
+                    : view === 29
+                      ? ' clientForm' + (only ? ' isolated' : '')
+                      : view === 28
+                        ? ' clientList'
+                        : [20, 21, 22, 23, 24, 25].includes(view)
+                          ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                              view - 20
+                            ] + (only ? ' isolated' : '')
+                          : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -7856,7 +8171,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   const renderNotifications = view === 45 ? personalNotifications() : null;
   const renderSecurity = view === 43 ? personalSecurity() : null;
   const renderPersonal = view === 42 ? personalAccount() : null;
-  const renderAccount = view === 44 || (view >= 32 && view <= 40) ? account() : null;
+  const renderAccount = view === 46 || view === 44 || (view >= 32 && view <= 40) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

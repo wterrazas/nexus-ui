@@ -6373,3 +6373,154 @@
     }
   }
 }
+.studio.apps .clientForm.account.connections.myConnections {
+  & .summaryStack,
+  & .fieldsStack {
+    position: static;
+    align-content: start;
+  }
+  & .fieldsStack .securityCard {
+    font-size: 15px;
+    color: var(--ink);
+  }
+  & .disc {
+    color: var(--ink);
+  }
+  & [data-key='estado'] h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & [data-key='estado'] .accountLine {
+    padding: 0;
+    font-size: 20px;
+    min-height: 66px;
+  }
+  & [data-key='estado'] .disc {
+    background: #192333;
+    color: white;
+  }
+  & [data-key='estado'] button {
+    padding: 9px 18px;
+    font-size: 15px;
+  }
+  & .eyebrow {
+    display: block;
+    font-size: 11px;
+    color: var(--soft);
+    letter-spacing: 1.25px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  & .integrationRow + .integrationRow {
+    border-top: 1px solid var(--edge);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  & .integrationRow .accountLine {
+    padding: 0;
+    align-items: center;
+    border: none;
+    min-height: 44px;
+  }
+  & .appPrefs {
+    margin-inline-start: 60px;
+    margin-top: 12px;
+  }
+  & .expired {
+    margin-top: 16px;
+  }
+  & .syncOptions,
+  & .scopeList,
+  & .browseTools {
+    display: flex;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  & .scopeList {
+    font-size: 13px;
+    gap: 5px;
+    margin-top: 10px;
+    color: var(--soft);
+  }
+  & .securitySwitch {
+    margin: 0;
+  }
+  & .browseTools {
+    margin-bottom: 16px;
+  }
+  & .appSearch {
+    flex: 1 1 200px;
+  }
+  & .browseTools .arow {
+    background: var(--wash);
+    padding: 4px;
+    border: 1px solid var(--edge);
+    border-radius: 22px;
+    gap: 0;
+  }
+  & .browseTools button {
+    font-size: 14px;
+    padding: 6px 13px;
+  }
+  & .browseTools button:not(.active) {
+    background: none;
+    border-color: transparent;
+  }
+  & [data-key='catalogo'] .accountLine {
+    border: 1px solid var(--edge);
+    background: var(--wash);
+    padding: 14px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+  & .syncEvent {
+    position: relative;
+    padding-inline-start: 20px;
+    font-size: 13px;
+    line-height: 21px;
+  }
+  & .syncEvent:not(:last-child) {
+    padding-bottom: 21px;
+  }
+  & .syncEvent:not(:last-child):before {
+    content: '';
+    position: absolute;
+    inset-inline-start: 3px;
+    top: 16px;
+    bottom: -2px;
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .syncEvent:after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 6px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #91ddea;
+  }
+  & .syncEvent.issue:after {
+    background: #fab854;
+  }
+}
+@container (max-width:850px) {
+  .studio.apps .clientForm.account.connections.myConnections {
+    & .appPrefs {
+      margin-inline-start: 0;
+    }
+    & .accountLine .grow {
+      flex: 1 1 145px;
+      overflow-wrap: anywhere;
+    }
+    & .basicFields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .browseTools > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+}

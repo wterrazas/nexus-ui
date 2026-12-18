@@ -1,5 +1,7 @@
 # Estado atual
 
+Conexões pessoais (AV-M046) implementada com oito componentes. Chromium validou temas claro e escuro, RTL e larguras até 320 px. Os testes cobrem reconexão em lote, sincronização, filtros, conexão de aplicativo, revogação OAuth e tokens fictícios. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
+
 Notificações pessoais (AV-M045) implementada em nove componentes. Chromium validou temas claro e escuro, telas estreitas e RTL. Testes da página cobrem canais, foco, prévia, silenciamento, resumo, som e restauração de preferências. Dados locais em memória. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
 
 Cobrança AV-M044 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados ciclo anual, vagas, orçamento, cartão principal, dados, filtros, CSV, pagamento e cancelamento de demonstração.

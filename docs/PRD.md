@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.97 |
+| Versão do documento | 1.98 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Conexões pessoais
+
+Olivia gerencia cinco aplicativos pessoais e quatro integrações compartilhadas, com opções de sincronização e permissões por aplicativo. O resumo permite resolver em lote as pendências do Notion e do Dropbox. O catálogo combina busca e categoria. A coluna lateral reúne contas de entrada, acessos de terceiros, tokens fictícios e histórico de atividade.
 
 ## Notificações pessoais
 

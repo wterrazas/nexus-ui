@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Conexões pessoais usa AV-M046. Preservar os oito componentes, o histórico local e a separação das integrações pessoais e do estúdio. AV-M036 mantém a visão administrativa de Alex.
+
 Notificações pessoais usa AV-M045. Preservar nove componentes, avisos obrigatórios e testes locais. A tela administrativa de Alex permanece em AV-M035.
 
 Cobrança e planos pessoais usa AV-M044. Preservar os nove componentes, o histórico de 12 meses, a comparação independente do ciclo contratado e os cartões fictícios. A administração de Alex permanece em AV-M034.

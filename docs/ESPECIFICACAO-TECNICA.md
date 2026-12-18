@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.115 |
+| Versão do documento | 1.116 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Conexões pessoais
+
+AV-M046 usa connectionsPanel() na rota /catalogo/paginas/area-pessoal/conexoes. Os oito componentes compartilham estado em memória. Os controles de entrada e tokens reutilizam a estrutura de AV-M036. As alterações atualizam o histórico local, sem autenticação externa nem geração de credenciais reais.
 
 ## Notificações pessoais
 
