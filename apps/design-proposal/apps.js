@@ -2570,6 +2570,395 @@ export function applications(root, view, only = '', files = [], decorate) {
       '</div></div>'
     );
   }
+  const personalHeader = (active, title, name, email) =>
+    only
+      ? ''
+      : '<header><h1>' +
+        title +
+        '</h1>' +
+        sm('Sessão de ' + E(name) + ' · ' + E(email)) +
+        '</header><nav>' +
+        ['conta', 'seguranca', 'planos', 'notificacoes', 'conexoes']
+          .map(
+            (slug, i) =>
+              '<a ' +
+              (i !== active ? '' : 'aria-current="page"') +
+              ' href="/catalogo/paginas/area-pessoal/' +
+              slug +
+              '">' +
+              icon(['person', 'shield', 'card', 'bell', 'clip'][i]) +
+              ['Conta', 'Segurança', 'Cobrança e planos', 'Notificações', 'Conexões'][i] +
+              '</a>',
+          )
+          .join('') +
+        '</nav>';
+  function personalSecurity() {
+    let changed = false,
+      two = false,
+      backup = false,
+      phone = '',
+      email = 'o.lane@example.com';
+    const keys = ['MacBook Pro · Touch ID'],
+      alerts = [true, true, false];
+    const devices = ['Chrome · macOS', 'Safari · iPhone 15', 'Firefox · Windows'];
+    let sessions = [0, 1, 2];
+    const checks = L(
+      '12 ou mais caracteres|Maiúsculas e minúsculas|Um número ou símbolo|Diferente do nome e do e-mail|Evite senhas comuns',
+    );
+    const criteria = (v) => [
+      v.length >= 12,
+      /[a-z]/.test(v) && /[A-Z]/.test(v),
+      /[^a-zA-Z\s]/.test(v),
+      !!v && !/olivia|lane|avava/i.test(v),
+      !!v && !/password|senha|123456|qwerty|abc123/i.test(v),
+    ];
+    const steps = (labels, flags) =>
+      '<div class="steps">' +
+      labels
+        .map(
+          (t, i) =>
+            '<div><b class="' +
+            (flags[i] ? 'checked' : '') +
+            '">' +
+            (flags[i] ? '✓' : '') +
+            '</b>' +
+            t +
+            '</div>',
+        )
+        .join('') +
+      '</div>';
+    const meter = (v) => {
+      const flags = criteria(v),
+        n = flags.filter(Boolean).length;
+      return (
+        '<div class="track"><i style="width:' +
+        n * 20 +
+        '%;background:' +
+        (n === 5 ? '#52cf95' : '#f5b45c') +
+        '"></i></div>' +
+        sm(!v ? 'Digite uma senha' : n === 5 ? 'Forte' : n + ' de 5 requisitos') +
+        steps(checks, flags)
+      );
+    };
+    root.oninput = ({ target }) => {
+      if (target.name === 'fresh') $('.pwMeter').innerHTML = meter(target.value);
+      if ($('.pwError')) $('.pwError').textContent = '';
+    };
+    root.onchange = ({ target }) => {
+      if (target.name === 'notice') alerts[+target.value] = target.checked;
+    };
+    const update = () => {
+      const val = (k) => $('[name=' + k + ']').value;
+      const v = val('fresh');
+      const error =
+        val('current') !== 'demo-atual'
+          ? 'Use a senha atual de demonstração.'
+          : !criteria(v).every(Boolean)
+            ? 'Confira os requisitos da nova senha.'
+            : v !== val('repeat')
+              ? 'As senhas não coincidem.'
+              : '';
+      if (error) {
+        $('.pwError').textContent = error;
+        return;
+      }
+      changed = true;
+      done('Senha atualizada na demonstração');
+    };
+    root.onkeydown = (e) => {
+      if (e.key === 'Enter' && e.target.closest('.pwGrid')) {
+        e.preventDefault();
+        update();
+      }
+    };
+    const ask = (title, action) =>
+      modal(
+        title,
+        'Ação local de demonstração.',
+        () => {
+          action();
+          done('Demonstração atualizada');
+        },
+        'Confirmar',
+      );
+    const line = (k, title, desc, button) =>
+      '<div class="accountLine"><span class="disc">' +
+      icon(k) +
+      '</span>' +
+      grow(title + sm(desc)) +
+      button +
+      '</div>';
+    const pill = (t, c = '') => '<span class="securityPill ' + c + '">' + t + '</span>';
+    const setup = () =>
+      ask(two ? 'Desativar 2FA?' : 'Ativar 2FA com o aplicativo de demonstração?', () => {
+        two = !two;
+        backup = false;
+      });
+    const recovery = (mobile) =>
+      modal(
+        mobile ? 'Telefone de recuperação' : 'E-mail de recuperação',
+        select(
+          'choice',
+          mobile ? ['+49 •••• 1201', '+49 •••• 1840'] : ['o.lane@example.com', 'olivia@example.org'],
+        ) + sm('Escolha um contato fictício para confirmar.'),
+        (v) => {
+          if (mobile) phone = ['+49 •••• 1201', '+49 •••• 1840'][v.choice];
+          else email = ['o.lane@example.com', 'olivia@example.org'][v.choice];
+          done('Contato confirmado na demonstração');
+        },
+        'Confirmar',
+      );
+    const history = [
+      [0, 'Berlim · senha e chave', 'Hoje 09:12'],
+      [1, 'Berlim · Face ID', 'Hoje 07:58'],
+      [2, 'Lisboa · senha', '16 out. 22:41'],
+      [2, 'Lisboa · senha incorreta', '16 out. 22:39', true],
+      [2, 'Lisboa · senha incorreta', '16 out. 22:38', true],
+      [0, 'Berlim · senha e chave', '15 out. 08:50'],
+    ];
+    return () => {
+      const risk = sessions.includes(2);
+      const flags = [two, backup, keys.length > 0, !!phone, !risk],
+        score = flags.filter(Boolean).length;
+      const password = card(
+        'senha',
+        '<a class="end" href="/catalogo/paginas/area-pessoal/alterar-senha">Página completa →</a>Senha' +
+          sm(changed ? 'Alterada agora · demonstração' : 'Alterada há 87 dias · 23 jul.'),
+        '<div class="pwGrid">' +
+          field(
+            'current',
+            'Senha atual · use demo-atual',
+            '',
+            'password',
+            'autocomplete="off" placeholder="Use apenas dados fictícios"',
+          ) +
+          '<div><div class="pwEntry">' +
+          field('fresh', 'Nova senha', '', 'password', 'autocomplete="new-password"') +
+          b(
+            icon('eye'),
+            () => {
+              const input = $('[name=fresh]');
+              input.type = input.type === 'password' ? 'text' : 'password';
+              $('.pwEntry button').setAttribute(
+                'aria-label',
+                input.type === 'text' ? 'Ocultar senha' : 'Mostrar senha',
+              );
+            },
+            '',
+            'Mostrar senha',
+          ) +
+          '</div><div class="pwMeter">' +
+          meter('') +
+          '</div></div>' +
+          field('repeat', 'Repetir nova senha', '', 'password', 'autocomplete="new-password"') +
+          '</div><div class="pwSubmit"><span class="pwError" role="alert"></span>' +
+          b('Atualizar senha', update, 'active') +
+          '</div>',
+      );
+      const second = card(
+        'segundo-fator',
+        '<span class="end">' +
+          pill(two ? 'Ativada' : 'Desativada', two ? 'ok' : 'error') +
+          '</span>Autenticação em dois fatores' +
+          sm('Um código do celular após a senha'),
+        two
+          ? row(
+              backup
+                ? 'Códigos de reserva salvos'
+                : b(
+                    'Salvar códigos de reserva',
+                    () => {
+                      backup = true;
+                      download(
+                        'codigos-demo.txt',
+                        'Apenas demonstração · sem validade real\nDEMO-0001\nDEMO-0002',
+                      );
+                      done('Códigos fictícios salvos');
+                    },
+                    'active',
+                  ),
+              b('Desativar 2FA', setup),
+            )
+          : '<div class="pwWarning">⚠　Só a senha protege os arquivos dos clientes. Ativar a 2FA leva cerca de um minuto.</div>' +
+              b(icon('mobile') + 'Configurar 2FA', setup, 'active'),
+      );
+      const passkeys = card(
+        'chaves',
+        'Chaves de acesso' + sm('Touch ID, Face ID ou chave de segurança, sem senha'),
+        keys
+          .map((k, i) =>
+            line(
+              'key',
+              E(k),
+              k === 'MacBook Pro · Touch ID' ? 'Adicionada em mar. 2026 · usada hoje' : 'Adicionada agora',
+              b(
+                '···',
+                () =>
+                  modal(
+                    'Gerenciar chave',
+                    field('keyLabel', 'Nome', k, 'text', 'required maxlength="50"'),
+                    (v) => {
+                      keys[i] = v.keyLabel.trim() || k;
+                      done('Chave renomeada');
+                    },
+                    'Salvar',
+                    b('Remover', () => ask('Remover chave?', () => keys.splice(i, 1))),
+                  ),
+                '',
+                'Gerenciar ' + k,
+              ),
+            ),
+          )
+          .join('') +
+          b('＋ Adicionar chave', () =>
+            modal(
+              'Adicionar chave de demonstração',
+              field('keyLabel', 'Nome', 'iPhone · Face ID', 'text', 'required maxlength="50"'),
+              (v) => {
+                keys.push(v.keyLabel.trim() || 'Chave de teste');
+                done('Chave de demonstração adicionada');
+              },
+              'Adicionar',
+            ),
+          ),
+      );
+      const contacts = card(
+        'recuperacao',
+        'Recuperação' + sm('Como recuperar o acesso se perder o celular'),
+        line(
+          'envelope',
+          email,
+          'E-mail de recuperação · verificado',
+          b('Alterar', () => recovery(false)),
+        ) +
+          line(
+            'phone',
+            phone || 'Não cadastrado',
+            'Telefone de recuperação · ' + (phone ? 'confirmado' : 'pendente'),
+            b(
+              phone ? 'Alterar' : 'Adicionar',
+              () => recovery(true),
+              phone ? '' : 'active',
+              'Configurar telefone',
+            ),
+          ),
+      );
+      const sessionCard = card(
+        'sessoes',
+        (sessions.length > 1
+          ? '<span class="end">' +
+            b('Encerrar outras sessões', () => ask('Encerrar as outras sessões?', () => (sessions = [0]))) +
+            '</span>'
+          : '') +
+          'Sessões ativas' +
+          sm(
+            sessions.length +
+              (sessions.length === 1 ? ' dispositivo' : ' dispositivos') +
+              (risk ? ' · 1 novo local' : ''),
+          ),
+        sessions
+          .map((i) =>
+            line(
+              i === 1 ? 'mobile' : 'screen',
+              devices[i] +
+                (i === 0 ? pill('Este dispositivo', 'ok') : i === 2 ? pill('Novo local', 'warning') : ''),
+              ['Berlim · ativo agora', 'Berlim · há 2 h', 'Lisboa · há 2 dias'][i] +
+                (i === 2
+                  ? b(
+                      'Não fui eu · proteger conta',
+                      () =>
+                        ask(
+                          'Sinalizar e encerrar esta sessão?',
+                          () => (sessions = sessions.filter((x) => x !== 2)),
+                        ),
+                      'plain error',
+                    )
+                  : ''),
+              i
+                ? b(
+                    'Encerrar',
+                    () => ask('Encerrar sessão?', () => (sessions = sessions.filter((x) => x !== i))),
+                    i === 2 ? 'error' : '',
+                    'Encerrar ' + devices[i],
+                  )
+                : '',
+            ),
+          )
+          .join(''),
+      );
+      const check = card(
+        'alerta',
+        '<div class="strengthRing" style="--score:' +
+          score * 20 +
+          '%"><b>' +
+          score +
+          '/5</b></div><span class="checkLabel">Verificação de segurança</span>' +
+          (score < 3 ? 'Em risco' : score < 5 ? 'Atenção' : 'Tudo certo') +
+          sm(
+            score === 5
+              ? 'Verificação completa'
+              : 5 - score + (score === 4 ? ' etapa restante' : ' etapas restantes'),
+          ),
+        steps(
+          L(
+            'Ativar a autenticação em dois fatores|Salvar códigos de reserva|Adicionar uma chave de acesso|Confirmar telefone de recuperação|Revisar sessões desconhecidas',
+          ),
+          flags,
+        ),
+      );
+      const recent = card(
+        'entradas',
+        '<span class="end">' + pill('2 falhas', 'error') + '</span>Acessos recentes',
+        '<div class="loginLog"><table><thead><tr><th>Dispositivo</th><th>Quando</th></tr></thead><tbody>' +
+          history
+            .map(
+              ([i, t, date, fail]) =>
+                '<tr><td>' +
+                devices[i] +
+                sm(fail ? '<span class="error">' + t + '</span>' : t) +
+                '</td><td>' +
+                date +
+                '</td></tr>',
+            )
+            .join('') +
+          '</tbody></table></div>',
+      );
+      const notices = card(
+        'avisos',
+        'Enviar e-mail quando…',
+        L('Houver acesso em novo dispositivo|A senha ou a 2FA mudar|Uma chave de acesso for adicionada')
+          .map(
+            (t, i) =>
+              '<label class="personalToggle"><input type="checkbox" role="switch" name="notice" value="' +
+              i +
+              '" ' +
+              (alerts[i] ? 'checked' : '') +
+              '>' +
+              t +
+              '</label>',
+          )
+          .join(''),
+      );
+      return (
+        personalHeader(1, 'Segurança', 'Olivia Lane', 'olivia@avava.studio') +
+        (only
+          ? password + second + passkeys + contacts + sessionCard + check + recent + notices
+          : '<div class="fieldsStack">' +
+            password +
+            second +
+            '<div class="keyPair">' +
+            passkeys +
+            contacts +
+            '</div>' +
+            sessionCard +
+            '</div><div class="summaryStack">' +
+            check +
+            recent +
+            notices +
+            '</div>')
+      );
+    };
+  }
   function personalAccount() {
     const pronouns = L('Ela/dela|Ele/dele|Elu/delu|Não informar'),
       languages = L('Inglês|Português|Alemão|Espanhol'),
@@ -2773,25 +3162,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       '" accept="image/png,image/jpeg,image/webp">' +
       b(icon('image') + t, () => $('[name=' + k + ']').click());
     return () => {
-      const header = only
-        ? ''
-        : '<header><h1>Configurações da conta</h1>' +
-          sm('Sessão de ' + E(saved.fullName) + ' · ' + E(saved.email)) +
-          '</header><nav>' +
-          ['conta', 'seguranca', 'planos', 'notificacoes', 'conexoes']
-            .map(
-              (slug, i) =>
-                '<a ' +
-                (i ? '' : 'aria-current="page"') +
-                ' href="/catalogo/paginas/area-pessoal/' +
-                slug +
-                '">' +
-                icon(['person', 'shield', 'card', 'bell', 'clip'][i]) +
-                ['Conta', 'Segurança', 'Cobrança e planos', 'Notificações', 'Conexões'][i] +
-                '</a>',
-            )
-            .join('') +
-          '</nav>';
+      const header = personalHeader(0, 'Configurações da conta', saved.fullName, saved.email);
       const profile = card(
         'perfil',
         'Perfil',
@@ -6507,53 +6878,57 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 42
-        ? renderPersonal()
-        : view >= 32 && view <= 40
-          ? renderAccount()
-          : view === 31
-            ? renderUsers()
-            : view === 29
-              ? renderForm()
-              : view === 28
-                ? renderClients()
-                : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 43
+        ? renderSecurity()
+        : view === 42
+          ? renderPersonal()
+          : view >= 32 && view <= 40
+            ? renderAccount()
+            : view === 31
+              ? renderUsers()
+              : view === 29
+                ? renderForm()
+                : view === 28
+                  ? renderClients()
+                  : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 42
-        ? ' clientForm account personal' + (only ? ' isolated' : '')
-        : view >= 32 && view <= 40
-          ? ' clientForm account' +
-            (view >= 37
-              ? ' security publicProfile' +
-                (view === 40
-                  ? ' crewPage networkPage'
-                  : view === 39
-                    ? ' crewPage projectPage'
-                    : view === 38
-                      ? ' crewPage'
-                      : '')
-              : view === 36
-                ? ' security connections'
-                : view === 35
-                  ? ' security notices'
-                  : view === 34
-                    ? ' security billing'
-                    : view === 33
-                      ? ' security'
-                      : '') +
-            (only ? ' isolated' : '')
-          : view === 31
-            ? ' clientList members'
-            : view === 29
-              ? ' clientForm' + (only ? ' isolated' : '')
-              : view === 28
-                ? ' clientList'
-                : [20, 21, 22, 23, 24, 25].includes(view)
-                  ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                      view - 20
-                    ] + (only ? ' isolated' : '')
-                  : '') +
+      (view === 43
+        ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+        : view === 42
+          ? ' clientForm account personal' + (only ? ' isolated' : '')
+          : view >= 32 && view <= 40
+            ? ' clientForm account' +
+              (view >= 37
+                ? ' security publicProfile' +
+                  (view === 40
+                    ? ' crewPage networkPage'
+                    : view === 39
+                      ? ' crewPage projectPage'
+                      : view === 38
+                        ? ' crewPage'
+                        : '')
+                : view === 36
+                  ? ' security connections'
+                  : view === 35
+                    ? ' security notices'
+                    : view === 34
+                      ? ' security billing'
+                      : view === 33
+                        ? ' security'
+                        : '') +
+              (only ? ' isolated' : '')
+            : view === 31
+              ? ' clientList members'
+              : view === 29
+                ? ' clientForm' + (only ? ' isolated' : '')
+                : view === 28
+                  ? ' clientList'
+                  : [20, 21, 22, 23, 24, 25].includes(view)
+                    ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                        view - 20
+                      ] + (only ? ' isolated' : '')
+                    : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -6647,6 +7022,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderSecurity = view === 43 ? personalSecurity() : null;
   const renderPersonal = view === 42 ? personalAccount() : null;
   const renderAccount = view >= 32 && view <= 40 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;

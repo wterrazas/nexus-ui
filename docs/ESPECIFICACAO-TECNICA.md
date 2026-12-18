@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.112 |
+| Versão do documento | 1.113 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Segurança da conta pessoal
+
+AV-M043 em `/catalogo/paginas/area-pessoal/seguranca` compartilha a navegação de Minha conta. Oito componentes usam dados locais. A senha de teste é `demo-atual`. A atualização limpa os campos. A simulação preserva o dispositivo atual e não envia credenciais ou e-mails.
 
 ## Minha conta
 

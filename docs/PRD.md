@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.94 |
+| Versão do documento | 1.95 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Segurança da conta pessoal
+
+Olivia pode testar senhas fictícias, configurar o segundo fator e os códigos de reserva, gerenciar chaves e revisar sessões. O painel mostra o progresso em cinco etapas, os acessos recentes e as preferências de aviso.
 
 ## Minha conta
 

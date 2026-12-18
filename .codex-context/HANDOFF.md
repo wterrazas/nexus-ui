@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Segurança da conta pessoal usa AV-M043. Manter oito componentes e dados fictícios. A tela de administração da segurança de Alex permanece separada.
+
 Minha conta usa AV-M042. Preservar os dez componentes, a prévia local de Olivia e a exclusão bloqueada para a proprietária. A administração da conta de Alex continua separada.
 
 Conexões do perfil usa AV-M040. Preservar os 14 componentes e a busca conjunta no diretório e na rede. A página de integrações continua em AV-M036.
