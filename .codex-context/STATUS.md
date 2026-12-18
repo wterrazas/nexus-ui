@@ -1,5 +1,7 @@
 # Estado atual
 
+Perfil AV-M037 conferido em tema claro, escuro e celular com RTL. A capa, o avatar e o portfólio reutilizam imagens do catálogo.
+
 Conexões AV-M036 conferida em claro, escuro e RTL sem transbordamento externo em 1.440, 390 e 320 px. Validados filtros, reconexão, ativação, acesso Apple, inclusão e remoção de aplicativo, token fictício e salvamento. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos de 132 rotas e 937 exemplos.
 
 Notificações AV-M035 conferida em claro, escuro e RTL sem transbordamento externo em 1.440, 390 e 320 px. Validados perfis, segurança obrigatória, canais, resumo semanal, silêncio, pausa, testes de push, remoção de dispositivo e salvamento. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos de 132 rotas e 937 exemplos.

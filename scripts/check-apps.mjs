@@ -404,6 +404,20 @@ try {
   await expect(p.locator('#exemplo-tokens .accountLine')).toHaveCount(2);
   await click('Salvar alterações');
   await expect(p.locator('.saveStatus')).toHaveText('Todas as alterações salvas');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/usuarios/perfil');
+  await expect(p.locator('.publicProfile section')).toHaveCount(10);
+  await click('Seguir');
+  await expect(p.locator('.profileFacts')).toContainText('127');
+  await click('Seguindo');
+  await expect(p.locator('.profileFacts')).toContainText('126');
+  await click('Comentários');
+  await expect(p.locator('.accountActivity .accountLine')).toHaveCount(1);
+  await click('Tudo');
+  await click('Ver projeto →');
+  await expect(p.locator('.apps dialog')).toContainText('248 fotos');
+  await click('Fechar');
+  await click('Copiar e-mail');
+  await expect.poll(() => p.evaluate(() => navigator.clipboard.readText())).toBe('alex@avava.studio');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

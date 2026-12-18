@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Perfil usa AV-M037. Preservar dez componentes, vínculos com equipes, projetos e rede e o estado local de demonstração.
+
 Usuários > Conexões usa AV-M036. Preservar oito componentes, permissões visíveis e simulações locais sem autenticação externa.
 
 Usuários > Notificações usa AV-M035. Preservar oito componentes, alertas obrigatórios e testes locais sem envio real de push.

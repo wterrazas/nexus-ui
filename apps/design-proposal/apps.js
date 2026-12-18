@@ -232,6 +232,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    copy: 'M3 7h13v14H3zM8 7V3h13v13h-5',
     google: 'M20 6A10 10 0 1 0 22 12H12',
     apple: 'M12 6C4 2-1 11 6 20Q8 23 12 21Q18 24 21 16Q15 12 20 7Q17 4 12 6M12 4Q13 1 16 1',
     microsoft: 'M2 4L10 3V11H2ZM13 3L22 2V11H13ZM2 14H10V21L2 20ZM13 14H22V23L13 22Z',
@@ -2655,6 +2656,334 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    function profile() {
+      let following = false;
+      const route = (slug, title) => '<a href="/catalogo/paginas/usuarios/' + slug + '">' + title + '</a>';
+      const more = (slug, label) => '<span class="end">' + route(slug, label + ' →') + '</span>';
+      const copy = async (value) => {
+        try {
+          await navigator.clipboard.writeText(value);
+          done('Copiado');
+        } catch {
+          modal('Copiar', field('copy', 'Texto', value, 'text', 'readonly'));
+          $('dialog input').select();
+        }
+      };
+      const contact = (k, value, desc, action) =>
+        '<div class="accountLine"><span class="disc">' +
+        icon(k) +
+        '</span>' +
+        grow(value + sm(desc)) +
+        action +
+        '</div>';
+      const people = [
+        ['Olivia Lane', 'Diretora do estúdio', 12, 4],
+        ['Lena Holm', 'Nordic Thread · cliente', 4, 5],
+        ['Leo Park', 'Designer', 9, 1],
+        ['Marco Ruiz', 'Kaya Ceramics · cliente', 3, 3],
+        ['Sara Ortiz', 'Retocadora', 7, 0],
+        ['Jon Reyes', 'Fotógrafo', 6, 2],
+      ];
+      const work = [
+        ['Site v2', 'Kaya Ceramics · out. 2026', 'Publicado'],
+        ['Lookbook de parkas', 'Fjord Outdoor · set. 2026', 'Em andamento'],
+        ['Renovação da marca', 'Lumen Coffee · ago. 2026', 'Publicado'],
+        ['Série de esmaltes', 'Kaya Ceramics · jul. 2026', 'Concluído'],
+        ['Lançamento de óculos', 'Mira Optics · jun. 2026', 'Em andamento'],
+      ];
+      const teams = [
+        ['Equipe de design', 'Líder · 6 pessoas', [4, 1, 0]],
+        ['Nordic Thread', 'Membro · 4 pessoas', [5, 4, 2]],
+        ['Kaya Ceramics', 'Membro · 3 pessoas', [3, 1, 4]],
+      ];
+      const badge = (t, c = '') => '<span class="secBadge ' + c + '">' + t + '</span>';
+      const thumb = (i) => '<span class="workPhoto work' + i + '"></span>';
+      const openCase = () =>
+        modal(
+          'Campanha de primavera',
+          '<div class="casePhoto"></div>' +
+            sm('Nordic Thread · out. 2026 · Em revisão') +
+            'Identidade visual, catálogo e 12 versões para redes sociais · 248 fotos.',
+        );
+      const stats = (key, title, aside, body) =>
+        card(key, '<span class="end">' + aside + '</span>' + title, body, 4, 'profileMetric');
+      const activity = () => [
+        [
+          1,
+          'Hoje · há 2 h',
+          'Enviou 24 arquivos para ' +
+            b('Nordic Thread / Spring KV', openCase, 'plain inlineCase') +
+            row(thumb(5), thumb(6), thumb(7), b('+21', openCase, 'morePhotos')),
+        ],
+        [
+          2,
+          'Ontem',
+          'Publicou “O novo site da Kaya está no ar” no Instagram e LinkedIn' +
+            sm('Instagram · 1,2 mil curtidas · LinkedIn · 86 repostagens'),
+        ],
+        [
+          3,
+          '15 out.',
+          'Comentou em ' +
+            route('projetos', 'Fjord — Lookbook de parkas') +
+            '<blockquote>“Tons mais quentes nas fotos 14 a 18. Vamos testar o fundo bege na capa.”</blockquote>',
+        ],
+        [1, '13 out.', 'Alterou Kaya — Site v2 para ' + badge('Publicado', 'complete')],
+      ];
+      return () => {
+        const now = new Date().toLocaleTimeString('pt-BR', {
+          timeZone: 'Europe/Berlin',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const header = only
+          ? ''
+          : '<header><h1>Perfil</h1>' +
+            sm('Pessoas · Alex Reyes') +
+            '<div class="tools">' +
+            route('lista', '← Todas as pessoas') +
+            '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a></div></header>';
+        const hero = card(
+          'perfil',
+          'Alex Reyes',
+          '<div class="studioBanner"></div><div class="profileLine"><div class="accountAvatar">' +
+            face(3) +
+            '</div>' +
+            grow(
+              '<h3>Líder de design · Equipe de design</h3><div class="profileName">Alex Reyes</div>' +
+                sm('“Tons quentes de filme, tipografia autêntica, layouts serenos.”'),
+            ) +
+            '<div class="tools"><span class="localTime">' +
+            icon('clock') +
+            ' Berlim · ' +
+            now +
+            '</span>' +
+            b(icon('person') + (following ? 'Seguindo' : 'Seguir'), () => {
+              following = !following;
+              draw();
+            }) +
+            b(icon('comment') + 'Mensagem', message, 'active') +
+            '</div></div><div class="profileFacts">' +
+            [
+              ['Projetos', 7],
+              ['Avaliação dos clientes', '4,9 <span class="stars">☆</span>'],
+              ['Seguidores', following ? 127 : 126],
+              ['No estúdio desde', 2024],
+            ]
+              .map(([k, v]) => '<div>' + sm(k) + v + '</div>')
+              .join('') +
+            '</div><nav aria-label="Perfil de Alex"><a aria-current="page" href="/catalogo/paginas/usuarios/perfil">' +
+            icon('person') +
+            ' Perfil</a>' +
+            route('equipes', icon('people') + ' Equipes ' + badge(3)) +
+            route('projetos', icon('grid') + ' Projetos ' + badge(7)) +
+            route('conexoes-do-perfil', icon('clip') + ' Conexões ' + badge(12)) +
+            '</nav>',
+          12,
+          'wide profileHero',
+        );
+        const about = card(
+          'sobre',
+          'Sobre　' + badge('Admin · nível 3', 'primary'),
+          '<p>Lidera o design da Nordic Thread e da Kaya. Gosta de tons quentes de filme, tipografia autêntica e layouts serenos.</p><dl>' +
+            [
+              ['Idiomas', 'Inglês, alemão'],
+              ['Fuso horário', 'Berlim · CET'],
+              ['Expediente', '9h–18h · seg. a sex.'],
+              ['No estúdio desde', 'Março de 2024'],
+              ['Crachá', 'AV-0230'],
+            ]
+              .map(([k, v]) => '<dt>' + k + '</dt><dd>' + v + '</dd>')
+              .join('') +
+            '</dl>' +
+            contact(
+              'envelope',
+              saved.email,
+              'E-mail',
+              tool('copy', 'Copiar e-mail', () => copy(saved.email)),
+            ) +
+            contact(
+              'phone',
+              saved.phone,
+              'Telefone · horário comercial',
+              '<a class="round" aria-label="Ligar para Alex" href="tel:+493055501840">' +
+                icon('phone') +
+                '</a>',
+            ) +
+            contact('comment', '@alex', 'Chat do estúdio', b('↗', message, 'round', 'Conversar com Alex')) +
+            contact(
+              'clip',
+              'avava.studio/team/alex',
+              'Link do perfil',
+              tool('copy', 'Copiar link do perfil', () =>
+                copy(location.origin + '/catalogo/paginas/usuarios/perfil'),
+              ),
+            ),
+        );
+        const skills = card(
+          'competencias',
+          'Competências' + sm('Projetos por competência'),
+          L('Direção de arte|Tratamento de cor|Tipografia')
+            .map(
+              (t, i) =>
+                '<div class="skillCount"><span class="end">' +
+                [24, 18, 12][i] +
+                '</span>' +
+                t +
+                '<div class="projectTrack"><div style="width:' +
+                (100 - 25 * i) +
+                '%"></div></div></div>',
+            )
+            .join('') +
+            '<div class="skills">' +
+            L('Figma|Sistemas de marca|Lookbooks|Animação')
+              .map((t) => '<span>' + t + '</span>')
+              .join('') +
+            '</div>',
+        );
+        const groups = card(
+          'equipes',
+          more('equipes', 'Ver todas') + 'Equipes',
+          teams
+            .map(
+              ([name, sub, ids]) =>
+                '<div class="accountLine"><span class="projectLetter">' +
+                name[0] +
+                '</span>' +
+                grow(name + sm(sub)) +
+                '<div class="teamFaces">' +
+                ids.map(face).join('') +
+                '</div></div>',
+            )
+            .join(''),
+        );
+        const projects = stats(
+          'projetos',
+          'Projetos · 4º tri.',
+          badge('+2', 'complete'),
+          '<div class="projectNumbers"><div class="scoreRing" style="--score:78%"><b>78%</b></div><div>7' +
+            sm('de 9 planejados') +
+            '</div></div>' +
+            sm('3 publicados, 4 em andamento'),
+        );
+        const tasks = stats(
+          'tarefas',
+          'Tarefas · outubro',
+          '↗ 12%',
+          '46<div class="weeklyBars">' +
+            [8, 9, 8, 9, 7]
+              .map((n, i) => {
+                const late = [1, 0, 2, 1, 1][i];
+                return (
+                  '<div title="' +
+                  n +
+                  ' no prazo · ' +
+                  late +
+                  ' em atraso"><i style="height:' +
+                  7 * late +
+                  'px"></i><div style="height:' +
+                  7 * n +
+                  'px"></div></div>'
+                );
+              })
+              .join('') +
+            '</div>' +
+            sm('41 no prazo · 5 em atraso · por semana'),
+        );
+        const rating = stats(
+          'avaliacao',
+          'Avaliação',
+          '38 avaliações',
+          '4,9 <span class="stars">★★★★★</span>' +
+            [34, 3, 1]
+              .map(
+                (n, i) =>
+                  '<div class="ratingLine">' +
+                  (5 - i) +
+                  '<div class="projectTrack"><div style="width:' +
+                  (n / 38) * 100 +
+                  '%"></div></div>' +
+                  n +
+                  '</div>',
+              )
+              .join(''),
+        );
+        const portfolio = card(
+          'portfolio',
+          more('projetos', 'Todos os projetos') +
+            'Trabalhos em destaque' +
+            sm('Selecionados por Alex para o perfil'),
+          '<div class="featuredGrid"><article class="casePhoto"><div>' +
+            badge('Nordic Thread') +
+            ' ' +
+            badge('Em revisão', 'attention') +
+            '</div><div><h3>Destaque · out. 2026</h3>Campanha de primavera' +
+            sm('Identidade visual, catálogo e 12 versões para redes sociais · 248 fotos') +
+            b('Ver projeto →', openCase, 'active') +
+            '</div></article><div>' +
+            work
+              .map(
+                ([name, sub, status], i) =>
+                  '<div class="accountLine">' +
+                  thumb(i) +
+                  grow(name + sm(sub)) +
+                  badge(
+                    status,
+                    status === 'Publicado' ? 'complete' : status === 'Concluído' ? '' : 'progressing',
+                  ) +
+                  '</div>',
+              )
+              .join('') +
+            '</div></div>',
+        );
+        const feed = card(
+          'atividade',
+          'Atividade' + sm('23 nesta semana'),
+          '<div class="activityTabs">' +
+            tabs('feed', L('Tudo|Projetos|Publicações|Comentários')) +
+            '</div>' +
+            activity()
+              .filter(([type]) => !state.feed || state.feed === type)
+              .map(([, when, body]) => '<div class="accountLine">' + grow(sm(when) + body) + '</div>')
+              .join(''),
+          12,
+          'accountActivity',
+        );
+        const collaborators = card(
+          'colaboradores',
+          more('conexoes-do-perfil', 'Todos') + 'Colaboradores',
+          people
+            .map(
+              ([name, job, n, i]) =>
+                '<div class="accountLine">' + face(i) + grow(name + sm(job)) + sm(n + ' em comum') + '</div>',
+            )
+            .join(''),
+        );
+        if (only)
+          return (
+            hero + about + skills + groups + projects + tasks + rating + portfolio + feed + collaborators
+          );
+        return (
+          header +
+          hero +
+          '<div class="profileColumn">' +
+          about +
+          skills +
+          groups +
+          '</div><div class="profileColumn"><div class="profileMetrics">' +
+          projects +
+          tasks +
+          rating +
+          '</div>' +
+          portfolio +
+          '<div class="profileBottom">' +
+          feed +
+          collaborators +
+          '</div></div>'
+        );
+      };
+    }
+    const renderProfile = view === 37 ? profile() : null;
     function connectionsPanel() {
       const categories = L('Todos|Agenda|Arquivos|Chat|Social|CRM');
       const accounts = ['Google', 'Apple', 'Microsoft'];
@@ -4270,6 +4599,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') +
           '</nav>';
+      if (renderProfile) return renderProfile();
       if (connections) return top + identity + nav + connections();
       if (notices) return top + identity + nav + notices();
       if (billing) return top + identity + nav + billing();
@@ -5024,7 +5354,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view >= 32 && view <= 36
+      view >= 32 && view <= 37
         ? renderAccount()
         : view === 31
           ? renderUsers()
@@ -5035,17 +5365,19 @@ export function applications(root, view, only = '', files = [], decorate) {
               : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view >= 32 && view <= 36
+      (view >= 32 && view <= 37
         ? ' clientForm account' +
-          (view === 36
-            ? ' security connections'
-            : view === 35
-              ? ' security notices'
-              : view === 34
-                ? ' security billing'
-                : view === 33
-                  ? ' security'
-                  : '') +
+          (view === 37
+            ? ' security publicProfile'
+            : view === 36
+              ? ' security connections'
+              : view === 35
+                ? ' security notices'
+                : view === 34
+                  ? ' security billing'
+                  : view === 33
+                    ? ' security'
+                    : '') +
           (only ? ' isolated' : '')
         : view === 31
           ? ' clientList members'
@@ -5151,7 +5483,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = view >= 32 && view <= 36 ? account() : null;
+  const renderAccount = view >= 32 && view <= 37 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;
