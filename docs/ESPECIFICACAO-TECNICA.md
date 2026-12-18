@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.109 |
+| Versão do documento | 1.110 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Projetos do usuário
+
+AV-M039 em `/catalogo/paginas/usuarios/projetos` compartilha o cabeçalho de Perfil. Onze componentes exibem dados de demonstração. Os totais por cliente e os contadores usam os sete registros originais, independentemente dos filtros.
 
 ## Equipes do usuário
 

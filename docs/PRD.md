@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.91 |
+| Versão do documento | 1.92 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Projetos do usuário
+
+O portfólio combina filtros de estado, cliente e função com ordenação por data ou nome. Cada projeto apresenta equipe, progresso e prazo. A lateral reúne compromissos e horas anuais por cliente.
 
 ## Equipes do usuário
 

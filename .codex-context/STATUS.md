@@ -1,5 +1,7 @@
 # Estado atual
 
+Projetos AV-M039 conferido no Chromium em 1.440, 390 e 320 px com RTL. Validados filtros por cliente, estado e função, limpeza, ordenação e abertura do projeto. Capas do acervo local.
+
 Equipes AV-M038 conferida no Chromium em 1.440, 390 e 320 px com RTL. Imagens do catálogo substituem as fotografias de referência. Validados busca por pessoa sem acentos, filtro de clientes, entrada e saída da equipe Fjord Outdoor.
 
 Perfil AV-M037 conferido em tema claro, escuro e celular com RTL. A capa, o avatar e o portfólio reutilizam imagens do catálogo.

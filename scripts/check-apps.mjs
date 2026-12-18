@@ -432,6 +432,21 @@ try {
   await submit();
   await expect(teams).toHaveCount(3);
   await expect(p.locator('.crewSummary')).toContainText('3 equipes');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/usuarios/projetos');
+  await expect(p.locator('.projectPage section')).toHaveCount(11);
+  const projects = p.locator('.projectTile');
+  await click('Kaya Ceramics 2');
+  await expect(projects).toHaveCount(2);
+  await click('Em andamento 3');
+  await expect(projects).toContainText('Site v2');
+  await p.locator('[name=projectRole]').selectOption('2');
+  await expect(projects).toHaveCount(0);
+  await click('Limpar filtros');
+  await expect(projects).toHaveCount(7);
+  await p.locator('[name=projectSort]').selectOption('1');
+  await expect(projects.first()).toContainText('Série de esmaltes');
+  await click('Abrir projeto →');
+  await expect(p.locator('.apps dialog')).toContainText('Kaya Ceramics');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

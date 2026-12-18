@@ -2658,6 +2658,204 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     function profile() {
       let following = false;
+      const isProjects = view === 39;
+      if (isProjects)
+        root.onchange = ({ target }) => {
+          if (!['projectRole', 'projectSort'].includes(target.name)) return;
+          state[target.name] = +target.value;
+          draw();
+          $('[name=' + target.name + ']').focus({ preventScroll: true });
+        };
+      function projectPage() {
+        const clients = [
+          'Todos os clientes',
+          'Kaya Ceramics',
+          'Nordic Thread',
+          'Fjord Outdoor',
+          'Mira Optics',
+          'Lumen Coffee',
+          'Pine & Pebble',
+        ];
+        const statuses = ['Todos', 'Em andamento', 'Em revisão', 'Publicados', 'Pausados'];
+        const roles = ['Qualquer função', 'Líder', 'Colaborador'];
+        const list = [
+          ['Campanha de primavera', 2, 2, 1, 'Direção de arte', 64, 72, '27 out.', [5, 4, 0, 2], '4,9'],
+          ['Site v2', 1, 1, 1, 'Design', 52, 88, 'Em 6 dias', [3, 1, 4]],
+          ['Lookbook de parkas', 3, 1, 2, 'Cor', 28, 45, '11 nov.', [4, 1, 0]],
+          ['Lançamento de óculos', 4, 1, 1, 'Campanha', 34, 40, '8 dez.', [5, 1, 2]],
+          ['Cardápio de outono', 6, 4, 2, 'Diagramação', 12, 30, 'Pausado', [4, 5]],
+          ['Renovação da marca', 5, 3, 1, 'Identidade', 96, 100, 'Concluído em 2 set.', [4, 1, 0], '5,0'],
+          ['Série de esmaltes', 1, 3, 2, 'Fotografia', 40, 100, 'Concluído em 15 jul.', [3, 2], '4,8'],
+        ].map(([name, client, status, role, job, hours, progress, date, team, rating], i) => ({
+          name,
+          client,
+          status,
+          role,
+          job,
+          hours,
+          progress,
+          date,
+          team,
+          rating,
+          i,
+        }));
+        const visible = list.filter(
+          (p) =>
+            ['client', 'status'].every((k) => !state[k] || state[k] === p[k]) &&
+            (!state.projectRole || state.projectRole === p.role),
+        );
+        if (state.projectSort === 1) visible.reverse();
+        if (state.projectSort === 2) visible.sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+        const counts = (items, key) =>
+          items.map((t, i) => t + ' ' + list.filter((p) => !i || p[key] === i).length);
+        const initials = (i) =>
+          '<span class="projectInitial">' +
+          clients[i]
+            .split(' ')
+            .filter((w) => w !== '&')
+            .map((w) => w[0])
+            .join('') +
+          '</span>';
+        const summary = card(
+          'filtros',
+          '7 projetos em 2026' + sm('Alex lidera 4 deles · 6 clientes neste ano'),
+          '<div class="crewTotals">' +
+            [
+              ['Horas em 2026', '326h'],
+              ['No prazo', '89%'],
+              ['Avaliação', '4,9'],
+            ]
+              .map(([k, v]) => '<div>' + sm(k) + v + '</div>')
+              .join('') +
+            '</div><div class="crewFilters"><div class="activityTabs">' +
+            tabs('status', counts(statuses, 'status')) +
+            '</div><label>Função' +
+            select('projectRole', roles, state.projectRole) +
+            '</label><label>Ordenar' +
+            select('projectSort', ['Mais recentes', 'Mais antigos', 'Nome'], state.projectSort) +
+            '</label></div><div class="clientChoices">' +
+            tabs('client', counts(clients, 'client')) +
+            '</div>' +
+            (!visible.length
+              ? sm('Nenhum projeto com esses filtros.') +
+                b('Limpar filtros', () => {
+                  state.status = state.client = state.projectRole = 0;
+                  draw();
+                })
+              : ''),
+          12,
+          'crewSummary',
+        );
+        const cards = visible
+          .map((p) => {
+            const detail = roles[p.role] + ' · ' + p.job + ' · ' + p.hours + 'h';
+            const status = badge(
+              ['', 'Em andamento', 'Em revisão', 'Publicado', 'Pausado'][p.status],
+              ['', 'purple', 'warn', 'complete', ''][p.status],
+            );
+            const picture =
+              '<div class="projectCover cover' +
+              p.i +
+              '">' +
+              (p.i < 2 ? '<span>☆ Destaque</span>' : '') +
+              '</div>';
+            return card(
+              'projeto-' + 'abcdefg'[p.i],
+              p.name,
+              picture +
+                '<div class="projectBrand">' +
+                initials(p.client) +
+                grow(sm(clients[p.client])) +
+                status +
+                '</div>' +
+                sm(detail) +
+                '<div class="crewLoad">' +
+                sm('<span class="end">' + p.date + '</span>' + p.progress + '%') +
+                '<div><i style="width:' +
+                p.progress +
+                '%"></i></div></div>' +
+                '<div class="crewPeople">' +
+                p.team.map(face).join('') +
+                sm(p.team.length + ' pessoas') +
+                (p.rating ? '<span class="end">☆ ' + p.rating + '</span>' : '') +
+                '</div>' +
+                b('Abrir projeto →', () =>
+                  modal(
+                    p.name,
+                    picture +
+                      clients[p.client] +
+                      ' · ' +
+                      status +
+                      sm(detail) +
+                      sm(p.progress + '% · ' + p.date) +
+                      sm(
+                        'Equipe · ' +
+                          p.team.map((i) => people.find((person) => person[3] === i)[0]).join(', '),
+                      ),
+                  ),
+                ),
+              4,
+              'projectTile',
+            );
+          })
+          .join('');
+        const upcoming = card(
+          'proximos',
+          'Próximos compromissos' + sm('Próximos 14 dias'),
+          [
+            [20, 0, 'Revisão com cliente'],
+            [24, 1, 'Lançamento'],
+            [27, 0, 'Entrega final'],
+            [30, 4, 'Retomada'],
+            [1, 2, 'Seleção de fotos'],
+          ]
+            .map(
+              ([day, i, t]) =>
+                '<div class="accountLine"><div class="projectDay">' +
+                sm(day === 1 ? 'NOV' : 'OUT') +
+                day +
+                '</div>' +
+                grow(
+                  list[i].name +
+                    ' — ' +
+                    t +
+                    sm('Em ' + (day === 1 ? 14 : day - 18) + ' dias · ' + clients[list[i].client]),
+                ) +
+                '</div>',
+            )
+            .join(''),
+        );
+        const hours = card(
+          'clientes',
+          'Clientes' + sm('Horas registradas neste ano'),
+          clients
+            .slice(1)
+            .map((name, i) => {
+              const rows = list.filter((p) => p.client === i + 1);
+              return { name, id: i + 1, n: rows.length, h: rows.reduce((a, p) => a + p.hours, 0) };
+            })
+            .sort((a, b) => b.h - a.h)
+            .map(
+              (c) =>
+                '<div class="accountLine">' +
+                initials(c.id) +
+                grow(c.name + sm(c.n + (c.n === 1 ? ' projeto' : ' projetos'))) +
+                c.h +
+                'h</div>',
+            )
+            .join(''),
+        );
+        return only
+          ? summary + cards + upcoming + hours
+          : '<div class="profileColumn">' +
+              summary +
+              '<div class="profileMetrics">' +
+              cards +
+              '</div></div><div class="profileColumn">' +
+              upcoming +
+              hours +
+              '</div>';
+      }
       const isTeams = view === 38;
       if (isTeams) {
         root.oninput = ({ target }) => {
@@ -2983,12 +3181,14 @@ export function applications(root, view, only = '', files = [], decorate) {
         const header = only
           ? ''
           : '<header><h1>' +
-            (isTeams ? 'Equipes' : 'Perfil') +
+            (isProjects ? 'Projetos' : isTeams ? 'Equipes' : 'Perfil') +
             '</h1>' +
             sm('Pessoas · Alex Reyes') +
             '<div class="tools">' +
             route('lista', '← Todas as pessoas') +
-            (isTeams ? '' : '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a>') +
+            (isTeams || isProjects
+              ? ''
+              : '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a>') +
             '</div></header>';
         const hero = card(
           'perfil',
@@ -3029,17 +3229,14 @@ export function applications(root, view, only = '', files = [], decorate) {
           12,
           'wide profileHero',
         );
-        if (isTeams)
+        if (isTeams || isProjects) {
+          const href = 'href="/catalogo/paginas/usuarios/' + (isTeams ? 'equipes' : 'projetos') + '"';
           return (
             header +
-            hero
-              .replace('aria-current="page"', '')
-              .replace(
-                'href="/catalogo/paginas/usuarios/equipes"',
-                'aria-current="page" href="/catalogo/paginas/usuarios/equipes"',
-              ) +
-            teamPage()
+            hero.replace('aria-current="page"', '').replace(href, 'aria-current="page" ' + href) +
+            (isTeams ? teamPage() : projectPage())
           );
+        }
         const about = card(
           'sobre',
           'Sobre　' + badge('Admin · nível 3', 'primary'),
@@ -5612,7 +5809,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view >= 32 && view <= 38
+      view >= 32 && view <= 39
         ? renderAccount()
         : view === 31
           ? renderUsers()
@@ -5623,10 +5820,11 @@ export function applications(root, view, only = '', files = [], decorate) {
               : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view >= 32 && view <= 38
+      (view >= 32 && view <= 39
         ? ' clientForm account' +
           (view >= 37
-            ? ' security publicProfile' + (view === 38 ? ' crewPage' : '')
+            ? ' security publicProfile' +
+              (view === 39 ? ' crewPage projectPage' : view === 38 ? ' crewPage' : '')
             : view === 36
               ? ' security connections'
               : view === 35
@@ -5741,7 +5939,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = view >= 32 && view <= 38 ? account() : null;
+  const renderAccount = view >= 32 && view <= 39 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

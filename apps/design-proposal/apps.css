@@ -5148,3 +5148,142 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.apps .projectCover {
+  aspect-ratio: 1.6;
+  background: url(/assets/project-covers.webp) 0 0/203% auto;
+  & span {
+    display: inline-block;
+    margin: 14px;
+    background: #c5f1f5;
+    color: #112130;
+    border-radius: 14px;
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+  &.cover0 {
+    background: url(/assets/project-lead.webp) center 26% / cover;
+  }
+  &.cover1 {
+    background-size: 500% auto;
+    background-position: 82% 86%;
+  }
+  &.cover2 {
+    background: url(/assets/post-parka.webp) center 26% / cover;
+  }
+  &.cover3 {
+    background-position: 12% 61%;
+    background-size: 620% auto;
+  }
+  &.cover4 {
+    background-position: 95% 41%;
+    background-size: 620% auto;
+  }
+  &.cover5 {
+    background: url(/assets/catalog.webp) 0 35% / 410% auto;
+  }
+  &.cover6 {
+    background: url(/assets/catalog.webp) 33% 95% / 410% auto;
+  }
+}
+.studio.apps .publicProfile.crewPage.projectPage {
+  & .crewFilters .activityTabs {
+    margin-inline-end: auto;
+  }
+  & .crewFilters select {
+    height: 32px;
+    font-size: 13px;
+    padding-block: 3px;
+  }
+  & .clientChoices,
+  & .activityTabs {
+    max-width: 100%;
+  }
+  & .arow {
+    flex-wrap: wrap;
+  }
+  & .clientChoices button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  & .projectTile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 0;
+    align-items: flex-start;
+  }
+  & .projectTile h2 {
+    margin: 8px 0 3px;
+    font-size: 18px;
+  }
+  & .projectCover {
+    order: -2;
+    width: calc(100% + 2 * var(--pad));
+    margin-inline: calc(-1 * var(--pad));
+    margin-bottom: 20px;
+  }
+  & .projectBrand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    order: -1;
+    width: 100%;
+  }
+  & .projectInitial,
+  & .projectDay {
+    border-radius: 50%;
+    background: var(--wash);
+    display: grid;
+    place-content: center;
+    text-align: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    font-size: 11px;
+  }
+  & .projectDay {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 15px;
+    line-height: 1;
+  }
+  & .projectDay small {
+    font-size: 10px;
+    margin: 0;
+  }
+  & .crewLoad {
+    margin: 16px 0 0;
+    width: 100%;
+  }
+  & .crewLoad div {
+    margin-bottom: 0;
+  }
+  & :is([data-key='projeto-f'], [data-key='projeto-g']) .crewLoad i {
+    background: #55d596;
+  }
+  & .crewPeople {
+    width: 100%;
+    font-size: 13px;
+  }
+  & .crewPeople .end {
+    margin-inline-start: auto;
+  }
+  & .projectBrand .purple {
+    color: light-dark(#5940af, #cabaff);
+    background: #9577ff22;
+  }
+  & .projectBrand .warn {
+    color: light-dark(#8b5000, #ffcb74);
+    background: #ffb34422;
+  }
+  & .projectTile .crewLoad div {
+    margin: 6px 0 0;
+  }
+  & .projectTile .crewPeople {
+    margin: 14px 0;
+  }
+  & .projectTile button {
+    margin-top: auto;
+  }
+}
