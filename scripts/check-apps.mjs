@@ -771,6 +771,24 @@ try {
   await expect(p.locator('.apps output')).toContainText('Relato simulado');
   await click('Voltar');
   await expect(p).toHaveURL(/paineis.*visao-geral/);
+  await p.goto(errorUrl.replace('/erro', '/manutencao'));
+  await expect(p.locator('.windowSteps .complete')).toHaveCount(2);
+  await expect(p.locator('.windowFeed div')).toHaveCount(4);
+  const noticeEmail = p.locator('.notifyForm input');
+  await noticeEmail.fill('invalido');
+  await click('Avise-me');
+  await expect(noticeEmail).toBeVisible();
+  await noticeEmail.fill('teste@example.invalid');
+  await click('Avise-me');
+  await expect(p.locator('.notifyForm')).toContainText('Pedido de aviso simulado');
+  for (let step = 3; step <= 5; step++) {
+    await click('Simular próxima etapa');
+    await expect(p.locator('.windowSteps .complete')).toHaveCount(step);
+  }
+  await expect(p.locator('.windowFeed div')).toHaveCount(7);
+  await expect(p.locator('.windowState')).toHaveText('Concluída');
+  await expect(p.locator('.windowBar')).toHaveJSProperty('value', 100);
+  await expect(p.locator('.serviceGroup').last()).toContainText('Disponível');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.103 |
+| Versão do documento | 1.104 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Manutenção programada
+
+AV-M053 mostra o retorno previsto, cinco etapas, atualizações da equipe, disponibilidade, melhorias, plantão e histórico. O usuário pode adiantar a simulação e testar um pedido de aviso sem envio de e-mail.
 
 ## Página de erro
 

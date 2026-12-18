@@ -21,6 +21,7 @@ async function embeddedStyles(view, id) {
     if (!extra.ok) throw Error();
     css += await extra.text();
     if (view === 52) css = css.replaceAll('/assets/lost-studio.webp', await dataURL('/assets/lost-studio.webp'));
+    if (view === 53) css = css.replaceAll('/assets/lenses.webp', await dataURL('/assets/lenses.webp'));
     if (view === 49) for (const name of ['journal-top', 'journal-grid']) {
       const path = '/assets/' + name + '.webp';
       css = css.replaceAll(path, await dataURL(path));

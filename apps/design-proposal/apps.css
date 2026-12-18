@@ -7747,3 +7747,286 @@
     }
   }
 }
+
+.studio.apps .appgrid.lostPage.maintenance {
+  align-items: stretch;
+  & .component-example { align-self: stretch; }
+  & .notifyForm input { background: var(--card); border: 1px solid var(--edge); }
+  & .advanceWindow { float: inline-end; margin-top: 4px; }
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  & .component-example {
+    grid-column: span var(--span);
+    padding: 22px 24px;
+    overflow-wrap: anywhere;
+  }
+  & .component-example:not(.lostHero) > h2 {
+    display: inline-block;
+    position: static;
+    clip-path: none;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 500;
+    margin: 0 0 20px;
+  }
+  & .lostHero {
+    padding: 30px clamp(18px, 2.65cqw, 40px) 38px;
+  }
+  & figure div {
+    background-image: url(/assets/lenses.webp);
+  }
+  & p {
+    max-width: 595px;
+  }
+  & .windowState,
+  & .windowLive {
+    font-size: 11px;
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: #fff0dc;
+    color: #975300;
+  }
+  & .windowLive {
+    background: #ffe7de;
+    color: #af3716;
+    margin-inline-start: 12px;
+  }
+  & .windowLead {
+    margin-bottom: 9px;
+  }
+  & .windowClock,
+  & .windowCaption,
+  & .notifyForm:not([hidden]),
+  & .serviceRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .windowClock > div {
+    width: 72px;
+    padding: 10px 0;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--soft);
+    border-radius: 16px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+  }
+  & .windowClock b,
+  & .serviceMetrics b {
+    display: block;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  & small {
+    display: block;
+    color: var(--soft);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  & .windowEnd,
+  & .windowCaption {
+    margin-top: 16px;
+    font-size: 13px;
+    justify-content: space-between;
+  }
+  & progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    margin: 5px 0 24px;
+    appearance: none;
+    background: var(--edge);
+    border: none;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  & progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  & progress::-webkit-progress-value {
+    background: #96deea;
+  }
+  & .notifyForm input {
+    min-width: 0;
+    flex: 1;
+    height: 42px;
+    border-radius: 12px;
+  }
+  & .notifyForm button,
+  & .windowHelp button,
+  & .windowHelp span {
+    background: #192334;
+    color: white;
+    border-radius: 30px;
+    flex: none;
+  }
+  & .notifyForm button {
+    height: 42px;
+    padding: 0 19px;
+  }
+  & .stepCount {
+    margin: -17px 0 18px;
+  }
+  & .serviceRow {
+    min-height: 67px;
+    padding-block: 10px;
+    gap: 14px;
+  }
+  & .serviceRow + .serviceRow {
+    border-top: 1px solid var(--edge);
+  }
+  & .serviceRow > :nth-child(2) {
+    flex: 1;
+  }
+  & .stepMark,
+  & .windowHelp span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    font-size: 13px;
+  }
+  & .complete {
+    background: #60d799;
+    color: #142838;
+  }
+  & .active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px #92deed20;
+  }
+  & .windowFeed {
+    margin: 6px 6px 0;
+  }
+  & .windowFeed div {
+    position: relative;
+    padding: 0 0 24px 0;
+    padding-inline-start: 18px;
+    border-inline-start: 1px solid var(--edge);
+  }
+  & .windowFeed div:before,
+  & .serviceGroup:before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  & .windowFeed div:before {
+    position: absolute;
+    inset-inline-start: -5px;
+    top: 5px;
+  }
+  & .serviceGroups,
+  & .serviceMetrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  & .serviceGroup {
+    margin-bottom: 10px;
+  }
+  & .serviceGroup:before {
+    background: #60d799;
+    margin-inline-end: 8px;
+  }
+  & .restricted:nth-child(2) .serviceGroup:before {
+    background: #ffb755;
+  }
+  & .restricted:last-child .serviceGroup:before {
+    background: #fa8863;
+  }
+  & .serviceMetrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  & .serviceMetrics small {
+    margin-top: 5px;
+  }
+  & .component-example.windowHelp {
+    background: linear-gradient(135deg, #c3f2f6, #97dbe6);
+    color: #142333;
+  }
+  & .windowHelp small {
+    color: #45546a;
+  }
+  & .component-example.windowHelp > h2 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: inherit;
+    margin-bottom: 10px;
+  }
+  & #apoio-manutencao {
+    font-size: 20px;
+    margin-bottom: 22px;
+  }
+  & .windowHelp span {
+    width: 44px;
+    height: 44px;
+  }
+  & .windowHistory {
+    overflow: auto;
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+  & th,
+  & td {
+    padding: 13px 5px;
+    text-align: start;
+    white-space: nowrap;
+  }
+  & th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  & tr {
+    border-bottom: 1px solid var(--edge);
+  }
+  & th:last-child,
+  & td:last-child {
+    text-align: end;
+  }
+  @container (max-width:1000px) {
+    & .component-example {
+      grid-column: 1/-1;
+    }
+    & .serviceMetrics {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @container (max-width:660px) {
+    & .component-example {
+      padding: 18px 14px;
+    }
+    & .serviceGroups,
+    & .serviceMetrics {
+      grid-template-columns: 1fr;
+    }
+    & .serviceRow {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    & .serviceRow > small {
+      width: 100%;
+      padding-inline-start: 40px;
+    }
+    & .windowHelp .serviceRow > div {
+      min-width: 145px;
+    }
+  }
+}

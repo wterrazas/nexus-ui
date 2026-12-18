@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Manutenção AV-M053. Preservar os sete componentes, o destino #apoio-manutencao e a simulação local de cinco etapas.
+
 Página de erro AV-M052. Preservar os atalhos compartilhados, a imagem local lost-studio.webp e o relato simulado.
 
 Escrever publicação (AV-M051) abre no Editor de artigo pelo Diário. Preservar a integração de journal.js, a prévia, o checklist e a cópia local do rascunho.

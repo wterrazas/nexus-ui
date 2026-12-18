@@ -26,6 +26,7 @@ export const proposalAssets = new Map([
   ['/apexcharts.min.js', 'node_modules/apexcharts/dist/apexcharts.min.js'],
   ['/apex-license.txt', 'node_modules/apexcharts/LICENSE'],
   ['/assets/lost-studio.webp', app + 'assets/lost-studio.webp'],
+  ['/assets/lenses.webp', app + 'assets/lenses.webp'],
   ['/journal.js', app + 'journal.js'],
   ['/assets/journal-top.webp', app + 'assets/journal-top.webp'],
   ['/assets/journal-grid.webp', app + 'assets/journal-grid.webp'],

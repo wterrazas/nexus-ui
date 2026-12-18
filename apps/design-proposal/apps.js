@@ -3034,6 +3034,211 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     };
   }
+  function maintenancePage() {
+    const steps = [
+      [
+        6,
+        'Cópia de segurança',
+        'Arquivos, projetos e conversas',
+        'Backup concluído. Iniciamos a atualização do banco de dados.',
+      ],
+      [
+        18,
+        'Atualização do banco de dados',
+        'Consultas mais rápidas em projetos e na agenda',
+        'Banco atualizado antes do previsto. Começamos a transferir os arquivos.',
+      ],
+      [
+        47,
+        'Migração de arquivos',
+        'Transferência de 1,2 TB para o novo armazenamento',
+        'Transferência concluída. Estamos revisando a agenda.',
+      ],
+      [
+        55,
+        'Correções na agenda',
+        'Remoção de eventos duplicados após a sincronização',
+        'Agenda corrigida. Iniciamos os testes finais.',
+      ],
+      [60, 'Verificações finais', 'Testes antes da reabertura', 'Tudo pronto. O estúdio voltou a funcionar.'],
+    ];
+    const events = [
+      [0, 'Manutenção iniciada. Seus dados estão seguros. O acesso está em modo de leitura.'],
+      [31, 'Metade dos arquivos já foi transferida. As prévias podem demorar alguns minutos.'],
+      ...steps.map(([at, , , message]) => [at, message]),
+    ].sort((a, b) => b[0] - a[0]);
+    const groups = [
+      [
+        'Disponível · acesso normal',
+        ['Projetos e arquivos', 'Abra, consulte e baixe arquivos'],
+        ['Central de ajuda', 'Guias e respostas'],
+        ['Perfis', 'Consulte os perfis da equipe'],
+      ],
+      [
+        'Somente leitura · sem edições',
+        ['Agenda', 'Consulte os eventos'],
+        ['Conversas', 'As mensagens serão enviadas na volta'],
+        ['Lista de dados', 'Consulte os registros'],
+      ],
+      [
+        'Pausado · retorna após a manutenção',
+        ['Envio de arquivos', 'Deixe os arquivos na fila'],
+        ['Publicações', 'As agendadas sairão após a manutenção'],
+        ['Pagamentos', 'Sem cobranças durante a janela'],
+      ],
+    ];
+    const metrics = [
+      ['3×', 'Sincronização mais rápida', 'Ensaios grandes em minutos, em vez de horas.'],
+      ['0', 'Eventos duplicados', 'Eventos do Google aparecem uma única vez.'],
+      ['Novo', 'Atividade no perfil', 'Veja envios, publicações e comentários.'],
+      ['−40%', 'Tempo de carregamento', 'Projetos e listas de dados abrem mais rápido.'],
+    ];
+    const history = [
+      ['Sincronização de arquivos', '3 set. 2026 · 21:00–21:40', '40 min'],
+      ['Migração da agenda', '18 jul. 2026 · 22:00–23:15', '1h 15min'],
+      ['Expansão do armazenamento', '6 maio 2026 · 21:30–21:55', '25 min'],
+    ];
+    let start = Date.now() - 2226000,
+      previous = -1;
+    const time = (minute) =>
+      new Date(start + 60000 * minute).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const set = (selector, value) =>
+      root.querySelectorAll(selector).forEach((node) => (node.textContent = value));
+    function tick() {
+      const elapsed = Math.min(3600, Math.floor((Date.now() - start) / 1000)),
+        left = 3600 - elapsed;
+      const percent = left ? Math.min(99, Math.round(elapsed / 36)) : 100,
+        done = steps.filter(([at]) => elapsed >= at * 60).length;
+      [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].forEach((v, i) =>
+        set('.unit' + i, String(v).padStart(2, '0')),
+      );
+      if (percent + done !== previous) {
+        previous = percent + done;
+        set('.windowPercent', percent + '%');
+        set('.windowState', left ? 'Em andamento' : 'Concluída');
+        set('.windowNow', left ? 'Agora · ' + steps[done][1] : 'Todos os serviços disponíveis');
+        set('.windowEnd', (left ? 'Retorno às ' : 'Concluída às ') + time(60) + ' · janela de uma hora');
+        const meter = $('.windowBar');
+        if (meter) meter.value = percent;
+        set('.stepCount', done + ' de 5 etapas concluídas');
+        const list = $('.windowSteps');
+        if (list)
+          list.innerHTML = steps
+            .map(
+              ([at, title, detail], i) =>
+                `<div class="serviceRow"><span class="stepMark ${i < done ? 'complete' : i === done ? 'active' : ''}">${i < done ? '✓' : i + 1}</span><div>${title}${sm(detail)}</div><small>${i < done ? time(at) + ' · concluída' : i === done ? percent + '% · em curso' : '~' + time(at) + ' · próxima'}</small></div>`,
+            )
+            .join('');
+        const feed = $('.windowFeed');
+        if (feed)
+          feed.innerHTML = events
+            .filter(([at]) => at * 60 <= elapsed)
+            .map(
+              ([at, text]) =>
+                `<div>${sm(time(at) + ' · ' + (at ? 'Alex Reyes' : 'Olivia Lane'))}${text}</div>`,
+            )
+            .join('');
+        if (!left) {
+          set('.windowLead', 'Manutenção concluída');
+          set('.windowTitle', 'Estamos de volta');
+          set('.windowDescription', 'Você já pode editar seus projetos e usar todos os serviços do estúdio.');
+          set('.windowLive', 'Encerrada');
+          set('.serviceGroup', 'Disponível · acesso normal');
+          root
+            .querySelectorAll('.restricted small')
+            .forEach((el) => (el.textContent = 'Acesso restabelecido'));
+          root.querySelectorAll('.restricted').forEach((el) => el.classList.remove('restricted'));
+          root.querySelectorAll('.notifyForm,.advanceWindow').forEach((el) => (el.hidden = true));
+        }
+      }
+      return left;
+    }
+    root.onsubmit = (e) => {
+      e.preventDefault();
+      e.target.innerHTML = '<span role="status">Pedido de aviso simulado. Nenhum e-mail será enviado.</span>';
+    };
+    const advance = () => {
+      const next = steps.find(([at]) => start + at * 60000 > Date.now());
+      if (next) {
+        start = Date.now() - next[0] * 60000;
+        tick();
+      }
+    };
+    const render = () =>
+      [
+        card(
+          'aviso',
+          'Manutenção programada',
+          `<header>Avava · Manutenção programada <span class="windowState"></span></header><div class="lostGrid"><div>
+      <h3 class="windowLead">Voltamos em breve</h3><h1 class="windowTitle">Estamos trocando as lentes</h1>
+      <p class="windowDescription">Vamos acelerar a sincronização de arquivos e corrigir a agenda. Seus dados estão seguros. Até lá, o estúdio fica em modo de leitura.</p>
+      <div class="windowClock" role="timer">${['Horas', 'Minutos', 'Segundos'].map((unit, i) => `<div><b class="unit${i}"></b>${unit}</div>`).join('')}</div>
+      <small class="windowEnd"></small><div class="windowCaption"><span class="windowNow"></span><span class="windowPercent"></span></div>
+      <progress class="windowBar" max="100" aria-label="Progresso da manutenção"></progress>
+      <form class="notifyForm"><input type="email" required aria-label="E-mail para aviso simulado" placeholder="voce@estudio.com"><button type="submit">Avise-me</button></form></div>
+      <figure><div role="img" aria-label="Fotógrafo trocando a lente da câmera"></div><figcaption>Troca de lentes<span class="windowPercent"></span></figcaption></figure></div>`,
+          12,
+          'lostHero',
+        ),
+        card(
+          'progresso',
+          'Progresso',
+          '<small class="stepCount"></small><div class="windowSteps"></div>' +
+            b('Simular próxima etapa', advance, 'advanceWindow'),
+          6,
+        ),
+        card(
+          'atualizacoes',
+          'Atualizações',
+          '<span class="windowLive">Ao vivo</span><div class="windowFeed"></div>' + face(1) + face(0),
+          6,
+        ),
+        card(
+          'disponibilidade',
+          'O que funciona agora',
+          `<div class="serviceGroups">${groups.map(([label, ...items], i) => `<div class="${i ? 'restricted' : ''}"><div class="serviceGroup">${label}</div>${items.map(([name, hint]) => `<div class="serviceRow"><div>${name}${sm(hint)}</div></div>`).join('')}</div>`).join('')}</div>`,
+        ),
+        card(
+          'mudancas',
+          'O que muda após a manutenção',
+          '<div class="serviceMetrics">' +
+            metrics.map(([number, name, hint]) => `<div><b>${number}</b>${name}${sm(hint)}</div>`).join('') +
+            '</div>',
+        ),
+        card(
+          'suporte',
+          'Precisa de ajuda urgente?',
+          `<div id="apoio-manutencao">Nossa equipe está de plantão</div>${[
+            ['envelope', 'E-mail', 'suporte@example.invalid', 'Escrever'],
+            ['phone', 'Telefone', '+49 30 5550 1000', 'Ligar'],
+          ]
+            .map(
+              ([symbol, type, value, label]) =>
+                `<div class="serviceRow"><span>${icon(symbol)}</span><div>${sm(type)}${value}</div>${b(
+                  label,
+                  () => {
+                    $('output').textContent = 'Contato simulado · ' + value;
+                    clearTimeout(toast);
+                    toast = setTimeout(() => ($('output').textContent = ''), 3000);
+                  },
+                )}</div>`,
+            )
+            .join('')}`,
+          5,
+          'windowHelp',
+        ),
+        card(
+          'historico',
+          'Manutenções anteriores',
+          `<div class="windowHistory"><table><thead><tr><th>Serviço</th><th>Quando</th><th>Duração</th></tr></thead><tbody>${history.map((line) => '<tr>' + line.map((cell) => '<td>' + cell + '</td>').join('') + '</tr>').join('')}</tbody></table></div>`,
+          7,
+        ),
+      ].join('');
+    queueMicrotask(function update() {
+      if ($('.maintenance') && tick() && root.isConnected) setTimeout(update, 1000);
+    });
+    return render;
+  }
   function missingPage(destinations) {
     const icons = L('grid|folder|calendar|comment|people|help');
     const descriptions = L(
@@ -9348,95 +9553,99 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 52
-        ? renderMissing()
-        : view === 51
-          ? renderEditor()
-          : view === 49
-            ? renderJournal()
-            : view === 48
-              ? renderSecurity()
-              : view === 46
-                ? renderAccount()
-                : view === 45
-                  ? renderNotifications()
-                  : view === 44
-                    ? renderAccount()
-                    : view === 43
-                      ? renderSecurity()
-                      : view === 42 || view === 47
-                        ? renderPersonal()
-                        : view >= 32 && view <= 40
-                          ? renderAccount()
-                          : view === 31
-                            ? renderUsers()
-                            : view === 29
-                              ? renderForm()
-                              : view === 28
-                                ? renderClients()
-                                : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 53
+        ? renderMaintenance()
+        : view === 52
+          ? renderMissing()
+          : view === 51
+            ? renderEditor()
+            : view === 49
+              ? renderJournal()
+              : view === 48
+                ? renderSecurity()
+                : view === 46
+                  ? renderAccount()
+                  : view === 45
+                    ? renderNotifications()
+                    : view === 44
+                      ? renderAccount()
+                      : view === 43
+                        ? renderSecurity()
+                        : view === 42 || view === 47
+                          ? renderPersonal()
+                          : view >= 32 && view <= 40
+                            ? renderAccount()
+                            : view === 31
+                              ? renderUsers()
+                              : view === 29
+                                ? renderForm()
+                                : view === 28
+                                  ? renderClients()
+                                  : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 52
-        ? ' lostPage' + (only ? ' isolated' : '')
-        : view === 51
-          ? ' clientForm account personal storyEditor' + (only ? ' isolated' : '')
-          : view === 49
-            ? ' clientForm account journal' + (only ? ' isolated' : '')
-            : view === 48
-              ? ' clientForm account personal personalSecurity security passwordPage' +
-                (only ? ' isolated' : '')
-              : view === 47
-                ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
-                : view === 46
-                  ? ' clientForm account personal security connections myConnections' +
-                    (only ? ' isolated' : '')
-                  : view === 45
-                    ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-                    : view === 44
-                      ? ' clientForm account personal security billing personalBilling' +
-                        (only ? ' isolated' : '')
-                      : view === 43
-                        ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-                        : view === 42
-                          ? ' clientForm account personal' + (only ? ' isolated' : '')
-                          : view >= 32 && view <= 40
-                            ? ' clientForm account' +
-                              (view >= 37
-                                ? ' security publicProfile' +
-                                  (view === 40
-                                    ? ' crewPage networkPage'
-                                    : view === 39
-                                      ? ' crewPage projectPage'
-                                      : view === 38
-                                        ? ' crewPage'
-                                        : '')
-                                : view === 36
-                                  ? ' security connections'
-                                  : view === 35
-                                    ? ' security notices'
-                                    : view === 34
-                                      ? ' security billing'
-                                      : view === 33
-                                        ? ' security'
-                                        : '') +
-                              (only ? ' isolated' : '')
-                            : view === 31
-                              ? ' clientList members'
-                              : view === 29
-                                ? ' clientForm' + (only ? ' isolated' : '')
-                                : view === 28
-                                  ? ' clientList'
-                                  : [20, 21, 22, 23, 24, 25].includes(view)
-                                    ? [
-                                        ' mailbox',
-                                        ' filemanager',
-                                        ' register',
-                                        ' chatdesk',
-                                        ' publishing',
-                                        ' planner',
-                                      ][view - 20] + (only ? ' isolated' : '')
-                                    : '') +
+      (view === 53
+        ? ' lostPage maintenance' + (only ? ' isolated' : '')
+        : view === 52
+          ? ' lostPage' + (only ? ' isolated' : '')
+          : view === 51
+            ? ' clientForm account personal storyEditor' + (only ? ' isolated' : '')
+            : view === 49
+              ? ' clientForm account journal' + (only ? ' isolated' : '')
+              : view === 48
+                ? ' clientForm account personal personalSecurity security passwordPage' +
+                  (only ? ' isolated' : '')
+                : view === 47
+                  ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+                  : view === 46
+                    ? ' clientForm account personal security connections myConnections' +
+                      (only ? ' isolated' : '')
+                    : view === 45
+                      ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+                      : view === 44
+                        ? ' clientForm account personal security billing personalBilling' +
+                          (only ? ' isolated' : '')
+                        : view === 43
+                          ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                          : view === 42
+                            ? ' clientForm account personal' + (only ? ' isolated' : '')
+                            : view >= 32 && view <= 40
+                              ? ' clientForm account' +
+                                (view >= 37
+                                  ? ' security publicProfile' +
+                                    (view === 40
+                                      ? ' crewPage networkPage'
+                                      : view === 39
+                                        ? ' crewPage projectPage'
+                                        : view === 38
+                                          ? ' crewPage'
+                                          : '')
+                                  : view === 36
+                                    ? ' security connections'
+                                    : view === 35
+                                      ? ' security notices'
+                                      : view === 34
+                                        ? ' security billing'
+                                        : view === 33
+                                          ? ' security'
+                                          : '') +
+                                (only ? ' isolated' : '')
+                              : view === 31
+                                ? ' clientList members'
+                                : view === 29
+                                  ? ' clientForm' + (only ? ' isolated' : '')
+                                  : view === 28
+                                    ? ' clientList'
+                                    : [20, 21, 22, 23, 24, 25].includes(view)
+                                      ? [
+                                          ' mailbox',
+                                          ' filemanager',
+                                          ' register',
+                                          ' chatdesk',
+                                          ' publishing',
+                                          ' planner',
+                                        ][view - 20] + (only ? ' isolated' : '')
+                                      : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -9531,6 +9740,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderMaintenance = view === 53 ? maintenancePage() : null;
   const renderMissing = view === 52 ? missingPage(files) : null;
   const renderEditor = view === 51 ? storyEditor(files) : null;
   const renderJournal = view === 49 ? journal(files) : null;
