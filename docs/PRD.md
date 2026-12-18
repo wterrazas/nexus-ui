@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.86 |
+| Versão do documento | 1.87 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Cobrança e planos do usuário
+
+A página compara planos mensais e anuais, permite ajustar licenças, simular alterações de cartão e consultar faturas. A previsão de gastos acompanha o plano, as licenças e o crédito do usuário. Os PDFs são demonstrativos e não têm valor fiscal.
 
 ## Segurança do usuário
 

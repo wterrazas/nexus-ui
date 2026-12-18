@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.104 |
+| Versão do documento | 1.105 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Cobrança e planos do usuário
+
+AV-M034 em `/catalogo/paginas/usuarios/planos` usa nove componentes e o cabeçalho de Conta. billingPanel mantém dados em memória, aplica desconto anual de 20% e impede reduzir licenças abaixo do uso. Os cartões são fictícios e os demonstrativos PDF são gerados no navegador.
 
 ## Segurança do usuário
 

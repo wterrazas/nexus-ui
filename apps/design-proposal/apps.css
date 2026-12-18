@@ -3982,3 +3982,242 @@
     }
   }
 }
+.studio.apps .clientForm.account.billing {
+  & h3 {
+    margin: 0 0 6px;
+  }
+  & .summaryStack {
+    position: sticky;
+    top: 18px;
+  }
+  & .planHeader,
+  & .seatCount,
+  & .expiry,
+  & .seatTitle,
+  & .seatButtons {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  & .planHeader {
+    margin: 26px 0;
+    font-size: 22px;
+  }
+  & .planHeader > div:last-child {
+    text-align: end;
+  }
+  & .planName {
+    font-size: 30px;
+  }
+  & .billBox {
+    padding: 16px 18px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    min-width: 0;
+  }
+  & .projectTrack {
+    margin-top: 10px;
+  }
+  & .seatCount {
+    margin: 9px 0;
+  }
+  & .seatCount button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 18px;
+  }
+  & .savings {
+    color: color-mix(in srgb, #218ca6 80%, var(--ink));
+    padding-inline: 0;
+  }
+  & .planGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  & .planGrid .billBox {
+    display: flex;
+    flex-direction: column;
+    background: transparent;
+    padding: 20px;
+  }
+  & .planGrid .currentPlan {
+    border-color: #92deea;
+    background: #92deea18;
+  }
+  & .planPrice {
+    font-size: 26px;
+    margin-top: 6px;
+  }
+  & .planPrice span {
+    font-size: 13px;
+    color: var(--soft);
+  }
+  & ul {
+    padding: 0;
+    margin: 15px 0;
+    list-style: none;
+  }
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+  }
+  & li svg {
+    color: #23a16e;
+    flex: none;
+  }
+  & .planGrid button,
+  & .allInvoices {
+    margin-top: auto;
+    height: 40px;
+    width: 100%;
+    font-size: 14px;
+  }
+  & button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  & .expiry {
+    padding: 16px;
+    border-radius: 16px;
+    background: #ffb45330;
+    margin-bottom: 12px;
+    color: color-mix(in srgb, #dd8615 70%, var(--ink));
+  }
+  & .cardBrand {
+    background: #192332;
+    color: white;
+    padding: 7px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 650;
+    width: 48px;
+    text-align: center;
+  }
+  & [data-key='faturamento'] label {
+    color: var(--soft);
+  }
+  & [data-key='faturas'] {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+  & .accessLog {
+    max-height: 366px;
+  }
+  & .accessLog td {
+    height: 54px;
+  }
+  & .accessLog :is(td, th):last-child {
+    text-align: end;
+    padding-inline-end: var(--pad);
+  }
+  & .seatCard {
+    background: linear-gradient(150deg, #c1f0f6, #97dce7);
+    color: #121d29;
+    padding-top: 22px;
+  }
+  & .seatCard h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & .seatCard :is(h3, small) {
+    color: inherit;
+  }
+  & .seatCard p {
+    font-size: 13px;
+    margin: 16px 0;
+    line-height: 1.55;
+  }
+  & .seatCard .basicFields {
+    font-size: 22px;
+  }
+  & .seatTitle .face {
+    width: 52px;
+    height: 52px;
+    filter: grayscale(1);
+  }
+  & .seatButtons button {
+    flex: 1;
+    border-color: #111923;
+    background: transparent;
+    color: #111923;
+  }
+  & .seatButtons .active {
+    background: #111923;
+    color: white;
+  }
+  & .billChart {
+    position: relative;
+    height: 132px;
+    margin: 86px 12px 60px 48px;
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    direction: ltr;
+  }
+  & .billChart span {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    color: var(--soft);
+    font-size: 11px;
+    border-bottom: 1px dashed var(--edge);
+    text-indent: -42px;
+    line-height: 0;
+  }
+  & .billChart > div {
+    width: 8%;
+    background: #9edce8dc;
+    border: 2px solid #91ddea;
+    border-radius: 8px 8px 0 0;
+  }
+  & .billChart > div:last-child {
+    background: #b5a5f7da;
+    border-color: #b5a5f7;
+  }
+  & .billChart small {
+    position: absolute;
+    top: 108%;
+    font-size: 12px;
+  }
+  & [data-key='gastos'] .accountLine {
+    padding: 10px 0;
+  }
+  & [data-key='gastos'] .grow {
+    color: var(--soft);
+  }
+  & .allInvoices {
+    margin-top: 16px;
+  }
+}
+@container (max-width:1120px) {
+  .studio.apps .clientForm.account.billing {
+    grid-template-columns: minmax(0, 1fr);
+    & .summaryStack {
+      position: static;
+    }
+  }
+}
+@container (max-width:780px) {
+  .studio.apps .clientForm.account.billing {
+    & .planGrid {
+      grid-template-columns: 1fr;
+    }
+    & .planHeader > div:last-child {
+      text-align: start;
+    }
+    & .activityTabs {
+      position: static;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    & .billChart small {
+      font-size: 10px;
+    }
+  }
+}

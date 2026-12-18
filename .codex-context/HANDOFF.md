@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Cobrança e planos usa AV-M034. Preservar os nove componentes, os cartões simulados e a geração local de demonstrativos sem dados de pagamento reais.
+
 Usuários > Segurança usa AV-M033. Preservar a navegação com Conta, os nove componentes e as simulações locais sem serviços de autenticação.
 
 Usuários > Conta usa AV-M032. Manter o vínculo com Alex na lista, os sete componentes e as ações locais de demonstração.

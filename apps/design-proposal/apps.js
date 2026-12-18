@@ -2587,7 +2587,9 @@ export function applications(root, view, only = '', files = [], decorate) {
       deleted = false;
     const link = (slug, t) =>
       '<a ' +
-      (slug === (view === 33 ? 'seguranca' : 'conta') ? 'aria-current="page" ' : '') +
+      (slug === (view === 34 ? 'planos' : view === 33 ? 'seguranca' : 'conta')
+        ? 'aria-current="page" '
+        : '') +
       'href="/catalogo/paginas/usuarios/' +
       slug +
       '">' +
@@ -2642,6 +2644,459 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    function billingPanel() {
+      const plans = ['Solo', 'Studio', 'Agency'],
+        prices = [12, 18, 28],
+        limits = [3, 50, Infinity];
+      const months = L('Jun|Jul|Ago|Set|Out|Nov|Dez');
+      const invoices = [216, 234, 234, 252, 270, 270].map((amount, i) => ({
+        amount,
+        id: 'INV-2026-' + String(i + 6).padStart(3, '0'),
+        month: months[i],
+        days: [30, 31, 31, 30, 31, 30][i],
+        paid: i !== 5,
+      }));
+      const pending = invoices[5];
+      const cards = [
+        ['Visa', '4242', '11/26'],
+        ['Mastercard', '8812', '03/28'],
+      ];
+      const details = {
+        company: 'Avava Studio GmbH',
+        vat: 'DE 318 445 210',
+        address: 'Torstraße 109, 10119 Berlim',
+        billingEmail: 'billing@avava.studio',
+      };
+      let plan = 1,
+        seats = 15,
+        annual = false,
+        canceled = false,
+        member = 'paid',
+        serial = 5120;
+      const snapshot = () => JSON.stringify([details, seats, annual, plan, member, canceled, cards]);
+      let baseline = snapshot();
+      const status = () => (baseline === snapshot() ? 'Todas as alterações salvas' : 'Alterações não salvas');
+      root.oninput = (e) => {
+        const el = e.target;
+        if (!Object.hasOwn(details, el.name)) return;
+        details[el.name] = el.value;
+        const label = $('.saveStatus');
+        if (label) label.textContent = status();
+      };
+      const money = (n, full = false) =>
+        '€' +
+        n.toLocaleString('pt-BR', {
+          minimumFractionDigits: full || !Number.isInteger(n) ? 2 : 0,
+          maximumFractionDigits: 2,
+        });
+      const rate = (i, y) => prices[i] * (y ? 0.8 : 1);
+      const panel = (id, t, html, cls = '') => card(id, t, html, 12, 'securityCard ' + cls);
+      const tag = (t, c) => '<span class="secBadge ' + c + '">' + t + '</span>';
+      const disabled = (t) => '<button disabled>' + t + '</button>';
+      const cardName = (c) => c[0] + ' ···· ' + c[1];
+      const editCard = (index = -1) =>
+        modal(
+          index < 0 ? 'Adicionar cartão' : 'Substituir cartão',
+          'Escolha um cartão de demonstração.' + select('brand', ['Visa', 'Mastercard']),
+          (v) => {
+            const next = [+v.brand ? 'Mastercard' : 'Visa', String(serial++), '06/30'];
+            if (index < 0) cards.push(next);
+            else cards[index] = next;
+            done('Cartão de demonstração atualizado');
+          },
+        );
+      function pdf(rows) {
+        // ASCII content keeps the PDF stream length and xref offsets byte-accurate.
+        const stream =
+          'BT /F1 18 Tf 48 775 Td (Avava Studio GmbH - Faturas de demonstracao) Tj /F1 12 Tf 0 -34 Td (Sem valor fiscal) Tj ' +
+          rows
+            .map(
+              (x) =>
+                '0 -32 Td (' +
+                x.id +
+                '     ' +
+                x.month +
+                ' 2026     EUR ' +
+                x.amount.toFixed(2) +
+                '     ' +
+                (x.paid ? 'Paga' : 'Pendente') +
+                ') Tj',
+            )
+            .join(' ') +
+          ' ET';
+        const objects = [
+          '<</Type /Catalog /Pages 2 0 R>>',
+          '<</Type /Pages /Kids [3 0 R] /Count 1>>',
+          '<</Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources <</Font <</F1 4 0 R>>>> /Contents 5 0 R>>',
+          '<</Type /Font /Subtype /Type1 /BaseFont /Helvetica>>',
+          '<</Length ' + stream.length + '>>\nstream\n' + stream + '\nendstream',
+        ];
+        let content = '%PDF-1.4\n',
+          xref = 'xref\n0 6\n0000000000 65535 f \n';
+        objects.forEach((obj, i) => {
+          xref += String(content.length).padStart(10, '0') + ' 00000 n \n';
+          content += i + 1 + ' 0 obj\n' + obj + '\nendobj\n';
+        });
+        content += xref + 'trailer\n<</Size 6 /Root 1 0 R>>\nstartxref\n' + content.length + '\n%%EOF';
+        download(
+          (rows.length === 1 ? rows[0].id : 'faturas') + '.pdf',
+          new Blob([content], { type: 'application/pdf' }),
+        );
+      }
+      return () => {
+        const paid = member === 'paid',
+          used = paid ? 13 : 12,
+          free = seats - used,
+          unit = rate(plan, annual),
+          credit = paid ? 0 : 8.4;
+        const next = canceled ? 0 : unit * seats * (annual ? 12 : 1) - credit;
+        const primary = cards[0],
+          expiring = cards.findIndex((c) => c[2] === '11/26');
+        const box = (t, v) => '<div class="billBox"><h3>' + t + '</h3>' + v + '</div>';
+        const adjust = (n) => {
+          seats = n;
+          draw();
+        };
+        const current = panel(
+          'plano',
+          '<span class="secAction">' +
+            (pending.paid ? '' : tag('Falha no pagamento', 'failed') + ' ') +
+            b(canceled ? 'Reativar plano' : 'Cancelar plano', () =>
+              confirm(
+                canceled ? 'Reativar plano' : 'Cancelar plano no fim do período',
+                () => (canceled = !canceled),
+              ),
+            ) +
+            '</span>Plano atual' +
+            sm(E(details.company) + ' · Cobrança do espaço de trabalho'),
+          '<div class="planHeader">' +
+            grow(
+              '<div class="planName">' +
+                plans[plan] +
+                '</div>' +
+                sm(
+                  money(unit) +
+                    ' por licença/mês · Cobrança ' +
+                    (annual ? 'anual' : 'mensal') +
+                    ' · ' +
+                    seats +
+                    ' licenças',
+                ),
+            ) +
+            '<div><h3>' +
+            (canceled ? 'Cancelamento agendado' : 'Próxima cobrança · 1 dez.') +
+            '</h3>' +
+            money(next, true) +
+            sm(cardName(primary)) +
+            '</div></div><div class="basicFields">' +
+            box(
+              'Licenças',
+              used +
+                ' de ' +
+                seats +
+                ' em uso<div class="seatCount">' +
+                (free ? b('−', () => adjust(seats - 1), '', 'Reduzir licenças') : disabled('−')) +
+                strong(seats) +
+                (seats < limits[plan]
+                  ? b('+', () => adjust(seats + 1), '', 'Aumentar licenças')
+                  : disabled('+')) +
+                sm(free + ' livres · convidados grátis') +
+                '</div>' +
+                (free
+                  ? b(
+                      'Remover ' + free + ' sem uso · economize ' + money(free * unit) + '/mês',
+                      () => adjust(used),
+                      'plain savings',
+                    )
+                  : sm('Todas as licenças estão em uso')),
+            ) +
+            box(
+              'Armazenamento',
+              '412 GB de ' +
+                (plan === 1 ? '1' : '5') +
+                ' TB<div class="projectTrack"><div style="width:' +
+                (plan === 1 ? 41.2 : 8.24) +
+                '%"></div></div>',
+            ) +
+            box(
+              'Clientes convidados',
+              (member === 'guest' ? 5 : 4) + ' convidados · grátis no ' + plans[plan],
+            ) +
+            box('Projetos ativos', '28 projetos · sem limite') +
+            '</div>',
+        );
+        const compare = panel(
+          'comparacao',
+          'Comparar planos' + sm('Preço mensal por licença'),
+          '<div class="activityTabs">' +
+            tabs('yearly', ['Mensal', 'Anual −20%']) +
+            '</div><div class="planGrid">' +
+            plans
+              .map((t, i) => {
+                const y = !!state.yearly,
+                  price = rate(i, y),
+                  same = plan === i && annual === y && !canceled;
+                const features = [
+                  ['Até 3 licenças', '100 GB de espaço', '3 convidados', 'Projetos, posts e agenda'],
+                  ['Até 50 licenças', '1 TB de espaço', 'Convidados ilimitados', 'Funções, 2FA e portal'],
+                  ['Licenças ilimitadas', '5 TB de espaço', 'SSO e auditoria', 'Suporte prioritário'],
+                ][i];
+                return (
+                  '<div class="billBox ' +
+                  (plan === i ? 'currentPlan' : '') +
+                  '"><div>' +
+                  t +
+                  (plan === i ? ' ' + tag('Atual', 'primary') : '') +
+                  '</div><div class="planPrice">' +
+                  money(price) +
+                  ' <span>/ licença / mês</span></div>' +
+                  sm(money(price * seats) + '/mês para ' + seats + ' licenças') +
+                  '<ul>' +
+                  features.map((f) => '<li>' + icon('check') + f + '</li>').join('') +
+                  '</ul>' +
+                  (seats > limits[i]
+                    ? disabled('Máximo de ' + limits[i] + ' licenças')
+                    : same
+                      ? disabled('Plano atual')
+                      : b(
+                          plan === i ? 'Mudar para ' + (y ? 'anual' : 'mensal') : 'Mudar para ' + t,
+                          () =>
+                            confirm(
+                              'Aplicar ' +
+                                t +
+                                ' por ' +
+                                money(price * seats * (y ? 12 : 1)) +
+                                (y ? '/ano' : '/mês'),
+                              () => {
+                                plan = i;
+                                annual = y;
+                                canceled = false;
+                              },
+                            ),
+                          'active',
+                        )) +
+                  '</div>'
+                );
+              })
+              .join('') +
+            '</div>',
+        );
+        const methods = panel(
+          'pagamento',
+          '<span class="secAction">' +
+            b(icon('plus') + 'Adicionar cartão', () => editCard()) +
+            '</span>Forma de pagamento' +
+            sm('Cobrança no primeiro dia de cada período'),
+          (expiring < 0
+            ? ''
+            : '<div class="expiry">' +
+              icon('alert') +
+              grow(cardName(cards[expiring]) + ' vence em 11/26. Substitua antes de 1 dez.') +
+              b('Trocar cartão', () => editCard(expiring), 'active') +
+              '</div>') +
+            cards
+              .map(
+                (c, i) =>
+                  '<div class="accountLine"><span class="cardBrand">' +
+                  (c[0] === 'Visa' ? 'VISA' : 'MC') +
+                  '</span>' +
+                  grow(
+                    cardName(c) +
+                      (i ? '' : ' ' + tag('Principal', 'primary')) +
+                      sm('Validade ' + c[2] + (i ? ' · reserva' : '')),
+                  ) +
+                  (i
+                    ? b('Tornar principal', () => {
+                        cards.unshift(...cards.splice(i, 1));
+                        draw();
+                      })
+                    : '') +
+                  tool('trash', 'Remover ' + cardName(c), () =>
+                    cards.length === 1
+                      ? done('Adicione outro cartão antes de remover este')
+                      : confirm('Remover ' + cardName(c), () => cards.splice(i, 1)),
+                  ) +
+                  '</div>',
+              )
+              .join(''),
+        );
+        const form = panel(
+          'faturamento',
+          'Dados de cobrança' + sm('Impressos em cada fatura'),
+          '<div class="basicFields">' +
+            field('company', 'Empresa <em>*</em>', details.company, 'text', 'required pattern=".*\\S.*"') +
+            field('vat', 'Identificação fiscal', details.vat) +
+            field('address', 'Endereço', details.address) +
+            field(
+              'billingEmail',
+              'E-mail de cobrança <em>*</em>',
+              details.billingEmail,
+              'email',
+              'required',
+            ) +
+            '</div>',
+        );
+        const table = panel(
+          'faturas',
+          'Faturas' + sm(pending.paid ? 'Todas pagas' : '1 pendente · ' + money(270, true)),
+          '<div class="activityTabs">' +
+            tabs('unpaid', ['Todas', 'Não pagas']) +
+            '</div><div class="accessLog"><table aria-label="Faturas"><thead><tr>' +
+            L('Fatura|Data|Período|Valor|Status|')
+              .map((t) => '<th>' + t + '</th>')
+              .join('') +
+            '</tr></thead><tbody>' +
+            (invoices
+              .slice()
+              .reverse()
+              .filter((x) => !state.unpaid || !x.paid)
+              .map(
+                (x) =>
+                  '<tr><td>' +
+                  [
+                    x.id,
+                    '1 ' + x.month + ' 2026',
+                    '1–' + x.days + ' ' + x.month,
+                    money(x.amount, true),
+                    x.paid ? tag('Paga', 'complete') : tag('Falha', 'failed'),
+                    x.paid
+                      ? b('PDF', () => pdf([x]))
+                      : b(
+                          'Pagar agora',
+                          () =>
+                            confirm(
+                              'Simular pagamento de ' + money(x.amount, true) + ' com ' + cardName(primary),
+                              () => (x.paid = true),
+                            ),
+                          'active',
+                        ),
+                  ].join('</td><td>') +
+                  '</td></tr>',
+              )
+              .join('') || '<tr><td colspan="6">Nenhuma fatura pendente.</td></tr>') +
+            '</tbody></table></div>',
+        );
+        const release = (type) =>
+          confirm(
+            type === 'guest' ? 'Tornar Alex convidado' : 'Remover Alex do espaço de trabalho',
+            () => (member = type),
+          );
+        const seat = panel(
+          'vaga',
+          'Licença de Alex',
+          '<div class="seatTitle">' +
+            face(3) +
+            grow(
+              '<h3>Licença de Alex</h3>' +
+                (paid
+                  ? '1 licença paga · ' + money(unit) + '/mês'
+                  : member === 'guest'
+                    ? 'Convidado gratuito'
+                    : 'Acesso removido'),
+            ) +
+            '</div><p>No plano ' +
+            plans[plan] +
+            ' · Cobrança ' +
+            (annual ? 'anual' : 'mensal') +
+            '</p><div class="basicFields"><div>' +
+            money(paid ? unit : 0) +
+            sm('neste mês') +
+            '</div><div>€360' +
+            sm('desde mar. 2024') +
+            '</div></div><p>' +
+            (paid
+              ? 'Tornar Alex convidado ou removê-lo libera a licença e gera crédito de €8,40 na próxima fatura.'
+              : 'Licença liberada · crédito de €8,40.') +
+            '</p><div class="seatButtons">' +
+            (paid
+              ? b('Tornar convidado', () => release('guest'), 'active') +
+                b('Remover…', () => release('removed'))
+              : b('Restaurar acesso', () => {
+                  member = 'paid';
+                  seats = Math.max(13, seats);
+                  draw();
+                })) +
+            '</div>',
+          'seatCard',
+        );
+        const max = Math.max(300, Math.ceil(next / 100) * 100),
+          values = invoices.map((x) => x.amount).concat(next);
+        const spend = panel(
+          'gastos',
+          'Gastos' + sm('Por mês · dezembro é uma previsão'),
+          '<div class="billChart">' +
+            range(4)
+              .map(
+                (i) =>
+                  '<span style="bottom:' +
+                  (i / 3) * 100 +
+                  '%">' +
+                  money(Math.round((max * i) / 3)) +
+                  '</span>',
+              )
+              .join('') +
+            values
+              .map(
+                (v, i) =>
+                  '<div title="' +
+                  months[i] +
+                  ' · ' +
+                  money(v, true) +
+                  '" style="height:' +
+                  (v / max) * 100 +
+                  '%"><small>' +
+                  months[i] +
+                  '</small></div>',
+              )
+              .join('') +
+            '</div>' +
+            [
+              ['Próxima fatura', money(next, true)],
+              ['Licenças pagas', used + ' de ' + seats],
+              ['Por licença', money(unit) + '/mês'],
+              ['Em aberto', money(pending.paid ? 0 : 270, true)],
+            ]
+              .map(([k, v]) => '<div class="accountLine">' + grow(k) + v + '</div>')
+              .join('') +
+            b(icon('download') + 'Baixar todas as faturas', () => pdf(invoices), 'allInvoices'),
+        );
+        const footer = card(
+          'rodape',
+          'Salvar cobrança',
+          '<div class="saveStatus" role="status">' +
+            status() +
+            '</div><div class="tools">' +
+            back +
+            b(
+              icon('check') + 'Salvar alterações',
+              () => {
+                const invalid = $('.billing input:invalid');
+                if (invalid) return invalid.reportValidity();
+                baseline = snapshot();
+                done('Dados salvos nesta demonstração');
+              },
+              'active',
+            ) +
+            '</div>',
+          12,
+          'wide accountSave',
+        );
+        return (
+          '<div class="fieldsStack">' +
+          current +
+          compare +
+          methods +
+          form +
+          table +
+          '</div><div class="summaryStack">' +
+          seat +
+          spend +
+          '</div>' +
+          footer
+        );
+      };
+    }
+    const billing = view === 34 ? billingPanel() : null;
     function securityPanel() {
       const devices = L('Chrome · macOS|Safari · iPhone 15|Firefox · Windows');
       const places = L('Berlim, DE|Berlim, DE|Lisboa, PT');
@@ -3071,6 +3526,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') +
           '</nav>';
+      if (billing) return top + identity + nav + billing();
       if (security) return top + identity + nav + security();
       const profile = card(
         'perfil',
@@ -3819,7 +4275,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     const gridTop = $('.register .products')?.scrollTop || 0,
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
-    const body = [32, 33].includes(view)
+    const body = [32, 33, 34].includes(view)
       ? renderAccount()
       : view === 31
         ? renderUsers()
@@ -3830,8 +4286,10 @@ export function applications(root, view, only = '', files = [], decorate) {
             : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([32, 33].includes(view)
-        ? ' clientForm account' + (view === 33 ? ' security' : '') + (only ? ' isolated' : '')
+      ([32, 33, 34].includes(view)
+        ? ' clientForm account' +
+          (view === 34 ? ' security billing' : view === 33 ? ' security' : '') +
+          (only ? ' isolated' : '')
         : view === 31
           ? ' clientList members'
           : view === 29
@@ -3935,7 +4393,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = [32, 33].includes(view) ? account() : null;
+  const renderAccount = [32, 33, 34].includes(view) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;
