@@ -1,5 +1,7 @@
 # Estado atual
 
+Equipes AV-M038 conferida no Chromium em 1.440, 390 e 320 px com RTL. Imagens do catálogo substituem as fotografias de referência. Validados busca por pessoa sem acentos, filtro de clientes, entrada e saída da equipe Fjord Outdoor.
+
 Perfil AV-M037 conferido em tema claro, escuro e celular com RTL. A capa, o avatar e o portfólio reutilizam imagens do catálogo.
 
 Conexões AV-M036 conferida em claro, escuro e RTL sem transbordamento externo em 1.440, 390 e 320 px. Validados filtros, reconexão, ativação, acesso Apple, inclusão e remoção de aplicativo, token fictício e salvamento. Passaram testes unitários, Chromium, aplicações, governança, build e vínculos de 132 rotas e 937 exemplos.

@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.108 |
+| Versão do documento | 1.109 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Equipes do usuário
+
+AV-M038 em `/catalogo/paginas/usuarios/equipes` compartilha o cabeçalho de Perfil. Sete componentes utilizam dados locais. A entrada e a saída de equipes atualizam os totais, os cartões, a agenda e as sugestões em memória.
 
 ## Perfil do usuário
 

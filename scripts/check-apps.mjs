@@ -418,6 +418,20 @@ try {
   await click('Fechar');
   await click('Copiar e-mail');
   await expect.poll(() => p.evaluate(() => navigator.clipboard.readText())).toBe('alex@avava.studio');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/usuarios/equipes');
+  await expect(p.locator('.crewPage section')).toHaveCount(7);
+  const teams = p.locator('.crewTile');
+  await click('Clientes');
+  await expect(teams).toHaveCount(2);
+  await p.getByPlaceholder('Buscar equipes ou pessoas').fill('léna');
+  await expect(teams).toHaveCount(1);
+  await expect(teams).toContainText('Nordic Thread');
+  await click('Entrar em Fjord Outdoor');
+  await expect(teams).toHaveCount(4);
+  await teams.last().getByText('Abrir equipe').click();
+  await submit();
+  await expect(teams).toHaveCount(3);
+  await expect(p.locator('.crewSummary')).toContainText('3 equipes');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

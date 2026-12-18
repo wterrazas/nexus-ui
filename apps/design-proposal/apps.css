@@ -5004,3 +5004,147 @@
     }
   }
 }
+.studio.apps .clientForm.account.publicProfile.crewPage {
+  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  & .profileColumn:first-of-type {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .crewSummary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  & .crewSummary h2 {
+    margin: 0;
+  }
+  & .crewTotals,
+  & .crewFilters,
+  & .crewPeople,
+  & .crewButtons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  & .crewTotals {
+    gap: 20px;
+    font-size: 24px;
+  }
+  & .crewTotals button {
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+  & .crewFilters {
+    width: 100%;
+    justify-content: space-between;
+  }
+  & .activityTabs {
+    position: static;
+  }
+  & .crewFilters input {
+    width: 235px;
+    max-width: 100%;
+    border-radius: 30px;
+  }
+  & .crewTile {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--pad) 22px;
+  }
+  & .crewTile:before {
+    content: '';
+    display: block;
+    margin: 0 calc(-1 * var(--pad)) 20px;
+    aspect-ratio: 1.6;
+    background: url(/assets/workspace-courtyard.webp) center/cover;
+  }
+  & .crewTile[data-key='cliente-a']:before {
+    background-image: url(/assets/project-lead.webp);
+    background-position: center 29%;
+  }
+  & .crewTile[data-key='cliente-b']:before {
+    background: url(/assets/project-covers.webp) 10% 40%/400% auto;
+  }
+  & .crewTile h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  & .crewTile h2:before {
+    content: 'Equipe do estúdio';
+    display: block;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  & .external h2:before {
+    content: 'Equipe de cliente';
+  }
+  & .crewPeople {
+    margin: 16px 0;
+    gap: 0;
+  }
+  & .crewPeople .face,
+  & .crewPeople b {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    margin-inline-end: -8px;
+    border: 1px solid var(--edge);
+  }
+  & .crewPeople b {
+    display: grid;
+    place-items: center;
+    background: var(--wash);
+    font-size: 12px;
+  }
+  & .crewPeople small {
+    margin-inline-start: 14px;
+  }
+  & .crewTile .accountLine {
+    font-size: 13px;
+    min-height: 45px;
+    gap: 4px;
+  }
+  & .crewLoad {
+    margin: 14px 0 16px;
+  }
+  & .crewLoad div {
+    background: var(--wash);
+    border-radius: 9px;
+    overflow: hidden;
+    margin: 6px 0 15px;
+  }
+  & .crewLoad i {
+    display: block;
+    height: 8px;
+    background: #94deea;
+  }
+  & .crewButtons {
+    margin-top: auto;
+  }
+  & .crewLetter {
+    display: grid;
+    place-items: center;
+    border-radius: 100%;
+    width: 40px;
+    height: 40px;
+    background: #bdeef4;
+    color: #121924;
+  }
+  & .accountActivity .accountLine {
+    min-height: 82px;
+  }
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:1250px) {
+  .studio.apps .clientForm.account.publicProfile.crewPage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

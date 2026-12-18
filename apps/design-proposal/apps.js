@@ -2658,6 +2658,250 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     function profile() {
       let following = false;
+      const isTeams = view === 38;
+      if (isTeams) {
+        root.oninput = ({ target }) => {
+          if (target.type !== 'search') return;
+          query = target.value;
+          draw();
+        };
+      }
+      const crews = [
+        [
+          'interna',
+          'Equipe de design',
+          false,
+          'mar. 2024',
+          [0, 2, 4, 5, 6],
+          78,
+          ['Kaya — Site v2', 'Mira — Lançamento de óculos'],
+          'Leo enviou 12 arquivos para Kaya · há 1 h',
+        ],
+        [
+          'cliente-a',
+          'Nordic Thread',
+          true,
+          'jan. 2026',
+          [1, 0, 5],
+          64,
+          ['Campanha de primavera'],
+          'Lena comentou na versão 3 · há 20 min',
+        ],
+        [
+          'cliente-b',
+          'Kaya Ceramics',
+          true,
+          'jun. 2025',
+          [3, 2],
+          41,
+          ['Site v2', 'Série de esmaltes'],
+          'Marco aprovou 6 fotos · ontem',
+        ],
+        [
+          'fjord',
+          'Fjord Outdoor',
+          true,
+          'hoje',
+          [0, 5],
+          42,
+          ['Lookbook de parkas'],
+          'Olivia e Jon trabalham aqui',
+        ],
+        [
+          'motion',
+          'Coletivo de animação',
+          false,
+          'hoje',
+          [2, 5, 6, 0],
+          52,
+          ['Animação de marca'],
+          'Leo e mais 3 · revisão semanal',
+        ],
+        [
+          'retoque',
+          'Retoque',
+          false,
+          'hoje',
+          [4, 0, 2, 6],
+          36,
+          ['Edição de catálogo'],
+          'Sara lidera · 4 pessoas',
+        ],
+      ].map(([id, name, client, since, members, load, projects, note], i) => ({
+        id,
+        name,
+        client,
+        since,
+        members,
+        load,
+        projects,
+        note,
+        joined: i < 3,
+      }));
+      const currentTeams = () => crews.filter((t) => t.joined);
+      function teamPage() {
+        const active = currentTeams(),
+          available = crews.filter((t) => !t.joined);
+        const names = [...people.map((p) => p[0]), 'Ana Petit'];
+        const members = (t) => ['Alex Reyes', ...t.members.map((i) => names[i])].join(', ');
+        const change = (t) => {
+          t.joined = !t.joined;
+          state.kind = 0;
+          query = '';
+          done(t.joined ? 'Você entrou em ' + t.name : 'Você saiu de ' + t.name);
+        };
+        const join = () =>
+          modal(
+            'Entrar em equipe',
+            select(
+              'crew',
+              available.map((t) => t.name),
+            ),
+            (v) => change(available[v.crew]),
+            'Entrar',
+          );
+        const open = (t) =>
+          modal(
+            t.name,
+            sm('Participantes') + members(t) + sm('Projetos') + t.projects.join(' · '),
+            t === crews[0] ? null : () => change(t),
+            'Sair da equipe',
+          );
+        const normalize = (s) =>
+          s
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+        const visible = active.filter(
+          (t) =>
+            (!state.kind || state.kind === (t.client ? 2 : 1)) &&
+            normalize(t.name + ' ' + members(t)).includes(normalize(query.trim())),
+        );
+        const total = new Set(active.flatMap((t) => t.members)).size + 1;
+        const count = active.reduce((n, t) => n + t.projects.length - Number(t.id === 'cliente-b'), 0);
+        const summary = card(
+          'lista',
+          'Alex participa de ' +
+            active.length +
+            (active.length === 1 ? ' equipe' : ' equipes') +
+            ' · lidera 1' +
+            sm('Trabalha com ' + total + ' pessoas no estúdio e nas equipes de clientes'),
+          '<div class="crewTotals">' +
+            [
+              ['Equipes', active.length],
+              ['Pessoas', total],
+              ['Projetos ativos', count],
+            ]
+              .map(([k, v]) => '<div>' + sm(k) + v + '</div>')
+              .join('') +
+            (available.length ? b('＋ Entrar em equipe', join, 'active') : '') +
+            '</div><div class="crewFilters"><div class="activityTabs">' +
+            tabs('kind', ['Todas', 'Estúdio', 'Clientes']) +
+            '</div>' +
+            search('Buscar equipes ou pessoas') +
+            '</div>' +
+            (!visible.length ? sm('Nenhuma equipe encontrada.') : ''),
+          12,
+          'crewSummary',
+        );
+        const cards = visible
+          .map((t) =>
+            card(
+              t.id,
+              t.name,
+              sm((t === crews[0] ? 'Líder' : 'Membro') + ' · desde ' + t.since) +
+                '<div class="crewPeople">' +
+                t.members
+                  .slice(0, 4)
+                  .map((i) => face(people[i]?.[3] ?? 0))
+                  .join('') +
+                (t.members.length >= 4 ? '<b>+' + (t.members.length - 3) + '</b>' : face(3)) +
+                sm(t.members.length + 1 + ' pessoas' + (t.client ? ' · inclui cliente' : '')) +
+                '</div><h3>Projetos</h3>' +
+                t.projects
+                  .map(
+                    (p) =>
+                      '<div class="accountLine">' +
+                      grow(p) +
+                      (p.includes('Site')
+                        ? badge('Publicado', 'complete')
+                        : p === 'Série de esmaltes'
+                          ? badge('Concluído')
+                          : p === 'Campanha de primavera'
+                            ? badge('Em revisão', 'warn')
+                            : badge('Em andamento', 'purple')) +
+                      '</div>',
+                  )
+                  .join('') +
+                '<div class="crewLoad">' +
+                sm('<span class="end">' + t.load + '% ocupado</span>Carga semanal') +
+                '<div><i style="width:' +
+                t.load +
+                '%"></i></div>' +
+                sm(t.note) +
+                '</div><div class="crewButtons">' +
+                b('Abrir equipe', () => open(t), 'active') +
+                b(icon('comment') + ' Chat', () =>
+                  modal(
+                    'Chat · ' + t.name,
+                    area('crewText', '', 'Mensagem').replace('<textarea', '<textarea required'),
+                    () => done('Mensagem simulada'),
+                  ),
+                ) +
+                '</div>',
+              4,
+              'crewTile ' + (t.client ? 'external' : 'internal'),
+            ),
+          )
+          .join('');
+        const agenda = card(
+          'agenda',
+          '<span class="end"><a href="/catalogo/aplicacoes/agenda">Agenda →</a></span>Agenda das equipes' +
+            sm('Hoje'),
+          [
+            ['09:00', 'Reunião diária', 0, 6],
+            ['13:30', 'Revisão de portfólio', 0, 4],
+            ['16:00', 'Kaya — Aprovação do site v2', 2, 3],
+            ['17:30', 'Reunião semanal Nordic', 1, 4],
+          ]
+            .filter(([, , i]) => crews[i].joined)
+            .map(
+              ([time, title, i, n]) =>
+                '<div class="accountLine">' +
+                grow(sm(time) + title + sm(crews[i].name + ' · ' + n + ' pessoas')) +
+                '</div>',
+            )
+            .join(''),
+          12,
+          'accountActivity',
+        );
+        const suggestions = card(
+          'sugestoes',
+          'Equipes sugeridas',
+          available
+            .map(
+              (t) =>
+                '<div class="accountLine"><span class="crewLetter">' +
+                t.name[0] +
+                '</span>' +
+                grow(t.name + sm(t.note)) +
+                b('Entrar', () => change(t), 'active', 'Entrar em ' + t.name) +
+                '</div>',
+            )
+            .join('') || sm('Você participa de todas as equipes.'),
+        );
+        return only
+          ? summary + cards + agenda + suggestions
+          : '<div class="profileColumn">' +
+              summary +
+              '<div class="profileMetrics">' +
+              cards +
+              '</div></div><div class="profileColumn">' +
+              agenda +
+              suggestions +
+              '</div>';
+      }
+
       const route = (slug, title) => '<a href="/catalogo/paginas/usuarios/' + slug + '">' + title + '</a>';
       const more = (slug, label) => '<span class="end">' + route(slug, label + ' →') + '</span>';
       const copy = async (value) => {
@@ -2738,11 +2982,14 @@ export function applications(root, view, only = '', files = [], decorate) {
         });
         const header = only
           ? ''
-          : '<header><h1>Perfil</h1>' +
+          : '<header><h1>' +
+            (isTeams ? 'Equipes' : 'Perfil') +
+            '</h1>' +
             sm('Pessoas · Alex Reyes') +
             '<div class="tools">' +
             route('lista', '← Todas as pessoas') +
-            '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a></div></header>';
+            (isTeams ? '' : '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a>') +
+            '</div></header>';
         const hero = card(
           'perfil',
           'Alex Reyes',
@@ -2775,13 +3022,24 @@ export function applications(root, view, only = '', files = [], decorate) {
             '</div><nav aria-label="Perfil de Alex"><a aria-current="page" href="/catalogo/paginas/usuarios/perfil">' +
             icon('person') +
             ' Perfil</a>' +
-            route('equipes', icon('people') + ' Equipes ' + badge(3)) +
+            route('equipes', icon('people') + ' Equipes ' + badge(currentTeams().length)) +
             route('projetos', icon('grid') + ' Projetos ' + badge(7)) +
             route('conexoes-do-perfil', icon('clip') + ' Conexões ' + badge(12)) +
             '</nav>',
           12,
           'wide profileHero',
         );
+        if (isTeams)
+          return (
+            header +
+            hero
+              .replace('aria-current="page"', '')
+              .replace(
+                'href="/catalogo/paginas/usuarios/equipes"',
+                'aria-current="page" href="/catalogo/paginas/usuarios/equipes"',
+              ) +
+            teamPage()
+          );
         const about = card(
           'sobre',
           'Sobre　' + badge('Admin · nível 3', 'primary'),
@@ -2983,7 +3241,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         );
       };
     }
-    const renderProfile = view === 37 ? profile() : null;
+    const renderProfile = view >= 37 ? profile() : null;
     function connectionsPanel() {
       const categories = L('Todos|Agenda|Arquivos|Chat|Social|CRM');
       const accounts = ['Google', 'Apple', 'Microsoft'];
@@ -5354,7 +5612,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view >= 32 && view <= 37
+      view >= 32 && view <= 38
         ? renderAccount()
         : view === 31
           ? renderUsers()
@@ -5365,10 +5623,10 @@ export function applications(root, view, only = '', files = [], decorate) {
               : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view >= 32 && view <= 37
+      (view >= 32 && view <= 38
         ? ' clientForm account' +
-          (view === 37
-            ? ' security publicProfile'
+          (view >= 37
+            ? ' security publicProfile' + (view === 38 ? ' crewPage' : '')
             : view === 36
               ? ' security connections'
               : view === 35
@@ -5483,7 +5741,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = view >= 32 && view <= 37 ? account() : null;
+  const renderAccount = view >= 32 && view <= 38 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

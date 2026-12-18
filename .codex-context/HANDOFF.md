@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Equipes usa AV-M038. Preservar os sete componentes e o cabeçalho compartilhado com Perfil. Participação e chat são demonstrações locais.
+
 Usuários > Perfil usa AV-M037. Preservar dez componentes, vínculos com equipes, projetos e rede e o estado local de demonstração.
 
 Usuários > Conexões usa AV-M036. Preservar oito componentes, permissões visíveis e simulações locais sem autenticação externa.

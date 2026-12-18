@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.90 |
+| Versão do documento | 1.91 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Equipes do usuário
+
+A página reúne equipes internas e de clientes, membros, projetos, carga semanal, agenda e sugestões. A busca por equipe ou pessoa combina com a categoria e ignora acentos.
 
 ## Perfil do usuário
 
