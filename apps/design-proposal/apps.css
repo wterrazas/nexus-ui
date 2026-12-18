@@ -5287,3 +5287,174 @@
     margin-top: auto;
   }
 }
+.studio.apps .publicProfile.crewPage.networkPage {
+  & .netCircle,
+  & .netGrid {
+    display: grid;
+    gap: var(--pad);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .netCircle {
+    gap: 16px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  & .netCircle > div {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    text-align: center;
+    padding: 16px 10px;
+    min-height: 206px;
+  }
+  & .netCircle > div > div {
+    margin: 10px 0 4px;
+    font-size: 13px;
+  }
+  & .presence {
+    display: block;
+    position: relative;
+    width: 52px;
+    flex: none;
+    height: 52px;
+  }
+  & .presence .face {
+    height: 100%;
+    width: 100%;
+    display: block;
+  }
+  & .presence:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: 0;
+    border: 2px solid white;
+    background: #697183;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+  }
+  & .presence.online:after {
+    background: #57d591;
+  }
+  & .netCircle .presence {
+    margin: 0 auto 9px;
+  }
+  & .netCounts,
+  & .sharedLinks {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  & .netCounts {
+    position: absolute;
+    top: 20px;
+    inset-inline-end: var(--pad);
+  }
+  & .netCounts span,
+  & .sharedLinks span {
+    display: flex;
+    align-items: center;
+    background: var(--wash);
+    padding: 4px 9px;
+    border-radius: 40px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  & .netCounts span {
+    border: 1px solid var(--edge);
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  & .netCounts span:before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: #91dce6;
+    border-radius: 50%;
+  }
+  & .netCounts span + span:before {
+    background: #ffb453;
+  }
+  & .sharedLinks span {
+    padding: 4px 6px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  & .sharedLinks b {
+    background: var(--wash);
+    border-radius: 50%;
+    width: 22px;
+    line-height: 22px;
+    text-align: center;
+    font-size: 9px;
+  }
+  & .sharedLinks {
+    margin: 16px 0 12px;
+  }
+  & .contactTile h2 {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: 15px;
+    margin: 0;
+  }
+  & .contactTile .arow {
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  & .netFilters {
+    display: flex;
+    gap: 16px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  & .netFilters h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & .netFilters .activityTabs {
+    max-width: 100%;
+  }
+  & .netFilters .arow {
+    flex-wrap: wrap;
+  }
+  & .netFilters input {
+    flex: 1 1 220px;
+    min-width: 0;
+    width: auto;
+  }
+  & .netFilters select {
+    font-size: 13px;
+    height: 32px;
+    padding-block: 2px;
+  }
+  & .netFilters small {
+    flex-basis: 100%;
+  }
+  & [data-key='sugestoes'] .face {
+    width: 40px;
+    height: 40px;
+  }
+}
+@container (max-width:1190px) {
+  .studio.apps .publicProfile.crewPage.networkPage .netCircle {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:800px) {
+  .studio.apps .publicProfile.crewPage.networkPage {
+    & .netCounts {
+      position: static;
+      margin-bottom: 14px;
+    }
+    & .netGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .netCircle {
+      grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+    }
+    & .accountLine {
+      flex-wrap: wrap;
+    }
+  }
+}

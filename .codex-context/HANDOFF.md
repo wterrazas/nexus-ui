@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Conexões do perfil usa AV-M040. Preservar os 14 componentes e a busca conjunta no diretório e na rede. A página de integrações continua em AV-M036.
+
 Usuários > Projetos usa AV-M039. Preservar os onze componentes, o cabeçalho compartilhado, os filtros combináveis e os totais anuais.
 
 Usuários > Equipes usa AV-M038. Preservar os sete componentes e o cabeçalho compartilhado com Perfil. Participação e chat são demonstrações locais.

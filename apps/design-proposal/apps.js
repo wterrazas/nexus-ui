@@ -2658,6 +2658,264 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     function profile() {
       let following = false;
+      const isNetwork = view === 40;
+      const studio = 'Avava Studio';
+      const links = [
+        'Campanha de primavera',
+        'Site v2',
+        'Renovação da marca',
+        'Lançamento de óculos',
+        'Lookbook de parkas',
+        'Série de esmaltes',
+        'Cardápio de outono',
+      ];
+      const directory = [
+        [
+          'Olivia Lane',
+          'Diretora do estúdio',
+          studio,
+          'Berlim',
+          4,
+          12,
+          202403,
+          [0, 1, 2],
+          340,
+          'Aprovação da Kaya · hoje',
+        ],
+        ['Leo Park', 'Designer', studio, 'Berlim', 1, 9, 202403, [1, 3, 2], 260, 'Enviou fotos · há 1 h'],
+        ['Sara Ortiz', 'Retocadora', studio, 'Lisboa', 0, 7, 202404, [0, 4], 190, 'Ajustou as cores · ontem'],
+        ['Jon Reyes', 'Fotógrafo', studio, 'Berlim', 2, 6, 202405, [0, 4, 5], 150, 'Ensaio Fjord · 15 out.'],
+        [
+          'Lena Holm',
+          'Diretora de marketing',
+          'Nordic Thread',
+          'Oslo',
+          5,
+          4,
+          202601,
+          [0],
+          88,
+          'Comentou na versão 3 · há 20 min',
+        ],
+        [
+          'Marco Ruiz',
+          'Fundador',
+          'Kaya Ceramics',
+          'Valência',
+          3,
+          3,
+          202506,
+          [1, 5],
+          64,
+          'Aprovou as fotos · ontem',
+        ],
+        ['Zoe Dahl', 'Retocadora', studio, 'Remoto', 0, 3, 202509, [3]],
+        ['Ana Petit', 'Produtora', studio, 'Berlim', 4, 3, 202502, [4]],
+        ['Erik Lund', 'Diretor', 'Fjord Outdoor', 'Bergen', 1, 2, 202610, [4]],
+        ['Ida Svensson', 'Estagiária', studio, 'Berlim', 5, 2, 202610, []],
+        ['Amira Haddad', 'Gerente de marca', 'Mira Optics', 'Paris', 0, 1, 202610, []],
+        ['Sofia Haas', 'Proprietária', 'Lumen Coffee', 'Viena', 4, 1, 202609, []],
+        ['Noah Fischer', 'Fotógrafo', studio, 'Berlim', 3, 0, 202610, [], 0, 'Trabalha com Jon e Sara'],
+        ['Liam Novak', 'Retocador', studio, 'Berlim', 2, 0, 202610, [], 0, 'Equipe de Sara'],
+        ['Jakob Moreau', 'Designer', studio, 'Paris', 1, 0, 202610, [], 0, 'Trabalha com Leo'],
+      ].map(([name, job, company, city, image, shared, date, projects, hours, note], i) => ({
+        name,
+        job,
+        company,
+        city,
+        image,
+        shared,
+        date,
+        projects,
+        hours,
+        note,
+        i,
+        online: [0, 1, 2, 4, 7].includes(i),
+        following: [0, 1, 3, 6].includes(i),
+        connected: i < 12,
+      }));
+      const connected = () => directory.filter((p) => p.connected);
+      if (isNetwork)
+        root.onchange = ({ target }) => {
+          if (target.name !== 'networkSort') return;
+          state.networkSort = +target.value;
+          draw();
+          $('[name=networkSort]').focus({ preventScroll: true });
+        };
+      function networkPage() {
+        const contacts = connected();
+        const portrait = (p) =>
+          '<span class="presence ' +
+          (p.online ? 'online' : '') +
+          '" aria-label="' +
+          (p.online ? 'Online' : 'Offline') +
+          '">' +
+          face(p.image) +
+          '</span>';
+        const internal = contacts.filter((p) => p.company === studio).length;
+        const circle = card(
+          'proximos',
+          'Círculo próximo' +
+            sm(
+              'Quem mais trabalha com Alex · seguindo ' +
+                contacts.filter((p) => p.following).length +
+                ' · ' +
+                contacts.filter((p) => p.date === 202610).length +
+                ' novas conexões neste mês',
+            ),
+          '<div class="netCounts"><span>Estúdio ' +
+            internal +
+            '</span><span>Clientes ' +
+            (contacts.length - internal) +
+            '</span></div><div class="netCircle">' +
+            contacts
+              .slice(0, 6)
+              .map(
+                (p) =>
+                  '<div>' +
+                  portrait(p) +
+                  p.name +
+                  sm(p.job + ' · ' + (p.online ? 'online' : 'offline')) +
+                  '<div>' +
+                  strong(p.shared) +
+                  ' projetos · ' +
+                  strong(p.hours + 'h') +
+                  '</div>' +
+                  sm(p.note) +
+                  '</div>',
+              )
+              .join('') +
+            '</div>',
+          12,
+          'wide networkIntro',
+        );
+        const fold = (s) =>
+          s
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+        const shown = contacts
+          .filter(
+            (p) =>
+              (!state.group || state.group === (p.company === studio ? 1 : 2)) &&
+              fold([p.name, p.job, p.company, p.city, ...p.projects.map((j) => links[j])].join(' ')).includes(
+                fold(query.trim()),
+              ),
+          )
+          .sort((a, b) => (state.networkSort ? b.date - a.date : b.shared - a.shared));
+        const filters = card(
+          'filtros',
+          'Filtrar conexões',
+          '<div class="activityTabs">' +
+            tabs('group', ['Todas ' + contacts.length, 'Estúdio', 'Clientes']) +
+            '</div>' +
+            search('Buscar pessoas, funções ou empresas') +
+            '<label>Ordenar' +
+            select('networkSort', ['Mais projetos em comum', 'Mais recentes'], state.networkSort) +
+            '</label>' +
+            (!shown.length ? sm('Nenhuma conexão encontrada.') : ''),
+          12,
+          'netFilters',
+        );
+        const cards = shown
+          .filter((p) => p.i < 9)
+          .map((p) => {
+            const since = new Date(Math.floor(p.date / 100), (p.date % 100) - 1, 1).toLocaleDateString(
+              'pt-BR',
+              { month: 'short', year: 'numeric' },
+            );
+            const messagePerson = () =>
+              modal(
+                'Mensagem para ' + p.name,
+                area('networkMessage', '', 'Mensagem').replace('<textarea', '<textarea required'),
+                () => done('Mensagem simulada para ' + p.name),
+                'Enviar',
+              );
+            return card(
+              'pessoa-' + (p.i + 1),
+              portrait(p) + grow(p.name + sm(p.job) + sm(p.company + ' · ' + p.city)),
+              '<div class="sharedLinks">' +
+                p.projects.map((j) => '<span><b>' + 'NKLMFKP'[j] + '</b>' + links[j] + '</span>').join('') +
+                '</div>' +
+                sm('Desde ' + since + ' · ' + p.shared + ' projetos em comum') +
+                row(
+                  b(icon('comment') + ' Mensagem', messagePerson, '', 'Mensagem para ' + p.name),
+                  b(
+                    p.following ? 'Seguindo' : 'Seguir',
+                    () => {
+                      p.following = !p.following;
+                      draw();
+                    },
+                    p.following ? '' : 'active',
+                    (p.following ? 'Deixar de seguir ' : 'Seguir ') + p.name,
+                  ),
+                ),
+              6,
+              'contactTile',
+            );
+          })
+          .join('');
+        const rest = shown.filter((p) => p.i >= 9);
+        const network = card(
+          'rede',
+          'Rede' + sm('Trabalhos em comum com cada pessoa'),
+          rest
+            .map(
+              (p) =>
+                '<div class="accountLine">' +
+                face(p.image) +
+                grow(p.name + sm(p.company + ' · ' + p.job)) +
+                sm(p.shared + ' em comum') +
+                '</div>',
+            )
+            .join('') +
+            sm(
+              shown.length -
+                rest.length +
+                ' no diretório e ' +
+                rest.length +
+                ' na rede · ' +
+                shown.length +
+                ' no total',
+            ),
+        );
+        const suggestions = card(
+          'sugestoes',
+          'Pessoas que talvez conheça',
+          directory
+            .filter((p) => !p.connected)
+            .map(
+              (p) =>
+                '<div class="accountLine">' +
+                face(p.image) +
+                grow(p.name + sm(p.job + ' · ' + p.note)) +
+                b(
+                  'Conectar',
+                  () => {
+                    p.connected = true;
+                    query = '';
+                    state.group = 0;
+                    done('Conexão simulada com ' + p.name);
+                  },
+                  'active',
+                  'Conectar com ' + p.name,
+                ) +
+                '</div>',
+            )
+            .join('') || sm('Nenhuma sugestão restante.'),
+        );
+        return only
+          ? circle + filters + cards + network + suggestions
+          : circle +
+              '<div class="profileColumn">' +
+              filters +
+              '<div class="netGrid">' +
+              cards +
+              '</div></div><div class="profileColumn">' +
+              network +
+              suggestions +
+              '</div>';
+      }
       const isProjects = view === 39;
       if (isProjects)
         root.onchange = ({ target }) => {
@@ -2857,7 +3115,7 @@ export function applications(root, view, only = '', files = [], decorate) {
               '</div>';
       }
       const isTeams = view === 38;
-      if (isTeams) {
+      if (isTeams || isNetwork) {
         root.oninput = ({ target }) => {
           if (target.type !== 'search') return;
           query = target.value;
@@ -3181,12 +3439,12 @@ export function applications(root, view, only = '', files = [], decorate) {
         const header = only
           ? ''
           : '<header><h1>' +
-            (isProjects ? 'Projetos' : isTeams ? 'Equipes' : 'Perfil') +
+            (isNetwork ? 'Conexões' : isProjects ? 'Projetos' : isTeams ? 'Equipes' : 'Perfil') +
             '</h1>' +
             sm('Pessoas · Alex Reyes') +
             '<div class="tools">' +
             route('lista', '← Todas as pessoas') +
-            (isTeams || isProjects
+            (isTeams || isProjects || isNetwork
               ? ''
               : '<a href="/catalogo/paginas/area-pessoal/conta">⚙ Editar meu perfil</a>') +
             '</div></header>';
@@ -3224,17 +3482,23 @@ export function applications(root, view, only = '', files = [], decorate) {
             ' Perfil</a>' +
             route('equipes', icon('people') + ' Equipes ' + badge(currentTeams().length)) +
             route('projetos', icon('grid') + ' Projetos ' + badge(7)) +
-            route('conexoes-do-perfil', icon('clip') + ' Conexões ' + badge(12)) +
+            route(
+              'conexoes-do-perfil',
+              icon('clip') + ' Conexões ' + badge(isNetwork ? connected().length : 12),
+            ) +
             '</nav>',
           12,
           'wide profileHero',
         );
-        if (isTeams || isProjects) {
-          const href = 'href="/catalogo/paginas/usuarios/' + (isTeams ? 'equipes' : 'projetos') + '"';
+        if (isTeams || isProjects || isNetwork) {
+          const href =
+            'href="/catalogo/paginas/usuarios/' +
+            (isNetwork ? 'conexoes-do-perfil' : isTeams ? 'equipes' : 'projetos') +
+            '"';
           return (
             header +
             hero.replace('aria-current="page"', '').replace(href, 'aria-current="page" ' + href) +
-            (isTeams ? teamPage() : projectPage())
+            (isNetwork ? networkPage() : isTeams ? teamPage() : projectPage())
           );
         }
         const about = card(
@@ -5809,7 +6073,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view >= 32 && view <= 39
+      view >= 32 && view <= 40
         ? renderAccount()
         : view === 31
           ? renderUsers()
@@ -5820,11 +6084,17 @@ export function applications(root, view, only = '', files = [], decorate) {
               : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view >= 32 && view <= 39
+      (view >= 32 && view <= 40
         ? ' clientForm account' +
           (view >= 37
             ? ' security publicProfile' +
-              (view === 39 ? ' crewPage projectPage' : view === 38 ? ' crewPage' : '')
+              (view === 40
+                ? ' crewPage networkPage'
+                : view === 39
+                  ? ' crewPage projectPage'
+                  : view === 38
+                    ? ' crewPage'
+                    : '')
             : view === 36
               ? ' security connections'
               : view === 35
@@ -5939,7 +6209,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = view >= 32 && view <= 39 ? account() : null;
+  const renderAccount = view >= 32 && view <= 40 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

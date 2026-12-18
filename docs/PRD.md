@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.92 |
+| Versão do documento | 1.93 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Conexões do perfil
+
+O círculo próximo apresenta seis colaboradores. A busca no diretório e na rede combina categoria, nome, função, empresa e trabalho compartilhado. É possível ordenar por projetos em comum ou data de conexão, seguir pessoas e conectar sugestões.
 
 ## Projetos do usuário
 
