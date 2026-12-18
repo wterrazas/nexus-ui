@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.88 |
+| Versão do documento | 1.89 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Conexões do usuário
+
+A página reúne contas de acesso, aplicativos conectados e disponíveis, permissões, atividade recente e tokens de demonstração. Permite buscar e filtrar serviços, pausar, reconectar e desconectar integrações sem acessar contas externas.
 
 ## Notificações do usuário
 

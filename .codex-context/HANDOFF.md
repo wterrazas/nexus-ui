@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Conexões usa AV-M036. Preservar oito componentes, permissões visíveis e simulações locais sem autenticação externa.
+
 Usuários > Notificações usa AV-M035. Preservar oito componentes, alertas obrigatórios e testes locais sem envio real de push.
 
 Usuários > Cobrança e planos usa AV-M034. Preservar os nove componentes, os cartões simulados e a geração local de demonstrativos sem dados de pagamento reais.

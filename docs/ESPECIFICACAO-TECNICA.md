@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.106 |
+| Versão do documento | 1.107 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Conexões do usuário
+
+AV-M036 em `/catalogo/paginas/usuarios/conexoes` usa oito componentes. connectionsPanel mantém em memória contas, aplicativos, histórico e identificadores fictícios mascarados. O resumo acompanha a lista e indica o acesso expirado do Dropbox. Não há autenticação externa nem emissão de credenciais.
 
 ## Notificações do usuário
 

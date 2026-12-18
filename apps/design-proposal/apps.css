@@ -4470,3 +4470,145 @@
     }
   }
 }
+.studio.apps .clientForm.account.connections {
+  & .accountLine {
+    gap: 14px;
+  }
+  & .securitySwitch {
+    margin: 0 6px 0 0;
+  }
+  & .securitySwitch input[type='checkbox'] {
+    margin: 4px 0;
+  }
+  & [data-key='integracoes'] .accountLine {
+    align-items: flex-start;
+  }
+  & .appOptions {
+    height: 30px;
+    width: 30px;
+    flex: none;
+    padding: 0;
+  }
+  & .serviceIcons,
+  & .expired,
+  & .appFilters .arow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  & .serviceIcons button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: #192333;
+    color: white;
+    border-radius: 50%;
+  }
+  & .serviceIcons svg {
+    width: 20px;
+    height: 20px;
+  }
+  & .appSearch {
+    position: relative;
+  }
+  & .appSearch svg {
+    position: absolute;
+    inset-inline-start: 15px;
+    top: 14px;
+    color: var(--soft);
+  }
+  & .appSearch input[type='search'] {
+    border-radius: 24px;
+    padding-inline-start: 40px;
+    margin: 0;
+    width: 100%;
+  }
+  & .appFilters .arow {
+    margin: 16px 0;
+    gap: 12px;
+  }
+  & .appFilters button {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+  & [data-key='disponiveis'] .accountLine {
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    border-radius: 16px;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  & .expired {
+    background: #ffb45330;
+    color: color-mix(in srgb, #dc8615 70%, var(--ink));
+    margin-top: 8px;
+    border-radius: 16px;
+    padding: 9px 16px;
+  }
+  & .expired .grow {
+    min-width: 130px;
+  }
+  & .summaryStack {
+    position: sticky;
+    top: 16px;
+  }
+  & .securityScore h2 {
+    margin-bottom: 16px;
+  }
+  & code {
+    font-size: 13px;
+    color: color-mix(in srgb, #ff3586 85%, var(--ink));
+  }
+}
+.apps .scopes {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.studio.apps .clientForm.account.connections .scopes .secBadge,
+.apps dialog .scopes .secBadge {
+  background: #131821;
+  color: white;
+  padding: 2px 7px;
+  border-radius: 14px;
+  font-size: 11px;
+}
+@container (max-width:1040px) {
+  .studio.apps .clientForm.account.connections .summaryStack {
+    position: static;
+  }
+}
+@container (max-width:750px) {
+  .studio.apps .clientForm.account.connections {
+    & .basicFields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .accountLine {
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    & .accountLine .grow {
+      min-width: 115px;
+    }
+    & .disc {
+      width: 34px;
+      height: 34px;
+    }
+    & .securitySwitch {
+      margin: 0;
+    }
+    & .expired {
+      padding: 10px;
+    }
+    & .expired .grow {
+      min-width: 90px;
+    }
+    & .serviceIcons button {
+      width: 36px;
+      height: 36px;
+    }
+  }
+}

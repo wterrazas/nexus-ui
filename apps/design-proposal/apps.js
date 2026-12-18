@@ -232,6 +232,19 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    google: 'M20 6A10 10 0 1 0 22 12H12',
+    apple: 'M12 6C4 2-1 11 6 20Q8 23 12 21Q18 24 21 16Q15 12 20 7Q17 4 12 6M12 4Q13 1 16 1',
+    microsoft: 'M2 4L10 3V11H2ZM13 3L22 2V11H13ZM2 14H10V21L2 20ZM13 14H22V23L13 22Z',
+    dropbox: 'M1 7l5-4 6 4-6 4zM12 7l6-4 5 4-5 4zM1 15l5-4 6 4-6 4zM12 15l6-4 5 4-5 4zM8 20l4 3 4-3',
+    slack:
+      'M10 10H4a2 2 0 1 1 0-4h6zM10 6V4a2 2 0 1 0-2 2zM14 10V4a2 2 0 1 1 4 0v6zM18 10h2a2 2 0 1 0-2-2zM14 14h6a2 2 0 1 1 0 4h-6zM14 18v2a2 2 0 1 0 2-2zM10 14v6a2 2 0 1 1-4 0v-6zM6 14H4a2 2 0 1 0 2 2z',
+    drive: 'M1 16L8 3h8l7 13-4 5H5ZM8 3l11 18M16 3L5 21M1 16h22',
+    notion: 'M2 3h6l10 15V3h4M2 21h7M5 21V3l12 18h3M15 3h7',
+    teams:
+      'M2 7h13v13H2zM5 10h7M8.5 10v7M15 9h6v5q0 5-6 4M11 7a3 3 0 1 1 4 0M18 5a2 2 0 1 1 4 0 2 2 0 1 1-4 0',
+    pinterest: 'M8 22l4-15M5 14C-1 2 20-4 20 9q-2 11-9 5',
+    behance: 'M2 5v14h5a3.5 3.5 0 1 0 0-7H2h5a3.5 3.5 0 1 0 0-7zM14 14h8a4 4 0 1 0-8 0q0 8 8 3M15 6h6',
+    film: 'M22 22H12a10 10 0 1 1 10-10q0 5-4 9M10 7h3v3h-3zM6 12h3v3H6zM15 12h3v3h-3zM11 16h3v3h-3z',
     mobile: 'M6 2h12v20H6ZM6 5h12M6 19h12',
     shield: 'M12 2l9 4v5q0 7-9 11Q3 18 3 11V6Z M8 11l3 3 5-5',
     key: 'M9 12a7 7 0 1 1 3 3l-7 7H2v-4Z',
@@ -2587,9 +2600,7 @@ export function applications(root, view, only = '', files = [], decorate) {
       deleted = false;
     const link = (slug, t) =>
       '<a ' +
-      (slug === (view === 35 ? 'notificacoes' : view === 34 ? 'planos' : view === 33 ? 'seguranca' : 'conta')
-        ? 'aria-current="page" '
-        : '') +
+      (slug === L('conta|seguranca|planos|notificacoes|conexoes')[view - 32] ? 'aria-current="page" ' : '') +
       'href="/catalogo/paginas/usuarios/' +
       slug +
       '">' +
@@ -2644,6 +2655,327 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    function connectionsPanel() {
+      const categories = L('Todos|Agenda|Arquivos|Chat|Social|CRM');
+      const accounts = ['Google', 'Apple', 'Microsoft'];
+      const signed = new Set(['Google']);
+      const apps = [
+        [
+          'Google Calendar',
+          'google',
+          1,
+          'Conectado por Alex · Trabalho e ensaios · sincronizado há 2 min',
+          'Ler calendários|Criar eventos',
+        ],
+        ['Slack', 'slack', 3, 'avava.slack.com · 14 mensagens hoje', 'Enviar mensagens|Definir status'],
+        ['Figma', 'fig', 2, '23 arquivos vinculados a projetos', 'Ler arquivos'],
+        [
+          'Dropbox',
+          'dropbox',
+          2,
+          '/Clients · última sincronização em 15 out.',
+          'Ler arquivos|Enviar arquivos',
+        ],
+        [
+          'Instagram',
+          'instagram',
+          4,
+          '@avava.studio · 3 publicações agendadas',
+          'Publicar posts|Ler métricas',
+        ],
+        ['LinkedIn', 'linkedin', 4, 'Página Avava Studio', 'Publicar posts'],
+        ['Zoom', 'video', 1, '9 reuniões nesta semana', 'Criar reuniões'],
+        ['Notion', 'notion', 2, 'Vincular páginas a projetos', 'Ler páginas'],
+        ['Google Drive', 'drive', 2, 'Anexar arquivos do Drive', 'Ler arquivos'],
+        ['HubSpot', 'people', 5, 'Sincronizar clientes e negócios', 'Ler contatos|Editar negócios'],
+        ['Microsoft Teams', 'teams', 3, 'Notificações no Teams', 'Enviar mensagens'],
+        ['Outlook Calendar', 'calendar', 1, 'Sincronização bidirecional', 'Ler calendários|Criar eventos'],
+        ['Pinterest', 'pinterest', 4, 'Publicar pins', 'Publicar pins'],
+        ['Behance', 'behance', 4, 'Compartilhar projetos finalizados', 'Publicar projetos'],
+        ['Pipedrive', 'cash', 5, 'Negócios por cliente', 'Ler negócios'],
+        ['Frame.io', 'film', 2, 'Revisar vídeos com clientes', 'Ler vídeos|Comentar'],
+      ].map(([name, key, category, detail, permissions], id) => ({
+        name,
+        key,
+        category,
+        detail,
+        permissions: L(permissions),
+        id,
+        connected: id < 7,
+        expired: id === 3,
+        paused: id === 5,
+      }));
+      const activity = [
+        ['slack', 'Slack enviou 3 notificações para Alex', 'Há 10 min'],
+        ['google', 'Google Calendar sincronizou 4 eventos', 'Há 2 min'],
+        ['instagram', 'Instagram publicou “O novo site da Kaya está no ar”', 'Ontem'],
+        ['dropbox', 'Falha ao sincronizar o Dropbox · acesso expirado', '15 out.'],
+        ['fig', 'Figma vinculou 2 arquivos à Nordic Thread', '14 out.'],
+        ['video', 'Zoom adicionou links a 3 reuniões', '13 out.'],
+      ];
+      const tokens = [
+        ['Plugin do Figma', '9f2a', 0, 'Usado há 2 h · expira em 15 jan. 2027'],
+        ['Script de relatórios', 'c41d', 1, 'Usado há 34 dias · expira em 5 nov. 2026'],
+      ];
+      let seq = 0,
+        dirty = false;
+      const log = (key, text) => {
+        dirty = true;
+        activity.unshift([key, text, 'Agora']);
+      };
+      const disc = (k) => '<span class="disc">' + icon(k) + '</span>';
+      const tag = (t, c = '') => '<span class="secBadge ' + c + '">' + t + '</span>';
+      const panel = (id, t, html, cls = '') => card(id, t, html, 12, 'securityCard ' + cls);
+      const item = (k, t, d, tools = '') =>
+        '<div class="accountLine">' + disc(k) + grow(t + sm(d)) + tools + '</div>';
+      const permissionTags = (app) =>
+        '<div class="scopes">' + app.permissions.map((t) => tag(t)).join('') + '</div>';
+      const reconnect = (app) =>
+        confirm('Reconectar ' + app.name, () => {
+          app.expired = app.paused = false;
+          app.detail = '/Clients · sincronizado agora';
+          log(app.key, app.name + ' reconectado');
+        });
+      const toggle = (app) => {
+        app.paused = !app.paused;
+        log(app.key, app.name + (app.paused ? ' pausado' : ' retomado'));
+        draw();
+      };
+      root.oninput = (e) => {
+        if (e.target.type === 'search') {
+          query = e.target.value;
+          draw();
+        }
+      };
+      root.onchange = (e) => {
+        const el = e.target;
+        if (el.dataset.app == null) return;
+        toggle(apps[+el.dataset.app]);
+        $('[data-app="' + el.dataset.app + '"]')?.focus({ preventScroll: true });
+      };
+      const manage = (app) =>
+        modal(
+          app.name,
+          sm('Permissões de demonstração') + permissionTags(app),
+          null,
+          '',
+          b(app.paused ? 'Retomar' : 'Pausar', () => toggle(app)) +
+            b(
+              'Desconectar',
+              () =>
+                confirm('Desconectar ' + app.name, () => {
+                  app.connected = false;
+                  log(app.key, app.name + ' desconectado');
+                }),
+              'warn',
+            ),
+        );
+      function appRow(app) {
+        const status = app.expired
+          ? tag('Requer atenção', 'attention')
+          : app.paused
+            ? tag('Pausado')
+            : tag('Conectado', 'complete');
+        const warning = app.expired
+          ? '<div class="expired">' +
+            icon('alert') +
+            grow('O acesso expirou em 15 out. A sincronização de /Clients foi interrompida.') +
+            b('Reconectar', () => reconnect(app), 'active') +
+            '</div>'
+          : '';
+        return (
+          '<div class="accountLine">' +
+          disc(app.key) +
+          grow(app.name + ' ' + status + sm(app.detail) + permissionTags(app) + warning) +
+          '<label class="securitySwitch"><input type="checkbox" role="switch" aria-label="Ativar ' +
+          app.name +
+          '" data-app="' +
+          app.id +
+          '" ' +
+          (app.paused ? '' : 'checked') +
+          '></label>' +
+          b('···', () => manage(app), 'appOptions', 'Opções de ' + app.name) +
+          '</div>'
+        );
+      }
+      const connect = (app) =>
+        modal(
+          'Conectar ' + app.name + '?',
+          sm('Simulação local com estas permissões') + permissionTags(app),
+          () => {
+            app.connected = true;
+            app.paused = app.expired = false;
+            app.detail = 'Conectado por Alex · agora';
+            log(app.key, app.name + ' conectado');
+            done('Conexão simulada com ' + app.name);
+          },
+          'Confirmar',
+        );
+      const rights = ['Leitura', 'Leitura e escrita'];
+      const newToken = () =>
+        modal(
+          'Novo token de demonstração',
+          field('tokenName', 'Nome do token', '', 'text', 'required maxlength="60" pattern=".*\\S.*"') +
+            '<label>Permissão' +
+            select('scope', rights) +
+            '</label>' +
+            sm('O identificador é fictício e não permite acesso à API.'),
+          (v) => {
+            tokens.push([
+              v.tokenName.trim(),
+              String(++seq).padStart(4, '0'),
+              +v.scope,
+              'Nunca usado · expira em 90 dias',
+            ]);
+            log('key', 'Token de demonstração criado');
+            done('Token fictício criado');
+          },
+          'Criar token',
+        );
+      return () => {
+        const linked = apps.filter((a) => a.connected),
+          available = apps.filter((a) => !a.connected);
+        const filtered = available.filter(
+          (a) =>
+            (!state.category || state.category === a.category) &&
+            matches(a.name + ' ' + a.detail + ' ' + categories[a.category]),
+        );
+        const login = panel(
+          'entrada',
+          'Contas de acesso' + sm('Como Alex entra no estúdio · também há uma senha definida'),
+          accounts
+            .map((name) => {
+              const on = signed.has(name),
+                action = on ? 'Desconectar' : 'Conectar',
+                k = name.toLowerCase();
+              return item(
+                k,
+                name + (name === [...signed][0] ? ' ' + tag('Principal', 'primary') : ''),
+                on ? E(saved.email) : 'Sem conexão',
+                b(
+                  action,
+                  () =>
+                    confirm(action + ' ' + name, () => {
+                      if (on) signed.delete(name);
+                      else signed.add(name);
+                      log(k, 'Conta ' + name + (on ? ' desconectada' : ' conectada'));
+                    }),
+                  '',
+                  action + ' ' + name,
+                ),
+              );
+            })
+            .join(''),
+        );
+        const connected = panel(
+          'integracoes',
+          'Aplicativos conectados' + sm('O que cada aplicativo pode fazer em nome de Alex'),
+          linked.map(appRow).join('') || 'Nenhum aplicativo conectado.',
+        );
+        const catalog = panel(
+          'disponiveis',
+          'Disponíveis' + sm(available.length + ' aplicativos disponíveis para o Avava'),
+          '<div class="appSearch">' +
+            icon('search') +
+            search('Buscar aplicativos') +
+            '</div><div class="appFilters">' +
+            tabs('category', categories) +
+            '</div><div class="basicFields">' +
+            (filtered
+              .map((a) =>
+                item(
+                  a.key,
+                  a.name,
+                  categories[a.category] + ' · ' + a.detail,
+                  b('Conectar', () => connect(a), '', 'Conectar ' + a.name),
+                ),
+              )
+              .join('') || 'Nenhum aplicativo encontrado.') +
+            '</div>',
+        );
+        const tokenPanel = panel(
+          'tokens',
+          '<span class="secAction">' +
+            b(icon('plus') + 'Novo token', newToken) +
+            '</span>Tokens de API' +
+            sm('Tokens pessoais para scripts e plugins · somente administradores'),
+          tokens
+            .map(([name, id, scope, detail], i) =>
+              item(
+                'key',
+                E(name) + ' <code>avk_••••' + id + '</code> ' + tag(rights[scope], scope ? 'attention' : ''),
+                detail,
+                b(
+                  'Revogar',
+                  () =>
+                    confirm('Revogar token de ' + name, () => {
+                      tokens.splice(i, 1);
+                      log('key', 'Token de demonstração revogado');
+                    }),
+                  'warn',
+                  'Revogar ' + name,
+                ),
+              ),
+            )
+            .join('') || 'Nenhum token ativo.',
+        );
+        const summary = panel(
+          'resumo',
+          sm('Aplicativos conectados') +
+            linked.length +
+            (linked.length === 1 ? ' aplicativo conectado' : ' aplicativos conectados') +
+            sm(
+              linked.some((a) => a.expired)
+                ? '1 requer atenção · acesso ao Dropbox expirado'
+                : 'Nenhuma pendência',
+            ),
+          '<div class="serviceIcons">' +
+            linked.map((a) => b(icon(a.key), () => manage(a), 'active', 'Gerenciar ' + a.name)).join('') +
+            '</div>',
+          'securityScore',
+        );
+        const recent = panel(
+          'atividade',
+          'Atividade' + sm('Últimos 7 dias'),
+          activity
+            .slice(0, 6)
+            .map(([k, t, d]) => item(k, t, d))
+            .join(''),
+        );
+        const footer = card(
+          'rodape',
+          'Salvar conexões',
+          '<div class="saveStatus" role="status">' +
+            (dirty ? 'Alterações não salvas' : 'Todas as alterações salvas') +
+            '</div><div class="tools">' +
+            back +
+            b(
+              icon('check') + 'Salvar alterações',
+              () => {
+                dirty = false;
+                done('Conexões salvas nesta demonstração');
+              },
+              'active',
+            ) +
+            '</div>',
+          12,
+          'wide accountSave',
+        );
+        return (
+          '<div class="fieldsStack">' +
+          login +
+          connected +
+          catalog +
+          tokenPanel +
+          '</div><div class="summaryStack">' +
+          summary +
+          recent +
+          '</div>' +
+          footer
+        );
+      };
+    }
+    const connections = view === 36 ? connectionsPanel() : null;
     function notificationsPanel() {
       const channels = L('No app|E-mail|Push'),
         presets = L('Tudo|Recomendado|Focado|Mínimo'),
@@ -3938,6 +4270,7 @@ export function applications(root, view, only = '', files = [], decorate) {
             )
             .join('') +
           '</nav>';
+      if (connections) return top + identity + nav + connections();
       if (notices) return top + identity + nav + notices();
       if (billing) return top + identity + nav + billing();
       if (security) return top + identity + nav + security();
@@ -4690,26 +5023,29 @@ export function applications(root, view, only = '', files = [], decorate) {
     const gridTop = $('.register .products')?.scrollTop || 0,
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
-    const body = [32, 33, 34, 35].includes(view)
-      ? renderAccount()
-      : view === 31
-        ? renderUsers()
-        : view === 29
-          ? renderForm()
-          : view === 28
-            ? renderClients()
-            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+    const body =
+      view >= 32 && view <= 36
+        ? renderAccount()
+        : view === 31
+          ? renderUsers()
+          : view === 29
+            ? renderForm()
+            : view === 28
+              ? renderClients()
+              : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      ([32, 33, 34, 35].includes(view)
+      (view >= 32 && view <= 36
         ? ' clientForm account' +
-          (view === 35
-            ? ' security notices'
-            : view === 34
-              ? ' security billing'
-              : view === 33
-                ? ' security'
-                : '') +
+          (view === 36
+            ? ' security connections'
+            : view === 35
+              ? ' security notices'
+              : view === 34
+                ? ' security billing'
+                : view === 33
+                  ? ' security'
+                  : '') +
           (only ? ' isolated' : '')
         : view === 31
           ? ' clientList members'
@@ -4815,7 +5151,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
-  const renderAccount = [32, 33, 34, 35].includes(view) ? account() : null;
+  const renderAccount = view >= 32 && view <= 36 ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;
