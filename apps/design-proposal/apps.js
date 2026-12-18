@@ -3047,8 +3047,8 @@ export function applications(root, view, only = '', files = [], decorate) {
     );
     const criteria = (v) => [
       v.length >= 12,
-      /[a-z]/.test(v) && /[A-Z]/.test(v),
-      /[^a-zA-Z\s]/.test(v),
+      /\p{Ll}/u.test(v) && /\p{Lu}/u.test(v),
+      /[\p{N}\p{P}\p{S}]/u.test(v),
       !!v && !/olivia|lane|avava/i.test(v),
       !!v && !/password|senha|123456|qwerty|abc123/i.test(v),
     ];
@@ -3087,6 +3087,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     root.onchange = ({ target }) => {
       if (target.name === 'notice') alerts[+target.value] = target.checked;
     };
+    let receipt = '';
     const update = () => {
       const val = (k) => $('[name=' + k + ']').value;
       const v = val('fresh');
@@ -3102,6 +3103,13 @@ export function applications(root, view, only = '', files = [], decorate) {
         $('.pwError').textContent = error;
         return;
       }
+      if (view === 48) {
+        receipt =
+          ($('[name=logout]').checked ? 'Outras sessões encerradas. ' : 'Outras sessões mantidas. ') +
+          ($('[name=emailNotice]').checked
+            ? 'Confirmação por e-mail simulada.'
+            : 'Sem confirmação por e-mail.');
+      }
       changed = true;
       done('Senha atualizada na demonstração');
     };
@@ -3111,6 +3119,170 @@ export function applications(root, view, only = '', files = [], decorate) {
         update();
       }
     };
+    if (view === 48) {
+      const security = '/catalogo/paginas/area-pessoal/seguranca';
+
+      const reveal = (name, label) =>
+        b(
+          icon('eye'),
+          () => {
+            const input = $('[name=' + name + ']');
+            input.type = input.type === 'password' ? 'text' : 'password';
+            input
+              .closest('.pwEntry')
+              .querySelector('button')
+              .setAttribute('aria-label', (input.type === 'text' ? 'Ocultar ' : 'Mostrar ') + label);
+          },
+          '',
+          'Mostrar ' + label,
+        );
+      const generate = () => {
+        const input = $('[name=fresh]');
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+        do {
+          input.value = Array.from(
+            crypto.getRandomValues(new Uint8Array(18)),
+            (n) => alphabet[n % alphabet.length],
+          ).join('');
+        } while (!criteria(input.value).every(Boolean));
+        $('[name=repeat]').value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      };
+      const heading = (n, t) => '<h3><span>' + n + '</span>' + t + '</h3>';
+      const option = (name, title, detail) =>
+        '<label class="securitySwitch"><input type="checkbox" role="switch" name="' +
+        name +
+        '" checked><span>' +
+        title +
+        sm(detail) +
+        '</span></label>';
+      root.onsubmit = (e) => {
+        if (!e.target.matches('.changeForm')) return;
+        e.preventDefault();
+        update();
+      };
+      root.onkeydown = null;
+      return () => {
+        const header = only
+          ? ''
+          : '<header><h1>Alterar senha</h1>' +
+            sm('Sessão de Olivia Lane · olivia@avava.studio') +
+            '<div class="tools"><a href="' +
+            security +
+            '">' +
+            icon('shield') +
+            ' Configurações de segurança</a></div></header>';
+        const days = changed ? 90 : 3;
+        const expiration = card(
+          'vencimento',
+          'Validade da senha',
+          '<div class="expiryTop"><span>' +
+            icon('clock') +
+            '</span><b>Restam ' +
+            days +
+            ' dias</b></div><div class="expires">Expira em ' +
+            days +
+            ' dias</div>Alterada ' +
+            (changed ? 'agora' : 'há 87 dias') +
+            ' · o estúdio exige a troca a cada 90 dias.<div class="track"><i style="width:' +
+            ((90 - days) / 90) * 100 +
+            '%"></i></div>',
+          12,
+          'expiry',
+        );
+        const tips = card(
+          'boas-praticas',
+          'Como escolher uma boa senha',
+          L(
+            'Use uma frase de quatro ou mais palavras. É mais fácil de lembrar e difícil de adivinhar.|Não reutilize a senha em outros sites.|Guarde a senha em um gerenciador de senhas.',
+          )
+            .map((t, i) => '<div class="accountLine"><span>' + (i + 1) + '</span>' + grow(t) + '</div>')
+            .join('') +
+            '<a class="keyShortcut" href="' +
+            security +
+            '#exemplo-chaves">' +
+            icon('key') +
+            ' Usar uma chave de acesso</a>',
+          12,
+          'pwTips',
+        );
+        const form = card(
+          'atualizar',
+          '<span class="pwLabel">Segurança</span>Altere sua senha',
+          '<form class="changeForm" autocomplete="off">' +
+            (changed
+              ? '<p class="pwSuccess" role="status">Senha atualizada na demonstração. ' + receipt + '</p>'
+              : '') +
+            heading(1, 'Confirme sua identidade') +
+            '<div class="pwEntry">' +
+            field(
+              'current',
+              'Senha atual · demonstração',
+              '',
+              'password',
+              'autocomplete="off" placeholder="Use demo-atual"',
+            ) +
+            reveal('current', 'senha atual') +
+            '</div>' +
+            sm(
+              'Esqueceu? ' +
+                b(
+                  'Receber link de redefinição',
+                  () =>
+                    modal(
+                      'Redefinir senha',
+                      'Simular o envio de um link para olivia@avava.studio?',
+                      () => {
+                        $('.resetResult').textContent = 'Envio simulado. Nenhum e-mail foi enviado.';
+                      },
+                      'Simular envio',
+                    ),
+                  'plain',
+                ) +
+                ' <span class="resetResult" role="status"></span>',
+            ) +
+            heading(2, 'Escolha uma nova senha') +
+            '<div class="pwEntry">' +
+            field(
+              'fresh',
+              'Nova senha',
+              '',
+              'password',
+              'autocomplete="off" placeholder="Use apenas dados fictícios"',
+            ) +
+            reveal('fresh', 'nova senha') +
+            b(icon('star') + ' Gerar', generate) +
+            '</div><div class="pwMeter" aria-live="polite">' +
+            meter('') +
+            '</div>' +
+            heading(3, 'Digite a senha novamente') +
+            field('repeat', 'Repita a nova senha', '', 'password', 'autocomplete="off"') +
+            '<div class="pwOptions">' +
+            option(
+              'logout',
+              'Encerrar sessões em outros dispositivos',
+              'Safari no iPhone 15 e Firefox no Windows.',
+            ) +
+            option(
+              'emailNotice',
+              'Receber confirmação por e-mail',
+              'Envio simulado para olivia@avava.studio.',
+            ) +
+            '</div><div class="pwError" role="alert"></div><div class="pwSubmit">' +
+            b('Cancelar', () => done('Alterações descartadas')) +
+            '<button type="submit" class="active">Atualizar senha</button></div></form>',
+          12,
+          'pwEditor',
+        );
+        return (
+          header +
+          (only
+            ? expiration + tips + form
+            : '<div class="fieldsStack">' + expiration + tips + '</div>' + form)
+        );
+      };
+    }
     const ask = (title, action) =>
       modal(
         title,
@@ -7139,7 +7311,7 @@ export function applications(root, view, only = '', files = [], decorate) {
           'senha',
           title(
             'Senha',
-            'Como e quando esta pessoa usa a senha para entrar',
+            'Como esta pessoa entra · <a href="/catalogo/paginas/area-pessoal/alterar-senha">Alterar minha senha →</a>',
             sent
               ? tag('Envio simulado', 'complete')
               : b(icon('send') + 'Enviar link de redefinição', () =>
@@ -8277,76 +8449,80 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 46
-        ? renderAccount()
-        : view === 45
-          ? renderNotifications()
-          : view === 44
-            ? renderAccount()
-            : view === 43
-              ? renderSecurity()
-              : view === 42 || view === 47
-                ? renderPersonal()
-                : view >= 32 && view <= 40
-                  ? renderAccount()
-                  : view === 31
-                    ? renderUsers()
-                    : view === 29
-                      ? renderForm()
-                      : view === 28
-                        ? renderClients()
-                        : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 48
+        ? renderSecurity()
+        : view === 46
+          ? renderAccount()
+          : view === 45
+            ? renderNotifications()
+            : view === 44
+              ? renderAccount()
+              : view === 43
+                ? renderSecurity()
+                : view === 42 || view === 47
+                  ? renderPersonal()
+                  : view >= 32 && view <= 40
+                    ? renderAccount()
+                    : view === 31
+                      ? renderUsers()
+                      : view === 29
+                        ? renderForm()
+                        : view === 28
+                          ? renderClients()
+                          : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 47
-        ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
-        : view === 46
-          ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
-          : view === 45
-            ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-            : view === 44
-              ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
-              : view === 43
-                ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-                : view === 42
-                  ? ' clientForm account personal' + (only ? ' isolated' : '')
-                  : view >= 32 && view <= 40
-                    ? ' clientForm account' +
-                      (view >= 37
-                        ? ' security publicProfile' +
-                          (view === 40
-                            ? ' crewPage networkPage'
-                            : view === 39
-                              ? ' crewPage projectPage'
-                              : view === 38
-                                ? ' crewPage'
-                                : '')
-                        : view === 36
-                          ? ' security connections'
-                          : view === 35
-                            ? ' security notices'
-                            : view === 34
-                              ? ' security billing'
-                              : view === 33
-                                ? ' security'
-                                : '') +
-                      (only ? ' isolated' : '')
-                    : view === 31
-                      ? ' clientList members'
-                      : view === 29
-                        ? ' clientForm' + (only ? ' isolated' : '')
-                        : view === 28
-                          ? ' clientList'
-                          : [20, 21, 22, 23, 24, 25].includes(view)
-                            ? [
-                                ' mailbox',
-                                ' filemanager',
-                                ' register',
-                                ' chatdesk',
-                                ' publishing',
-                                ' planner',
-                              ][view - 20] + (only ? ' isolated' : '')
-                            : '') +
+      (view === 48
+        ? ' clientForm account personal personalSecurity security passwordPage' + (only ? ' isolated' : '')
+        : view === 47
+          ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+          : view === 46
+            ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
+            : view === 45
+              ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+              : view === 44
+                ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
+                : view === 43
+                  ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                  : view === 42
+                    ? ' clientForm account personal' + (only ? ' isolated' : '')
+                    : view >= 32 && view <= 40
+                      ? ' clientForm account' +
+                        (view >= 37
+                          ? ' security publicProfile' +
+                            (view === 40
+                              ? ' crewPage networkPage'
+                              : view === 39
+                                ? ' crewPage projectPage'
+                                : view === 38
+                                  ? ' crewPage'
+                                  : '')
+                          : view === 36
+                            ? ' security connections'
+                            : view === 35
+                              ? ' security notices'
+                              : view === 34
+                                ? ' security billing'
+                                : view === 33
+                                  ? ' security'
+                                  : '') +
+                        (only ? ' isolated' : '')
+                      : view === 31
+                        ? ' clientList members'
+                        : view === 29
+                          ? ' clientForm' + (only ? ' isolated' : '')
+                          : view === 28
+                            ? ' clientList'
+                            : [20, 21, 22, 23, 24, 25].includes(view)
+                              ? [
+                                  ' mailbox',
+                                  ' filemanager',
+                                  ' register',
+                                  ' chatdesk',
+                                  ' publishing',
+                                  ' planner',
+                                ][view - 20] + (only ? ' isolated' : '')
+                              : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -8441,7 +8617,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
-  const renderSecurity = view === 43 ? personalSecurity() : null;
+  const renderSecurity = view === 43 || view === 48 ? personalSecurity() : null;
   const renderPersonal = view === 42 || view === 47 ? personalAccount() : null;
   const renderAccount = view === 46 || view === 44 || (view >= 32 && view <= 40) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;

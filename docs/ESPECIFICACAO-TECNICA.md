@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.117 |
+| Versão do documento | 1.118 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Alterar senha
+
+AV-M048 usa personalSecurity() em /catalogo/paginas/area-pessoal/alterar-senha. Os três componentes reutilizam o medidor da área de segurança. A geração usa crypto.getRandomValues e a validação reconhece letras Unicode. O valor atual é demo-atual. O formulário intercepta a submissão e limpa os campos ao concluir ou cancelar. As ações de sessão e e-mail são simulações locais.
 
 ## Atualizar perfil
 

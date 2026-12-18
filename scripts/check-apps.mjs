@@ -642,6 +642,37 @@ try {
   await expect(p.locator('.wizReady')).toContainText('Perfil publicado');
   await click('Abrir perfil completo →');
   await expect(p.locator('.apps dialog')).toContainText('Olivia Silva');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/area-pessoal/alterar-senha');
+  await expect(p.locator('.passwordPage section')).toHaveCount(3);
+  await click('Receber link de redefinição');
+  await submit();
+  await expect(p.locator('.resetResult')).toContainText('Envio simulado');
+  await click('Mostrar senha atual');
+  await expect(p.locator('[name=current]')).toHaveAttribute('type', 'text');
+  await click('Ocultar senha atual');
+  await click('Atualizar senha');
+  await expect(p.locator('.pwError')).toContainText('demonstração');
+  await fill('current', 'demo-atual');
+  await fill('fresh', 'UmaFraseLongaÁ');
+  await click('Atualizar senha');
+  await expect(p.locator('.pwError')).toContainText('requisitos');
+  await click('Gerar');
+  await expect(p.locator('.pwMeter .checked')).toHaveCount(5);
+  await click('Mostrar nova senha');
+  await fill('repeat', 'diferente');
+  await click('Atualizar senha');
+  await expect(p.locator('.pwError')).toContainText('não coincidem');
+  await fill('repeat', await p.locator('[name=fresh]').inputValue());
+  await p.locator('[name=emailNotice]').uncheck();
+  await p.locator('[name=repeat]').press('Enter');
+  await expect(p.locator('.pwSuccess')).toContainText('Outras sessões encerradas. Sem confirmação');
+  await expect(p.locator('.expires')).toContainText('90 dias');
+  for (const key of ['current', 'fresh', 'repeat']) {
+    await expect(p.locator('[name=' + key + ']')).toHaveValue('');
+  }
+  await click('Gerar');
+  await click('Cancelar');
+  await expect(p.locator('[name=fresh]')).toHaveValue('');
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

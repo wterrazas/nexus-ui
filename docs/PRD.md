@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.99 |
+| Versão do documento | 1.100 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Alterar senha
+
+A conta de Olivia apresenta a validade restante, três orientações e o formulário de alteração. O usuário pode gerar uma senha de teste, conferir cinco requisitos e repetir a nova senha. A atualização limpa os campos e simula as opções de encerrar outras sessões e receber confirmação. Usuários > Segurança oferece um atalho para alterar a própria senha.
 
 ## Atualizar perfil
 

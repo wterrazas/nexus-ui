@@ -273,7 +273,7 @@ async function start() {
     return;
   }
   const shop = entry?.parent === 'relatorios.comercio';
-  const apps = entry?.parent === 'aplicacoes' || ['AV-M028', 'AV-M029', 'AV-M031', 'AV-M032', 'AV-M033', 'AV-M034', 'AV-M035', 'AV-M036', 'AV-M037', 'AV-M038', 'AV-M039', 'AV-M040', 'AV-M042', 'AV-M043', 'AV-M044', 'AV-M045', 'AV-M046', 'AV-M047'].includes(entry?.source);
+  const apps = entry?.parent === 'aplicacoes' || ['AV-M028', 'AV-M029', 'AV-M031', 'AV-M032', 'AV-M033', 'AV-M034', 'AV-M035', 'AV-M036', 'AV-M037', 'AV-M038', 'AV-M039', 'AV-M040', 'AV-M042', 'AV-M043', 'AV-M044', 'AV-M045', 'AV-M046', 'AV-M047', 'AV-M048'].includes(entry?.source);
   if ((apps || shop || /^AV-M00[4-7]$/.test(entry?.source)) && !showReference && !new URLSearchParams(location.search).has('exemplos')) {
     const view = apps || shop ? Number(entry.source.slice(-3)) : Number(entry.source.slice(-1)) - 3;
     const title = apps || shop ? entry.label : 'Visão geral ' + view;

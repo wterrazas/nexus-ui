@@ -1,5 +1,7 @@
 # Estado atual
 
+Alterar senha (AV-M048) implementada em três componentes. Chromium validou temas claro e escuro, RTL e larguras até 320 px. Testes cobrem geração, visibilidade, erros, redefinição simulada, confirmação, opções de sessão e e-mail, limpeza e cancelamento. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
+
 Atualizar perfil (AV-M047) implementada em seis etapas. Chromium validou os temas claro e escuro, RTL e larguras até 320 px. Testes cobrem imagens locais, prévia, competências, retorno entre etapas, projeto em destaque, disponibilidade e publicação simulada. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
 
 Conexões pessoais (AV-M046) implementada com oito componentes. Chromium validou temas claro e escuro, RTL e larguras até 320 px. Os testes cobrem reconexão em lote, sincronização, filtros, conexão de aplicativo, revogação OAuth e tokens fictícios. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.

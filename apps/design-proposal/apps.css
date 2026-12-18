@@ -6753,3 +6753,185 @@
     }
   }
 }
+.studio.apps .clientForm.account.personal.personalSecurity.passwordPage {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.05fr);
+  align-items: start;
+  &.isolated {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & header {
+    margin-bottom: 24px;
+  }
+  & header .tools {
+    margin-inline-start: auto;
+  }
+  & .expiry {
+    background: linear-gradient(155deg, #c1f0f6, #99dbe6);
+    color: #131924;
+    padding-block: 22px;
+    font-size: 15px;
+  }
+  & .expiry h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & .expiryTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & .expiryTop span,
+  & .expiryTop b {
+    background: #192333;
+    color: white;
+    border-radius: 28px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  & .expiryTop b {
+    width: auto;
+    height: auto;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+  & .expiryTop svg {
+    width: 20px;
+    height: 20px;
+  }
+  & .expires {
+    font-size: 26px;
+    margin: 12px 0 2px;
+  }
+  & .expiry .track {
+    background: #19233329;
+    height: 6px;
+    margin: 16px 0 0;
+  }
+  & .expiry .track i {
+    background: #131924;
+  }
+  & .pwTips .accountLine {
+    font-size: 14px;
+    line-height: 1.55;
+    gap: 14px;
+    color: var(--soft);
+  }
+  & .pwTips .accountLine span,
+  & .changeForm h3 span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 12px;
+    background: var(--wash);
+  }
+  & .pwTips .keyShortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 22px;
+    padding: 4px 9px;
+    background: var(--wash);
+    border: 1px solid var(--edge);
+    margin-top: 16px;
+  }
+  & .pwEditor {
+    padding-bottom: 0;
+  }
+  & .pwLabel {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--soft);
+    margin-bottom: 6px;
+  }
+  & .changeForm h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--ink);
+    margin: 0 0 16px;
+  }
+  & .changeForm h3 span {
+    background: #94dce6;
+    color: #131924;
+  }
+  & .changeForm h3:not(:first-of-type),
+  & .pwOptions {
+    border-top: 1px solid var(--edge);
+    margin-top: 24px;
+    padding-top: 24px;
+  }
+  & .pwEntry label {
+    min-width: 0;
+  }
+  & .pwEntry button {
+    padding-inline: 18px;
+  }
+  & .pwEntry button:not(:last-child) {
+    border-radius: 0;
+    border-inline-end: none;
+  }
+  & .changeForm button.plain {
+    font-size: 13px;
+    padding: 0;
+    color: color-mix(in srgb, #16869c 80%, var(--ink));
+  }
+  & .pwMeter .track {
+    background: var(--edge);
+  }
+  & .pwOptions .securitySwitch {
+    margin: 0 0 8px;
+  }
+  & .changeForm .pwSubmit {
+    border-top: 1px solid var(--edge);
+    margin: 22px calc(-1 * var(--pad)) 0;
+    padding: 18px var(--pad);
+    gap: 8px;
+  }
+  & .pwSubmit button {
+    padding: 9px 18px;
+    font-size: 15px;
+  }
+  & .pwSuccess {
+    background: #52cf9526;
+    border-radius: 16px;
+    padding: 14px;
+  }
+}
+@container (max-width:960px) {
+  .studio.apps .clientForm.account.personal.personalSecurity.passwordPage {
+    grid-template-columns: minmax(0, 1fr);
+    & .fieldsStack {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+@container (max-width:630px) {
+  .studio.apps .clientForm.account.personal.personalSecurity.passwordPage {
+    & .fieldsStack {
+      grid-template-columns: minmax(0, 1fr);
+      order: 1;
+    }
+    & .pwEntry button,
+    & .pwSubmit button {
+      padding-inline: 9px;
+      font-size: 13px;
+    }
+    & header .tools {
+      margin: 0;
+    }
+    & .pwEntry button:last-child:not(:only-of-type) svg {
+      display: none;
+    }
+  }
+}

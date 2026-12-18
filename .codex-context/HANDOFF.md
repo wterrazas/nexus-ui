@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Alterar senha (AV-M048) abre pela área pessoal e pelo atalho Alterar minha senha em Usuários > Segurança. Usar demo-atual e dados fictícios. Preservar a distinção entre a conta de Olivia e a redefinição administrativa de Alex.
+
 Atualizar perfil (AV-M047) abre pela área pessoal e pelo botão Editar meu perfil em Usuários > Perfil. Preservar os dois componentes, as seis etapas e a prévia em memória.
 
 Conexões pessoais usa AV-M046. Preservar os oito componentes, o histórico local e a separação das integrações pessoais e do estúdio. AV-M036 mantém a visão administrativa de Alex.
