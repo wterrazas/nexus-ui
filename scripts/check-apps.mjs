@@ -816,6 +816,28 @@ try {
   await p.locator('.portalBeta input[name=invitee]').first().check();
   await click('Solicitar acesso ao beta');
   await expect(p.locator('.portalBeta')).toContainText('Pedido de acesso registrado');
+  await p.goto(errorUrl.replace('/erro', '/sem-acesso'));
+  await expect(p.locator('th.crewMine')).toContainText('Editor');
+  await click('Solicitar acesso');
+  await p.locator('.level input').last().check();
+  await p.locator('.approver input').last().check();
+  await p.locator('.duration label').first().click();
+  await fill('note', 'Revisar as fotos');
+  await click('Enviar solicitação');
+  const accessReceipt = p.locator('.crewReceipt');
+  for (const part of ['Editar', 'Administradores', '1 dia', 'Revisar as fotos'])
+    await expect(accessReceipt).toContainText(part);
+  await click('Trocar conta');
+  await click('Leo Park · Leitor');
+  await expect(p.locator('th.crewMine')).toContainText('Leitor');
+  await expect(accessReceipt).toHaveCount(0);
+  await click('Copiar');
+  await expect.poll(() => p.evaluate(() => navigator.clipboard.readText())).toMatch(/ERR 403 .*leo@avava/);
+  await click('Trocar conta');
+  await click('Sara Ortiz · Editor');
+  await click('Retirar solicitação');
+  await expect(p.locator('.crewRequest')).toBeVisible();
+  await expect(p.locator('.crewLinks a')).toHaveCount(3);
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

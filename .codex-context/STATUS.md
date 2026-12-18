@@ -1,5 +1,7 @@
 # Estado atual
 
+Acesso restrito (AV-M055) verificado no Chromium nos temas claro e escuro, em RTL e até 320 px. Testados pedido com mensagem, troca de conta, destaque da função, cópia do diagnóstico e retirada do pedido. Passaram npm test, governança, test:browser, check-apps.mjs, sites:build e test:catalog-links.
+
 Em breve (AV-M054) verificada no Chromium nos temas claro e escuro, em RTL e até 320 px. Testados contador, inscrição, aprovação, comentário, download, troca e retirada do voto e validação do beta. O teste identificou um conflito de nome no seletor de convidados, corrigido e retestado. Passaram npm test, governança, test:browser, check-apps.mjs, sites:build e test:catalog-links.
 
 Manutenção (AV-M053) verificada em Chromium nos temas claro e escuro, em RTL e até 320 px. A janela começa com duas etapas concluídas. Aviso por e-mail e contatos de plantão simulados. Passaram npm test, governança, test:browser, check-apps.mjs, sites:build e test:catalog-links. Validados o formulário e o avanço até a reabertura.

@@ -3436,6 +3436,152 @@ export function applications(root, view, only = '', files = [], decorate) {
     });
     return render;
   }
+  function restrictedPage() {
+    const roles = L('Leitor|Editor|Administrador|Proprietário');
+    const people = [
+      ['Sara Ortiz', 'sara', 'Retoque', 1, 3],
+      ['Leo Park', 'leo', 'Design', 0, 4],
+    ];
+    const permissions = [
+      ['Ver projetos de que participa', 0],
+      ['Comentar e aprovar', 0],
+      ['Enviar e editar arquivos', 1],
+      ['Ver todos os projetos', 2],
+      ['Gerenciar pessoas e funções', 2],
+      ['Cobrança e planos', 2],
+      ['Excluir o espaço de trabalho', 3],
+    ];
+    const url = (route) =>
+      location.protocol === 'file:' || location.pathname.endsWith('.html')
+        ? './' +
+          (location.pathname.split('/').pop().startsWith('nexus-') ? 'nexus-' : '') +
+          route.split('/').pop() +
+          '.html'
+        : '/catalogo/' + route;
+    const projects = url('relatorios/comercio/grade-de-projetos');
+    const help = url('paginas/area-pessoal/perguntas-frequentes');
+    const recent = url('paginas/usuarios/projetos');
+    const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    const id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, '0');
+    let person = 0;
+    const requests = new Map();
+    function switchAccount() {
+      modal(
+        'Trocar conta',
+        sm('Escolha uma conta de demonstração.') +
+          people
+            .map(([name, , team, role], i) =>
+              row(
+                b(name + ' · ' + roles[role], () => {
+                  person = i;
+                  done('Conta de demonstração selecionada.');
+                }),
+                sm(team),
+              ),
+            )
+            .join(''),
+      );
+    }
+    async function copy() {
+      const text = $('.lostFooter code').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        $('.copyResult').textContent = 'Copiado';
+      } catch {
+        modal('Copiar diagnóstico', field('diagnostic', 'Selecione e copie', text, 'text', 'readonly'));
+        $('[name=diagnostic]').select();
+      }
+    }
+    function chooseAccess() {
+      show('solicitar');
+      $('.crewRequest input:checked, .crewReceipt')?.focus({ preventScroll: true });
+      $('.crewRequest')?.scrollIntoView({ block: 'center' });
+    }
+    const options = (name, title, items, selected = 0) =>
+      `<fieldset class="${name}"><legend>${title}</legend>${items.map(([label, detail, avatar], i) => `<label><input type="radio" name="${name}" value="${label}" ${i === selected ? 'checked' : ''}>${avatar || ''}<span>${label}${detail ? sm(detail) : ''}</span></label>`).join('')}</fieldset>`;
+    root.onsubmit = (e) => {
+      if (!e.target.matches('.crewRequest')) return;
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      requests.set(person, data);
+      draw();
+      $('.crewReceipt')?.focus();
+    };
+    const shortcuts = [
+      ['folder', 'Seus projetos', '7 projetos em que você participa', projects],
+      ['clock', 'Vistos recentemente', 'Kaya — Site v2 · há 2 h', recent],
+      ['shield', 'Funções e permissões', 'Como funciona o acesso no Avava', help],
+    ];
+    return () => {
+      const [name, login, team, role, avatar] = people[person];
+      const email = login + '@avava.studio';
+      const sent = requests.get(person);
+      const hero = card(
+        'restricao',
+        'Acesso restrito',
+        `<header>Avava · Só para a equipe<span>ERR 403 · Sem vínculo</span></header>
+      <div class="lostGrid"><div><div class="big404">403</div><h1>Só para a equipe</h1>
+      <p>Este projeto é restrito à equipe. Você faz parte do estúdio, mas ainda não integra a equipe da Nordic Thread.</p>
+      <div class="crewAccount">${face(avatar)}<div>Conta de ${name} · ${roles[role]}${sm(email + ' · Equipe de ' + team)}</div>${b('Trocar conta', switchAccount)}</div>
+      <div class="crewActions">${b(sent ? 'Ver solicitação' : 'Solicitar acesso', chooseAccess)}<a href="${projects}">Voltar aos projetos</a></div></div>
+      <div class="crewCover"><span>${icon('shield')} Você tentou abrir</span><strong>Nordic Thread — Campanha de primavera</strong>
+      <dl><dt>Tipo</dt><dd>Projeto</dd><dt>Responsável</dt><dd>Jon Reyes</dd><dt>Equipe</dt><dd>4 pessoas</dd></dl></div></div>`,
+        12,
+        'lostHero',
+      );
+      const form = card(
+        'solicitar',
+        'Solicitar acesso',
+        sent
+          ? `<div class="crewReceipt" tabindex="-1" role="status"><strong>Solicitação simulada</strong><p>${name} · ${sent.level} · ${sent.duration}</p>Para ${sent.approver}${sm(E(sent.note))}${sm('Nenhuma mensagem foi enviada. O acesso permanece restrito.')}${b(
+              'Retirar solicitação',
+              () => {
+                requests.delete(person);
+                draw();
+                chooseAccess();
+              },
+            )}</div>`
+          : sm('Leva poucos segundos') +
+              '<form class="crewRequest">' +
+              options('level', 'Do que você precisa?', [
+                ['Visualizar', 'Ver arquivos e andamento'],
+                ['Comentar', 'Ver, comentar e aprovar'],
+                ['Editar', 'Enviar e alterar arquivos'],
+              ]) +
+              options('approver', 'A quem solicitar?', [
+                ['Jon Reyes', 'Responsável pelo projeto · geralmente em até 2 h', face(2)],
+                ['Administradores', 'Olivia ou Alex · geralmente em até 1 h', face(0) + face(1)],
+              ]) +
+              options('duration', 'Por quanto tempo?', [['1 dia'], ['1 semana'], ['Permanente']], 1) +
+              '<label>Mensagem para quem aprova<textarea name="note" maxlength="500" placeholder="Opcional — preciso revisar as fotos até sexta-feira."></textarea></label><button type="submit">Enviar solicitação</button></form>',
+        5,
+        'crewPanel',
+      );
+      const mark = (i) => (i === role ? ' class="crewMine"' : '');
+      const matrix = card(
+        'papeis',
+        'Quem pode fazer o quê?',
+        sm('Sua função está destacada.') +
+          `<div class="crewTable" tabindex="0"><table aria-label="Permissões por função"><thead><tr><th>Permissão</th>${roles.map((r, i) => `<th${mark(i)}>${r}${i === role ? ' · Você' : ''}</th>`).join('')}</tr></thead><tbody>${permissions.map(([label, min]) => `<tr><td>${label}</td>${roles.map((_, i) => `<td${mark(i)}>${i >= min ? '<span aria-label="Sim">✓</span>' : '<span aria-label="Não">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><a href="${help}">Funções e permissões na ajuda →</a>`,
+        7,
+        'crewPanel',
+      );
+      const links = card(
+        'alternativas',
+        'Enquanto você espera',
+        '<div class="crewLinks">' +
+          shortcuts
+            .map(
+              ([symbol, title, hint, href]) =>
+                `<a href="${href}"><span>${icon(symbol)}</span><div>${title}${sm(hint)}</div></a>`,
+            )
+            .join('') +
+          '</div>',
+      );
+      const footer = `<div class="lostFooter"><code>ERR 403 · membro · req_${id} · ${email} · ${stamp}</code><span class="copyResult" role="status"></span>${b('Copiar', copy)}</div>`;
+      return hero + form + matrix + links + (!only || only === 'restricao' ? footer : '');
+    };
+  }
   function missingPage(destinations) {
     const icons = L('grid|folder|calendar|comment|people|help');
     const descriptions = L(
@@ -9750,41 +9896,45 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 54
-        ? renderLaunch()
-        : view === 53
-          ? renderMaintenance()
-          : view === 52
-            ? renderMissing()
-            : view === 51
-              ? renderEditor()
-              : view === 49
-                ? renderJournal()
-                : view === 48
-                  ? renderSecurity()
-                  : view === 46
-                    ? renderAccount()
-                    : view === 45
-                      ? renderNotifications()
-                      : view === 44
-                        ? renderAccount()
-                        : view === 43
-                          ? renderSecurity()
-                          : view === 42 || view === 47
-                            ? renderPersonal()
-                            : view >= 32 && view <= 40
-                              ? renderAccount()
-                              : view === 31
-                                ? renderUsers()
-                                : view === 29
-                                  ? renderForm()
-                                  : view === 28
-                                    ? renderClients()
-                                    : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 55
+        ? renderRestricted()
+        : view === 54
+          ? renderLaunch()
+          : view === 53
+            ? renderMaintenance()
+            : view === 52
+              ? renderMissing()
+              : view === 51
+                ? renderEditor()
+                : view === 49
+                  ? renderJournal()
+                  : view === 48
+                    ? renderSecurity()
+                    : view === 46
+                      ? renderAccount()
+                      : view === 45
+                        ? renderNotifications()
+                        : view === 44
+                          ? renderAccount()
+                          : view === 43
+                            ? renderSecurity()
+                            : view === 42 || view === 47
+                              ? renderPersonal()
+                              : view >= 32 && view <= 40
+                                ? renderAccount()
+                                : view === 31
+                                  ? renderUsers()
+                                  : view === 29
+                                    ? renderForm()
+                                    : view === 28
+                                      ? renderClients()
+                                      : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 53 || view === 54
-        ? ' lostPage maintenance' + (view === 54 ? ' launch' : '') + (only ? ' isolated' : '')
+      (view === 53 || view === 54 || view === 55
+        ? ' lostPage maintenance' +
+          (view === 54 ? ' launch' : view === 55 ? ' crewOnly' : '') +
+          (only ? ' isolated' : '')
         : view === 52
           ? ' lostPage' + (only ? ' isolated' : '')
           : view === 51
@@ -9939,6 +10089,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderRestricted = view === 55 ? restrictedPage() : null;
   const renderLaunch = view === 54 ? launchPage() : null;
   const renderMaintenance = view === 53 ? maintenancePage() : null;
   const renderMissing = view === 52 ? missingPage(files) : null;

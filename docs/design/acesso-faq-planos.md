@@ -6,7 +6,7 @@
 | AV-M056 | `/catalogo/paginas/area-pessoal/perguntas-frequentes` | 6 | 14 |
 | AV-M057 | `/catalogo/paginas/area-pessoal/planos-e-precos` | 9 | 20 |
 
-**Acesso restrito.** O cenário 403 identifica o recurso e a equipe. O pedido fictício combina permissão e motivo. O comparativo explica as capacidades de cada papel e oferece rotas para consulta enquanto o pedido está em análise no cenário.
+**Acesso restrito.** O cenário 403 identifica o recurso e a equipe. O pedido fictício combina permissão, aprovador, duração e mensagem opcional. É possível retirar o pedido e alternar entre contas de demonstração. O comparativo explica as capacidades de cada papel e oferece rotas para consulta enquanto o pedido está em análise no cenário.
 
 **Perguntas frequentes.** A busca ignora acentos e consulta assunto, pergunta e resposta. As perguntas em destaque abrem a resposta e movem o foco para ela, mesmo que um filtro anterior esteja ativo. Cada avaliação é local e pode ser alterada ou removida. A vinheta da central de atendimento tem três atalhos de tempo.
 

@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Acesso restrito AV-M055. Preservar a rota sem-acesso, os quatro componentes, a imagem crew.webp e a separação de pedidos por conta de demonstração.
+
 Em breve AV-M054. Preservar os oito componentes, o contador e as simulações locais. O campo invitee evita conflito com o seletor de clientes de outras aplicações.
 
 Manutenção AV-M053. Preservar os sete componentes, o destino #apoio-manutencao e a simulação local de cinco etapas.

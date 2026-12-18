@@ -28,6 +28,7 @@ export const proposalAssets = new Map([
   ['/assets/lost-studio.webp', app + 'assets/lost-studio.webp'],
   ['/assets/lenses.webp', app + 'assets/lenses.webp'],
   ['/assets/portal-door.webp', app + 'assets/portal-door.webp'],
+  ['/assets/crew.webp', app + 'assets/crew.webp'],
   ['/journal.js', app + 'journal.js'],
   ['/assets/journal-top.webp', app + 'assets/journal-top.webp'],
   ['/assets/journal-grid.webp', app + 'assets/journal-grid.webp'],
