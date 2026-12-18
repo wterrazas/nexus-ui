@@ -3461,6 +3461,7 @@ export function applications(root, view, only = '', files = [], decorate) {
         },
         'Confirmar',
       );
+    if (view === 44) return billingPanel();
     function profile() {
       let following = false;
       const isNetwork = view === 40;
@@ -5313,7 +5314,9 @@ export function applications(root, view, only = '', files = [], decorate) {
                 x.id +
                 '     ' +
                 x.month +
-                ' 2026     EUR ' +
+                ' ' +
+                (x.year || 2026) +
+                '     EUR ' +
                 x.amount.toFixed(2) +
                 '     ' +
                 (x.paid ? 'Paga' : 'Pendente') +
@@ -5339,6 +5342,390 @@ export function applications(root, view, only = '', files = [], decorate) {
           (rows.length === 1 ? rows[0].id : 'faturas') + '.pdf',
           new Blob([content], { type: 'application/pdf' }),
         );
+      }
+      if (view === 44) {
+        const bills = [198, 198, 198, 198, 216, 216, 216, 234, 234, 252, 270, 270].map((amount, i) => {
+          const month = L('Nov|Dez|Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out')[i],
+            year = i < 2 ? 2025 : 2026;
+          return {
+            amount,
+            month,
+            year,
+            id: 'INV-' + year + '-' + String(((i + 10) % 12) + 1).padStart(3, '0'),
+            paid: i !== 11,
+          };
+        });
+        const due = bills[11],
+          total = bills.reduce((n, x) => n + x.amount, 0);
+        let budget = 300;
+        details.copyEmail = '';
+        details.vat = 'DE318445210';
+        baseline = JSON.stringify(details);
+        const cost = () => (canceled ? 0 : rate(plan, annual) * seats);
+        const budgetText = () =>
+          !Number.isFinite(budget) || budget < 0
+            ? 'Informe um limite válido.'
+            : 'Custo mensal de ' +
+              money(cost()) +
+              (cost() > budget ? ' acima de ' : cost() === budget ? ' igual a ' : ' abaixo de ') +
+              money(budget) +
+              '.';
+        const changeSeats = (n) => {
+          seats = Math.max(13, Math.min(limits[plan], Math.trunc(n)));
+          draw();
+        };
+        root.onchange = ({ target: t }) => {
+          if (t.name === 'seats') changeSeats(+t.value);
+        };
+        root.oninput = ({ target: t }) => {
+          if (t.name === 'budget') {
+            budget = t.valueAsNumber;
+            $('.budgetText').textContent = budgetText();
+          }
+          if (Object.hasOwn(details, t.name)) {
+            details[t.name] = t.value;
+            $('.saveStatus').textContent = 'Alterações não salvas';
+            if (t.name === 'vat')
+              $('.vatCheck').textContent =
+                t.value === 'DE318445210' ? 'IVA verificado' : 'IVA não verificado';
+          }
+        };
+        const changePlan = (i, y) =>
+          confirm(
+            'Alterar para ' +
+              plans[i] +
+              (y ? ' anual' : ' mensal') +
+              ' · ' +
+              money(rate(i, y) * seats * (y ? 12 : 1)),
+            () => {
+              plan = i;
+              annual = y;
+              state.period = +y;
+              canceled = false;
+            },
+          );
+        const cycle = () =>
+          '<div class="activityTabs">' + tabs('period', ['Mensal', 'Anual −20%']) + '</div>';
+        const cardRows = () =>
+          cards
+            .map(
+              (c, i) =>
+                '<div class="accountLine"><span class="cardBrand">' +
+                (c[0] === 'Visa' ? 'VISA' : 'MC') +
+                '</span>' +
+                grow(cardName(c) + (i ? '' : ' ' + tag('Principal', 'primary')) + sm('Validade ' + c[2])) +
+                (i
+                  ? b('Tornar principal', () => {
+                      cards.unshift(...cards.splice(i, 1));
+                      draw();
+                    })
+                  : b('Trocar', () => editCard(0))) +
+                tool('trash', 'Remover ' + cardName(c), () =>
+                  cards.length === 1
+                    ? done('Mantenha um cartão de pagamento')
+                    : confirm('Remover ' + cardName(c), () => cards.splice(i, 1)),
+                ) +
+                '</div>',
+            )
+            .join('');
+        return () => {
+          const unit = rate(plan, annual),
+            next = cost() * (annual ? 12 : 1),
+            yearly = !!state.period;
+          const summary = panel(
+            'plano',
+            'Seu plano',
+            '<span class="end">' +
+              tag(canceled ? 'Cancelado' : due.paid ? 'Em dia' : 'Pagamento pendente', '') +
+              '</span><h3>Seu plano</h3><div class="planName">' +
+              plans[plan] +
+              '</div>' +
+              money(unit) +
+              ' por vaga · ' +
+              seats +
+              ' vagas · cobrança ' +
+              (annual ? 'anual' : 'mensal') +
+              '<div class="planFacts">' +
+              [
+                ['Próxima cobrança · 1 nov.', money(next), cardName(cards[0])],
+                ['Vagas', '13 / ' + seats, 'Convidados não contam'],
+                [
+                  'Armazenamento',
+                  '412 GB',
+                  '<div class="projectTrack"><i style="width:' + (plan === 1 ? 41.2 : 8.24) + '%"></i></div>',
+                ],
+                ['Convidados', '4', 'Ilimitados no ' + plans[plan]],
+              ]
+                .map(([label, n, hint]) => '<div>' + sm(label) + '<b>' + n + '</b>' + sm(hint) + '</div>')
+                .join('') +
+              '</div>' +
+              row(
+                b(
+                  'Alterar plano',
+                  () => {
+                    if (only) show('comparar');
+                    else $('#exemplo-comparar').scrollIntoView({ block: 'start' });
+                  },
+                  'active',
+                ),
+                b(
+                  annual
+                    ? 'Mudar para mensal'
+                    : 'Mudar para anual · economize ' + money(prices[plan] * seats * 2.4) + '/ano',
+                  () => changePlan(plan, !annual),
+                ),
+              ),
+            'seatCard',
+          );
+          const compare = panel(
+            'comparar',
+            cycle() + 'Alterar plano' + sm('Preços por vaga, por mês'),
+            '<div class="planGrid">' +
+              plans
+                .map((name, i) => {
+                  const n = Math.min(seats, limits[i]),
+                    price = rate(i, yearly),
+                    active = i === plan && !canceled;
+                  return (
+                    '<div class="billBox ' +
+                    (active ? 'currentPlan' : '') +
+                    '"><div>' +
+                    (active ? '<span class="end">' + tag('Atual', 'primary') + '</span>' : '') +
+                    name +
+                    '</div><div class="planPrice">' +
+                    money(price) +
+                    '<span> / vaga / mês</span></div>' +
+                    sm(money(price * n) + '/mês para ' + n + ' vagas') +
+                    '<ul>' +
+                    [
+                      [['Até 3 vagas', 'Até 50 vagas', 'Vagas ilimitadas'][i], true],
+                      [['100 GB', '1 TB', '5 TB'][i] + ' de espaço', true],
+                      [i ? 'Convidados ilimitados' : '3 convidados', true],
+                      ['Funções e regras de 2FA', i > 0],
+                      ['SSO e auditoria', i === 2],
+                    ]
+                      .map(
+                        ([t, on]) =>
+                          '<li><b>' + (on ? '✓' : '') + '</b>' + (on ? t : '<s>' + t + '</s>') + '</li>',
+                      )
+                      .join('') +
+                    '</ul>' +
+                    (seats > limits[i]
+                      ? disabled('Máximo de ' + limits[i] + ' vagas')
+                      : active && annual === yearly
+                        ? disabled('Plano atual')
+                        : b(
+                            active ? 'Alterar ciclo' : 'Escolher ' + name,
+                            () => changePlan(i, yearly),
+                            'active',
+                          )) +
+                    '</div>'
+                  );
+                })
+                .join('') +
+              '</div>',
+          );
+          const licenses = panel(
+            'vagas',
+            '<a class="end" href="/catalogo/paginas/usuarios/lista">Gerenciar pessoas →</a>Vagas' +
+              sm('13 ocupadas · ' + (seats - 13) + ' livres · convidados gratuitos'),
+            '<div class="seatCount">' +
+              b('−', () => changeSeats(seats - 1), '', 'Reduzir vagas') +
+              '<input type="number" aria-label="Vagas" min="13" name="seats" value="' +
+              seats +
+              '">' +
+              b('+', () => changeSeats(seats + 1), '', 'Aumentar vagas') +
+              '<div>' +
+              money(cost()) +
+              ' / mês' +
+              sm(money(unit) + ' por vaga') +
+              '</div></div><div class="billFaces">' +
+              Array.from({ length: 13 }, (_, i) => face([4, 3, 2, 0, 1, 5][i % 6])).join('') +
+              (seats > 13 ? '<span>+' + (seats - 13) + '</span>' : '') +
+              '</div>',
+          );
+          const payment = panel(
+            'pagamento',
+            'Pagamento' + sm('Como o estúdio é cobrado'),
+            (cards[0][2] === '11/26'
+              ? '<div class="expiry">Visa ···· 4242 vence em 11/26. Troque antes de 1 nov. para evitar falhas.</div>'
+              : '') +
+              cardRows() +
+              b('＋ Adicionar cartão', () => editCard()),
+          );
+          const form = panel(
+            'dados',
+            '<span class="end vatCheck">' +
+              (details.vat === 'DE318445210' ? 'IVA verificado' : 'IVA não verificado') +
+              '</span>Dados de cobrança' +
+              sm('Impressos em cada fatura'),
+            '<div class="personalGrid">' +
+              field('company', 'Empresa', details.company, 'text', 'required') +
+              field('vat', 'Identificação fiscal', details.vat) +
+              field('address', 'Endereço', details.address) +
+              field('billingEmail', 'E-mail de cobrança', details.billingEmail, 'email', 'required') +
+              field(
+                'copyEmail',
+                'Enviar cópia para · opcional',
+                details.copyEmail,
+                'email',
+                'multiple placeholder="contabilidade@..."',
+              ) +
+              '</div>' +
+              row(
+                '<span class="saveStatus">' +
+                  (baseline === JSON.stringify(details) ? 'Dados salvos' : 'Alterações não salvas') +
+                  '</span>',
+                b(
+                  'Salvar dados',
+                  () => {
+                    for (const el of root.querySelectorAll('#exemplo-dados input'))
+                      if (!el.reportValidity()) return;
+                    baseline = JSON.stringify(details);
+                    done('Dados salvos na demonstração');
+                  },
+                  'active',
+                ),
+              ),
+          );
+          const visible = bills
+            .filter((x) => !state.invoiceFilter || x.paid === (state.invoiceFilter === 1))
+            .reverse();
+          const invoicesPanel = panel(
+            'faturas',
+            '<div class="billFilters"><div class="activityTabs">' +
+              tabs('invoiceFilter', ['Todas', 'Pagas', 'Pendentes']) +
+              '</div>' +
+              b(icon('download') + 'CSV', () =>
+                recordCSV(
+                  'faturas.csv',
+                  ['Fatura', 'Mês', 'EUR', 'Situação'],
+                  visible.map((x) => [x.id, x.month, x.amount, x.paid ? 'Paga' : 'Pendente']),
+                ),
+              ) +
+              '</div>Faturas' +
+              sm(due.paid ? 'Todas pagas' : '1 pendente · €270'),
+            '<div class="accessLog"><table><thead><tr><th>Fatura</th><th>Descrição</th><th>Valor</th><th>Status</th><th>Ação</th></tr></thead><tbody>' +
+              (visible
+                .map(
+                  (x) =>
+                    '<tr><td>' +
+                    x.id +
+                    sm('1 ' + x.month + ' ' + x.year) +
+                    '</td><td>Studio · ' +
+                    x.amount / 18 +
+                    ' vagas · ' +
+                    x.month +
+                    '</td><td>' +
+                    money(x.amount) +
+                    '</td><td>' +
+                    tag(x.paid ? 'Paga' : 'Pendente', x.paid ? 'complete' : 'attention') +
+                    '</td><td>' +
+                    (x.paid
+                      ? b('PDF', () => pdf([x]))
+                      : b(
+                          'Pagar agora',
+                          () =>
+                            confirm(
+                              'Simular pagamento de ' + money(x.amount) + ' com ' + cardName(cards[0]),
+                              () => (x.paid = true),
+                            ),
+                          'active',
+                        )) +
+                    '</td></tr>',
+                )
+                .join('') || '<tr><td colspan="5">Nenhuma fatura pendente.</td></tr>') +
+              '</tbody></table></div>',
+          );
+          const spend = panel(
+            'gasto',
+            '<h3>Gastos · últimos 12 meses</h3><div class="planName">' +
+              money(total) +
+              '</div>' +
+              sm('Média de ' + money(total / 12) + '/mês · próxima cobrança ' + money(next)),
+            '<div class="billChart">' +
+              [0, 50, 100, 150, 200, 250, 300]
+                .map((v) => '<span style="bottom:' + v / 3 + '%">' + money(v) + '</span>')
+                .join('') +
+              bills
+                .map(
+                  (x) =>
+                    '<div title="' +
+                    x.month +
+                    ' · ' +
+                    money(x.amount) +
+                    '" style="height:' +
+                    x.amount / 3 +
+                    '%"><small>' +
+                    x.month +
+                    '</small></div>',
+                )
+                .join('') +
+              '</div>',
+          );
+          const limit = panel(
+            'limite',
+            'Alerta de orçamento',
+            field(
+              'budget',
+              'Avisar acima de (€ por mês)',
+              Number.isFinite(budget) ? budget : '',
+              'number',
+              'min="0"',
+            ) +
+              '<div class="budgetText" role="status">' +
+              budgetText() +
+              '</div>' +
+              sm('Pago nos últimos 12 meses · ' + money(total - (due.paid ? 0 : due.amount))),
+          );
+          const support = panel(
+            'cancelamento',
+            'Suporte',
+            row(
+              '<span class="disc">' + icon('comment') + '</span>',
+              'Dúvidas sobre cobrança?',
+              b(
+                'Fale conosco',
+                () =>
+                  modal(
+                    'Suporte de cobrança',
+                    'Simule uma conversa com a equipe de cobrança.' + area('question', '', 'Pergunta'),
+                    () => done('Mensagem simulada'),
+                    'Simular envio',
+                  ),
+                'plain',
+              ),
+            ) +
+              b(
+                canceled ? 'Reativar assinatura' : 'Cancelar assinatura',
+                () =>
+                  confirm(
+                    canceled ? 'Reativar assinatura' : 'Cancelar assinatura ao fim do período',
+                    () => (canceled = !canceled),
+                  ),
+                'cancelBill',
+              ),
+          );
+          return (
+            personalHeader(2, 'Cobrança e planos', 'Olivia Lane', 'olivia@avava.studio') +
+            (only
+              ? summary + compare + licenses + payment + form + invoicesPanel + spend + limit + support
+              : '<div class="fieldsStack">' +
+                summary +
+                compare +
+                '<div class="billingPair">' +
+                licenses +
+                payment +
+                '</div>' +
+                form +
+                invoicesPanel +
+                '</div><div class="summaryStack">' +
+                spend +
+                limit +
+                support +
+                '</div>')
+          );
+        };
       }
       return () => {
         const paid = member === 'paid',
@@ -6878,57 +7265,61 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 43
-        ? renderSecurity()
-        : view === 42
-          ? renderPersonal()
-          : view >= 32 && view <= 40
-            ? renderAccount()
-            : view === 31
-              ? renderUsers()
-              : view === 29
-                ? renderForm()
-                : view === 28
-                  ? renderClients()
-                  : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 44
+        ? renderAccount()
+        : view === 43
+          ? renderSecurity()
+          : view === 42
+            ? renderPersonal()
+            : view >= 32 && view <= 40
+              ? renderAccount()
+              : view === 31
+                ? renderUsers()
+                : view === 29
+                  ? renderForm()
+                  : view === 28
+                    ? renderClients()
+                    : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 43
-        ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-        : view === 42
-          ? ' clientForm account personal' + (only ? ' isolated' : '')
-          : view >= 32 && view <= 40
-            ? ' clientForm account' +
-              (view >= 37
-                ? ' security publicProfile' +
-                  (view === 40
-                    ? ' crewPage networkPage'
-                    : view === 39
-                      ? ' crewPage projectPage'
-                      : view === 38
-                        ? ' crewPage'
-                        : '')
-                : view === 36
-                  ? ' security connections'
-                  : view === 35
-                    ? ' security notices'
-                    : view === 34
-                      ? ' security billing'
-                      : view === 33
-                        ? ' security'
-                        : '') +
-              (only ? ' isolated' : '')
-            : view === 31
-              ? ' clientList members'
-              : view === 29
-                ? ' clientForm' + (only ? ' isolated' : '')
-                : view === 28
-                  ? ' clientList'
-                  : [20, 21, 22, 23, 24, 25].includes(view)
-                    ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
-                        view - 20
-                      ] + (only ? ' isolated' : '')
-                    : '') +
+      (view === 44
+        ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
+        : view === 43
+          ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+          : view === 42
+            ? ' clientForm account personal' + (only ? ' isolated' : '')
+            : view >= 32 && view <= 40
+              ? ' clientForm account' +
+                (view >= 37
+                  ? ' security publicProfile' +
+                    (view === 40
+                      ? ' crewPage networkPage'
+                      : view === 39
+                        ? ' crewPage projectPage'
+                        : view === 38
+                          ? ' crewPage'
+                          : '')
+                  : view === 36
+                    ? ' security connections'
+                    : view === 35
+                      ? ' security notices'
+                      : view === 34
+                        ? ' security billing'
+                        : view === 33
+                          ? ' security'
+                          : '') +
+                (only ? ' isolated' : '')
+              : view === 31
+                ? ' clientList members'
+                : view === 29
+                  ? ' clientForm' + (only ? ' isolated' : '')
+                  : view === 28
+                    ? ' clientList'
+                    : [20, 21, 22, 23, 24, 25].includes(view)
+                      ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][
+                          view - 20
+                        ] + (only ? ' isolated' : '')
+                      : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -7024,7 +7415,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   };
   const renderSecurity = view === 43 ? personalSecurity() : null;
   const renderPersonal = view === 42 ? personalAccount() : null;
-  const renderAccount = view >= 32 && view <= 40 ? account() : null;
+  const renderAccount = view === 44 || (view >= 32 && view <= 40) ? account() : null;
   const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;

@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.113 |
+| Versão do documento | 1.114 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Cobrança e planos pessoais
+
+AV-M044 em `/catalogo/paginas/area-pessoal/planos` usa nove componentes e compartilha a navegação de Olivia. O ciclo anual aplica desconto de 20%. A comparação não altera a assinatura até a confirmação. O CSV respeita o filtro e o PDF é gerado localmente. Pagamentos, suporte e cancelamento são simulações.
 
 ## Segurança da conta pessoal
 

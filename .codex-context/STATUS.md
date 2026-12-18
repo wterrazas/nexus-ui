@@ -1,5 +1,7 @@
 # Estado atual
 
+Cobrança AV-M044 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados ciclo anual, vagas, orçamento, cartão principal, dados, filtros, CSV, pagamento e cancelamento de demonstração.
+
 Segurança AV-M043 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados senha de teste, segundo fator, códigos, chave, telefone, sessões, avisos e progresso de 1/5 a 5/5.
 
 Minha conta AV-M042 conferida no Chromium em 1.440, 390 e 320 px com RTL. Validados prévia, foto, progresso, competências principais, salvar, descartar, telefone e download JSON.

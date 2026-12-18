@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.95 |
+| Versão do documento | 1.96 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Cobrança e planos da conta pessoal
+
+A proprietária compara preços mensais e anuais, altera vagas, escolhe cartões fictícios e edita dados de cobrança. O painel reúne o histórico de 12 meses, o total pago, o limite mensal e as faturas com exportação.
 
 ## Segurança da conta pessoal
 

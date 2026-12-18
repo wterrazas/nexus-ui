@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Cobrança e planos pessoais usa AV-M044. Preservar os nove componentes, o histórico de 12 meses, a comparação independente do ciclo contratado e os cartões fictícios. A administração de Alex permanece em AV-M034.
+
 Segurança da conta pessoal usa AV-M043. Manter oito componentes e dados fictícios. A tela de administração da segurança de Alex permanece separada.
 
 Minha conta usa AV-M042. Preservar os dez componentes, a prévia local de Olivia e a exclusão bloqueada para a proprietária. A administração da conta de Alex continua separada.
