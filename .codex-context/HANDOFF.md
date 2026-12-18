@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Usuários > Lista usa AV-M031. Ao alterar a tabela compartilhada, validar também Cadastros > Lista de dados.
+
 Formulário de cadastro usa AV-M029 em /catalogo/paginas/cadastros/formulario. Preservar os nove componentes e o estado local de demonstração.
 
 Lista de dados usa AV-M028 em /catalogo/paginas/cadastros/lista. Preservar o componente clientes no registro de reutilização e a família consulta-de-registros para a referência estática.

@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.83 |
+| Versão do documento | 1.84 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de usuários
+
+O painel apresenta usuários, atividade nos últimos sete dias, convites e licenças. Permite pesquisar por nome ou e-mail, filtrar por equipe, status e função, ordenar e exportar a seleção. Convites e alterações de acesso são simulações locais.
 
 ## Formulário de cadastro
 

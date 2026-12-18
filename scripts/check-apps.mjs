@@ -248,6 +248,31 @@ try {
   await click('Excluir cliente');
   await click('Excluir');
   await click('Desfazer');
+  await p.goto('http://127.0.0.1:' + server.address().port + '/catalogo/paginas/usuarios/lista');
+  const members = p.locator('.members tbody tr');
+  await expect(members).toHaveCount(10);
+  await click('Clientes');
+  await expect(members).toHaveCount(4);
+  await click('Todos');
+  await p.locator('[name=statusFilter]').selectOption('2');
+  await expect(members).toHaveCount(3);
+  await p.locator('[name=statusFilter]').selectOption('0');
+  await click('Próxima página');
+  await expect(members).toHaveCount(7);
+  await click('Convidar usuário');
+  await fill('name', 'Teste Convite');
+  await fill('email', 'teste@example.com');
+  await click('Convidar');
+  await expect(members).toHaveCount(8);
+  await p.getByLabel('Selecionar Teste Convite').check();
+  await expect(members).toHaveCount(8);
+  await click('Ações de Teste Convite');
+  await click('Cancelar convite');
+  await click('Confirmar');
+  await expect(members).toHaveCount(7);
+  await p.locator('.members input[type=search]').fill('lena@');
+  await expect(members).toHaveCount(1);
+  await expect(members).toContainText('Lena Krüger');
 
   expect(errors).toEqual([]);
 } finally {

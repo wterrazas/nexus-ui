@@ -3309,3 +3309,127 @@
     }
   }
 }
+.apps .clientList.members {
+  & .metric {
+    min-height: 150px;
+    padding: 22px var(--pad);
+  }
+  & .metric h2 {
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    font-weight: 650;
+    color: var(--soft);
+  }
+  & .figure {
+    font-size: 32px;
+    line-height: 1.4;
+    margin: 2px 0;
+    font-weight: 500;
+  }
+  & [data-key='atividade'] small {
+    color: #55ce99;
+  }
+  & .licenses {
+    background: linear-gradient(155deg, #c0eef5, #99dce8);
+    color: #121d29;
+  }
+  & .licenses h2 {
+    color: #38535b;
+  }
+  & .licenses a {
+    color: inherit;
+    font-size: 13px;
+    text-decoration: none;
+  }
+  & .licenses a:hover {
+    text-decoration: underline;
+  }
+  & .licenses span {
+    display: inline;
+    font-size: 15px;
+  }
+  & .licenseBar {
+    height: 8px;
+    background: #0001;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  & .licenseBar div {
+    background: #101721;
+    height: 100%;
+  }
+  & .status4 {
+    --tone: #8adbea;
+    --label: #117283;
+  }
+  & .status5 {
+    --tone: #adb5c1;
+    --label: #454a51;
+  }
+  & .face {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    display: block;
+    border-radius: 50%;
+  }
+  & .online {
+    position: relative;
+  }
+  & .online:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #55d995;
+    border: 2px solid var(--card);
+  }
+  & th:nth-child(2) {
+    width: 26%;
+  }
+  & th:nth-child(3) {
+    width: 12%;
+  }
+  & th:nth-child(4) {
+    width: 16%;
+  }
+  & th:nth-child(5) {
+    width: 10%;
+  }
+  & :is(th, td):is(:nth-child(6), :nth-child(7)) {
+    text-align: start;
+  }
+  & th:nth-child(6) {
+    width: 9%;
+  }
+  & .statusBar {
+    gap: 12px;
+  }
+  & .statePill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  & tbody tr:hover {
+    background: var(--wash);
+  }
+}
+[data-bs-theme='light'] .apps .members [data-key='atividade'] small {
+  color: #167849;
+}
+@container (max-width:980px) {
+  .apps .members .metric {
+    grid-column: span 6;
+  }
+}
+@container (max-width:500px) {
+  .apps .members .metric {
+    grid-column: 1/-1;
+    min-height: 0;
+  }
+}

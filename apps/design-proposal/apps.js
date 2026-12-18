@@ -2462,6 +2462,387 @@ export function applications(root, view, only = '', files = [], decorate) {
       );
     };
   }
+  function recordCSV(filename, header, rows) {
+    const cell = (v) =>
+      '"' +
+      String(v)
+        .replace(/^[\s]*[=+@-]/, "'$&")
+        .replaceAll('"', '""') +
+      '"';
+    download(filename, '\ufeff' + [header, ...rows].map((r) => r.map(cell).join(';')).join('\r\n'));
+  }
+  function recordPage(list, page, size) {
+    if (state.locate != null) {
+      page = Math.floor(list.findIndex((x) => x.id === state.locate) / size);
+      delete state.locate;
+    }
+    return Math.max(0, Math.min(page, Math.ceil(list.length / size) - 1));
+  }
+  function recordTable(
+    list,
+    columns,
+    selected,
+    page,
+    size,
+    sort,
+    dir,
+    jump,
+    order,
+    renderRow,
+    compact = false,
+    title = 'Usuários',
+  ) {
+    const check = (title, on, fn) =>
+      '<input type="checkbox" aria-label="' +
+      E(title) +
+      '" ' +
+      (on ? 'checked' : '') +
+      ' data-act="' +
+      act(fn) +
+      '">';
+    const toggle = (x) => (selected.has(x.id) ? selected.delete(x.id) : selected.add(x.id));
+    const pages = Math.ceil(list.length / size);
+    const first = page * size,
+      shown = list.slice(first, first + size),
+      all = shown.length > 0 && shown.every((x) => selected.has(x.id));
+    return (
+      '<div class="recordScroll"><table class="' +
+      (compact ? 'dense' : '') +
+      '" aria-label="' +
+      title +
+      '"><thead><tr><th>' +
+      check('Selecionar página', all, () => {
+        shown.forEach((x) => (all ? selected.delete(x.id) : selected.add(x.id)));
+        draw();
+      }) +
+      '</th>' +
+      columns
+        .map(
+          (t, i) =>
+            '<th ' +
+            (sort === i ? 'aria-sort="' + (dir === 1 ? 'ascending' : 'descending') + '"' : '') +
+            '>' +
+            b(
+              t + (sort === i ? (dir === 1 ? ' ↑' : ' ↓') : ' ↕'),
+              () => {
+                order(i, sort === i ? -dir : 1);
+                jump(0);
+              },
+              'plain',
+              t,
+            ) +
+            '</th>',
+        )
+        .join('') +
+      '<th></th></tr></thead><tbody>' +
+      (shown.map((x) => renderRow(x, check, toggle)).join('') ||
+        '<tr><td colspan="' + (columns.length + 2) + '">Nenhum resultado encontrado.</td></tr>') +
+      '</tbody></table></div>' +
+      '<div class="pager">' +
+      sm((list.length ? first + 1 : 0) + '–' + (first + shown.length) + ' de ' + list.length) +
+      '<label>Linhas por página' +
+      select('pageSize', ['10', '20', '50'], [10, 20, 50].indexOf(size)) +
+      '</label><div>' +
+      tool('prev', 'Página anterior', () => jump(page - 1)) +
+      range(pages)
+        .map((i) => b(i + 1, () => jump(i), i === page ? 'active' : ''))
+        .join('') +
+      tool('next', 'Próxima página', () => jump(page + 1)) +
+      '</div></div>'
+    );
+  }
+  function userList() {
+    const roles = L('Proprietário|Admin|Editor|Leitor|Cliente'),
+      teams = L('Operações|Design|Foto|Fjord Outdoor|Nordic Thread|Kaya Ceramics|Mira Optics'),
+      states = L('Ativo|Convidado|Suspenso');
+    const columns = L('Usuário|Função|Equipe|Status|2FA|Último acesso');
+    const users = L(
+      'Olivia Lane|Alex Reyes|Ana Petit|Ben Costa|Erik Lund|Ida Svensson|Jakob Moreau|Jon Reyes|Lena Krüger|Leo Park|Marco Bellini|Mia Hoffmann|Nina Lee|Paul Hart|Sara Ortiz|Sofie Dahl|Tom Weber',
+    ).map((name, id) => {
+      const team = [0, 1, 0, 1, 3, 2, 1, 2, 4, 0, 1, 5, 2, 0, 1, 6, 2][id];
+      return {
+        name,
+        id,
+        team,
+        email:
+          name.split(' ')[0].toLowerCase() +
+          '@' +
+          (team < 3 ? 'avava.studio' : teams[team].replace(' ', '').toLowerCase() + '.com'),
+        role: [0, 1, 1, 2, 4, 3, 2, 2, 4, 3, 2, 4, 3, 2, 2, 4, 3][id],
+        status: [5, 6, 12].includes(id) ? 1 : id === 13 ? 2 : 0,
+        age: [0, 120, 55, 17280, 4320, 7200, 2880, 1440, 240, 8640, 60, 1440, 1440, 30000, 60, 1440, 20000][
+          id
+        ],
+        secure: ![4, 5, 6, 12, 16].includes(id),
+      };
+    });
+    const selected = new Set();
+    let role = 0,
+      status = 0,
+      team = 0,
+      sort = -1,
+      dir = 1,
+      page = 0,
+      size = 10,
+      nextId = 17;
+    const elapsed = (n) =>
+      !n
+        ? 'Agora'
+        : n < 60
+          ? 'Há ' + n + ' min'
+          : n < 1440
+            ? 'Há ' + Math.floor(n / 60) + ' h'
+            : n === 1440
+              ? 'Ontem'
+              : 'Há ' + Math.floor(n / 1440) + ' dias';
+    const access = (x) => (x.status === 1 ? 'Convite pendente' : !x.id ? 'Online agora' : elapsed(x.age));
+    const factor = (x) => (x.status === 1 ? '—' : x.secure ? 'Ativo' : 'Inativo');
+    const values = (x) => [x.name, roles[x.role], teams[x.team], states[x.status], factor(x), access(x)];
+    const seats = () => users.filter((x) => x.role !== 4).length;
+    function edit(x) {
+      if (x?.id === 0)
+        return modal(
+          'Seu perfil',
+          E(x.name) + ' · ' + E(x.email) + sm('Proprietário · Operações · 2FA ativo'),
+        );
+      const invited = x?.status === 1;
+      modal(
+        x ? 'Gerenciar usuário' : 'Convidar usuário',
+        field('name', 'Nome', x?.name, 'text', 'required pattern=".*\\S.*" maxlength="80"') +
+          field('email', 'E-mail', x?.email, 'email', 'required') +
+          '<label>Função' +
+          select('role', roles.slice(1), (x?.role ?? 2) - 1) +
+          '</label><label>Equipe ou cliente' +
+          select('team', teams, x?.team ?? 1) +
+          '</label>' +
+          sm('Convite de demonstração. Nenhum e-mail será enviado.'),
+        (v) => {
+          const email = v.email.toLowerCase(),
+            roleId = +v.role + 1;
+          if (users.some((u) => u !== x && u.email === email)) return done('E-mail já cadastrado');
+          if (roleId !== 4 && (!x || x.role === 4) && seats() >= 15)
+            return done('Não há licenças disponíveis');
+          const info = { email, name: v.name.trim(), role: roleId, team: +v.team };
+          if (x) Object.assign(x, info);
+          else {
+            users.push({ ...info, id: nextId++, status: 1, age: 0, secure: false });
+            query = '';
+            role = status = team = page = 0;
+            sort = -1;
+            state.locate = nextId - 1;
+          }
+          done(x ? 'Usuário atualizado' : 'Convite criado');
+        },
+        x ? 'Salvar' : 'Convidar',
+        !x
+          ? ''
+          : invited
+            ? b('Reenviar', () => {
+                x.age = 0;
+                done('Reenvio simulado');
+              }) +
+              b('Cancelar convite', () =>
+                modal(
+                  'Cancelar convite?',
+                  E(x.email),
+                  () => {
+                    users.splice(users.indexOf(x), 1);
+                    selected.delete(x.id);
+                    done('Convite cancelado');
+                  },
+                  'Confirmar',
+                ),
+              )
+            : b(x.status ? 'Reativar' : 'Suspender', () => {
+                x.status = x.status ? 0 : 2;
+                done('Status atualizado');
+              }),
+      );
+    }
+    function render() {
+      const active = users.filter((x) => !x.status),
+        recent = active.filter((x) => x.age < 10080).length,
+        pending = users.filter((x) => x.status === 1),
+        used = seats();
+      const list = users.filter(
+        (x) =>
+          (!role || x.role === role - 1) &&
+          (!team || x.team === team - 1) &&
+          (!status || x.status === status - 1) &&
+          matches(x.name + ' ' + x.email),
+      );
+      if (sort >= 0)
+        list.sort(
+          (a, b) =>
+            dir * (sort === 5 ? a.age - b.age : values(a)[sort].localeCompare(values(b)[sort], 'pt-BR')),
+        );
+      const csv = () =>
+        recordCSV(
+          'usuarios.csv',
+          columns.concat('E-mail'),
+          (selected.size ? users.filter((x) => selected.has(x.id)) : list).map((x) =>
+            values(x).concat(x.email),
+          ),
+        );
+      const metric = (id, t, n, detail) =>
+        card(id, t, '<div class="figure">' + n + '</div>' + sm(detail), 3, 'metric');
+      const badge = (v, i) => '<span class="statePill status' + i + '">' + v + '</span>';
+      const identity = (x) =>
+        b(
+          '<span class="' +
+            (x.id ? '' : 'online') +
+            '">' +
+            face([4, 3, 0, 1, 5, 0, 3, 1, 4, 2][x.id] ?? x.id) +
+            '</span><span>' +
+            E(x.name) +
+            (x.id ? '' : ' ' + badge('Você', 5)) +
+            sm(E(x.email)) +
+            '</span>',
+          () => edit(x),
+          'plain identity',
+        );
+      const cells = (x) => [
+        identity(x),
+        badge(roles[x.role], [4, 1, 0, 5, 2][x.role]),
+        x.role === 4 ? sm(teams[x.team].toUpperCase()) : teams[x.team],
+        badge(states[x.status], [0, 1, 3][x.status]),
+        x.status === 1
+          ? '—'
+          : badge(
+              '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 1 2 3v4q0 5 6 8 6-3 6-8V3Z"/><path d="' +
+                (x.secure ? 'M5 8l2 2 4-4' : 'M8 4v5m0 1v1') +
+                '"/></svg> ' +
+                factor(x),
+              x.secure ? 0 : 2,
+            ),
+        access(x) + sm(x.status === 1 ? elapsed(x.age) : x.id ? 'Web' : 'Berlim · Chrome'),
+        b('···', () => edit(x), 'more', 'Ações de ' + x.name),
+      ];
+      page = recordPage(list, page, size);
+      const jump = (n) => {
+        page = n;
+        draw();
+      };
+      const results = (x, check, toggle) =>
+        '<tr><td>' +
+        check('Selecionar ' + x.name, selected.has(x.id), () => {
+          toggle(x);
+          draw();
+        }) +
+        '</td><td>' +
+        cells(x).join('</td><td>') +
+        '</td></tr>';
+      return (
+        (only
+          ? ''
+          : '<header><h1>Usuários</h1>' +
+            sm('Pessoas com acesso ao espaço de trabalho do estúdio') +
+            '<div class="tools">' +
+            b(icon('download') + 'Exportar', csv) +
+            b(icon('plus') + 'Convidar usuário', () => edit(), 'active') +
+            '</div></header>') +
+        metric(
+          'total',
+          'Total de usuários',
+          users.length,
+          used + ' da equipe · ' + (users.length - used) + ' clientes',
+        ) +
+        metric(
+          'atividade',
+          'Ativos · 7 dias',
+          recent,
+          Math.round((100 * recent) / active.length) + '% das contas ativas',
+        ) +
+        metric(
+          'convites',
+          'Convites pendentes',
+          pending.length,
+          pending.length
+            ? 'Mais antigo · ' + elapsed(Math.max(...pending.map((x) => x.age)))
+            : 'Sem pendências',
+        ) +
+        card(
+          'vagas',
+          'Licenças · Plano Studio',
+          '<div class="figure">' +
+            used +
+            ' <span>de 15</span></div><div class="licenseBar"><div style="width:' +
+            (used / 15) * 100 +
+            '%"></div></div><a href="/catalogo/paginas/usuarios/planos">' +
+            (15 - used) +
+            ' disponíveis · Cobrança e planos →</a>',
+          3,
+          'metric licenses',
+        ) +
+        card(
+          'membros',
+          'Membros do espaço de trabalho',
+          sm('A equipe usa licenças pagas. O acesso de clientes é gratuito.') +
+            '<div class="filters"><div>' +
+            icon('search') +
+            search('Buscar por nome ou e-mail…') +
+            '</div>' +
+            select('statusFilter', ['Todos os status', ...states], status) +
+            select('teamFilter', ['Todas as equipes', ...teams], team) +
+            '</div><div class="statusBar">' +
+            L('Todos|Proprietário|Admins|Editores|Leitores|Clientes')
+              .map((t, i) =>
+                b(
+                  t,
+                  () => {
+                    role = i;
+                    jump(0);
+                  },
+                  role === i ? 'active' : '',
+                ),
+              )
+              .join('') +
+            (selected.size
+              ? b('Limpar seleção (' + selected.size + ')', () => {
+                  selected.clear();
+                  draw();
+                }) + b('Exportar seleção', csv)
+              : '') +
+            '</div>' +
+            recordTable(
+              list,
+              columns,
+              selected,
+              page,
+              size,
+              sort,
+              dir,
+              jump,
+              (i, d) => {
+                sort = i;
+                dir = d;
+              },
+              results,
+            ),
+        )
+      );
+    }
+    root.oninput = (e) => {
+      if (e.target.type === 'search') {
+        query = e.target.value;
+        page = 0;
+        draw();
+      }
+    };
+    root.onchange = (e) => {
+      const el = e.target;
+      if (el.dataset.act != null) return actions[el.dataset.act]();
+      if (el.name === 'statusFilter') status = +el.value;
+      else if (el.name === 'teamFilter') team = +el.value;
+      else if (el.name === 'pageSize') size = +el.selectedOptions[0].textContent;
+      else return;
+      page = 0;
+      draw();
+    };
+
+    return render;
+  }
+
   function clientList() {
     const owners = L('Olivia|Sara|Alex|Jon'),
       industries = L('Beleza|Ar livre|Hotelaria|Moda|Tecnologia|Design|Alimentação');
@@ -2534,21 +2915,12 @@ export function applications(root, view, only = '', files = [], decorate) {
       (n >= 1000
         ? (n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil'
         : n.toLocaleString('pt-BR'));
-    function csv(list) {
-      const cell = (v) =>
-        '"' +
-        String(v)
-          .replace(/^[\s]*[=+@-]/, "'$&")
-          .replaceAll('"', '""') +
-        '"';
-      download(
+    const csv = (list) =>
+      recordCSV(
         'clientes.csv',
-        '\ufeff' +
-          [columns.concat('Site'), ...list.map((x) => values(x).concat(x.site))]
-            .map((r) => r.map(cell).join(';'))
-            .join('\r\n'),
+        columns.concat('Site'),
+        list.map((x) => values(x).concat(x.site)),
       );
-    }
     function edit(x) {
       modal(
         x ? 'Editar registro' : 'Novo registro',
@@ -2610,15 +2982,6 @@ export function applications(root, view, only = '', files = [], decorate) {
             ),
           ),
       );
-    const check = (title, on, fn) =>
-      '<input type="checkbox" aria-label="' +
-      E(title) +
-      '" ' +
-      (on ? 'checked' : '') +
-      ' data-act="' +
-      act(fn) +
-      '">';
-    const toggle = (x) => (selected.has(x.id) ? selected.delete(x.id) : selected.add(x.id));
     function render() {
       const list = clients.filter(
         (x) =>
@@ -2634,67 +2997,55 @@ export function applications(root, view, only = '', files = [], decorate) {
           v = values(b)[sort];
         return dir * (typeof u === 'number' ? u - v : u.localeCompare(v, 'pt-BR'));
       });
-      const pages = Math.ceil(list.length / size);
-      if (state.locate != null) {
-        page = Math.floor(list.findIndex((x) => x.id === state.locate) / size);
-        delete state.locate;
-      }
-      page = Math.max(0, Math.min(page, pages - 1));
-      const first = page * size,
-        shown = list.slice(first, first + size),
-        all = shown.length > 0 && shown.every((x) => selected.has(x.id));
+      page = recordPage(list, page, size);
       const jump = (n) => {
         page = n;
         draw();
       };
-      const results = shown
-        .map(
-          (x) =>
-            '<tr class="status' +
-            x.status +
-            '"><td>' +
-            check('Selecionar ' + x.name, selected.has(x.id), () => {
-              toggle(x);
-              draw();
-            }) +
-            '</td><td>' +
-            b(
-              '<span class="initials shade' +
-                (x.id % 4) +
-                '">' +
-                E(
-                  x.name
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((t) => t[0])
-                    .join('')
-                    .toUpperCase(),
-                ) +
-                '</span><span>' +
-                E(x.name) +
-                sm(E(x.site)) +
-                '</span>',
-              () => options(x),
-              'plain identity',
+      const results = (x, check, toggle) =>
+        '<tr class="status' +
+        x.status +
+        '"><td>' +
+        check('Selecionar ' + x.name, selected.has(x.id), () => {
+          toggle(x);
+          draw();
+        }) +
+        '</td><td>' +
+        b(
+          '<span class="initials shade' +
+            (x.id % 4) +
+            '">' +
+            E(
+              x.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((t) => t[0])
+                .join('')
+                .toUpperCase(),
             ) +
-            '</td><td><span class="statePill">' +
-            states[x.status] +
-            '</span></td><td>' +
-            face([4, 2, 3, 1][x.owner]) +
-            owners[x.owner] +
-            '</td><td>' +
-            industries[x.industry] +
-            '</td><td>' +
-            x.projects +
-            '</td><td>' +
-            money(x.revenue) +
-            '</td><td>' +
-            (x.contact === date(0) ? 'Hoje' : x.contact === date(-1) ? 'Ontem' : pretty(x.contact)) +
-            '</td><td>' +
-            b('···', () => options(x), 'more', 'Ações de ' + x.name) +
-            '</td></tr>',
-        )
-        .join('');
+            '</span><span>' +
+            E(x.name) +
+            sm(E(x.site)) +
+            '</span>',
+          () => options(x),
+          'plain identity',
+        ) +
+        '</td><td><span class="statePill">' +
+        states[x.status] +
+        '</span></td><td>' +
+        face([4, 2, 3, 1][x.owner]) +
+        owners[x.owner] +
+        '</td><td>' +
+        industries[x.industry] +
+        '</td><td>' +
+        x.projects +
+        '</td><td>' +
+        money(x.revenue) +
+        '</td><td>' +
+        (x.contact === date(0) ? 'Hoje' : x.contact === date(-1) ? 'Ontem' : pretty(x.contact)) +
+        '</td><td>' +
+        b('···', () => options(x), 'more', 'Ações de ' + x.name) +
+        '</td></tr>';
       return (
         (only
           ? ''
@@ -2751,47 +3102,23 @@ export function applications(root, view, only = '', files = [], decorate) {
                 }) + b('Exportar seleção', () => csv(clients.filter((x) => selected.has(x.id))))
               : '') +
             '</div>' +
-            '<div class="recordScroll"><table class="' +
-            (compact ? 'dense' : '') +
-            '" aria-label="Clientes"><thead><tr><th>' +
-            check('Selecionar página', all, () => {
-              shown.forEach((x) => (all ? selected.delete(x.id) : selected.add(x.id)));
-              draw();
-            }) +
-            '</th>' +
-            columns
-              .map(
-                (t, i) =>
-                  '<th ' +
-                  (sort === i ? 'aria-sort="' + (dir === 1 ? 'ascending' : 'descending') + '"' : '') +
-                  '>' +
-                  b(
-                    t + (sort === i ? (dir === 1 ? ' ↑' : ' ↓') : ' ↕'),
-                    () => {
-                      dir = sort === i ? -dir : 1;
-                      sort = i;
-                      jump(0);
-                    },
-                    'plain',
-                    t,
-                  ) +
-                  '</th>',
-              )
-              .join('') +
-            '<th></th></tr></thead><tbody>' +
-            (results || '<tr><td colspan="9">Nenhum cliente encontrado.</td></tr>') +
-            '</tbody></table></div>' +
-            '<div class="pager">' +
-            sm((list.length ? first + 1 : 0) + '–' + (first + shown.length) + ' de ' + list.length) +
-            '<label>Linhas por página' +
-            select('pageSize', ['10', '20', '50'], [10, 20, 50].indexOf(size)) +
-            '</label><div>' +
-            tool('prev', 'Página anterior', () => jump(page - 1)) +
-            range(pages)
-              .map((i) => b(i + 1, () => jump(i), i === page ? 'active' : ''))
-              .join('') +
-            tool('next', 'Próxima página', () => jump(page + 1)) +
-            '</div></div>',
+            recordTable(
+              list,
+              columns,
+              selected,
+              page,
+              size,
+              sort,
+              dir,
+              jump,
+              (i, d) => {
+                sort = i;
+                dir = d;
+              },
+              results,
+              compact,
+              'Clientes',
+            ),
         )
       );
     }
@@ -2824,21 +3151,25 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 29
-        ? renderForm()
-        : view === 28
-          ? renderClients()
-          : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 31
+        ? renderUsers()
+        : view === 29
+          ? renderForm()
+          : view === 28
+            ? renderClients()
+            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 29
-        ? ' clientForm' + (only ? ' isolated' : '')
-        : view === 28
-          ? ' clientList'
-          : [20, 21, 22, 23, 24, 25].includes(view)
-            ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
-              (only ? ' isolated' : '')
-            : '') +
+      (view === 31
+        ? ' clientList members'
+        : view === 29
+          ? ' clientForm' + (only ? ' isolated' : '')
+          : view === 28
+            ? ' clientList'
+            : [20, 21, 22, 23, 24, 25].includes(view)
+              ? [' mailbox', ' filemanager', ' register', ' chatdesk', ' publishing', ' planner'][view - 20] +
+                (only ? ' isolated' : '')
+              : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -2931,6 +3262,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     drag = null;
     draw();
   };
+  const renderUsers = view === 31 ? userList() : null;
   const renderForm = view === 29 ? registration() : null;
   const renderClients = view === 28 ? clientList() : null;
   if (view === 21)

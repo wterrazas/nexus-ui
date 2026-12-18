@@ -2,11 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Versão do documento | 1.101 |
+| Versão do documento | 1.102 |
 | Data | 16 de dezembro de 2026 |
 | Base inspecionada | `a77949e` e a distribuição 0.2.0 |
 | Requisitos | [PRD e critérios de aceite](PRD.md#requisitos-e-critérios-de-aceite) |
 | Evidências e retomada | [Estado atual](../.codex-context/STATUS.md) · [Arquitetura de trabalho](../.codex-context/ARCHITECTURE.md) · [Roadmap](../.codex-context/ROADMAP.md) |
+
+## Lista de usuários
+
+AV-M031 em `/catalogo/paginas/usuarios/lista` usa quatro indicadores e uma tabela. As listas de clientes e usuários compartilham recordTable, recordPage e recordCSV. Os dados ficam em memória. O limite de 15 licenças se aplica à equipe e inclui convites pendentes.
 
 ## Formulário de cadastro
 

@@ -1,5 +1,7 @@
 # Estado atual
 
+Lista de usuários AV-M031 conferida nos temas claro e escuro, com quatro indicadores de 150 px em 1.518 px úteis e RTL em 1.440, 390 e 320 px sem transbordamento externo. Testes de filtros, convite, seleção e cancelamento em memória em scripts/check-apps.mjs. Os identificadores total, atividade, convites, vagas e membros seguem o inventário do catálogo.
+
 Formulário de cadastro implementado com prévia, progresso, contatos e rascunho em memória. Verificação de vínculos no Chromium cobriu 132 rotas e 937 exemplos.
 
 Lista de dados conferida em claro e escuro, com 1.518 px úteis no desktop e RTL sem transbordamento da página em 1.440, 390 e 320 px. Testados densidade, filtros, paginação, ordenação, seleção, CSV, criação, edição, exclusão e HTML autônomo. Após atualizar o identificador interativo em governance, passaram os vínculos das 132 rotas, os testes unitários, de navegador e de aplicações, a governança e o build estático.
