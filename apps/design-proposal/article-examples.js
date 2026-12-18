@@ -1,3 +1,4 @@
+import { contributors, stories, topics } from './journal.js';
 import { example } from './chart-examples.js';
 import { btn, buttons, table } from './dashboard-examples.js';
 import { choose, grid, input } from './commerce-examples.js';
@@ -62,6 +63,7 @@ const articleExamples = [
     'preparacao primeiro-dia materiais aprendizados curtir salvar copiar-link', `<article data-blog-article>
       ${cover}<div data-blog-content>${body(posts[0])}</div>
       ${posts.map(post => `<template data-blog-post="${post[0]}" data-author="${authors[post[3]][0]}" data-role="${authors[post[3]][1]}" data-project="${post[4]}">${body(post)}</template>`).join('')}
+      ${stories.filter(s => !s.status).map(s => `<template data-blog-post="${s.id}" data-author="${contributors[s.author][0]}" data-role="${contributors[s.author][1]}" data-project="${s.project}">${body([s.id, s.title, topics[s.topic], s.author, s.project, s.summary, s.body])}</template>`).join('')}
       ${buttons(action('Curtir artigo', 'like', '', 'aria-pressed="false"'), bookmark(posts[0][0], posts[0][1]), action('Copiar link do artigo', 'copy'))}
       <div data-blog-copy hidden>${input('Link para copiar', 'readonly')}</div>${status('article')}</article>`, 'full'),
   article('G2/comentarios', 'Comentários do artigo', 'Leia três comentários fictícios e acrescente uma mensagem durante a sessão.',
@@ -92,17 +94,19 @@ const area = (label, name, limit, rows) => `<label class="nexus-dashboard-field"
 const editorExamples = [
   editor('G1/editor', 'Editor de publicação', 'Escolha uma capa e edite o conteúdo fictício.',
     'capa categoria titulo corpo-da-publicacao', grid(control('Título do artigo', 'title', 'maxlength="100"'),
-      select('Categoria do artigo', 'category', ['Selecione', ...tags])) + area('Corpo da publicação', 'body', 4000, 6) +
+      select('Categoria do artigo', 'category', ['Selecione', ...tags, ...topics.slice(1)])) + area('Corpo da publicação', 'body', 4000, 6) +
       grid(input('Capa local do artigo', 'type="file" accept="image/png,image/jpeg,image/webp" data-blog-cover-input'),
         control('Texto alternativo da capa', 'coverAlt', 'maxlength="150"')) +
       '<img class="img-fluid rounded mt-3" data-blog-cover alt="" hidden>' + status('cover'), 'full'),
   editor('G2/publicar', 'Configuração de publicação', 'Salve um rascunho ou simule o agendamento ou a publicação.',
     'rascunho agendar publicar-ficticiamente url', grid(control('Identificador da URL', 'slug', 'maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*"'),
       control('Data e hora do agendamento', 'schedule', 'type="datetime-local"')) + '<p class="text-break" data-blog-url></p>' +
-      `<form id="article-editor" class="nexus-record-actions" novalidate>${action('Salvar rascunho', 'draft')}${action('Restaurar rascunho', 'restore')}
+      `<form id="article-editor" class="nexus-record-actions" novalidate>
+        ${stories.filter(s => s.status).map(s => `<template data-story-id="${s.id}" data-title="${s.title}" data-summary="${s.summary}" data-topic="${topics[s.topic]}" data-name="${contributors[s.author][0]}"></template>`).join('')}
+        ${action('Salvar rascunho', 'draft')}${action('Restaurar rascunho', 'restore')}
         ${action('Agendar artigo fictício', 'schedule')}<button class="btn btn-primary" type="submit">Publicar artigo fictício</button></form>${status('publish')}`, 'full'),
   editor('G3/autoria', 'Autoria da publicação', 'Escolha a pessoa responsável e acrescente coautores.',
-    'autor-principal coautores', select('Autor principal', 'author', authors.map(([name]) => name)) +
+    'autor-principal coautores', select('Autor principal', 'author', [...authors, ...contributors].map(([name]) => name)) +
       '<fieldset class="mt-2"><legend class="h6">Coautores</legend>' + grid(...authors.map(([name]) =>
         `<label><input class="form-check-input" type="checkbox" name="coauthor" value="${name}" form="article-editor"> ${name}</label>`)) + '</fieldset>'),
   editor('G4/etiquetas', 'Etiquetas do artigo', 'Use uma sugestão de assunto ou adicione sua própria etiqueta.',

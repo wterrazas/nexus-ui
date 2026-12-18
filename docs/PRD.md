@@ -3,10 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Produto | Design system corporativo para sistemas internos |
-| Versão do documento | 1.100 |
+| Versão do documento | 1.101 |
 | Data | 16 de dezembro de 2026 |
 | Fase | Direção visual autorizada para avançar. Implementação incremental em andamento. |
 | Documentos relacionados | [Especificação técnica](ESPECIFICACAO-TECNICA.md) · [Briefing de trabalho](project-brief.md) · [Estado da implementação](../.codex-context/STATUS.md) |
+
+## Lista de artigos
+
+O Diário reúne a matéria de capa e oito publicações, com sete cartões iniciais e carregamento do último sob demanda. A lista permite filtrar por categoria, autor, etiqueta e texto, ordenar resultados, salvar leituras, abrir rascunhos e simular o envio da edição.
 
 ## Alterar senha
 

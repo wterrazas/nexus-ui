@@ -1,3 +1,4 @@
+import { contributors, stories, topics } from './journal.js';
 import { studio } from './studio.js';
 
 // Only the portal imports this module. Exports are built from the renderer, never the portal DOM.
@@ -18,6 +19,10 @@ async function embeddedStyles(view, id) {
     const extra = await fetch(view >= 20 ? '/apps.css' : '/shop.css');
     if (!extra.ok) throw Error();
     css += await extra.text();
+    if (view === 49) for (const name of ['journal-top', 'journal-grid']) {
+      const path = '/assets/' + name + '.webp';
+      css = css.replaceAll(path, await dataURL(path));
+    }
     css = css.replaceAll('/assets/catalog.webp', await dataURL('/assets/catalog.webp'));
     if (view === 9 || view === 11 || view === 12 || view === 17 || view === 18 || view === 22)
       css = css.replaceAll('/assets/categories.webp', await dataURL('/assets/categories.webp'));
@@ -73,7 +78,7 @@ export function displayStudio(main, view, renderer = studio) {
     for (const card of root.querySelectorAll('section[data-key]'))
       card.dataset.nexusComponent = root.dataset.nexusComponent + '/' + card.dataset.key;
   };
-  renderer(root, view, '', files, identify);
+  renderer(root, view, '', view === 49 ? { contributors, stories, topics } : files, identify);
   identify();
   document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
@@ -101,7 +106,7 @@ export async function exportComponent(id = '', root = document.querySelector('.s
 ${lib.replace(/<\/script/gi, '<\\/script')}
 </script>`;
   }
-  const attachments =
+  const attachments = view === 49 ? { contributors, stories, topics } :
     view === 1 && (!id || id === 'aprovacoes')
       ? await Promise.all(files.map(async (file) => ({ name: file.name, url: await dataURL(file.url) })))
       : [];

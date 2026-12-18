@@ -3894,6 +3894,16 @@ function mountBlogEditor(root, signal) {
   let draft;
   let fileRequest = 0;
 
+  const storyId = new URL(doc.location.href).searchParams.get('artigo');
+  const story = [...form.querySelectorAll('template[data-story-id]')].find(item => item.dataset.storyId === storyId);
+  if (story) {
+    field('title').value = story.dataset.title;
+    field('body').value = story.dataset.summary;
+    field('slug').value = storyId;
+    field('category').value = story.dataset.topic;
+    field('author').value = story.dataset.name;
+  }
+
   function checksForPublication() {
     return [
       [field('title'), Boolean(field('title').value.trim())],

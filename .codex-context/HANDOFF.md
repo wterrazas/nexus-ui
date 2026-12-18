@@ -1,5 +1,7 @@
 # Retomada em outra sessão
 
+Lista de artigos (AV-M049) implementada na área pessoal. Preservar os identificadores de journal.js usados nas telas de leitura e edição, os 12 componentes iniciais e a lista de leitura da sessão.
+
 Alterar senha (AV-M048) abre pela área pessoal e pelo atalho Alterar minha senha em Usuários > Segurança. Usar demo-atual e dados fictícios. Preservar a distinção entre a conta de Olivia e a redefinição administrativa de Alex.
 
 Atualizar perfil (AV-M047) abre pela área pessoal e pelo botão Editar meu perfil em Usuários > Perfil. Preservar os dois componentes, as seis etapas e a prévia em memória.

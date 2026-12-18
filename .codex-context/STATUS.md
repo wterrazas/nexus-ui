@@ -1,5 +1,7 @@
 # Estado atual
 
+Lista de artigos (AV-M049) validada no Chromium nos temas claro e escuro, em RTL e até 320 px. Testados filtros, favoritos, leitura, editor, newsletter simulada e cartão em HTML isolado. Passaram test:browser, check-apps.mjs e test:catalog-links. Também passaram npm test, sites:build e governance/check.py.
+
 Alterar senha (AV-M048) implementada em três componentes. Chromium validou temas claro e escuro, RTL e larguras até 320 px. Testes cobrem geração, visibilidade, erros, redefinição simulada, confirmação, opções de sessão e e-mail, limpeza e cancelamento. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.
 
 Atualizar perfil (AV-M047) implementada em seis etapas. Chromium validou os temas claro e escuro, RTL e larguras até 320 px. Testes cobrem imagens locais, prévia, competências, retorno entre etapas, projeto em destaque, disponibilidade e publicação simulada. Passaram npm test, test:browser, check-apps.mjs, sites:build, test:catalog-links e governance/check.py.

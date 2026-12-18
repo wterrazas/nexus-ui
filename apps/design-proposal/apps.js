@@ -232,6 +232,7 @@ export function applications(root, view, only = '', files = [], decorate) {
   }
   const folderIcons = L('inbox|star|clock|send|pen|archive|alert|trash');
   const mailPaths = {
+    bookmark: 'M6 3h12v18l-6-4-6 4z',
     plug: 'M14 8l3-3m-1 5 5-5M8 14l-5 5m3-7 6 6 5-5-6-6zM8 4l2 2M4 8l2 2m10 7 2 2',
     fix: 'M14 5a6 6 0 0 0-2 7L4 19a2 2 0 0 0 3 3l8-8a6 6 0 0 0 7-8l-4 4-4-1-1-4 4-3z',
     sync: 'M4 10a8 8 0 0 1 14-4l2 2m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-2m0 5v-5h5',
@@ -3029,6 +3030,281 @@ export function applications(root, view, only = '', files = [], decorate) {
             preview +
             '</div>') +
         footer
+      );
+    };
+  }
+  function journal({ contributors, stories, topics }) {
+    const base = '/catalogo/paginas/area-pessoal/',
+      storage = 'nexus-ui-article-bookmarks';
+    let saved = new Set(),
+      status = 0,
+      topic = 0,
+      author = -1,
+      tag = '',
+      sort = 0,
+      limit = 7,
+      sent = false;
+    try {
+      saved = new Set(JSON.parse(sessionStorage.getItem(storage) || '[]'));
+    } catch {}
+    const published = stories.filter((s) => !s.status);
+    const views = (s) =>
+      (s.views >= 1000 ? (s.views / 1000).toLocaleString('pt-BR') + ' mil' : s.views) + ' visualizações';
+    const url = (s) => base + (s.status ? 'editar-artigo' : 'artigo') + '?artigo=' + s.id;
+    const link = (s, t = s.title) => '<a href="' + url(s) + '">' + t + '</a>';
+    const art = (s) =>
+      '<div class="storyArt art' + s.index + '"><i></i><span>' + topics[s.topic] + '</span></div>';
+    const byline = (s) =>
+      face(contributors[s.author][2]) +
+      grow(contributors[s.author][0] + ' · ' + s.date + ' · ' + s.minutes + ' min');
+    function bookmark(s) {
+      const on = saved.has(s.id);
+      return b(
+        icon(on ? 'check' : 'bookmark'),
+        () => {
+          if (on) saved.delete(s.id);
+          else saved.add(s.id);
+          try {
+            sessionStorage.setItem(storage, JSON.stringify([...saved]));
+          } catch {}
+          draw();
+        },
+        'round ' + (on ? 'active' : ''),
+        (on ? 'Remover dos salvos: ' : 'Salvar: ') + s.title,
+      );
+    }
+    function article(s) {
+      const key = 'artigo-' + s.index;
+      const html =
+        '<a class="storyLink" href="' +
+        url(s) +
+        '">' +
+        art(s) +
+        '<div>' +
+        s.title +
+        '</div></a>' +
+        (s.index === 1 ? '<p>' + s.summary + '</p>' : '') +
+        '<div class="storyMeta">' +
+        byline(s) +
+        (s.status ? link(s, 'Editar') : views(s) + bookmark(s)) +
+        '</div>';
+      return s.index <= 7
+        ? card(key, s.title, html, 12, 'storyTile ' + (s.index === 1 ? 'leadStory' : ''))
+        : '<div class="storyTile">' + html + '</div>';
+    }
+    function reset() {
+      query = '';
+      tag = '';
+      topic = 0;
+      author = -1;
+      limit = 7;
+    }
+    function apply(fn, scroll = false) {
+      fn();
+      limit = 7;
+      draw();
+      if (scroll) $('.storyTools')?.scrollIntoView({ block: 'start' });
+    }
+    root.onchange = (e) => {
+      if (e.target.name === 'sortStory') apply(() => (sort = +e.target.value));
+    };
+    root.oninput = (e) => {
+      if (e.target.type === 'search') apply(() => (query = e.target.value));
+    };
+    const chip = (t, on, fn) => b(t, () => apply(fn), on ? 'active' : '');
+    return () => {
+      const cover = stories[0],
+        header =
+          '<header><h1>Diário</h1>' +
+          sm('Nº 07 · Histórias do estúdio') +
+          '<div class="tools">' +
+          b(
+            '9 publicados',
+            () =>
+              apply(() => {
+                reset();
+                status = 0;
+              }),
+            'pubCount',
+          ) +
+          b(
+            '2 rascunhos',
+            () =>
+              apply(() => {
+                reset();
+                status = 1;
+              }, true),
+            'draftCount',
+          ) +
+          '<a class="newPost" href="' +
+          base +
+          'editar-artigo">＋ Escrever artigo</a></div></header>';
+      const hero = card(
+        'destaque',
+        cover.title,
+        '<div class="heroCopy"><strong>Matéria de capa · Estudos de caso</strong>' +
+          link(cover) +
+          '<p>' +
+          cover.summary +
+          '</p><div class="storyMeta">' +
+          face(2) +
+          '<div>Jon Reyes' +
+          sm('15 out. · 8 min · ' + views(cover)) +
+          '</div>' +
+          link(cover, 'Ler matéria　→') +
+          '</div></div>',
+        12,
+        'storyHero',
+      );
+      const pool = stories.filter(
+        (s) =>
+          s.status === status && (!status && s.index === 0 ? !!(query || topic || tag || author >= 0) : true),
+      );
+      const list = pool.filter(
+        (s) =>
+          (!topic || topic === s.topic) &&
+          (!tag || s.tags.includes(tag)) &&
+          (author < 0 || s.author === author) &&
+          matches([s.title, s.summary, contributors[s.author][0], ...s.tags].join(' ')),
+      );
+      if (sort === 1) list.sort((a, b) => b.views - a.views);
+      if (sort === 2) list.sort((a, b) => a.minutes - b.minutes);
+      if (sort === 3) list.sort((a, b) => a.title.localeCompare(b.title, 'pt'));
+      const controls =
+        '<div class="storyTools"><div>' +
+        topics
+          .map((t, i) =>
+            chip(t + ' ' + pool.filter((s) => !i || s.topic === i).length, i === topic, () => (topic = i)),
+          )
+          .join('') +
+        '</div><div><div class="storyTabs">' +
+        L('Publicados 9|Rascunhos 2|Agendados 1')
+          .map((t, i) =>
+            chip(t, i === status, () => {
+              reset();
+              status = i;
+            }),
+          )
+          .join('') +
+        '</div><label>Ordenar por ' +
+        select('sortStory', L('Recentes|Mais lidos|Menor tempo|Título'), sort) +
+        '</label></div><div><div class="storySearch">' +
+        icon('search') +
+        search('Buscar artigos') +
+        '</div><small role="status">' +
+        list.length +
+        (list.length === 1 ? ' artigo' : ' artigos') +
+        '</small></div>' +
+        (author >= 0 || tag || query || topic
+          ? '<div>' +
+            (author >= 0 ? contributors[author][0] : '') +
+            (tag ? ' #' + tag : '') +
+            b('Limpar filtros', () => apply(reset)) +
+            '</div>'
+          : '') +
+        '</div>';
+      const popular = card(
+        'populares',
+        'Mais lidos do mês',
+        published
+          .slice()
+          .sort((a, b) => b.views - a.views)
+          .slice(0, 5)
+          .map(
+            (s, i) =>
+              '<div class="accountLine"><em>' + (i + 1) + '</em>' + grow(link(s) + sm(views(s))) + '</div>',
+          )
+          .join(''),
+      );
+      const people = card(
+        'autores',
+        'Autores ' + sm('Selecione para ver os artigos'),
+        contributors
+          .map(([name, job, img], i) =>
+            b(
+              face(img) + grow(name + sm(job)) + sm(published.filter((s) => s.author === i).length + ' art.'),
+              () =>
+                apply(() => {
+                  const clear = author === i;
+                  reset();
+                  status = 0;
+                  author = clear ? -1 : i;
+                }, true),
+              'accountLine ' + (author === i ? 'chosen' : ''),
+              name,
+            ),
+          )
+          .join(''),
+      );
+      const newsletter = card(
+        'edicao',
+        '<small>Newsletter · Notas do estúdio</small>' + (sent ? 'Envio simulado' : 'Edição nº 19 pronta'),
+        sm('1.284 assinantes · 48% de abertura na última edição') +
+          published
+            .slice(0, 3)
+            .map((s) => '<div class="accountLine">' + link(s) + '</div>')
+            .join('') +
+          (sent
+            ? sm('Nenhum e-mail foi enviado.')
+            : b(
+                'Enviar próxima edição',
+                () =>
+                  modal(
+                    'Enviar edição nº 19?',
+                    'Simulação local, sem envio de e-mails.',
+                    () => {
+                      sent = true;
+                      draw();
+                    },
+                    'Simular envio',
+                  ),
+                'active',
+              )),
+      );
+      const tags = card(
+        'etiquetas',
+        'Etiquetas',
+        '<div class="storyTags">' +
+          [...new Set(published.flatMap((s) => s.tags))]
+            .map((t) =>
+              b(
+                '#' + t,
+                () =>
+                  apply(() => {
+                    const clear = t === tag;
+                    reset();
+                    status = 0;
+                    tag = clear ? '' : t;
+                  }, true),
+                t === tag ? 'active' : '',
+              ),
+            )
+            .join('') +
+          '</div>',
+      );
+      const side = popular + people + newsletter + tags;
+      if (only) return hero + published.slice(1, 8).map(article).join('') + side;
+      return (
+        header +
+        hero +
+        '<div class="storyColumn">' +
+        controls +
+        '<div class="storyGrid">' +
+        (list.slice(0, limit).map(article).join('') || '<p>Nenhum artigo encontrado.</p>') +
+        '</div>' +
+        (list.length > limit
+          ? b(
+              'Carregar mais · ' + (list.length - limit),
+              () => {
+                limit += 7;
+                draw();
+              },
+              'moreStories',
+            )
+          : '') +
+        '</div><div class="summaryStack">' +
+        side +
+        '</div>'
       );
     };
   }
@@ -8449,80 +8725,85 @@ export function applications(root, view, only = '', files = [], decorate) {
       basketTop = $('.basket')?.scrollTop || 0;
     actions = [];
     const body =
-      view === 48
-        ? renderSecurity()
-        : view === 46
-          ? renderAccount()
-          : view === 45
-            ? renderNotifications()
-            : view === 44
-              ? renderAccount()
-              : view === 43
-                ? renderSecurity()
-                : view === 42 || view === 47
-                  ? renderPersonal()
-                  : view >= 32 && view <= 40
-                    ? renderAccount()
-                    : view === 31
-                      ? renderUsers()
-                      : view === 29
-                        ? renderForm()
-                        : view === 28
-                          ? renderClients()
-                          : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
+      view === 49
+        ? renderJournal()
+        : view === 48
+          ? renderSecurity()
+          : view === 46
+            ? renderAccount()
+            : view === 45
+              ? renderNotifications()
+              : view === 44
+                ? renderAccount()
+                : view === 43
+                  ? renderSecurity()
+                  : view === 42 || view === 47
+                    ? renderPersonal()
+                    : view >= 32 && view <= 40
+                      ? renderAccount()
+                      : view === 31
+                        ? renderUsers()
+                        : view === 29
+                          ? renderForm()
+                          : view === 28
+                            ? renderClients()
+                            : [inbox, manager, posPage, chat, publish, calendar][view - 20]();
     root.innerHTML =
       '<div class="appgrid' +
-      (view === 48
-        ? ' clientForm account personal personalSecurity security passwordPage' + (only ? ' isolated' : '')
-        : view === 47
-          ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
-          : view === 46
-            ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
-            : view === 45
-              ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
-              : view === 44
-                ? ' clientForm account personal security billing personalBilling' + (only ? ' isolated' : '')
-                : view === 43
-                  ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
-                  : view === 42
-                    ? ' clientForm account personal' + (only ? ' isolated' : '')
-                    : view >= 32 && view <= 40
-                      ? ' clientForm account' +
-                        (view >= 37
-                          ? ' security publicProfile' +
-                            (view === 40
-                              ? ' crewPage networkPage'
-                              : view === 39
-                                ? ' crewPage projectPage'
-                                : view === 38
-                                  ? ' crewPage'
-                                  : '')
-                          : view === 36
-                            ? ' security connections'
-                            : view === 35
-                              ? ' security notices'
-                              : view === 34
-                                ? ' security billing'
-                                : view === 33
-                                  ? ' security'
-                                  : '') +
-                        (only ? ' isolated' : '')
-                      : view === 31
-                        ? ' clientList members'
-                        : view === 29
-                          ? ' clientForm' + (only ? ' isolated' : '')
-                          : view === 28
-                            ? ' clientList'
-                            : [20, 21, 22, 23, 24, 25].includes(view)
-                              ? [
-                                  ' mailbox',
-                                  ' filemanager',
-                                  ' register',
-                                  ' chatdesk',
-                                  ' publishing',
-                                  ' planner',
-                                ][view - 20] + (only ? ' isolated' : '')
-                              : '') +
+      (view === 49
+        ? ' clientForm account journal' + (only ? ' isolated' : '')
+        : view === 48
+          ? ' clientForm account personal personalSecurity security passwordPage' + (only ? ' isolated' : '')
+          : view === 47
+            ? ' clientForm account personal security profileWizard' + (only ? ' isolated' : '')
+            : view === 46
+              ? ' clientForm account personal security connections myConnections' + (only ? ' isolated' : '')
+              : view === 45
+                ? ' clientForm account personal security notices myNotices' + (only ? ' isolated' : '')
+                : view === 44
+                  ? ' clientForm account personal security billing personalBilling' +
+                    (only ? ' isolated' : '')
+                  : view === 43
+                    ? ' clientForm account personal personalSecurity' + (only ? ' isolated' : '')
+                    : view === 42
+                      ? ' clientForm account personal' + (only ? ' isolated' : '')
+                      : view >= 32 && view <= 40
+                        ? ' clientForm account' +
+                          (view >= 37
+                            ? ' security publicProfile' +
+                              (view === 40
+                                ? ' crewPage networkPage'
+                                : view === 39
+                                  ? ' crewPage projectPage'
+                                  : view === 38
+                                    ? ' crewPage'
+                                    : '')
+                            : view === 36
+                              ? ' security connections'
+                              : view === 35
+                                ? ' security notices'
+                                : view === 34
+                                  ? ' security billing'
+                                  : view === 33
+                                    ? ' security'
+                                    : '') +
+                          (only ? ' isolated' : '')
+                        : view === 31
+                          ? ' clientList members'
+                          : view === 29
+                            ? ' clientForm' + (only ? ' isolated' : '')
+                            : view === 28
+                              ? ' clientList'
+                              : [20, 21, 22, 23, 24, 25].includes(view)
+                                ? [
+                                    ' mailbox',
+                                    ' filemanager',
+                                    ' register',
+                                    ' chatdesk',
+                                    ' publishing',
+                                    ' planner',
+                                  ][view - 20] + (only ? ' isolated' : '')
+                                : '') +
       '">' +
       body +
       '</div><dialog aria-label="Ações"></dialog><output role="status"></output>';
@@ -8617,6 +8898,7 @@ export function applications(root, view, only = '', files = [], decorate) {
     draw();
   };
   const renderNotifications = view === 45 ? personalNotifications() : null;
+  const renderJournal = view === 49 ? journal(files) : null;
   const renderSecurity = view === 43 || view === 48 ? personalSecurity() : null;
   const renderPersonal = view === 42 || view === 47 ? personalAccount() : null;
   const renderAccount = view === 46 || view === 44 || (view >= 32 && view <= 40) ? account() : null;
